@@ -1,6 +1,6 @@
 # Tiến độ Xưởng Silicate
 
-**Phiên kế tiếp — Phase 4 · Sản xuất xi măng và đúc bệ.** Chạy lại 01 và 02, giữ nguyên lọ, chậu cùng các bản nháp khi thêm xưởng 03. Xem [README](../README.md) để chạy và kiểm thử. Chưa công bố website hoặc QR.
+**Phiên kế tiếp — Phase 5 · Ghép hành trình, ôn bài và xuất bưu thiếp.** Dùng lọ, chậu và bệ đã lưu. Giữ nháp khi chuyển xưởng. Xem [README](../README.md) để chạy và kiểm thử. Chưa công bố website hoặc QR.
 
 | Phase | Phạm vi | Trạng thái |
 |---|---|---|
@@ -8,8 +8,8 @@
 | 1 | Chậu vẽ được trên điện thoại | Đã xong, thử cảm ứng mô phỏng |
 | 2 | Hoàn thiện quy trình gốm | Đã xong, thử cảm ứng mô phỏng |
 | 3 | Nấu và thổi lọ thủy tinh | Đã xong, thử cảm ứng mô phỏng |
-| 4 | Sản xuất xi măng và đúc bệ | Sẵn sàng |
-| 5 | Hành trình chung, góc xanh, ôn bài và xuất ảnh | Chờ 4 |
+| 4 | Sản xuất xi măng và đúc bệ | Đã xong, thử cảm ứng mô phỏng |
+| 5 | Hành trình chung, góc xanh, ôn bài và xuất ảnh | Sẵn sàng |
 | 6 | Sổ tay và chế độ thuyết trình | Chờ 5 |
 | 7 | Kiểm thử, tối ưu, bàn giao | Chờ 6 |
 
@@ -57,6 +57,19 @@
 - Kiểm tra bố cục và vùng bấm ở 320 × 568, 360 × 800, 390 × 844, 430 × 932, 568 × 320, 844 × 390, 1366 × 768 và 1920 × 1080. Đã xem ảnh chụp trên Chromium ở hai cỡ điện thoại dọc, 568 × 320 và cả hai cỡ máy chiếu. Đã sửa cối trông như trộn chung trước khi nghiền, ống đè nút quay lại, thanh hơi tô thiếu chiều cao, trùng ID SVG khi đổi xưởng và mất capture ngay sau khi chạm.
 - Dựng tay SVG và CSS. Dáng và phản sáng phụ thuộc lượng hơi, là hình minh họa 2D. Cắt và mài được gộp vào bước hoàn thiện. Chưa thử điện thoại, bút, loa hoặc máy chiếu thật, chưa đo tốc độ khung hình. Khi không ghi được bộ nhớ, thay đổi chỉ còn trong tab hiện tại và mất khi tải lại.
 - Phase 4 bắt đầu bằng chạy lại kiểm thử, lưu một lọ và một chậu, rồi kiểm tra cả hai sau khi đúc bệ.
+
+### Phase 4 · Sản xuất xi măng và đúc bệ
+
+- Bắt đầu từ `98fc24e` trên main. Đã chạy kiểm thử Chromium của hai xưởng cũ trước khi sửa và lưu lọ tròn cùng chậu có dấu sen và nét cọ trong `tests/phase3.json`. Đã mở hai tranh tham khảo để so bố cục, đọc phần xi măng trong [Bài 5](reference/Bai-5.txt). Dựng mới cảnh bằng SVG, CSS và JavaScript.
+- Sau khi lưu chậu, chọn **Sang xưởng xi măng** hoặc mở thẳng `#xi-mang`. Hai khay luôn cộng thành 100%. Giữ mốc khoảng 80% đá vôi và 20% đất sét của nguyên liệu thô. Chấp nhận từ 77% đến 83% đá vôi để dễ thao tác. Có thể kéo thanh, dùng phím mũi tên hoặc bấm **Mốc 80/20**.
+- Nghiền nhỏ, phối trộn, nung trong lò quay khoảng 1.450 °C rồi dừng ở câu hỏi “Đóng bao được chưa?”. Clinker rơi xuống băng chuyền. Người chơi bật khí nén để làm nguội, thêm thạch cao và nghiền mịn để thu được bột xi măng. Chuyển vào silo, đóng bao rồi sang bàn trộn.
+- Xi măng, nước và cát tạo vữa. Chọn nước sẽ được gợi ý về cốt liệu thô và có thể thử lại ngay. Chọn sỏi tạo bê tông. Đổ khuôn, tua nhanh đông kết và cứng dần trong khoảng 2,2 giây, nhấc khuôn và bấm **Lưu cho góc xanh**. Có thể bỏ qua hoạt cảnh và dùng chế độ giảm chuyển động.
+- `silicate.cement` phiên bản 1 lưu `step`, `limestone` (phần trăm đá vôi), `retry` (đã chọn thêm nước), `sound` và `product`. Sản phẩm là `null` hoặc `{cast:true, pattern:1}`. Giữ bệ cũ đến lần xác nhận tiếp theo. Dùng `pedestal()` trong `app/casting.js` để dựng lại bệ với viewBox `0 0 400 180`. Vân sỏi cố định. Không ghi vào khóa lọ hoặc chậu.
+- Chạy `python3 build.py` và `python3 -m http.server 4173 --bind 127.0.0.1 --directory dist`. Mở `http://127.0.0.1:4173/Pottery/` hoặc `http://127.0.0.1:4173/Pottery/#xi-mang`. Gói 33 tệp, 180.749 byte trước nén trên Linux. Không chứa PNG, tài liệu hay kiểm thử.
+- Đã bổ sung thư viện WebKit cục bộ trong Cloud rồi chạy `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1 python3 tests/play.py --chromium /usr/bin/chromium --webkit`. Playwright 1.62.0 với Chromium 156 và WebKit 26.5 headless đạt hồi quy hai xưởng, thử cả hai lựa chọn, chỉ dùng phím, nhấn đúp, đi lùi, tua đủ và bỏ qua, tải lại giữa bước, đúc lại, nháp hỏng và lưu trữ bị khóa. So nguyên chuỗi dữ liệu lọ và chậu trước và sau khi lưu bệ. Chromium thử thêm cảm ứng mô phỏng, kéo tỉ lệ, chạm đúp tại cùng tọa độ và xoay màn hình. Đã chơi liền ba xưởng ở 390 × 844 với lọ thon và chậu có dấu sóng, thử riêng xưởng 03 bằng nút ở cỡ chữ 125%.
+- Kiểm tra vùng bấm và tràn trang ở 320 × 568, 360 × 800, 390 × 844, 430 × 932, 568 × 320, 844 × 390, 1366 × 768 và 1920 × 1080. Đã xem ảnh chụp Chromium ở 320 × 568, 390 × 844, 568 × 320 và hai cỡ máy chiếu. Đã sửa đất sét bị ép dẹt, khuôn che nhãn bê tông và ID SVG trùng khiến vữa mất màu khi đi từ gốm sang xi măng. Một lượt WebKit báo lỗi nạp mô-đun. Đã bỏ thao tác mở xưởng ngay trước khi tải lại trong phần chuẩn bị dữ liệu thử. Hai lượt riêng xưởng 03 sau đó đều đạt.
+- Giới hạn còn lại gồm hoạt cảnh minh họa 2D, một kiểu bệ, chưa thử điện thoại, máy chiếu hoặc loa thật, chưa đo tốc độ khung hình. Khi không ghi được localStorage, dữ liệu mới chỉ tồn tại trong tab hiện tại và mất khi tải lại.
+- Phase 5 bắt đầu bằng chạy lại bộ thử rồi dùng ba sản phẩm đã lưu để ghép góc xanh, kiểm tra giữ nguyên hai món còn lại khi chơi lại một xưởng.
 
 ### Mẫu ghi sau mỗi phase
 

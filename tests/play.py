@@ -1,6 +1,7 @@
 """Kiểm tra bản build tại /Pottery/ trên máy chủ tạm, không cần mạng."""
 import argparse
 import glass
+import cement
 import json
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -435,7 +436,7 @@ def run(browser, url, chromium):
     print(browser.browser_type.name, browser.version)
     for screen in (['mouse', 'touch'] if chromium else ['mouse']):
         mobile = screen == 'touch'
-        for workshop in ('glass', 'pottery'):
+        for workshop in ('glass', 'pottery', 'cement'):
             context = browser.new_context(viewport=dict(width=390, height=844), has_touch=mobile,
                                  is_mobile=mobile, device_scale_factor=3 if mobile else 1,
                                  reduced_motion="reduce")
@@ -445,7 +446,13 @@ def run(browser, url, chromium):
             p.on('response', lambda r: errors.append(r.url) if r.status >= 400 else None)
             p.on('request', lambda r: errors.append(r.url) if not r.url.startswith(url) else None)
             p.add_init_script("addEventListener('pointerdown',e=>window.pointer=e.pointerId)")
-            if workshop == 'glass':
+            if workshop == 'cement':
+                p.goto(url + '#xi-mang')
+                if mobile:
+                    cement.touch(p)
+                else:
+                    cement.mouse(p)
+            elif workshop == 'glass':
                 p.goto(url)
                 glass.step(p, 'select')
                 if mobile:

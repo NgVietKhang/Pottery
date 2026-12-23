@@ -1,18 +1,20 @@
 import { silence } from './sound.js';
 
-// Giữ hai xưởng trong cùng tab kể cả khi trình duyệt từ chối localStorage.
-const pottery = document.querySelector('#pottery');
-const glass = document.querySelector('#glassworks');
+// Giữ cả ba xưởng trong cùng tab khi trình duyệt từ chối localStorage.
+const routes = [
+  ['', '#glassworks', 'Xưởng thủy tinh', () => import('./glass.js')],
+  ['#gom', '#pottery', 'Xưởng gốm', () => import('./main.js')],
+  ['#xi-mang', '#cement', 'Xưởng xi măng', () => import('./cement.js')]
+];
 let workshop;
 async function openWorkshop() {
   workshop?.pause();
   silence();
-  const clay = location.hash === '#gom';
-  pottery.hidden = !clay;
-  glass.hidden = clay;
-  document.title = (clay ? 'Xưởng gốm' : 'Xưởng thủy tinh') + ' · Xưởng Silicate';
-  const active = clay ? pottery : glass;
-  const module = await (clay ? import('./main.js') : import('./glass.js'));
+  const [, selector, name, load] = routes.find(([hash]) => hash === location.hash) || routes[0];
+  const active = document.querySelector(selector);
+  for (const main of document.querySelectorAll('main')) main.hidden = main !== active;
+  document.title = name + ' · Xưởng Silicate';
+  const module = await load();
   if (!active.hidden) {
     workshop = module;
     workshop.resume();

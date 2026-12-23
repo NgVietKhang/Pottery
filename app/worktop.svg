@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 540" preserveAspectRatio="xMidYMin slice">
+ <defs>
+  <linearGradient id="top" x2=".24" y2="1"><stop stop-color="#fbd6a4"/><stop offset=".4" stop-color="#cf9d77"/><stop offset=".6" stop-color="#955e4c"/><stop offset="1" stop-color="#f0c888"/></linearGradient>
+  <pattern id="dots" width="85" height="65" patternUnits="userSpaceOnUse">
+    <path fill="#6c4440" d="M26 17l4 4-7 3ZM64 32l3-4 3 5ZM42 57h6v4h-6ZM4 3h4v6H4Z"/>
+    <path fill="#fff6d2" d="M18 55l2-5 6 4ZM51 10l2-3 4 5Z"/>
+  </pattern>
+ </defs>
+ <path fill="url(#top)" d="M0 0H1400V540H0Z"/>
+ <path fill="url(#dots)" opacity=".4" d="M0 0H1400V540H0Z"/>
+ <path fill="#ffefac" opacity=".55" d="M0 54H1400V110H0ZM0 134H1400V224H0Z"/>
+ <path stroke="#955f42" stroke-width="32" opacity=".49" d="M55 0L300 320M254 0L500 320M460 0L709 320M670 0L920 320M880 0L1130 320M1080 0L1330 320"/>
+ <path fill="#764b40" d="M0 276H1400V540H0Z"/><path stroke="#ffdda5" stroke-width="9" d="M0 275H1400"/>
+</svg>

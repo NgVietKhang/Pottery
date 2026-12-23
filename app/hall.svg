@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice">
+ <defs>
+  <linearGradient id="wall" x2=".22" y2="1"><stop stop-color="#504858"/><stop offset=".53" stop-color="#ad8161"/><stop offset="1" stop-color="#ffdda8"/></linearGradient>
+  <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#66bbe6"/><stop offset=".66" stop-color="#fff0be"/><stop offset="1" stop-color="#93ab66"/></linearGradient>
+  <pattern id="panes" width="126" height="120" patternUnits="userSpaceOnUse"><path fill="none" stroke="#674c46" stroke-width="10" d="M0 0H126V120H0ZM63 0V120"/><path stroke="#ffc885" stroke-width="4" d="M7 5H121M70 8V112"/></pattern>
+  <pattern id="fence" width="65" height="60" patternUnits="userSpaceOnUse"><path stroke="#704f47" stroke-width="10" d="M0 5H65M0 35H65M34 4V60"/><path stroke="#ffbf35" stroke-width="7" d="M0 4H65M0 34H65M33 4V60"/></pattern>
+  <radialGradient id="lit"><stop stop-color="#fffad9"/><stop offset="1" stop-color="#ffb548" stop-opacity="0"/></radialGradient>
+  <g id="light">
+   <path stroke="#493c40" stroke-width="6" d="M0 0V174"/>
+   <path fill="#474758" stroke="#362f3e" stroke-width="4" d="M-9 186V166H9V186Q35 193 39 218H-39Q-33 193-9 186"/>
+   <ellipse cy="218" rx="39" ry="10" fill="#ffbd35"/><circle cy="217" r="11" fill="#fff"/>
+   <circle cy="226" r="86" fill="url(#lit)"/>
+  </g>
+ </defs>
+ <path fill="url(#wall)" d="M0 0h1200v600H0z"/>
+ <path stroke="#51444a" stroke-width="28" fill="none" d="M0 0L588 212 1200 0M-16 180 600 0 1200 180M0 163 579 334 1200 164"/>
+ <path stroke="#e6a564" stroke-width="7" fill="none" d="M0 15L588 227 1200 15M0 195 600 15 1200 195"/>
+ <g transform="skewY(-7) translate(0 68)">
+  <path fill="url(#sun)" d="M0 239H490V470H0ZM612 239H1200V470H612Z"/>
+  <path fill="url(#panes)" d="M0 239H490V470H0ZM612 239H1200V470H612Z"/>
+  <path stroke="#544951" stroke-width="25" d="M140 107V600M400 115V600M613 23V600M888 130V600M1148 90V600M0 475H1200"/>
+  <path stroke="#dfa265" stroke-width="5" d="M152 107V600M412 115V600M625 23V600M900 130V600M1160 90V600M0 467H1200"/>
+  <path fill="url(#fence)" d="M0 420H1200V466H0Z"/>
+ </g>
+ <path fill="#fff1ad" opacity=".28" d="M1132 186 587 600H480L998 211ZM966 214 448 600H392L873 221Z"/>
+ <use href="#light" x="772"/><use href="#light" x="273" y="41"/><use href="#light" x="1062" y="-45"/>
+</svg>

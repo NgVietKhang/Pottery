@@ -1,0 +1,96 @@
+#pottery[data-step=done] #next, #toCement {
+  flex:1; width:auto; aspect-ratio:auto; padding:.28em .48em;
+  font-size:clamp(1rem,2.6dvh,1.5rem); text-wrap:balance;
+}
+#toCement { flex:1.35 }
+#cement {
+  background:#c49f82;
+  --table:calc(34dvh + env(safe-area-inset-bottom));
+}
+#cement .room { background-image:url(./works.svg) }
+#cement[data-place=hall] .room { background-image:url(./hall.svg) }
+#cement[data-place=site] .room { background-image:url(./mixing-room.svg) }
+#cement[data-place=site] .desk { background-image:url(./worktop.svg) }
+#cement:not([data-place=site]) .desk {
+  background:
+    linear-gradient(130deg,transparent 18%,#ffe9ae88 18% 24%,transparent 24% 25%,#ffe9ae88 25% 34%,transparent 34%),
+    linear-gradient(#ae8871,#f9d499 44%,#eed7b5);
+  border-top:6px solid #775146;
+}
+#cement header,#cement h1,#cementNotice { z-index:1 }
+#cement h1 { font-size:clamp(1.65rem,min(8.6vw,5.3dvh),3.5rem); padding-inline:.64em }
+#plant { width:100%; container-type:size; display:grid; place-items:end center }
+#plant svg { display:block; width:min(100cqw,93cqh,656px); overflow:visible; pointer-events:none }
+#cement footer { gap:clamp(9px,1.4dvh,16px); min-height:0 }
+#cement .tray { margin:0; text-align:center; padding:.5em .9em; text-wrap:balance; font-size:clamp(1rem,2.24dvh,1.4rem) }
+#explanation { min-height:clamp(54px,8dvh,80px) }
+#cementActions { display:flex; gap:10px }
+#cement .action { flex:1; font-size:clamp(1.32rem,min(7vw,3.85dvh),2.35rem) }
+#cement:is([data-place=yard],[data-place=site],[data-step=bag],[data-step=silo]) .action {
+  background:linear-gradient(#419aff,#1166ce 28%,#11459e 72%,#2689fb);
+  border-color:#142959;
+  text-shadow:0 3px 3px #102354,0 0 6px #13306c;
+  box-shadow:inset 0 2px 0 1px #d0fffb,inset 0 -4px #58aeff,0 5px #113e8c,0 7px #102145,0 10px 8px #6424194a;
+}
+#cement .action:disabled { opacity:1; filter:saturate(.12) }
+#cement:is([data-step=ratio],[data-step=mortar]) .action { font-size:clamp(1.1rem,min(6vw,3.1dvh),1.75rem) }
+#preset { width:auto; aspect-ratio:auto; padding:0 .75em; font-size:clamp(1rem,2.35dvh,1.4rem) }
+#cement #ratio { padding:2px .22em; font-size:clamp(1.18rem,min(5.6vw,3dvh),1.8rem) }
+#ratio span { width:3.1em }
+#ratio input {
+  flex:1; width:0; min-width:48px; height:48px; margin:0; appearance:none;
+  cursor:pointer; touch-action:pan-y; border-radius:30px;
+  background:linear-gradient(90deg,#ffe9b9 var(--lime),#de6426 var(--lime)) center / 100% 22px no-repeat;
+}
+#ratio input::-webkit-slider-runnable-track { height:26px; border:2px solid var(--ink); border-radius:24px }
+#ratio input::-moz-range-track { height:22px; border:2px solid var(--ink); border-radius:24px }
+#ratio input::-webkit-slider-thumb {
+  appearance:none; width:36px; height:36px; border-radius:50%; margin-top:-7px;
+  border:3px solid #142959; box-shadow:0 2px 0 #6d392c,inset 0 0 0 2px #87e5ff;
+  background:radial-gradient(circle at 29% 25%,white 6%,#169eff 15%,#0242ad 72%);
+}
+#ratio input::-moz-range-thumb { width:30px; height:30px; border-radius:50%; border:3px solid #142959; background:#076adc }
+@media (orientation:landscape) and (max-height:530px) {
+  #plant { grid-row:1/4; grid-column:1 }
+  #cement h1 { font-size:1.48rem }
+  #cement #explanation { padding:.34em .7em; font-size:.91rem; min-height:48px }
+  #cement footer { gap:8px; width:96%; min-width:0 }
+  #cement #ratio { padding-block:0 }
+  #cement .action { min-height:48px }
+}
+#cement[data-step=ratio] { --table:calc(42dvh + env(safe-area-inset-bottom)) }
+#cement[data-place=site] { --table:calc(52dvh + env(safe-area-inset-bottom)) }
+
+.unmold { opacity:0 }
+@media (prefers-reduced-motion:no-preference) {
+  .crusher { animation:crush .46s ease-in-out 3 }
+  .flame { animation:flicker .53s ease-in-out alternate infinite; transform-origin:260px 273px }
+  .rotor { animation:turn 1s linear infinite }
+  .fall { transform:translate(var(--x), var(--y)); animation:dropStone .76s linear infinite }
+  .airJet { animation:blast .6s infinite alternate ease-in-out }
+  .feed { animation:turn .55s linear infinite }
+  .gypsum { animation:addGypsum .5s ease-in }
+  .trowel { animation:stir .68s ease-in-out 2 }
+  [data-step=poured] .fluid { animation:fillMold .74s ease-out }
+  [data-step=curing] .fluid { animation:setConcrete 2s ease-in forwards }
+  [data-step=curing] .hand { animation:clockwise .7s linear infinite }
+  .unmold { animation:lift .8s ease-in-out }
+  @keyframes lift { from { opacity:1 } 55% { opacity:1 } to { translate:0 -165px; opacity:0 } }
+  .shine { animation:polish .65s ease-out 3 alternate }
+  @keyframes crush { 58% { translate:0 80px } }
+  @keyframes flicker { to { scale:.88 .75 } }
+  @keyframes turn { to { stroke-dashoffset:-30 } }
+  @keyframes dropStone {
+    from { translate:-10px -6px }
+    25% { translate:7px -9px }
+    50% { translate:24px -1px }
+    75% { translate:41px 15px }
+    to { translate:58px 41px }
+  }
+  @keyframes blast { from { opacity:.6; translate:-16px 0 } to { translate:20px 0 } }
+  @keyframes addGypsum { from { translate:0 -83px } }
+  @keyframes stir { 33% { translate:-23px 0 } 65% { translate:29px -14px } }
+  @keyframes fillMold { from { clip-path:inset(0 100% 0 0) fill-box } to { clip-path:inset(0) fill-box } }
+  @keyframes setConcrete { to { opacity:0 } }
+  @keyframes clockwise { to { rotate:360deg } }
+}

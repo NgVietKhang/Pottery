@@ -82,6 +82,8 @@ function render() {
   for (const button of get('#shapes').children) {
     button.setAttribute('aria-pressed', button.dataset.shape === shape);
   }
+  get('#toCement').hidden = step !== 'done';
+  next.className = step === 'done' ? 'round' : 'action';
   next.hidden = drawing;
   next.textContent = label;
   if (step === 'knead') next.textContent += ' · ' + (kneads+1) + '/3';
@@ -200,7 +202,7 @@ function go(step, automatic = false) {
   if (step === 'fired') glass.prepare();
   if (step === 'inspect') glass.auto();
   if (data.sound && !automatic) chime(step === 'draw' ? 530 : 870);
-  (step === 'draw' ? get('#glaze') : next).focus({preventScroll:true});
+  (step === 'draw' ? get('#glaze') : step === 'done' ? get('#toCement') : next).focus({preventScroll:true});
   schedule();
 }
 
@@ -257,6 +259,7 @@ function control(button, action) {
     if (event.repeat && event.key === 'Enter') event.preventDefault();
   };
 }
+control(get('#toCement'), () => { location.hash = 'xi-mang'; });
 control(next, () => advance[data.step]());
 control(get('#glaze'), () => go('glaze'));
 control(get('#edit'), () => go('draw'));

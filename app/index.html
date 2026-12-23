@@ -8,6 +8,7 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./glass.css">
+  <link rel="stylesheet" href="./cement.css">
   <script type="module" src="./entry.js"></script>
 </head>
 <body>
@@ -61,6 +62,7 @@
       </div>
       <div id="actions">
         <button class="round" id="edit" hidden>Vẽ tiếp</button>
+        <button class="action" id="toCement" hidden>Sang xưởng xi măng</button>
         <button class="action" id="next"></button>
         <button class="action" id="glaze" hidden>Tráng men</button>
       </div>
@@ -106,6 +108,42 @@
       </div>
     </footer>
     <p id="glassNotice" role="status"></p>
+  </main>
+  <main id="cement" hidden>
+    <div class="room" aria-hidden="true"></div>
+    <div class="desk" aria-hidden="true"></div>
+    <div class="paper" aria-hidden="true"></div>
+    <header>
+      <button id="cementBack" class="round" aria-label="Quay lại">
+        <svg viewBox="0 0 32 32"><path d="M13 7 4 16l9 9M6 16h21" stroke-width="6"/></svg>
+      </button>
+      <strong aria-label="Xưởng 3 trên 3">03 / 03</strong>
+      <button id="cementSound" class="round" aria-label="Âm thanh" aria-pressed="false">
+        <svg viewBox="0 0 32 32"><path fill="currentColor" stroke-width="2" d="M4 11h5l7-6v22l-7-6H4Z"/>
+          <path class="on" d="M21 10q5 6 0 12M25 5q9 11 0 22"/>
+          <path class="off" d="m21 12 8 8m0-8-8 8"/>
+        </svg>
+      </button>
+    </header>
+    <h1 aria-live="polite"></h1>
+    <section id="plant" aria-label="Xưởng xi măng">
+      <svg viewBox="0 0 400 430" aria-hidden="true"></svg>
+    </section>
+    <footer>
+      <p id="explanation" class="tray" aria-live="polite"></p>
+      <div id="ratio" class="tray">
+        <span></span>
+        <input type="range" min="0" max="100" aria-label="Tỉ lệ đá vôi" aria-describedby="explanation">
+        <span></span>
+      </div>
+      <div id="cementActions">
+        <button class="round" id="preset">Mốc 80/20</button>
+        <button class="action" id="process"></button>
+        <button class="action" id="moreWater">Thêm nước</button>
+        <button class="action" id="gravel">Thêm sỏi</button>
+      </div>
+    </footer>
+    <p id="cementNotice" role="status"></p>
   </main>
   <dialog aria-labelledby="question">
     <h2 id="question">Làm lại từ đầu?</h2>

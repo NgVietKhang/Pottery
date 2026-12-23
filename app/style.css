@@ -111,15 +111,15 @@ h1 {
   aspect-ratio: 1;
   position: relative;
 }
-#pot > svg, canvas {
+#pot > svg, #paint {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 #pot > svg { pointer-events: none; overflow: visible }
-canvas { touch-action: none; cursor: crosshair; border-radius: 8% }
-canvas:focus-visible { outline-offset: -5px }
+#paint { touch-action: none; cursor: crosshair; border-radius: 8% }
+#paint:focus-visible { outline-offset: -5px }
 #cursor {
   display: none;
   position: absolute;
@@ -130,10 +130,10 @@ canvas:focus-visible { outline-offset: -5px }
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
-canvas:focus-visible + #cursor { display: block }
-#shine { display: none }
-.glazed #shine { display: block }
-.glazed canvas { pointer-events: none }
+#paint:focus-visible + #cursor { display: block }
+#finish { visibility: hidden }
+.glazed #finish { visibility: visible }
+main:not([data-step=draw]) #paint { pointer-events: none }
 footer {
   width: min(96%, 51dvh, 464px);
   min-width: min(100%, 304px);
@@ -240,7 +240,6 @@ footer {
   border-radius: 100%;
   box-shadow: -.42em .19em 0 -.04em #fff3c9bb;
 }
-#edit { background: linear-gradient(#35c9ac,#008779 28%,#006961 75%,#08ad92); text-shadow: 0 3px 3px #03463f; border-color: #163f46; box-shadow: inset 0 3px #bcffe7, inset 0 -4px #47d1ae,0 5px #005351,0 7px #163f46 }
 #notice {
   position: absolute;
   top: 17%;
@@ -281,8 +280,172 @@ dialog .action { font-size: 1.4rem; min-height: 54px }
   footer { margin-right: 8px }
 }
 @media (prefers-reduced-motion: no-preference) {
-  #shine { animation: polish .32s ease-out }
+  [data-step=fired] #shine { animation: polish .32s ease-out }
   #tools { animation: reveal .15s ease-out }
   @keyframes polish { from { opacity: 0 } }
   @keyframes reveal { from { transform: translateY(6px); opacity: 0 } }
+}
+
+#actions { display: flex; gap: 10px }
+#actions .action { flex: 1 }
+#edit { width: auto; aspect-ratio: auto; white-space: nowrap; padding-inline: .8em; font-size: clamp(1rem, 2.5dvh, 1.5rem) }
+#next { font-size: clamp(1.4rem, min(7.1vw, 4.1dvh), 2.5rem) }
+#hint {
+  margin: 0;
+  text-align: center;
+  min-height: clamp(54px, 8dvh, 80px);
+  font-size: clamp(1rem, 2.3dvh, 1.35rem);
+  padding: .45em 1.1em;
+  text-wrap: balance;
+}
+#pot.interactive {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#pot.interactive:active { cursor: grabbing }
+#shapes { gap: 6px; padding-inline: 6px }
+#shapes button {
+  flex: 1;
+  aspect-ratio: auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .3em;
+  font-size: clamp(1.1rem,2.8dvh,1.6rem);
+}
+#shapes svg { fill: #ffa764; width: 1.9em }
+#shapes [aria-pressed=true] {
+  color: white;
+  background: #006961;
+  box-shadow: inset 0 -3px #103d4c;
+}
+#shapes [aria-pressed=true]::after {
+  content: "";
+  width: .55em;
+  height: .26em;
+  border: solid white;
+  border-width: 0 0 .15em .15em;
+  transform: rotate(-45deg);
+}
+#wetClay { opacity: 0 }
+[data-step=shape] #wetClay { opacity: 1 }
+[data-step=shape] #pot::after {
+  content: "←  Kéo ngang  →";
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  white-space: nowrap;
+  background: #ffefcfee;
+  border: 2px solid #85442d;
+  font-size: clamp(1rem, 5cqw, 1.4rem);
+  padding: .4em .65em;
+  border-radius: 2em;
+}
+[data-step=shape] #pot:active::after { display:none }
+#dough { transform-origin: 200px 320px }
+[data-step=glaze] #finish {
+  visibility: visible;
+  clip-path: inset(0 0 var(--uncovered,100%));
+}
+[data-step=glaze] #stars { display: none }
+[data-step=firing] #pot { background: url(./kiln.svg) center / contain no-repeat }
+[data-step=firing] #wheel { display:none }
+[data-step=firing] #pot > :is(#clay,#paint,#finish) {
+  transform: translateY(10%) scale(.65);
+  filter: sepia(.85) saturate(2.6);
+}
+[data-step=firing] #pot::after {
+  content: "";
+  position: absolute;
+  inset: 8% 11% 19%;
+  border-radius: 50% 50% 3% 3%;
+  background: radial-gradient(ellipse,#ff880020,#ff542d6b 67%,transparent 76%);
+}
+#lens {
+  position: absolute;
+  left: 50%;
+  top: 49%;
+  width: 62%;
+  aspect-ratio: 1;
+  transform: translate(-50%,-50%);
+  pointer-events: none;
+  container-type: inline-size;
+  filter: drop-shadow(2px 6px 3px #5420146b);
+}
+#lens::before {
+  content: "";
+  position: absolute;
+  width: 13%;
+  height: 33%;
+  top: 80%;
+  left: 80%;
+  transform-origin: top center;
+  transform: rotate(-42deg);
+  background: linear-gradient(transparent 17%, #ffa738 17% 32%, transparent 32% 77%, #eb993c 77% 84%, transparent 84%),
+    linear-gradient(90deg,#00716f,#64eedc 25%,#00877c 56%,#01424b);
+  border: 3px solid var(--ink);
+  border-radius: 4em;
+}
+[data-step=inspect] #lens.left::before, .looking #lens.left::before { left: 6%; transform: rotate(42deg) }
+[data-step=shape] #pot.decorated::after { top: 84% }
+#section {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 1.7cqw solid var(--ink);
+  background: #b6f9ff51;
+}
+#section::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse 15% 5% at 45% 10%,#fff,transparent);
+  box-shadow: inset 0 0 0 1cqw #fff49c,inset 0 0 0 4cqw #fcaa44,inset 0 0 0 5cqw #593930,inset 0 0 5cqw 6cqw #0b466f44;
+}
+#detail { position: absolute; width: 100%; height: 100% }
+#section div {
+  position: absolute;
+  width: 100%;
+  height: 17%;
+  text-align: center;
+  display: grid;
+  place-items: center;
+  font-size: 7.2cqw;
+  text-shadow: 0 1px white;
+}
+.clear {
+  top: 36%;
+  background: linear-gradient(#ffffffe6 10%,#acfcffe6 55%,#45c2d4);
+  border-block: 1cqw solid #238199;
+}
+.pigment {
+  top: 53%;
+  background: linear-gradient(var(--sample) 16%,#fff0da 16% 84%,var(--sample) 84%);
+}
+#section .base {
+  top: 70%;
+  height: 31%;
+  padding-bottom: 12%;
+  background: radial-gradient(circle,#b46c3b66 10%,transparent 13%) 0 0 / 5cqw 4cqw,linear-gradient(#ffd79b,#d87849);
+}
+[data-step=fired] #pot:not(.looking) #lens { width: 30%; left: 72% !important; top: 49% !important }
+[data-step=fired] #pot:not(.looking) #section > * { display:none }
+@media (prefers-reduced-motion: no-preference) {
+  #drips { animation: drip 1.2s ease-in infinite }
+  #dough, #chunks { transition: transform .16s, opacity .2s }
+  #water { animation: reveal .26s ease-out }
+  [data-step=dry] #wetClay { animation: dry 1s ease-out }
+  [data-step=firing] #pot::after { animation: heat .4s alternate infinite }
+  [data-step=preview] #finish { animation: coat .45s ease-out }
+  [data-step=done] #stars { animation: polish .55s 2 alternate }
+  @keyframes drip { from { transform: translateY(-22px); opacity: 0 } 40% { opacity: 1 } to { transform: translateY(42px); opacity: 0 } }
+  @keyframes dry { from { opacity: 1 } }
+  @keyframes heat { from { opacity:.45 } to { background-color: #ff9e2888 } }
+  @keyframes coat { from { clip-path: inset(0 0 var(--remaining,100%)) } to { clip-path: inset(0) } }
 }

@@ -1,12 +1,15 @@
 import { colors, names, labels, icon } from './patterns.js';
-import { load, save } from './draft.js';
+import { blank, load, save } from './draft.js';
 import { chime, silence } from './sound.js';
 import { mountPot } from './pot.js';
 import { drawing } from './drawing.js';
+import { mountClay, showClay, nearestStone } from './clay.js';
+import { gestures } from './gestures.js';
+import { magnifier } from './lens.js';
 
 const get = selector => document.querySelector(selector);
 const palette = get('#palette'), tools = get('#tools'), more = get('#more');
-const canvas = get('canvas'), dialog = get('dialog');
+const canvas = get('#paint'), dialog = get('dialog');
 let timer;
 function report(message) {
   get('#notice').textContent = message;
@@ -15,7 +18,17 @@ function report(message) {
 }
 const data = load(report);
 let brush = data.tool === 'broad' ? 'broad' : 'fine';
-mountPot();
+const main = get('main'), pot = get('#pot'), next = get('#next'), lens = get('#lens');
+const glass = magnifier(canvas);
+mountClay(get('#earthwork'));
+let mounted;
+function showShape(shape) {
+  if (mounted !== shape) {
+    mountPot(shape);
+    mounted = shape;
+  }
+}
+showShape(data.shape);
 const pad = drawing(canvas, data, action => {
   data.actions.push(action);
   get('#undo').disabled = false;
@@ -23,24 +36,64 @@ const pad = drawing(canvas, data, action => {
 }, () => {
   expand(false);
   if (data.sound) chime(390);
-});
+}, glass.refresh);
 
 function expand(open) {
   tools.hidden = !open;
   more.setAttribute('aria-expanded', open);
 }
 
+// Tiêu đề, gợi ý, hành động chạm, đường lùi.
+const steps = {
+  water: ['Nhào đất sét', 'Trộn đất sét với nước trước khi nhào.', 'Thêm nước'],
+  knead: ['Nhào đất sét', 'Vuốt hoặc ấn đất cho thật dẻo.', 'Nhào đất', 'water'],
+  clean: ['Lọc tạp chất', 'Chạm hoặc vuốt để nhặt từng viên sạn.', 'Nhặt sạn', 'knead'],
+  smooth: ['Đất đã mịn', 'Đất đã sạch sạn và sẵn sàng tạo hình.', 'Đặt lên bàn xoay', 'clean'],
+  shape: ['Tạo dáng', '', 'Làm khô', 'smooth'],
+  dry: ['Làm khô', 'Thân chậu khô dần trước khi vẽ.', 'Tua nhanh', 'shape'],
+  draw: ['Vẽ lên chậu', '', '', 'shape'],
+  glaze: ['Tráng men', 'Vuốt lên chậu để phủ men lên hình vẽ.', 'Phủ tự động', 'draw'],
+  preview: ['Xem thử men', 'Nung ở nhiệt độ cao', 'Nung chậu', 'draw'],
+  firing: ['Đang nung', 'Nung ở nhiệt độ cao', 'Bỏ qua', 'preview'],
+  fired: ['Soi chậu', 'Thủy tinh ở đâu trên chậu? Kéo kính lúp để tìm.', 'Soi tự động', 'preview'],
+  inspect: ['Soi lớp men', 'Men gốm là lớp thủy tinh mỏng phủ trên thân gốm.', 'Lưu cho góc xanh', 'fired'],
+  done: ['Chậu của bạn', 'Đã lưu chậu cho góc xanh.', 'Làm chậu mới', 'inspect'],
+};
+
 function render() {
-  const preview = data.step === 'preview';
-  get('main').classList.toggle('glazed', preview);
-  get('h1').textContent = preview ? 'Xem thử men' : 'Vẽ lên chậu';
-  palette.hidden = get('#glaze').hidden = preview;
-  get('#edit').hidden = !preview;
-  canvas.tabIndex = preview ? -1 : 0;
-  canvas.setAttribute('aria-disabled', preview);
+  const { step, shape, kneads, stones } = data;
+  const [title, hint, label, back] = steps[step];
+  const clay = ['water','knead','clean','smooth'].includes(step);
+  const drawing = step === 'draw';
+  showShape(shape);
+  main.dataset.step = step;
+  pot.classList.toggle('decorated', Boolean(data.actions.length));
+  main.classList.toggle('glazed', ['preview','firing','fired','inspect','done'].includes(step));
+  pot.classList.toggle('interactive', ['water','knead','clean','shape','glaze','fired','inspect'].includes(step));
+  get('#earthwork').style.display = clay ? '' : 'none';
+  get('#vessel').style.display = clay ? 'none' : '';
+  if (clay) showClay(step, kneads, stones);
+  lens.hidden = step !== 'inspect' && step !== 'fired';
+  get('h1').textContent = title;
+  get('#hint').hidden = !hint;
+  get('#hint').textContent = hint;
+  get('#shapes').hidden = step !== 'shape';
+  for (const button of get('#shapes').children) {
+    button.setAttribute('aria-pressed', button.dataset.shape === shape);
+  }
+  next.hidden = drawing;
+  next.textContent = label;
+  if (step === 'knead') next.textContent += ' · ' + (kneads+1) + '/3';
+  if (step === 'clean') next.textContent += ' · ' + stones.length;
+  palette.hidden = get('#glaze').hidden = !drawing;
+  get('#edit').hidden = step !== 'preview';
+  canvas.style.visibility = clay || step === 'dry' ? 'hidden' : '';
+  canvas.tabIndex = drawing ? 0 : -1;
+  canvas.setAttribute('aria-disabled', !drawing);
   get('#undo').disabled = !data.actions.length;
   get('#sound').setAttribute('aria-pressed', data.sound);
-  get('#back').setAttribute('aria-label', preview ? 'Quay lại vẽ' : 'Quay lại');
+  get('#back').style.visibility = back || data.actions.length ? '' : 'hidden';
+  get('#back').setAttribute('aria-label', back ? 'Quay lại · ' + steps[back][0] : 'Làm lại');
   for (const [i,button] of swatches.entries()) button.setAttribute('aria-pressed', i === data.color);
   for (const button of tools.children) {
     button.setAttribute('aria-pressed', button.dataset.tool === data.tool);
@@ -51,11 +104,11 @@ function render() {
 }
 
 function change(update, hz) {
-  if (pad.busy()) return;
+  if (pad.busy() || handling()) return;
   expand(false);
   update();
   render();
-  save(data, report);
+  persist();
   if (data.sound) chime(hz);
 }
 
@@ -91,12 +144,13 @@ for (const [tool, label] of Object.entries(labels)) {
 }
 
 more.onclick = () => {
-  if (pad.busy()) return;
+  if (pad.busy() || handling()) return;
   expand(tools.hidden);
   if (!tools.hidden) tools.querySelector('[aria-pressed=true]').focus({preventScroll:true});
   if (data.sound) chime();
 };
 document.addEventListener('pointerdown', event => {
+  if (!event.target.closest('#actions, #back, #shapes')) lastTap = null;
   if (!tools.contains(event.target) && !more.contains(event.target)) expand(false);
 });
 document.addEventListener('keydown', event => {
@@ -116,25 +170,166 @@ get('#sound').onclick = () => change(() => {
 window.addEventListener('blur', silence);
 document.addEventListener('visibilitychange', () => { if (document.hidden) silence(); });
 
-function go(step, event) {
-  if (event?.detail > 1 || pad.busy()) return;
-  change(() => { data.step = step; }, step === 'draw' ? 530 : 870);
-  get(step === 'draw' ? '#glaze' : '#edit').focus({preventScroll:true});
+function persist() {
+  if (!save(data, report) && data.step === 'done') {
+    get('#hint').textContent = 'Chậu chỉ được giữ trong tab này.';
+  }
 }
-get('#glaze').onclick = e => go('preview', e);
-get('#edit').onclick = e => go('draw', e);
-get('#back').onclick = () => {
-  if (pad.busy()) return;
-  if (data.step === 'preview') return go('draw');
+
+let transition;
+function schedule() {
+  clearTimeout(transition);
+  const { step } = data;
+  if (step !== 'dry' && step !== 'firing') return;
+  const delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : step === 'dry' ? 1050 : 2000;
+  transition = setTimeout(() => go(step === 'dry' ? 'draw' : 'fired', true), delay);
+}
+
+function go(step, automatic = false) {
+  if (pad.busy() || handling()) return;
+  expand(false);
+  if (step === 'water' || step === 'knead') data.kneads = 0;
+  if (['water','knead','clean'].includes(step)) data.stones = [0,1,2];
+  if (step === 'done') {
+    data.product = { shape: data.shape, actions: structuredClone(data.actions), glazed: true, fired: true };
+  }
+  if (step !== 'preview') pot.style.removeProperty('--remaining');
+  data.step = step;
+  render();
+  persist();
+  if (step === 'fired') glass.prepare();
+  if (step === 'inspect') glass.auto();
+  if (data.sound && !automatic) chime(step === 'draw' ? 530 : 870);
+  (step === 'draw' ? get('#glaze') : next).focus({preventScroll:true});
+  schedule();
+}
+
+function knead() {
+  if (data.kneads === 2) {
+    data.kneads = 3;
+    go('clean');
+  } else change(() => data.kneads++, 310);
+}
+function removeStone(id) {
+  if (data.stones.length === 1) {
+    data.stones = [];
+    go('smooth');
+  } else change(() => data.stones.splice(data.stones.indexOf(id), 1), 720);
+}
+function choose(shape) {
+  change(() => { data.shape = shape; }, 420);
+  pad.redraw();
+}
+
+function resetDialog() {
   expand(false);
   dialog.returnValue = 'keep';
   dialog.showModal();
-};
+}
 dialog.onclose = () => {
-  if (dialog.returnValue === 'reset') change(() => {
-    data.actions = [];
-    data.tool = brush;
-    pad.redraw();
-  });
+  if (dialog.returnValue !== 'reset') return;
+  Object.assign(data, blank(), { sound: data.sound, product: data.product });
+  brush = 'fine';
+  go('water');
+  pad.redraw();
 };
+
+const advance = {
+  water: () => go('knead'), knead, clean: () => removeStone(data.stones[0]),
+  smooth: () => go('shape'), shape: () => go('dry'), dry: () => go('draw'),
+  glaze: () => go('preview'), preview: () => go('firing'), firing: () => go('fired'),
+  fired: () => go('inspect'), inspect: () => go('done'), done: resetDialog
+};
+
+// Hai lần chạm nhanh cùng chỗ không được bật luôn nút của bước kế tiếp.
+let lastTap;
+function control(button, action) {
+  button.onclick = event => {
+    if (pad.busy() || handling()) return;
+    if (event.pointerType === 'touch' || event.sourceCapabilities?.firesTouchEvents) {
+      if (lastTap && event.timeStamp-lastTap.timeStamp < 280 &&
+          Math.hypot(event.clientX-lastTap.clientX,event.clientY-lastTap.clientY) < 20) return;
+      lastTap = event;
+    } else if (event.detail > 1) return;
+    action();
+  };
+  button.onkeydown = event => {
+    if (event.repeat && event.key === 'Enter') event.preventDefault();
+  };
+}
+control(next, () => advance[data.step]());
+control(get('#glaze'), () => go('glaze'));
+control(get('#edit'), () => go('draw'));
+control(get('#back'), () => {
+  const back = steps[data.step][3];
+  if (back) go(back);
+  else resetDialog();
+});
+for (const button of get('#shapes').children) control(button, () => choose(button.dataset.shape));
+
+function dragShape(dx) {
+  return Math.abs(dx) < 20 ? data.shape : dx < 0 ? 'round' : 'tapered';
+}
+function preview({x,y,dx,length}) {
+  switch (data.step) {
+    case 'shape':
+      if (mounted !== dragShape(dx)) {
+        showShape(dragShape(dx));
+        pad.redraw(mounted);
+      }
+      break;
+    case 'glaze':
+      pot.style.setProperty('--uncovered', Math.max(0, 93-length) + '%');
+      break;
+    case 'fired':
+    case 'inspect':
+      pot.classList.add('looking');
+      glass.move(x,y);
+      break;
+    case 'knead':
+      get('#dough').style.transform = `scale(1.05,${.93-Math.min(.14,length/600)})`;
+      break;
+  }
+}
+function release() {
+  pot.style.removeProperty('--uncovered');
+  pot.classList.remove('looking');
+  get('#dough').style.transform = '';
+  if (mounted !== data.shape) {
+    showShape(data.shape);
+    pad.redraw();
+  }
+}
+function commit(point, x, y) {
+  if (data.step !== 'shape') release();
+  switch (data.step) {
+    case 'water': go('knead'); break;
+    case 'knead': knead(); break;
+    case 'clean': {
+      const stone = nearestStone(x,y,data.stones);
+      if (stone !== null) removeStone(stone);
+      else if (point.length >= 38) removeStone(data.stones[0]);
+      break;
+    }
+    case 'shape': choose(dragShape(point.dx)); break;
+    case 'glaze':
+      if (point.length >= 38) {
+        // Tiếp tục từ mép men lúc nhấc tay, tránh phủ lại từ đầu.
+        pot.style.setProperty('--remaining', Math.max(0, 93-point.length) + '%');
+        go('preview');
+      }
+      break;
+    case 'fired':
+      go('inspect');
+      glass.move(point.x,point.y);
+      break;
+    case 'inspect': glass.move(point.x,point.y); break;
+  }
+}
+const handling = gestures(pot, () => pot.classList.contains('interactive'), preview, commit, release);
 render();
+if (!lens.hidden) {
+  glass.prepare();
+  glass.auto();
+}
+schedule();

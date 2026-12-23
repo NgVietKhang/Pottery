@@ -1,14 +1,22 @@
-import { body } from './pot.js';
+import { contour, scaleAt } from './pot.js';
 import { colors, stamp, stamps } from './patterns.js';
 
-const mask = new Path2D(body);
 const hit = document.createElement('canvas').getContext('2d');
-const inside = (x, y) => hit.isPointInPath(mask, x / 10, y / 10);
+
 const sizes = { fine: 5, broad: 15, erase: 27 };
 
 // paths chứa các cặp x,y theo đơn vị 0,1 của viewBox (0..4000).
 // Chỉ nối đến trung điểm kế tiếp để đường cong không phải sửa phần đã vẽ.
-function paint(ctx, action, line, start, end) {
+function paint(ctx, mask, shape, action, line, start, end) {
+  // Không sửa tọa độ đã lưu khi đổi dáng. Chiếu cả nét, dấu và tẩy
+  // từ dáng lúc vẽ sang đúng tỉ lệ ngang của từng lát thân chậu.
+  if ((action.shape ?? 'tapered') !== shape) {
+    line = line.map((v, i) => {
+      if (i % 2) return v;
+      const y = line[i+1]/10;
+      return 2000 + (v-2000)*scaleAt(shape, y)/scaleAt(action.shape, y);
+    });
+  }
   const { tool, color } = action;
   ctx.save();
   ctx.clip(mask);
@@ -44,16 +52,19 @@ function paint(ctx, action, line, start, end) {
   ctx.restore();
 }
 
-export function drawing(canvas, data, commit, onStart) {
+export function drawing(canvas, data, commit, onStart, onResize) {
   const ctx = canvas.getContext('2d');
   const cursor = document.querySelector('#cursor');
+  let mask;
+  const inside = (x, y) => hit.isPointInPath(mask, x / 10, y / 10);
   let active, line, rendered, frame;
   let x = 2000, y = 1830;
 
-  function redraw() {
+  function redraw(shape = data.shape) {
+    mask = new Path2D(contour(shape));
     ctx.clearRect(0, 0, 400, 400);
     for (const action of data.actions) {
-      for (const segment of action.paths) paint(ctx, action, segment, 0, true);
+      for (const segment of action.paths) paint(ctx, mask, shape, action, segment, 0, true);
     }
   }
 
@@ -61,7 +72,7 @@ export function drawing(canvas, data, commit, onStart) {
     cancelAnimationFrame(frame);
     frame = null;
     if (!line) return;
-    if (line.length > 2 || !rendered) paint(ctx, active.action, line, rendered, end);
+    if (line.length > 2 || !rendered) paint(ctx, mask, data.shape, active.action, line, rendered, end);
     rendered = line.length;
     if (end) line = null;
   }
@@ -105,7 +116,9 @@ export function drawing(canvas, data, commit, onStart) {
   }
 
   function newAction() {
-    return { tool: data.tool, color: data.color, paths: [] };
+    const action = { tool: data.tool, color: data.color, paths: [] };
+    if (data.shape === 'round') action.shape = data.shape;
+    return action;
   }
 
   canvas.addEventListener('pointerdown', event => {
@@ -149,7 +162,7 @@ export function drawing(canvas, data, commit, onStart) {
       const action = newAction();
       action.paths.push([x,y]);
       onStart();
-      paint(ctx, action, [x,y], 0, true);
+      paint(ctx, mask, data.shape, action, [x,y], 0, true);
       commit(action);
     } else if (Object.hasOwn(moves, event.key)) {
       event.preventDefault();
@@ -170,8 +183,10 @@ export function drawing(canvas, data, commit, onStart) {
     canvas.width = canvas.height = size;
     ctx.setTransform(size/400, 0, 0, size/400, 0, 0);
     redraw();
+    onResize();
   }
   new ResizeObserver(resize).observe(canvas);
+  resize();
   window.addEventListener('resize', resize);
   return { redraw, busy: () => Boolean(active) };
 }

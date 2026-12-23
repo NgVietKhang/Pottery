@@ -1,5 +1,17 @@
 // Cùng một đường biên cho đất, vùng vẽ và men. Đơn vị theo viewBox 400 × 400.
-export const body = 'M34 36 A166 20 0 0 0 366 36 L362 76 Q361 83 351 84 L301 302 Q299 312 290 315 C258 326 142 326 110 315 Q101 312 99 302 L49 84 Q39 83 38 76Z';
+const tapered = 'M34 36 A166 20 0 0 0 366 36 L362 76 Q361 83 351 84 L301 302 Q299 312 290 315 C258 326 142 326 110 315 Q101 312 99 302 L49 84 Q39 83 38 76Z';
+
+const round = 'M75.5 36 A124.5 20 0 0 0 324.5 36 L321.5 76 Q320.75 83 313.25 84 Q445 193 301 302 Q299 312 290 315 C258 326 142 326 110 315 Q101 312 99 302 Q-45 193 86.75 84 Q79.25 83 78.5 76Z';
+export const contour = shape => shape === 'round' ? round : tapered;
+
+// Tỉ lệ bán kính so với dáng loe của nháp v1. Hai cạnh tròn là Bézier
+// bậc hai có y tuyến tính. Miệng thu còn 3/4, chân đế giữ nguyên.
+export function scaleAt(shape, y) {
+  if (shape !== 'round' || y >= 302) return 1;
+  if (y <= 84) return .75;
+  const t = (y - 84) / 218;
+  return (113.25*(1-t)**2 + 490*t*(1-t) + 101*t*t) / (151 - 50*t);
+}
 
 function gradient(id, stops, vertical = false) {
   return `<linearGradient id="${id}" ${vertical ? 'x2="0" y2="1"' : ''}>
@@ -47,49 +59,72 @@ function wheel() {
     <ellipse cx="209" cy="308" rx="151" ry="34" fill="url(#shadow)"/>`;
 }
 
-export function mountPot() {
+export function mountPot(shape) {
+  const body = contour(shape);
+  const curved = shape === 'round';
+  const rim = curved ? 'translate(50 0) scale(.75 1)' : '';
+  const left = curved ? 'M84 91Q-39 193 103 302' : 'M51 91l50 209';
+  const right = curved ? 'M316 92Q437 193 296 304' : 'M346 88l-50 216';
   document.querySelector('#clay').innerHTML = `
-    ${wheel()}
+    <g id="wheel">${wheel()}</g>
     <defs>
       ${gradient('porcelain', [[0,'efb477'],[.09,'ffdfb3'],[.25,'fff1d4'],[.45,'ffefd2'],[.65,'ffe2b9'],[.86,'eab183'],[.96,'ffd398'],[1,'fff5ca']])}
       ${gradient('inside', [[0,'a25b38'],[.25,'b57852'],[.82,'e3a06d'],[1,'ffce8a']])}
       ${gradient('lip', [[0,'ffe0a5'],[.13,'fff9de'],[.48,'ffe8bb'],[.83,'f1bc88'],[1,'ffeaac']])}
       ${gradient('shade', [[0,'a4563499'],[.2,'a4563444'],[1,'a4563400']],true)}
+      ${gradient('wet', [[0,'863b31'],[.12,'da7953'],[.32,'f5a66e'],[.55,'e79860'],[.89,'9d4635'],[1,'ed925a']])}
       <clipPath id="shape"><path d="${body}"/></clipPath>
     </defs>
+    <g id="vessel">
     <path d="M104 300v13c0 21 192 21 192 0v-13Z" fill="url(#inside)" stroke="#703631" stroke-width="2.6"/>
     <path d="${body}" fill="url(#porcelain)" stroke="#8a492c" stroke-width="3"/>
     <g clip-path="url(#shape)">
       <path d="M44 80C46 97 354 97 356 80V114Q200 136 44 114Z" fill="url(#shade)"/>
+      <g transform="${rim}">
       <path d="M34 34H366L364 77C358 101 42 101 36 77Z" fill="url(#lip)" stroke="#d19166" stroke-width="2"/>
       <path d="M38 68C38 98 365 98 363 68" fill="none" stroke="#fff5d5" stroke-width="3"/>
-      <path d="M51 91l50 209q0 13 21 15" fill="none" stroke="#fff8de" stroke-width="7"/>
-      <path d="M346 88l-50 216q-5 16-93 16" fill="none" stroke="#b46b4a" stroke-width="6" opacity=".28"/>
+      </g>
+      <path d="${left}q0 13 21 15" fill="none" stroke="#fff8de" stroke-width="7"/>
+      <path d="${right}q-5 16-93 16" fill="none" stroke="#b46b4a" stroke-width="6" opacity=".28"/>
       <path d="M99 296q6 24 183 12" fill="none" stroke="#fff2cd" stroke-width="3" opacity=".55"/>
       <g opacity=".2">${flecks()}</g>
     </g>
+    <g transform="${rim}">
     <ellipse cx="200" cy="36" rx="166" ry="20" fill="#fff3cf" stroke="#985133" stroke-width="2.4"/>
     <ellipse cx="200" cy="36" rx="150" ry="13.8" fill="url(#inside)" stroke="#f4bb81" stroke-width="2"/>
     <path d="M52 37C94 17 297 21 349 37C333 13 63 14 52 37" fill="#884126" opacity=".58"/>
-    <path d="M38 35C41 9 323 11 354 29M46 42Q82 54 201 53" fill="none" stroke="#fffdf0" stroke-width="3"/>`;
+    <path d="M38 35C41 9 323 11 354 29M46 42Q82 54 201 53" fill="none" stroke="#fffdf0" stroke-width="3"/>
+    </g>
+    <g id="wetClay">
+      <path d="${body}" fill="url(#wet)" opacity=".76"/>
+      <g transform="${rim}">
+        <ellipse cx="200" cy="36" rx="166" ry="20" fill="url(#wet)"/>
+        <ellipse cx="200" cy="36" rx="150" ry="14" fill="#833927" stroke="#ffcf91" stroke-width="3"/>
+        <path d="M42 44Q117 65 349 46M39 73Q140 99 359 73" fill="none" stroke="#ffcf91" stroke-width="3"/>
+      </g>
+      <path d="M69 141Q183 170 330 141M83 230Q218 256 316 231M97 275Q216 296 303 276"
+        fill="none" stroke="#9e4735" stroke-width="3" stroke-linecap="round" opacity=".4"/>
+    </g></g>`;
 
   document.querySelector('#finish').innerHTML = `
     <defs>
       ${gradient('glass', [[0,'99e2ff88'],[.16,'fffffff0'],[.28,'fffde020'],[.52,'ffffff00'],[.85,'24739744'],[.98,'ffffffcc']])}
       <path id="star" d="M0-18Q2-2 13 0Q2 2 0 18Q-2 2-13 0Q-2-2 0-18" fill="white" stroke="#ffdc76"/>
     </defs>
-    <g id="shine">
+    <g id="shine" clip-path="url(#shape)">
       <path d="${body}" fill="url(#glass)" opacity=".42"/>
       <g fill="white">
-        <path opacity=".44" d="M63 96q17 5 54 6l16 98-46-11ZM90 201l44 10 10 81-35-10Z"/>
-        <path opacity=".44" d="M339 100l-44 182-11 16q24-117 34-191Z"/>
-        <path d="M43 49q32 9 87 10l5 25q-69-4-88-10ZM142 59l23 1 3 25h-22Z" opacity=".48"/>
+        <path opacity=".44" d="${curved ? 'M91 96L137 102Q92 144 94 200L42 186Q43 142 91 96M45 198L95 211Q101 260 129 290L100 280Q56 243 45 198' : 'M63 96q17 5 54 6l16 98-46-11ZM90 201l44 10 10 81-35-10Z'}"/>
+        <path opacity=".44" d="${curved ? 'M310 100Q425 193 289 298Q388 187 293 107Z' : 'M339 100l-44 182-11 16q24-117 34-191Z'}"/>
+        <path transform="${rim}" d="M43 49q32 9 87 10l5 25q-69-4-88-10ZM142 59l23 1 3 25h-22Z" opacity=".48"/>
       </g>
-      <path d="M62 98l9 45m4 14 2 7M48 57l3 12M325 69q30-1 31-10M303 259l-8 32q-3 17-35 18" fill="none" stroke="white" stroke-width="6" stroke-linecap="round"/>
+      <path d="${curved ? 'M85 105q-24 21-32 44m-5 16-1 7M88 57l3 12M293 69q22-1 23-10M340 244q-24 44-69 62' : 'M62 98l9 45m4 14 2 7M48 57l3 12M325 69q30-1 31-10M303 259l-8 32q-3 17-35 18'}" fill="none" stroke="white" stroke-width="6" stroke-linecap="round"/>
+    </g>
+    <g id="stars">
       <use href="#star" transform="translate(56 118) scale(1.28)"/>
       <use href="#star" transform="translate(34 150) scale(.68)"/>
-      <use href="#star" transform="translate(325 202) scale(1.5)"/>
+      <use href="#star" transform="translate(${curved ? 367 : 325} 202) scale(1.5)"/>
       <use href="#star" transform="translate(356 172) scale(.72)"/>
-      <use href="#star" transform="translate(295 32)"/>
+      <use href="#star" transform="translate(295 53)"/>
     </g>`;
 }

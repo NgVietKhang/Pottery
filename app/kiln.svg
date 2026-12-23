@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <radialGradient id="embers">
+      <stop stop-color="#fffa9b"/><stop offset=".61" stop-color="#ffa42f"/>
+      <stop offset=".86" stop-color="#f1390b"/><stop offset="1" stop-color="#722129"/>
+    </radialGradient>
+    <pattern id="bricks" width="94" height="58" patternUnits="userSpaceOnUse">
+      <rect width="94" height="58" fill="#4e2331"/>
+      <path d="M1 2H91V27H1ZM-45 31H44V56H-45ZM48 31H138V56H48Z" fill="#af4930"/>
+      <path d="M2 4H89M0 33H43M49 33H94" stroke="#ffaf63" stroke-width="3"/>
+      <path d="M2 24H90M0 54H43M49 54H94" stroke="#702335" stroke-width="5"/>
+    </pattern>
+  </defs>
+  <path d="M7 382V179C7-45 393-45 393 179V382Z" fill="url(#bricks)" stroke="#492431" stroke-width="6"/>
+  <path d="M46 322V181C46-6 354-6 354 181V322Z" fill="url(#embers)" stroke="#521621" stroke-width="11"/>
+  <path d="M45 320V181C45-6 355-6 355 181V320" fill="none" stroke="#ffb545" stroke-width="6" stroke-dasharray="38 5"/>
+  <path fill="#ffe251" d="M55 314Q64 285 56 229Q101 267 104 306Q135 270 110 211Q167 233 175 307L258 311Q259 259 301 231Q292 293 311 286Q309 233 344 207L344 317Z"/>
+  <path d="M11 326H389V354H11Z" fill="#482435" stroke="#271a2e" stroke-width="3"/>
+  <path d="M22 330H378" stroke="#ffce50" stroke-width="4"/>
+  <path d="M36 341H364" stroke="#bc7048" stroke-dasharray="8 45" stroke-width="7"/>
+</svg>

@@ -52,6 +52,15 @@ function paint(ctx, mask, shape, action, line, start, end) {
   ctx.restore();
 }
 
+export function replay(ctx, shape, actions) {
+  const mask = new Path2D(contour(shape));
+  ctx.clearRect(0, 0, 400, 400);
+  for (const action of actions) {
+    for (const segment of action.paths) paint(ctx, mask, shape, action, segment, 0, true);
+  }
+  return mask;
+}
+
 export function drawing(canvas, data, commit, onStart, onResize) {
   const ctx = canvas.getContext('2d');
   const cursor = document.querySelector('#cursor');
@@ -61,11 +70,7 @@ export function drawing(canvas, data, commit, onStart, onResize) {
   let x = 2000, y = 1830;
 
   function redraw(shape = data.shape) {
-    mask = new Path2D(contour(shape));
-    ctx.clearRect(0, 0, 400, 400);
-    for (const action of data.actions) {
-      for (const segment of action.paths) paint(ctx, mask, shape, action, segment, 0, true);
-    }
+    mask = replay(ctx, shape, data.actions);
   }
 
   function flush(end = false) {
@@ -188,5 +193,5 @@ export function drawing(canvas, data, commit, onStart, onResize) {
   new ResizeObserver(resize).observe(canvas);
   resize();
   window.addEventListener('resize', resize);
-  return { redraw, busy: () => Boolean(active) };
+  return { redraw, resize, finish, busy: () => Boolean(active) };
 }

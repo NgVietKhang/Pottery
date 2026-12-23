@@ -1,6 +1,8 @@
 # Xưởng Silicate · Thổi lọ, làm chậu và đúc bệ
 
-Phase 4 mở xưởng thủy tinh **01 / 03**. Hoàn thiện lọ rồi sang xưởng gốm **02 / 03**. Lưu chậu và bấm **Sang xưởng xi măng** để vào **03 / 03**. Thêm `#gom` hoặc `#xi-mang` vào cuối địa chỉ để mở thẳng xưởng tương ứng. Tải lại trang sẽ tiếp tục ở bước đã lưu trong xưởng hiện tại.
+Phase 5 mở ở bậu cửa sổ. Bấm **Vào xưởng** để lần lượt thổi lọ, làm chậu và đúc bệ. Khi đã có nháp, bấm **Chơi tiếp** để trở lại nơi vừa chơi. Tải lại ngay trong xưởng sẽ mở bước đã lưu. **Bắt đầu lại** ở trang đầu cần xác nhận và xóa cả hành trình.
+
+Bấm **Chọn xưởng** hoặc nút tiến độ như **01 / 03** để đi thẳng đến một xưởng, xem góc xanh hoặc về trang đầu. Có thể thêm `#thuy-tinh`, `#gom`, `#xi-mang` hoặc `#goc-xanh` vào cuối địa chỉ. Mỗi xưởng có nháp riêng. Để thay một món, vào xưởng của món đó rồi chọn **Thổi lại**, **Làm chậu mới** hoặc **Đúc bệ mới**.
 
 ## Chạy trên máy
 
@@ -50,7 +52,14 @@ Mở [http://127.0.0.1:4173/Pottery/](http://127.0.0.1:4173/Pottery/). Lệnh bu
 - Trộn xi măng, nước và cát thành vữa. Chọn vật liệu cần thêm để tạo bê tông. Nếu chọn sai, đọc gợi ý và thử lại ngay.
 - Đổ vào khuôn, tua nhanh đóng rắn, nhấc khuôn và bấm **Lưu cho góc xanh**. Đúc bệ mới vẫn giữ bệ đã lưu cho đến lần xác nhận tiếp theo.
 
-Bản nháp tự lưu trong `localStorage` theo địa chỉ, cổng và trình duyệt. Nếu bị chặn hoặc hết chỗ, trang báo lỗi và vẫn chơi được trong tab hiện tại. Xóa dữ liệu trang sẽ xóa cả bản nháp, lọ, chậu và bệ đã lưu. Trang đọc được nháp Phase 1 ở bước vẽ hoặc xem men. Cảnh góc xanh sẽ có ở Phase 5.
+### Góc xanh và bưu thiếp
+
+- Sau khi lưu bệ, bấm **Góc xanh**. Mỗi món được ghi **Bạn làm** hoặc **Mẫu**. Món mẫu chỉ lấp chỗ trống. Bạn có thể quay lại xưởng để làm món đó bất cứ lúc nào.
+- Chạm vào từng món trong tranh hoặc bấm **Lọ**, **Chậu**, **Bệ** để ôn bài. Nếu chọn sai, đọc gợi ý rồi thử lại. Dấu tích cho biết câu đã trả lời đúng.
+- Bấm **Lưu ảnh**. Có thể đặt tên tác phẩm tối đa 40 ký tự hoặc để trống. Bấm **Tải PNG** để lưu bưu thiếp 1080 × 1350. Nếu trình duyệt di động chặn tải, nhấn giữ ảnh xem trước và chọn lưu ảnh trong menu của máy.
+- Tên và tranh được xử lý ngay trên máy. Tên không được thêm vào đường dẫn hay tên tệp. Nếu dùng món mẫu, tiêu đề bưu thiếp sẽ ghi rõ món nào.
+
+Bản nháp tự lưu trong `localStorage` theo địa chỉ, cổng và trình duyệt. Nếu bị chặn hoặc hết chỗ, trang báo lỗi và vẫn chơi được trong tab hiện tại. Xóa dữ liệu trang sẽ xóa cả bản nháp, lọ, chậu và bệ đã lưu. Trang đọc được nháp Phase 1 ở bước vẽ hoặc xem men. Tên tác phẩm và câu đã ôn cũng chỉ lưu trong trình duyệt đang dùng.
 
 ## Kiểm thử
 
@@ -65,7 +74,9 @@ python3 tests/play.py
 
 Nếu có sẵn Chromium, dùng `python3 tests/play.py --chromium /usr/bin/chromium` với đường dẫn tương ứng. Để thử cả WebKit, cài bằng `python3 -m playwright install webkit` rồi thêm `--webkit` vào lệnh chạy kiểm thử. Trên Linux, cần các thư viện hệ thống tương ứng với trình duyệt Playwright.
 
-Bộ thử tự chạy máy chủ tạm tại đường dẫn con, kiểm tra nội dung gói, lỗi tải tài nguyên, tám kích thước, điểm ảnh trên Canvas, chuột, bàn phím, hoàn tác và toàn bộ quy trình thủy tinh, gốm và xi măng. Tệp `tests/phase3.json` chứa lọ và chậu thật từ Phase 3 để so dữ liệu sau khi đúc bệ. Các ca thử xưởng 03 gồm chỉnh tỉ lệ, cả hai đáp án, đóng rắn, tải lại và chơi không cần kéo. Tệp `tests/phase2.json` chứa chậu đã lưu cùng một nháp khác để kiểm tra khi chuyển xưởng. Các ca thử thủy tinh bao gồm công thức, thứ tự nhiệt, giữ ngắn và dài, tự thổi, tải lại và thổi lại. Tệp `tests/phase1.json` là nháp thật có nét sát biên để thử đổi dáng, quay lại và tải lại. Bộ thử kiểm tra cả việc giữ sản phẩm cũ khi làm chậu mới. Chromium còn thử cảm ứng mô phỏng, ngắt cử chỉ và xoay màn hình. Kiểm tra bằng mắt ở 320 × 568, 390 × 844 và 1366 × 768 sau khi sửa giao diện.
+Bộ thử tự chạy máy chủ tạm tại đường dẫn con, kiểm tra nội dung gói, lỗi tải tài nguyên, tám kích thước, điểm ảnh trên Canvas, chuột, bàn phím, hoàn tác và toàn bộ quy trình thủy tinh, gốm và xi măng. Bộ thử `tests/journey.py` chạy qua trang đầu và cả ba xưởng, tiếp tục nháp, làm lại riêng chậu, kiểm tra câu trả lời, tải và giải mã tệp PNG để so điểm ảnh, thử tên dài, tên trống, ký tự đặc biệt, hết dung lượng và chặn lưu trữ.
+
+Tệp `tests/phase3.json` chứa lọ và chậu thật từ Phase 3 để so dữ liệu sau khi đúc bệ. Các ca thử xưởng 03 gồm chỉnh tỉ lệ, cả hai đáp án, đóng rắn, tải lại và chơi không cần kéo. Tệp `tests/phase2.json` chứa chậu đã lưu cùng một nháp khác để kiểm tra khi chuyển xưởng. Các ca thử thủy tinh bao gồm công thức, thứ tự nhiệt, giữ ngắn và dài, tự thổi, tải lại và thổi lại. Tệp `tests/phase1.json` là nháp thật có nét sát biên để thử đổi dáng, quay lại và tải lại. Bộ thử kiểm tra cả việc giữ sản phẩm cũ khi làm chậu mới. Chromium còn thử cảm ứng mô phỏng, ngắt cử chỉ và xoay màn hình. Kiểm tra bằng mắt ở 320 × 568, 390 × 844 và 1366 × 768 sau khi sửa giao diện.
 
 ## Tài nguyên
 

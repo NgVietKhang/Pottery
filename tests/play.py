@@ -2,6 +2,7 @@
 import argparse
 import glass
 import cement
+import journey
 import json
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -190,8 +191,10 @@ def touch(p):
     p.wait_for_function("() => JSON.parse(localStorage.getItem('silicate.pottery')).actions.length === 5")
     other.close()
     p.bring_to_front()
+    p.wait_for_function("document.visibilityState === 'visible' && document.hasFocus()")
     send('End')
     p.tap('#undo')
+    assert len(draft(p)['actions']) == 4
     p.tap('#more')
     p.tap('[data-tool=lotus]')
     p.touchscreen.tap(*point(p, 200, 183))
@@ -433,10 +436,11 @@ def phase2(p):
 
 def run(browser, url, chromium):
     errors = []
+    local = (url, 'blob:' + url.removesuffix('Pottery/'))
     print(browser.browser_type.name, browser.version)
     for screen in (['mouse', 'touch'] if chromium else ['mouse']):
         mobile = screen == 'touch'
-        for workshop in ('glass', 'pottery', 'cement'):
+        for workshop in ('journey', 'glass', 'pottery', 'cement'):
             context = browser.new_context(viewport=dict(width=390, height=844), has_touch=mobile,
                                  is_mobile=mobile, device_scale_factor=3 if mobile else 1,
                                  reduced_motion="reduce")
@@ -444,16 +448,22 @@ def run(browser, url, chromium):
             p.set_default_timeout(20000)
             p.on('pageerror', lambda e: errors.append(str(e)))
             p.on('response', lambda r: errors.append(r.url) if r.status >= 400 else None)
-            p.on('request', lambda r: errors.append(r.url) if not r.url.startswith(url) else None)
+            p.on('request', lambda r: errors.append(r.url) if not r.url.startswith(local) else None)
             p.add_init_script("addEventListener('pointerdown',e=>window.pointer=e.pointerId)")
-            if workshop == 'cement':
+            if workshop == 'journey':
+                p.goto(url)
+                if mobile:
+                    journey.touch(p)
+                else:
+                    journey.mouse(p)
+            elif workshop == 'cement':
                 p.goto(url + '#xi-mang')
                 if mobile:
                     cement.touch(p)
                 else:
                     cement.mouse(p)
             elif workshop == 'glass':
-                p.goto(url)
+                p.goto(url + '#thuy-tinh')
                 glass.step(p, 'select')
                 if mobile:
                     glass.touch(p)

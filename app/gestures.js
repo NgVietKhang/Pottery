@@ -32,5 +32,7 @@ export function gestures(element, enabled, preview, commit, cancel) {
   for (const name of ['pointerup','lostpointercapture','pointercancel']) element.addEventListener(name, finish);
   for (const name of ['blur','pagehide','resize']) window.addEventListener(name, finish);
   document.addEventListener('visibilitychange', finish);
-  return () => Boolean(active);
+  const busy = () => Boolean(active);
+  busy.cancel = () => finish({type:'cancel'});
+  return busy;
 }

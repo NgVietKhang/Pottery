@@ -10,14 +10,14 @@ import { magnifier } from './lens.js';
 const main = document.querySelector('#pottery');
 const get = selector => main.querySelector(selector);
 const palette = get('#palette'), tools = get('#tools'), more = get('#more');
-const canvas = get('#paint'), dialog = document.querySelector('dialog');
+const canvas = get('#paint'), dialog = document.querySelector('#newPot');
 let timer;
 function report(message) {
   get('#notice').textContent = message;
   clearTimeout(timer);
   timer = setTimeout(() => get('#notice').textContent = '', 3600);
 }
-const data = load(report);
+export const data = load(report);
 let brush = data.tool === 'broad' ? 'broad' : 'fine';
 const pot = get('#pot'), next = get('#next'), lens = get('#lens');
 const glass = magnifier(canvas);
@@ -267,7 +267,7 @@ control(get('#back'), () => {
   const back = steps[data.step][3];
   if (back) go(back);
   else if (data.actions.length) resetDialog();
-  else location.hash = '';
+  else location.hash = 'thuy-tinh';
 });
 for (const button of get('#shapes').children) control(button, () => choose(button.dataset.shape));
 
@@ -331,13 +331,22 @@ function commit(point, x, y) {
   }
 }
 const handling = gestures(pot, () => pot.classList.contains('interactive'), preview, commit, release);
+export function reset() {
+  Object.assign(data, blank(), {sound:data.sound});
+  brush = 'fine';
+  persist();
+  pad.redraw();
+}
 export function pause() {
+  pad.finish();
+  handling.cancel();
   clearTimeout(transition);
   expand(false);
   if (dialog.open) dialog.close('keep');
 }
 export function resume() {
   render();
+  pad.resize();
   if (!lens.hidden) {
     glass.prepare();
     glass.auto();

@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3600" height="2000" preserveAspectRatio="none" viewBox="-1260 -600 3600 2000">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#439fe8"/><stop offset=".52" stop-color="#96dbff"/><stop offset="1" stop-color="#fff9bf"/>
+    </linearGradient>
+    <linearGradient id="wood" x2="0" y2="1">
+      <stop stop-color="#ffc67a"/><stop offset=".18" stop-color="#dc8955"/><stop offset=".65" stop-color="#ffce87"/><stop offset="1" stop-color="#ffdeae"/>
+    </linearGradient>
+    <linearGradient id="frame">
+      <stop stop-color="#a66743"/><stop offset=".24" stop-color="#e29d5a"/><stop offset=".32" stop-color="#fff1b6"/><stop offset=".47" stop-color="#ffdc93"/><stop offset="1" stop-color="#fcb767"/>
+    </linearGradient>
+    <radialGradient id="sun"><stop stop-color="#fffcd7"/><stop offset="1" stop-color="#fff09e" stop-opacity="0"/></radialGradient>
+    <g id="cloud" fill="#fafff6">
+      <path d="M0 0Q3-48 55-45C38-115 126-150 172-110C191-214 359-207 386-92Q440-127 462-68Q552-82 572 0Z"/>
+      <path opacity=".5" d="M-51 14Q-15-24 115-12Q151-50 217-9Q515-57 631 9Z"/>
+    </g>
+    <g id="spray">
+      <path d="M0 0Q-96-1-139-56Q-72-79 0 0M-25-16Q-102-61-65-112Q-11-95-25-16M5-10Q-19-99 46-123Q87-56 5-10M15-5Q79-81 135-50Q113 4 15-5"/>
+      <circle cx="-106" cy="-72" r="12"/><circle cx="93" cy="-91" r="19"/>
+    </g>
+    <g id="tree">
+      <path d="M-225 338Q-329 229-230 111Q-266 42-176 51Q-150-37-36 10Q51-25 80 63Q242 31 212 165Q306 259 217 338Z" fill="#629a74"/>
+      <g fill="#8fbe64">
+        <use href="#spray" transform="translate(-151 145) rotate(-26)"/>
+        <use href="#spray" transform="translate(-61 69) scale(1.1)"/>
+        <use href="#spray" transform="translate(89 118) rotate(30)"/>
+        <use href="#spray" transform="translate(168 207) rotate(60)"/>
+      </g>
+      <g fill="#d3dd64">
+        <use href="#spray" transform="translate(-104 34) rotate(-15) scale(.66)"/>
+        <use href="#spray" transform="translate(1 25) rotate(13) scale(.55)"/>
+        <use href="#spray" transform="translate(-199 95) rotate(-36) scale(.62)"/>
+        <use href="#spray" transform="translate(148 97) scale(.64)"/>
+      </g>
+      <g fill="#ffee84">
+        <use href="#spray" transform="translate(-62 -17) scale(.46)"/>
+        <use href="#spray" transform="translate(-151 55) rotate(-29) scale(.4)"/>
+        <circle r="12" cx="50" cy="48"/><circle r="9" cx="84" cy="19"/>
+      </g>
+    </g>
+    <pattern id="trees" width="960" height="650" patternUnits="userSpaceOnUse" y="-125">
+      <use href="#tree" transform="translate(256 348)"/>
+      <use href="#tree" transform="translate(702 280) scale(1.36)"/>
+    </pattern>
+    <pattern id="posts" patternUnits="userSpaceOnUse" width="592" height="1100" x="161" y="-600">
+      <rect width="45" height="1100" fill="url(#frame)"/>
+      <path stroke="#ffefb9" stroke-width="6" d="M44 0V1100"/>
+      <path stroke="#975a42" stroke-width="4" d="M3 0V1100"/>
+    </pattern>
+    <g id="vine">
+      <path d="M-100-270Q-120-40 0 0Q108 120 72 249T119 495M70 114Q154 239 301 243" fill="none" stroke="#5d7530" stroke-width="10"/>
+      <use href="#spray" transform="translate(73 170) rotate(79)" fill="#63932f"/>
+      <use href="#spray" transform="translate(210 207) rotate(118) scale(.85)" fill="#abbe36"/>
+      <use href="#spray" transform="translate(71 203) rotate(212) scale(.82)" fill="#9fb937"/>
+      <use href="#spray" transform="translate(74 330) rotate(142) scale(.84)" fill="#638433"/>
+      <use href="#spray" transform="translate(106 431) rotate(168) scale(.65)" fill="#9ca928"/>
+      <use href="#spray" transform="translate(99 113) rotate(57)" fill="#d8d535"/>
+    </g>
+    <pattern id="grain" width="570" height="107" patternUnits="userSpaceOnUse">
+      <path d="M0 18Q166 4 285 18T570 18M54 38Q101 26 335 51T571 45M121 71Q147 55 246 64T490 68M21 98Q60 92 338 90" fill="none" stroke="#9b4b37" stroke-width="4" opacity=".21"/>
+    </pattern>
+    <pattern id="light" width="720" height="450" patternUnits="userSpaceOnUse" patternTransform="skewX(-37)">
+      <rect width="654" height="382" rx="12" fill="#fff4b5"/>
+      <use href="#spray" x="672" y="412" fill="#fff3a5"/>
+      <use href="#spray" x="174" y="177" fill="#ed9755"/>
+      <use href="#spray" x="342" y="232" fill="#ed9755"/>
+    </pattern>
+  </defs>
+  <path fill="url(#sky)" d="M-1260-600H2340V530H-1260Z"/>
+  <g opacity=".84">
+    <use href="#cloud" x="-544" y="-110"/>
+    <use href="#cloud" transform="translate(108 90) scale(.75)"/>
+    <use href="#cloud" x="691" y="-56"/>
+    <use href="#cloud" x="1151" y="131"/>
+    <use href="#cloud" x="1587" y="-211"/>
+  </g>
+  <path fill="#77bfb0" opacity=".66" d="M-1260 264Q-1165-125-743 123T-144 182Q44 109 291 206T878 150Q1041 20 1336 115T1837 113Q2041-105 2340 211V482H-1260Z"/>
+  <path fill="url(#trees)" d="M-1260-115H2340V485H-1260Z"/>
+  <g opacity=".94"><use href="#tree" transform="translate(-51 102) scale(1.25)"/><use href="#tree" transform="translate(1112 48) scale(1.4)"/></g>
+  <path fill="url(#posts)" d="M-1260-600H2340V443H-1260Z"/>
+  <path stroke="#975c3b" stroke-width="37" d="M-1260-47H2340M-1260 423H2340"/>
+  <path stroke="#efac62" stroke-width="29" d="M-1260-52H2340M-1260 418H2340"/>
+  <path stroke="#fff2b9" stroke-width="9" d="M-1260-65H2340M-1260 405H2340"/>
+  <path fill="#ad6751" d="M-1260 439H2340V602H-1260Z"/>
+  <path fill="#edab72" d="M-1260 441H2340V568H-1260Z"/>
+  <path stroke="#ffdfa5" stroke-width="25" d="M-1260 446H2340"/>
+  <path fill="url(#wood)" d="M-1260 580H2340V1400H-1260Z"/>
+  <path fill="url(#grain)" d="M-1260 580H2340V1400H-1260Z"/>
+  <path opacity=".57" fill="url(#light)" d="M-1260 580H2340V1400H-1260Z"/>
+  <path d="M-1260 799H2340M-1260 1152H2340" stroke="#a94d2e" opacity=".37" stroke-width="6"/>
+  <path fill="#ffffcb" opacity=".25" d="M520-600H869L-346 839H-671ZM933-600H996L-112 841H-184Z"/>
+  <use href="#vine" transform="translate(-85 -474) scale(1.25)"/>
+  <use href="#vine" transform="translate(1484 -544) scale(-1.58 1.54)"/>
+  <use href="#vine" transform="translate(-809 -464) scale(1.6)"/>
+  <circle fill="url(#sun)" cx="121" cy="-240" r="498" opacity=".72"/>
+</svg>

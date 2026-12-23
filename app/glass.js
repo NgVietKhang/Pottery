@@ -28,8 +28,14 @@ function report(text) {
 }
 
 const validAir = n => Number.isInteger(n) && n >= 1 && n <= 100;
+const blank = () => ({version:1, step:'select', items:[], air:0, product:null, sound:false});
+export function reset() {
+  Object.assign(data, blank(), {sound:data.sound});
+  save();
+}
+
 function load() {
-  const empty = {version:1, step:'select', items:[], air:0, product:null, sound:false};
+  const empty = blank();
   try {
     const raw = localStorage.getItem(key);
     if (raw === null) return empty;
@@ -48,7 +54,7 @@ function load() {
   return empty;
 }
 
-const data = load();
+export const data = load();
 function save() {
   try {
     localStorage.setItem(key,JSON.stringify(data));
@@ -67,7 +73,7 @@ function render() {
   root.dataset.step = step;
   get('h1').textContent = title;
   const blowing = step==='blow', saved = step==='saved';
-  get('#glassBack').style.visibility = step==='select' ? 'hidden' : '';
+  get('#glassBack').setAttribute('aria-label', step==='select' ? 'Về trang đầu' : 'Quay lại');
   get('#glassSound').setAttribute('aria-pressed', data.sound);
   get('#lesson').hidden = blowing;
   get('#lesson').textContent = saved && temporary ? 'Lọ chỉ được giữ trong tab này.' : hint || '';
@@ -200,7 +206,8 @@ root.addEventListener('click', event => {
     else if (step==='review') go('saved',data.air);
     else if (step!=='blow') go(order[index+1]);
   } else if (button===again) go('blow');
-  else if (button.id==='glassBack' && index) go(order[index-1],step==='saved'?data.air:0);
+  else if (button.id==='glassBack' && !index) location.hash='';
+  else if (button.id==='glassBack') go(order[index-1],step==='saved'?data.air:0);
   else if (button.id==='bubble') go('gas');
   else if (button.dataset.air) go('review', +button.dataset.air);
   else if (button.dataset.item) {

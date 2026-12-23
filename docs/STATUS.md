@@ -1,6 +1,6 @@
 # Tiến độ Xưởng Silicate
 
-**Phiên kế tiếp — Phase 5 · Ghép hành trình, ôn bài và xuất bưu thiếp.** Dùng lọ, chậu và bệ đã lưu. Giữ nháp khi chuyển xưởng. Xem [README](../README.md) để chạy và kiểm thử. Chưa công bố website hoặc QR.
+**Phiên kế tiếp — Phase 6 · Sổ tay và chế độ thuyết trình.** Giữ riêng dữ liệu trình diễn và bài của học sinh. Xem [README](../README.md) để chạy và kiểm thử. Chưa công bố website hoặc QR.
 
 | Phase | Phạm vi | Trạng thái |
 |---|---|---|
@@ -9,8 +9,8 @@
 | 2 | Hoàn thiện quy trình gốm | Đã xong, thử cảm ứng mô phỏng |
 | 3 | Nấu và thổi lọ thủy tinh | Đã xong, thử cảm ứng mô phỏng |
 | 4 | Sản xuất xi măng và đúc bệ | Đã xong, thử cảm ứng mô phỏng |
-| 5 | Hành trình chung, góc xanh, ôn bài và xuất ảnh | Sẵn sàng |
-| 6 | Sổ tay và chế độ thuyết trình | Chờ 5 |
+| 5 | Hành trình chung, góc xanh, ôn bài và xuất ảnh | Đã xong, thử cảm ứng mô phỏng |
+| 6 | Sổ tay và chế độ thuyết trình | Sẵn sàng |
 | 7 | Kiểm thử, tối ưu, bàn giao | Chờ 6 |
 
 ## Cách tiếp tục
@@ -70,6 +70,20 @@
 - Kiểm tra vùng bấm và tràn trang ở 320 × 568, 360 × 800, 390 × 844, 430 × 932, 568 × 320, 844 × 390, 1366 × 768 và 1920 × 1080. Đã xem ảnh chụp Chromium ở 320 × 568, 390 × 844, 568 × 320 và hai cỡ máy chiếu. Đã sửa đất sét bị ép dẹt, khuôn che nhãn bê tông và ID SVG trùng khiến vữa mất màu khi đi từ gốm sang xi măng. Một lượt WebKit báo lỗi nạp mô-đun. Đã bỏ thao tác mở xưởng ngay trước khi tải lại trong phần chuẩn bị dữ liệu thử. Hai lượt riêng xưởng 03 sau đó đều đạt.
 - Giới hạn còn lại gồm hoạt cảnh minh họa 2D, một kiểu bệ, chưa thử điện thoại, máy chiếu hoặc loa thật, chưa đo tốc độ khung hình. Khi không ghi được localStorage, dữ liệu mới chỉ tồn tại trong tab hiện tại và mất khi tải lại.
 - Phase 5 bắt đầu bằng chạy lại bộ thử rồi dùng ba sản phẩm đã lưu để ghép góc xanh, kiểm tra giữ nguyên hai món còn lại khi chơi lại một xưởng.
+
+### Phase 5 · Ghép hành trình, ôn bài và xuất bưu thiếp
+
+- Bắt đầu từ `45deb91` trên `origin/main`. Đã chạy lại ba xưởng trên Chromium trước khi sửa, đọc [Bài 5](reference/Bai-5.txt) và xem hai tranh tham khảo. Cảnh bậu cửa sổ, vệt nắng, cây và bóng đổ dựng bằng SVG, CSS và Canvas. Bản dọc đặt tranh giữa màn hình, bản rộng dành bên trái cho tranh.
+- Trang đầu có câu hỏi mở bài, ba món mẫu khi chưa chơi, **Vào xưởng** hoặc **Chơi tiếp** và xác nhận trước khi bắt đầu lại. Chọn xưởng qua nút tiến độ hoặc mở trực tiếp `#thuy-tinh`, `#gom`, `#xi-mang`, `#goc-xanh`. Chơi tuần tự qua ba xưởng rồi bấm **Góc xanh** sau khi lưu bệ. Có thể xem góc xanh từ bất kỳ xưởng nào.
+- `app/entry.js` giữ `silicate.journey` bản 1 gồm đường đi gần nhất, tên và ba cờ trả lời đúng. Tiến độ lấy từ `product` trong từng xưởng. Với dữ liệu cũ, ưu tiên nháp đang làm. Chơi lại chỉ thay món khi chốt. Mẫu không ghi vào nháp. Các nút dưới tranh ghi **Mẫu** hoặc **Bạn làm**, tiêu đề PNG cũng nêu các món mẫu nếu có.
+- `app/art.js` dựng lại lọ theo lượng hơi, bệ theo vân sỏi cố định của Phase 4 và chậu theo dáng đã lưu. `potLayers` tách thân và men. `replay` vẽ các nét, dấu và tẩy theo thứ tự trên lớp riêng giữa thân và men, dùng cùng biên với xưởng. Chạm vào tranh hoặc bấm từng nút để ôn nhiệt độ nung phối liệu, lớp men và cốt liệu thô. Có gợi ý và thử lại.
+- **Lưu ảnh** chờ phông Nunito, ghép tranh với tiêu đề và tên tùy chọn tối đa 40 ký tự Unicode sau chuẩn hóa NFC. Tên được vẽ như văn bản. Tệp PNG 1080 × 1350 tạo ngay trên máy. Ảnh trong hộp tải dùng chính tệp này để nhấn giữ khi trình duyệt chặn tải.
+- Đã chạy `python3 build.py` và `python3 -m http.server 4173 --bind 127.0.0.1 --directory dist`. Mở `http://127.0.0.1:4173/Pottery/`. Gói 37 tệp, 214.394 byte trước nén, không kèm tranh tham khảo, tài liệu hoặc kiểm thử.
+- Sau khi cài WebKit và bổ sung thư viện cục bộ trong Cloud, chạy `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1 python3 -u tests/play.py --chromium /usr/bin/chromium --webkit`. Playwright 1.62.0, Chromium 156 và WebKit 26.5 headless trên Linux đạt kiểm thử hành trình và hồi quy ba xưởng. Có một lượt Chromium sai số nét sau khi đổi tab, năm lần chạy riêng sau đó đều đạt. Đã thêm bước chờ tab hiện và có tiêu điểm trước khi chạm tiếp. Lượt chạy toàn bộ cuối cùng đạt. Chơi thêm một lượt cảm ứng mô phỏng ở 390 × 844 từ trang đầu đến tải bưu thiếp có sen lam, lá ngọc và sóng, rồi tải lại ở 1366 × 768.
+- Đã thử nháp cũ, quay về trang đầu, tải lại giữa hành trình, nhảy xưởng, cả hai đáp án của từng câu, làm lại riêng chậu loe thành chậu tròn, giữ nguyên dữ liệu lọ và bệ, hủy và xác nhận bắt đầu lại. Đã mở PNG tải xuống với tên trống, tên dài, dấu tiếng Việt và ký tự đặc biệt, đối chiếu dáng lọ, sen, lá, sóng, nét cọ, khoảng tẩy, chữ và bố cục. Bộ thử giải mã PNG và so các điểm ảnh có độ đục 100% với tranh. Đã thử dữ liệu hỏng, khóa lưu trữ, giả lập hết dung lượng, xuất ảnh trong tab và xoay máy.
+- Đã đo vùng bấm và tràn trang ở 320 × 568, 360 × 800, 390 × 844, 430 × 932, 568 × 320, 844 × 390, 1366 × 768 và 1920 × 1080. Đã xem ảnh điện thoại dọc, ngang và máy tính, thử tăng cỡ chữ trang đầu lên 125%. Đã sửa nền hụt ở màn hình rộng, khoảng trống dưới nút, lá chạm hoa văn và hộp lưu ảnh phải cuộn trên điện thoại ngang.
+- Giới hạn gồm hình minh họa 2D, một mẫu vân bệ, chưa kiểm chứng menu nhấn giữ lưu ảnh trên iOS hoặc Android thật, chưa thử máy chiếu và loa thật. Khi không ghi được bộ nhớ, thay đổi mới chỉ còn trong tab hiện tại. Chưa bật hosting công khai.
+- Phase 6 bắt đầu bằng chạy bản hiện tại, giữ một bài đang vẽ và một bưu thiếp để thử sổ tay, dữ liệu trình diễn riêng và đường quay về bài học sinh.
 
 ### Mẫu ghi sau mỗi phase
 

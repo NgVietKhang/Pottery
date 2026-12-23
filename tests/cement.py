@@ -62,7 +62,7 @@ def check_old(p):
 def mouse(p):
     layout(p)
     p.evaluate('old => {localStorage.clear(); Object.assign(localStorage,old)}', OLD)
-    p.evaluate("history.replaceState(null, '', location.pathname)")
+    p.evaluate("history.replaceState(null, '', location.pathname+'#thuy-tinh')")
     p.reload()
     p.wait_for_selector('#glassworks[data-step=saved]')
     p.click('#continue')
@@ -152,7 +152,7 @@ def mouse(p):
     p.wait_for_selector('#pottery[data-step=done]')
     check_old(p)
     # Mở lại cả ba xưởng trong cùng tab để phát hiện ID SVG trùng nhau.
-    p.evaluate("location.hash=''")
+    p.evaluate("location.hash='thuy-tinh'")
     p.wait_for_selector('#glassworks[data-step=saved]')
     p.click('#continue')
     p.click('#toCement')

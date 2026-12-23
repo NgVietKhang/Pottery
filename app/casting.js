@@ -60,7 +60,8 @@ function trough(step) {
 }
 
 // Mặt bệ có họa tiết cố định. Chèn vào SVG với viewBox 0 0 400 180.
-export function pedestal() {
+export function pedestal(pattern = 1) {
+  if (pattern !== 1) throw new Error('Không có mẫu bệ này.');
   return `<defs>
     ${gradient('slabFace',['#eed2ac','#c3a493','#a68372'],vertical)}
     ${gradient('slabTop',['#e7cfb9','#ffefd6','#d9b59d'])}

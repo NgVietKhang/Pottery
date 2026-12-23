@@ -35,8 +35,14 @@ function report(text) {
   notice = setTimeout(() => get('#cementNotice').textContent = '', 3200);
 }
 
+const blank = () => ({version:1, step:'ratio', limestone:55, retry:false, sound:false, product:null});
+export function reset() {
+  Object.assign(data, blank(), {sound:data.sound});
+  save();
+}
+
 function load() {
-  const empty = {version:1, step:'ratio', limestone:55, retry:false, sound:false, product:null};
+  const empty = blank();
   try {
     const raw = localStorage.getItem(key);
     if (raw === null) return empty;
@@ -55,7 +61,7 @@ function load() {
   return empty;
 }
 
-const data = load();
+export const data = load();
 function save() {
   try {
     localStorage.setItem(key, JSON.stringify(data));
@@ -94,8 +100,10 @@ function render() {
   get('#cementBack').setAttribute('aria-label', step === 'ratio' ? 'Quay lại · Xưởng gốm' : 'Quay lại');
   hint.textContent = retry ? 'Thêm nước vẫn thiếu cốt liệu thô. Hãy chọn vật liệu có hạt lớn hơn cát.'
     : step === 'saved' && temporary ? 'Bệ chỉ được giữ trong tab này.' : text;
+  get('#toGarden').hidden = step !== 'saved';
   get('#ratio').hidden = preset.hidden = step !== 'ratio';
   get('#moreWater').hidden = get('#gravel').hidden = step !== 'mortar';
+  next.className = step === 'saved' ? 'round' : 'action';
   next.hidden = !action;
   next.disabled = false;
   next.textContent = action || '';
@@ -118,7 +126,7 @@ function go(step, automatic = false) {
   save();
   render();
   if (data.sound && !automatic) chime(data.retry ? 330 : step === 'saved' ? 880 : 550);
-  const focus = step === 'ratio' ? range : step === 'mortar' ? get('#moreWater') : next;
+  const focus = step === 'saved' ? get('#toGarden') : step === 'ratio' ? range : step === 'mortar' ? get('#moreWater') : next;
   focus.focus({preventScroll:true});
 }
 
@@ -147,8 +155,9 @@ root.addEventListener('click', event => {
   } else if (button.id === 'cementBack') {
     if (!i) location.hash = 'gom';
     else go(step === 'hard' ? 'poured' : order[i-1]);
-  } else if (button === next) go(step === 'saved' ? 'ratio' : order[i+1]);
-  else if (step === 'mortar') go(button.id === 'gravel' ? 'concrete' : 'mortar');
+  } else if (button.id === 'toGarden') location.hash = 'goc-xanh';
+  else if (button === next) go(step === 'saved' ? 'ratio' : order[i+1]);
+  else if (step === 'mortar' && ['gravel','moreWater'].includes(button.id)) go(button.id === 'gravel' ? 'concrete' : 'mortar');
 });
 root.addEventListener('keydown', event => {
   if (event.repeat && event.key === 'Enter') event.preventDefault();

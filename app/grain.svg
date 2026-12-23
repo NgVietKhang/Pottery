@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160">
+  <filter id="fiber">
+    <feTurbulence baseFrequency=".47" numOctaves="3" stitchTiles="stitch" type="fractalNoise"/>
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer><feFuncR type="linear" slope="3" intercept="-1"/><feFuncG type="linear" slope="3" intercept="-1"/><feFuncB type="linear" slope="3" intercept="-1"/></feComponentTransfer>
+  </filter>
+  <path filter="url(#fiber)" d="M0 0H160V160H0Z"/>
+</svg>

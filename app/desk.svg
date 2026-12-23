@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1900 400" preserveAspectRatio="xMidYMin slice">
+ <defs>
+  <linearGradient id="oak" x2=".14" y2="1">
+   <stop stop-color="#d3874b"/><stop offset=".33" stop-color="#ffc07a"/><stop offset="1" stop-color="#f5b372"/>
+  </linearGradient>
+  <pattern id="grain" width="731" height="91" patternUnits="userSpaceOnUse" fill="none">
+   <path stroke="#994024" stroke-width="4" d="M0 2H731"/>
+   <path stroke="#ffe699" stroke-width="3" d="M0 6H731M110 41Q200 21 400 33T637 46M0 84q231-24 435 0"/>
+   <path stroke="#c06330" stroke-width="2" d="M24 33Q210 4 370 22T722 38M131 64q256-25 345 2t230-7M5 55h190M70 44h180M580 16h148"/>
+   <ellipse cx="443" cy="55" rx="54" ry="5" stroke="#b4522d" stroke-width="3"/>
+  </pattern>
+  <pattern id="linen" width="52" height="52" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
+   <rect width="52" height="52" fill="#fff1ce"/>
+   <path stroke="#325497" opacity=".39" stroke-width="15" d="M0 16H52M16 0V52"/>
+   <path stroke="#325497" opacity=".3" stroke-width="2" d="M0 32H52M32 0V52"/>
+  </pattern>
+ </defs>
+ <path fill="url(#oak)" d="M0 0H1900V400H0Z"/>
+ <path fill="url(#grain)" opacity=".6" d="M0 0H1900V400H0Z"/>
+ <path fill="#fff2a0" opacity=".48" d="M58 0h323l337 254H337Zm417 0h100l307 252H811Zm240 0h327l369 270h-272Zm316 0h101l344 236h-91Z"/>
+ <path fill="#943a22" opacity=".5" d="M233 380 633 96l290 83-196 221Z"/>
+ <path fill="url(#linen)" stroke="#ba7850" stroke-width="4" d="M235 344 628 82q105 6 276 86L698 400H303Z"/>
+ <path fill="#924534" opacity=".24" d="M199 364 628 82 384 357l368-250-180 201Z"/>
+ <g transform="translate(1390 94) rotate(-12)" stroke="#783727" stroke-width="3">
+  <path d="M-13 20 354-11l13 16-3 12L-10 40Z" opacity=".35"/>
+  <path fill="#eb8d28" d="M-10-13 363-7q17 6 0 15L-10 14Z"/>
+  <path stroke="#ffdc7a" stroke-width="5" d="m0-7 358 3"/>
+  <path fill="#844531" d="M-8-10Q-50-29-92 8q24-4 41 3t43-1Z"/>
+  <path fill="#f5c274" d="M-14-14h51v28h-51Z"/>
+  <path stroke="#fff3b9" stroke-width="5" d="M-11-7h45"/>
+ </g>
+</svg>

@@ -1,14 +1,14 @@
 # Tiến độ Xưởng Silicate
 
-**Phiên kế tiếp — Phase 3 · Thủy tinh từ cát đến lọ hoa.** Chạy lại xưởng gốm và giữ nguyên nháp cùng sản phẩm khi nối 01 sang 02. Xem [README](../README.md) để chạy và kiểm thử. Chưa công bố website hoặc QR.
+**Phiên kế tiếp — Phase 4 · Sản xuất xi măng và đúc bệ.** Chạy lại 01 và 02, giữ nguyên lọ, chậu cùng các bản nháp khi thêm xưởng 03. Xem [README](../README.md) để chạy và kiểm thử. Chưa công bố website hoặc QR.
 
 | Phase | Phạm vi | Trạng thái |
 |---|---|---|
 | 0 | Kế hoạch, hướng dẫn, nguồn, prompt | Đã soạn |
 | 1 | Chậu vẽ được trên điện thoại | Đã xong, thử cảm ứng mô phỏng |
 | 2 | Hoàn thiện quy trình gốm | Đã xong, thử cảm ứng mô phỏng |
-| 3 | Nấu và thổi lọ thủy tinh | Sẵn sàng |
-| 4 | Sản xuất xi măng và đúc bệ | Chờ 3 |
+| 3 | Nấu và thổi lọ thủy tinh | Đã xong, thử cảm ứng mô phỏng |
+| 4 | Sản xuất xi măng và đúc bệ | Sẵn sàng |
 | 5 | Hành trình chung, góc xanh, ôn bài và xuất ảnh | Chờ 4 |
 | 6 | Sổ tay và chế độ thuyết trình | Chờ 5 |
 | 7 | Kiểm thử, tối ưu, bàn giao | Chờ 6 |
@@ -46,6 +46,17 @@
 - Kiểm tra vùng bấm và tràn trang qua toàn bộ quy trình ở 320 × 568, 360 × 800, 390 × 844, 430 × 932, 568 × 320, 844 × 390, 1366 × 768, 1920 × 1080. Đã xem ảnh chụp ở 320 × 568, 390 × 844 và hai cỡ máy chiếu. Đã sửa vị trí chậu trong lò, chữ nút Vẽ tiếp và lỗi bỏ qua lần chạm hợp lệ sau nhấn đúp.
 - Giới hạn còn lại gồm mặt cắt minh họa, hai dáng định sẵn, chưa thử điện thoại, bút, loa hoặc máy chiếu thật, chưa đo tốc độ khung hình. Khi không ghi được localStorage, thay đổi mới chỉ còn trong tab. Chưa ghép cảnh góc xanh.
 - Phase 3 bắt đầu bằng chạy lại bộ thử trên và lưu một chậu, sau đó kiểm tra sản phẩm này khi nối từ xưởng thủy tinh sang gốm.
+
+### Phase 3 · Thủy tinh từ cát đến lọ hoa
+
+- Mở đường dẫn gốc vào 01 / 03. Chạm ba khay cát trắng SiO₂, soda Na₂CO₃ và đá vôi CaCO₃. Nghiền riêng trong ba cối, phối trộn, nung ở 1.500–1.800 °C. Chạm bọt CO₂ hoặc chọn **Xem phản ứng**. Chỉ hiện hai phương trình trong mẻ này. Hạ nhiệt xuống khoảng 700–1.200 °C để có độ nhớt phù hợp. Màn kế tiếp phân biệt hai khoảng nhiệt sản xuất với tính chất của chất rắn vô định hình, mềm dần khi đun nóng và không có nhiệt độ nóng chảy xác định.
+- Giữ bằng chạm, chuột, phím cách hoặc Enter, thả để chốt. Có hai nút tự thổi dáng thon và tròn. Mất chạm, mất capture hoặc ẩn tab sẽ hủy nhịp đang thổi. Chọn **Hoàn thiện lọ** để dựng đứng, cắm hoa và lưu. Thổi lại giữ sản phẩm cũ đến lần xác nhận sau.
+- `app/entry.js` mở xưởng gốm khi có `#gom`. `silicate.glass` bản 1 lưu `step`, `items`, `air`, `sound` và `product` trong localStorage. Sản phẩm là `null` hoặc `{air, finished: true}`, với `air` nguyên từ 1 đến 100. Dùng `mountVase(svg, true)(product.air)` trong `app/vase.js` với viewBox `0 0 400 430` để dựng lại lọ. Xưởng 01 không ghi vào `silicate.pottery`. Trước khi sửa đã lưu chậu có sen và tạo nháp khác sát biên bằng bản `90b64cd` trong `tests/phase2.json`. Đã so nguyên chuỗi dữ liệu này trước và sau khi sang 02 rồi tải lại.
+- Chạy `python3 build.py`, sau đó `python3 -m http.server 4173 --bind 127.0.0.1 --directory dist`. Mở `http://127.0.0.1:4173/Pottery/` hoặc `http://127.0.0.1:4173/Pottery/#gom`. Gói 25 tệp, 136.335 byte trước nén trên Linux. Không kèm PNG, tài liệu hoặc kiểm thử.
+- Đã chạy `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1 python3 tests/play.py --chromium /usr/bin/chromium --webkit` sau khi bổ sung thư viện WebKit cục bộ trong Cloud. Playwright 1.62.0 với Chromium 156 và WebKit 26.5 headless đạt các ca công thức, thứ tự nhiệt, giữ khoảng 180 ms và 2.400 ms cho hai dáng khác nhau sau tải lại, thả ngoài nút, bàn phím, tự thổi, lưu trữ lỗi, chuyển xưởng và hồi quy gốm. Chromium đạt thêm cảm ứng mô phỏng, hai ngón, ngắt chạm, mất capture, chuyển tab và xoay. Đã thử một lượt liên tục ở 360 × 800 từ lấy nguyên liệu đến lưu chậu, quay lại đổi lọ và mở lại chậu.
+- Kiểm tra bố cục và vùng bấm ở 320 × 568, 360 × 800, 390 × 844, 430 × 932, 568 × 320, 844 × 390, 1366 × 768 và 1920 × 1080. Đã xem ảnh chụp trên Chromium ở hai cỡ điện thoại dọc, 568 × 320 và cả hai cỡ máy chiếu. Đã sửa cối trông như trộn chung trước khi nghiền, ống đè nút quay lại, thanh hơi tô thiếu chiều cao, trùng ID SVG khi đổi xưởng và mất capture ngay sau khi chạm.
+- Dựng tay SVG và CSS. Dáng và phản sáng phụ thuộc lượng hơi, là hình minh họa 2D. Cắt và mài được gộp vào bước hoàn thiện. Chưa thử điện thoại, bút, loa hoặc máy chiếu thật, chưa đo tốc độ khung hình. Khi không ghi được bộ nhớ, thay đổi chỉ còn trong tab hiện tại và mất khi tải lại.
+- Phase 4 bắt đầu bằng chạy lại kiểm thử, lưu một lọ và một chậu, rồi kiểm tra cả hai sau khi đúc bệ.
 
 ### Mẫu ghi sau mỗi phase
 

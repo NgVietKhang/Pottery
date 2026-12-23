@@ -1,0 +1,1 @@
+{"version": 2, "workshop": "pottery", "step": "draw", "shape": "tapered", "kneads": 3, "stones": [], "product": {"shape": "tapered", "actions": [{"tool": "lotus", "color": 0, "paths": [[2000, 1850]]}], "glazed": true, "fired": true}, "sound": false, "color": 0, "tool": "fine", "actions": [{"tool": "fine", "color": 0, "paths": [[750, 1800]]}]}

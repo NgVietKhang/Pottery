@@ -1,5 +1,6 @@
 """Kiểm tra bản build tại /Pottery/ trên máy chủ tạm, không cần mạng."""
 import argparse
+import glass
 import json
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -40,7 +41,7 @@ def tool(p, name):
 
 
 def step(p, name):
-    p.wait_for_selector(f'main[data-step="{name}"]', timeout=4000)
+    p.wait_for_selector(f'#pottery[data-step="{name}"]', timeout=4000)
 
 
 def to_draw(p):
@@ -62,7 +63,7 @@ def layout(p):
         issue = p.evaluate("""() => {
           const $ = s => document.querySelector(s);
           for (let i=0; i<18; i++) {
-            const name = $('main').dataset.step;
+            const name = $('#pottery').dataset.step;
             if (name==='draw') $('#more').click();
             for (const b of document.querySelectorAll('button')) {
               const r=b.getBoundingClientRect();
@@ -434,25 +435,35 @@ def run(browser, url, chromium):
     print(browser.browser_type.name, browser.version)
     for screen in (['mouse', 'touch'] if chromium else ['mouse']):
         mobile = screen == 'touch'
-        context = browser.new_context(viewport=dict(width=390, height=844), has_touch=mobile,
-                             is_mobile=mobile, device_scale_factor=3 if mobile else 1,
-                             reduced_motion="reduce")
-        p = context.new_page()
-        p.set_default_timeout(20000)
-        p.on('pageerror', lambda e: errors.append(str(e)))
-        p.on('response', lambda r: errors.append(r.url) if r.status >= 400 else None)
-        p.on('request', lambda r: errors.append(r.url) if not r.url.startswith(url) else None)
-        p.add_init_script("addEventListener('pointerdown',e=>window.pointer=e.pointerId)")
-        p.goto(url)
-        if mobile:
-            to_draw(p)
-            touch(p)
-        else:
-            phase2(p)
-            layout(p)
-            mouse(p)
-            storage(p)
-        context.close()
+        for workshop in ('glass', 'pottery'):
+            context = browser.new_context(viewport=dict(width=390, height=844), has_touch=mobile,
+                                 is_mobile=mobile, device_scale_factor=3 if mobile else 1,
+                                 reduced_motion="reduce")
+            p = context.new_page()
+            p.set_default_timeout(20000)
+            p.on('pageerror', lambda e: errors.append(str(e)))
+            p.on('response', lambda r: errors.append(r.url) if r.status >= 400 else None)
+            p.on('request', lambda r: errors.append(r.url) if not r.url.startswith(url) else None)
+            p.add_init_script("addEventListener('pointerdown',e=>window.pointer=e.pointerId)")
+            if workshop == 'glass':
+                p.goto(url)
+                glass.step(p, 'select')
+                if mobile:
+                    glass.touch(p)
+                else:
+                    glass.mouse(p)
+            else:
+                p.goto(url + '#gom')
+                step(p, 'water')
+                if mobile:
+                    to_draw(p)
+                    touch(p)
+                else:
+                    phase2(p)
+                    layout(p)
+                    mouse(p)
+                    storage(p)
+            context.close()
     assert not errors, errors
 
 

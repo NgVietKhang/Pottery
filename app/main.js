@@ -7,9 +7,10 @@ import { mountClay, showClay, nearestStone } from './clay.js';
 import { gestures } from './gestures.js';
 import { magnifier } from './lens.js';
 
-const get = selector => document.querySelector(selector);
+const main = document.querySelector('#pottery');
+const get = selector => main.querySelector(selector);
 const palette = get('#palette'), tools = get('#tools'), more = get('#more');
-const canvas = get('#paint'), dialog = get('dialog');
+const canvas = get('#paint'), dialog = document.querySelector('dialog');
 let timer;
 function report(message) {
   get('#notice').textContent = message;
@@ -18,7 +19,7 @@ function report(message) {
 }
 const data = load(report);
 let brush = data.tool === 'broad' ? 'broad' : 'fine';
-const main = get('main'), pot = get('#pot'), next = get('#next'), lens = get('#lens');
+const pot = get('#pot'), next = get('#next'), lens = get('#lens');
 const glass = magnifier(canvas);
 mountClay(get('#earthwork'));
 let mounted;
@@ -92,8 +93,7 @@ function render() {
   canvas.setAttribute('aria-disabled', !drawing);
   get('#undo').disabled = !data.actions.length;
   get('#sound').setAttribute('aria-pressed', data.sound);
-  get('#back').style.visibility = back || data.actions.length ? '' : 'hidden';
-  get('#back').setAttribute('aria-label', back ? 'Quay lại · ' + steps[back][0] : 'Làm lại');
+  get('#back').setAttribute('aria-label', back ? 'Quay lại · ' + steps[back][0] : data.actions.length ? 'Làm lại' : 'Quay lại · Xưởng thủy tinh');
   for (const [i,button] of swatches.entries()) button.setAttribute('aria-pressed', i === data.color);
   for (const button of tools.children) {
     button.setAttribute('aria-pressed', button.dataset.tool === data.tool);
@@ -263,7 +263,8 @@ control(get('#edit'), () => go('draw'));
 control(get('#back'), () => {
   const back = steps[data.step][3];
   if (back) go(back);
-  else resetDialog();
+  else if (data.actions.length) resetDialog();
+  else location.hash = '';
 });
 for (const button of get('#shapes').children) control(button, () => choose(button.dataset.shape));
 
@@ -327,9 +328,16 @@ function commit(point, x, y) {
   }
 }
 const handling = gestures(pot, () => pot.classList.contains('interactive'), preview, commit, release);
-render();
-if (!lens.hidden) {
-  glass.prepare();
-  glass.auto();
+export function pause() {
+  clearTimeout(transition);
+  expand(false);
+  if (dialog.open) dialog.close('keep');
 }
-schedule();
+export function resume() {
+  render();
+  if (!lens.hidden) {
+    glass.prepare();
+    glass.auto();
+  }
+  schedule();
+}

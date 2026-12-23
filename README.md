@@ -1,6 +1,6 @@
-# Xưởng Silicate · Làm chậu gốm
+# Xưởng Silicate · Thổi lọ và làm chậu gốm
 
-Phase 2 mở thẳng xưởng gốm **02 / 03**. Bạn sẽ tự làm chậu từ đất sét, vẽ dưới men và soi mặt cắt sau khi nung. Nếu đã có nháp, trang mở lại đúng bước đang làm.
+Phase 3 mở xưởng thủy tinh **01 / 03**. Hoàn thiện lọ rồi sang xưởng gốm **02 / 03**. Thêm `#gom` vào cuối địa chỉ để mở thẳng xưởng gốm. Tải lại trang sẽ tiếp tục ở bước đã lưu trong xưởng hiện tại.
 
 ## Chạy trên máy
 
@@ -23,6 +23,16 @@ Mở [http://127.0.0.1:4173/Pottery/](http://127.0.0.1:4173/Pottery/). Lệnh bu
 
 ## Cách chơi
 
+### 01 · Thủy tinh
+
+- Chạm cả ba khay để lấy cát trắng, soda và đá vôi. Nghiền riêng từng loại, phối trộn rồi nung. Chạm bọt CO₂ hoặc chọn **Xem phản ứng**.
+- Hạ nhiệt để đạt độ nhớt thích hợp rồi chọn **Vì sao thổi được?** để phân biệt khoảng nhiệt sản xuất với tính chất của thủy tinh.
+- Giữ **Giữ để thổi** bằng ngón tay, chuột, phím cách hoặc Enter. Thả để chốt dáng. Có thể bấm **Tự thổi · Thon** hoặc **Tự thổi · Tròn**. Khi mất chạm hoặc chuyển tab, nhịp thổi dở sẽ bị hủy.
+- Bấm **Thổi lại** để đổi dáng. **Hoàn thiện lọ** dựng lọ đứng, cắm hoa và lưu cho góc xanh. Lọ cũ được giữ đến khi bạn hoàn thiện lọ mới.
+- Bấm **Sang xưởng gốm** để tiếp tục với nháp hoặc chậu đã lưu. Dùng nút quay lại của trình duyệt để về lọ.
+
+### 02 · Gốm
+
 - Thêm nước, nhào đất ba lần rồi nhặt hết sạn. Có thể vuốt trên đất, chạm từng viên sạn hoặc dùng nút phía dưới.
 - Đặt đất lên bàn xoay. Kéo ngang sang trái để tạo dáng tròn, sang phải để tạo dáng loe hoặc chọn nút **Tròn** hay **Loe**. Bấm **Làm khô** để chuyển sang vẽ.
 - Chọn màu, chạm để chấm hoặc kéo để vẽ. Mở nút hình cọ bên cạnh màu vàng để chọn cọ nhỏ, cọ lớn, tẩy, sen, lá hoặc sóng. Chạm vào thân chậu để đóng dấu. Chọn lại cọ để vẽ tự do.
@@ -33,7 +43,7 @@ Mở [http://127.0.0.1:4173/Pottery/](http://127.0.0.1:4173/Pottery/). Lệnh bu
 - Bấm loa để bật hoặc tắt âm phản hồi. Trang mới mặc định im lặng.
 - Dùng Tab hoặc Shift+Tab để chuyển nút, Enter hoặc phím cách để chọn. Khi chậu có tiêu điểm, vị trí ban đầu ở giữa. Dùng các phím mũi tên để di chuyển, giữ thêm Shift để đi từng bước nhỏ. Bấm Enter hoặc phím cách để chấm, tẩy hoặc đặt dấu. Escape đóng khay phụ hoặc hộp thoại.
 
-Bản nháp tự lưu trong `localStorage` theo địa chỉ, cổng và trình duyệt. Nếu bị chặn hoặc hết chỗ, trang báo lỗi và vẫn vẽ được trong tab hiện tại. Xóa dữ liệu trang sẽ xóa cả bản nháp và chậu đã lưu. Trang đọc được nháp Phase 1 ở bước vẽ hoặc xem men. Cảnh góc xanh và hai xưởng khác sẽ có ở các phase sau.
+Bản nháp tự lưu trong `localStorage` theo địa chỉ, cổng và trình duyệt. Nếu bị chặn hoặc hết chỗ, trang báo lỗi và vẫn vẽ được trong tab hiện tại. Xóa dữ liệu trang sẽ xóa cả bản nháp, lọ và chậu đã lưu. Trang đọc được nháp Phase 1 ở bước vẽ hoặc xem men. Cảnh góc xanh và xưởng xi măng sẽ có ở các phase sau.
 
 ## Kiểm thử
 
@@ -48,10 +58,10 @@ python3 tests/play.py
 
 Nếu có sẵn Chromium, dùng `python3 tests/play.py --chromium /usr/bin/chromium` với đường dẫn tương ứng. Để thử cả WebKit, cài bằng `python3 -m playwright install webkit` rồi thêm `--webkit` vào lệnh chạy kiểm thử. Trên Linux, cần các thư viện hệ thống tương ứng với trình duyệt Playwright.
 
-Bộ thử tự chạy máy chủ tạm tại đường dẫn con, kiểm tra nội dung gói, lỗi tải tài nguyên, tám kích thước, điểm ảnh trên Canvas, chuột, bàn phím, hoàn tác và toàn bộ quy trình gốm. Tệp `tests/phase1.json` là nháp thật có nét sát biên để thử đổi dáng, quay lại và tải lại. Bộ thử kiểm tra cả việc giữ sản phẩm cũ khi làm chậu mới. Chromium còn thử cảm ứng mô phỏng, ngắt cử chỉ và xoay màn hình. Kiểm tra bằng mắt ở 320 × 568, 390 × 844 và 1366 × 768 sau khi sửa giao diện.
+Bộ thử tự chạy máy chủ tạm tại đường dẫn con, kiểm tra nội dung gói, lỗi tải tài nguyên, tám kích thước, điểm ảnh trên Canvas, chuột, bàn phím, hoàn tác và toàn bộ quy trình thủy tinh, gốm. Tệp `tests/phase2.json` chứa chậu đã lưu cùng một nháp khác để kiểm tra khi chuyển xưởng. Các ca thử thủy tinh bao gồm công thức, thứ tự nhiệt, giữ ngắn và dài, tự thổi, tải lại và thổi lại. Tệp `tests/phase1.json` là nháp thật có nét sát biên để thử đổi dáng, quay lại và tải lại. Bộ thử kiểm tra cả việc giữ sản phẩm cũ khi làm chậu mới. Chromium còn thử cảm ứng mô phỏng, ngắt cử chỉ và xoay màn hình. Kiểm tra bằng mắt ở 320 × 568, 390 × 844 và 1366 × 768 sau khi sửa giao diện.
 
 ## Tài nguyên
 
-Cảnh, chậu, dụng cụ và dấu được dựng bằng SVG, CSS và Canvas 2D. Hai tranh trong `docs/reference/` chỉ để đối chiếu mỹ thuật. Phông Nunito 900 gồm phần Latin và tiếng Việt từ `@fontsource/nunito` 5.3.1, kèm [giấy phép SIL OFL 1.1](app/fonts/LICENSE).
+Cảnh, lọ, chậu, dụng cụ và dấu được dựng bằng SVG, CSS và Canvas 2D. Hai tranh trong `docs/reference/` chỉ để đối chiếu mỹ thuật. Phông Nunito 900 gồm phần Latin và tiếng Việt từ `@fontsource/nunito` 5.3.1, kèm [giấy phép SIL OFL 1.1](app/fonts/LICENSE).
 
 Xem [tiến độ](docs/STATUS.md) và [kế hoạch](docs/PLAN.md) để tiếp tục phát triển.

@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffd19b">
-  <title>Xưởng gốm · Xưởng Silicate</title>
+  <title>Xưởng thủy tinh · Xưởng Silicate</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./main.js"></script>
+  <link rel="stylesheet" href="./glass.css">
+  <script type="module" src="./entry.js"></script>
 </head>
 <body>
-  <main>
+  <main id="pottery" hidden>
     <div class="room" aria-hidden="true"></div>
     <div class="desk" aria-hidden="true"></div>
     <div class="paper" aria-hidden="true"></div>
@@ -65,6 +66,46 @@
       </div>
     </footer>
     <p id="notice" role="status"></p>
+  </main>
+  <main id="glassworks" hidden>
+    <div class="room" aria-hidden="true"></div>
+    <div class="desk" aria-hidden="true"></div>
+    <div class="paper" aria-hidden="true"></div>
+    <header>
+      <button id="glassBack" class="round" aria-label="Quay lại">
+        <svg viewBox="0 0 32 32"><path d="M13 7 4 16l9 9M6 16h21" stroke-width="6"/></svg>
+      </button>
+      <strong aria-label="Xưởng 1 trên 3">01 / 03</strong>
+      <button id="glassSound" class="round" aria-label="Âm thanh" aria-pressed="false">
+        <svg viewBox="0 0 32 32"><path fill="currentColor" stroke-width="2" d="M4 11h5l7-6v22l-7-6H4Z"/>
+          <path class="on" d="M21 10q5 6 0 12M25 5q9 11 0 22"/>
+          <path class="off" d="m21 12 8 8m0-8-8 8"/>
+        </svg>
+      </button>
+    </header>
+    <h1 aria-live="polite"></h1>
+    <section id="bench" aria-label="Bàn làm thủy tinh">
+      <div id="scene"></div>
+      <div id="materials" role="group" aria-label="Nguyên liệu"></div>
+    </section>
+    <footer>
+      <p id="lesson" class="tray" aria-live="polite"></p>
+      <div id="breath" class="tray">
+        <svg viewBox="0 0 48 36" aria-hidden="true"><path d="M5 12H26a5 5 0 1 0-5-5M2 18H38a5 5 0 1 0-5-5M8 24H26a5 5 0 1 1-5 5"/></svg>
+        <meter min="0" max="100" value="0" aria-label="Lượng hơi"></meter>
+      </div>
+      <div id="glassActions">
+        <button class="round" id="again">Thổi lại</button>
+        <button class="action" id="continue"></button>
+        <button class="action" id="blow" aria-describedby="blowHint">Giữ để thổi</button>
+      </div>
+      <div id="auto">
+        <span id="blowHint">Thả để chốt</span>
+        <button class="round" data-air="22">Tự thổi · Thon</button>
+        <button class="round" data-air="92">Tự thổi · Tròn</button>
+      </div>
+    </footer>
+    <p id="glassNotice" role="status"></p>
   </main>
   <dialog aria-labelledby="question">
     <h2 id="question">Làm lại từ đầu?</h2>

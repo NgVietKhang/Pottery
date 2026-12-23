@@ -1,0 +1,164 @@
+#glassworks {
+  background: #8bb193;
+  overflow: clip;
+  --table: calc(var(--panel) + 11dvh + env(safe-area-inset-bottom));
+}
+#glassworks[data-step=select] { --table:calc(var(--panel) + 26dvh + env(safe-area-inset-bottom)) }
+#glassworks[data-step=grind] { --table:calc(var(--panel) + 22dvh + env(safe-area-inset-bottom)) }
+#glassworks .room { background-image: url(./glass-room.svg) }
+#glassworks .room::after {
+  content:"";
+  position:absolute;
+  height: 51%;
+  aspect-ratio:1;
+  bottom:-1%;
+  left:calc(50% + min(25vw,23dvh));
+  background:url(./kiln.svg) center/contain no-repeat;
+}
+#glassworks:is([data-step=heat],[data-step=gas],[data-step=cool]) .room::after { display:none }
+#glassworks h1 { font-size: clamp(1.65rem,min(8.6vw,5.3dvh),3.5rem); padding-inline:.68em }
+#bench {
+  width:100%;
+  container-type:size;
+  display:grid;
+  place-items:end center;
+  position:relative;
+}
+#scene {
+  width:min(100cqw,93cqh,610px);
+  aspect-ratio:400/430;
+  position:relative;
+}
+#scene > svg { width:100%; height:100%; overflow:visible; display:block }
+#glassworks footer { gap:clamp(8px,1.5dvh,16px) }
+#glassworks .tray { margin:0; text-align:center; padding:.55em .86em; text-wrap:balance; font-size:clamp(1rem,2.24dvh,1.38rem) }
+#lesson { min-height:clamp(54px,8dvh,80px) }
+#glassworks[data-step=gas] #lesson { white-space:pre-line; font-size:clamp(.95rem,min(4.8vw,2.36dvh),1.31rem); padding-inline:.18em; border-radius:24px }
+#glassActions { display:flex; gap:10px }
+#glassworks .action {
+  flex:1;
+  font-size:clamp(1.35rem,min(7.1vw,4dvh),2.45rem);
+  background:linear-gradient(#09b999,#008575 34%,#00665e 74%,#00ab95);
+  border-color:#063d48;
+  text-shadow:0 3px 3px #063443,0 0 6px #00443e;
+  box-shadow:inset 0 2px 0 1px #e2ffa7,inset 0 -4px #3dcfb6,0 5px #005b61,0 7px #07324b,0 10px 8px #6424194a;
+}
+#glassworks[data-step=saved] .action { font-size:clamp(1.22rem,min(6.35vw,3.63dvh),2.2rem) }
+#glassworks .action:disabled { opacity:1; filter:saturate(.25) }
+#glassworks #blow { touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; font-size:clamp(1.8rem,min(9vw,5dvh),3rem) }
+#blow.holding { transform:translateY(3px) scale(.97) }
+#again,#auto button { width:auto; aspect-ratio:auto; padding:0 .65em }
+#again { font-size:clamp(1rem,2.4dvh,1.4rem) }
+#auto { display:flex; justify-content:center; gap:5px; align-items:center; margin-top:3px; font-size:clamp(.88rem,1.85dvh,1.12rem) }
+#auto button { flex:1; padding:0 .25em }
+#blowHint { text-align:center; width:21%; text-shadow:0 1px 3px #ffefb5 }
+#breath { gap:10px }
+#breath svg { width:13%; stroke:var(--ink); stroke-width:3; stroke-linecap:round; fill:none }
+meter {
+  flex:1;
+  height:clamp(22px,3dvh,34px);
+  border-radius:30px;
+  border:2px solid;
+  appearance:none;
+  background:linear-gradient(#b9ffdf,#00d6bf 32%,#00a998) left/var(--fill,0%) 100% no-repeat #f9e8c3;
+  overflow:hidden;
+}
+meter::-webkit-meter-bar { background:transparent; border:none }
+meter::-webkit-meter-optimum-value { background:transparent }
+meter::-moz-meter-bar { background:transparent }
+#materials {
+  position:absolute;
+  bottom:2%;
+  width:min(97%,105cqh,530px);
+  display:flex;
+  gap:5px;
+}
+#materials button {
+  flex:1;
+  position:relative;
+  font-size:clamp(1rem,4.4cqh,1.48rem);
+}
+#materials svg { width:min(98%,23cqh); margin-bottom:-4px }
+#materials span {
+  width:100%;
+  background:var(--cream);
+  border:2px solid #773e31;
+  border-radius:17px;
+  padding:.3em .1em;
+  box-shadow:0 3px #954431,inset 0 -3px #edba7c;
+}
+#materials [aria-pressed=true] span { background:#006961; border-color:#123651; color:white; box-shadow:0 3px #163952,inset 0 3px #54c4a7 }
+#materials [aria-pressed=true]::after {
+  content:"";
+  position:absolute;
+  right:5%;
+  top:0;
+  width:1.42em;
+  height:1.42em;
+  border:2px solid #073444;
+  background:#007065 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m5 12 5 5 9-10' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/95% no-repeat;
+  border-radius:50%;
+}
+#glassworks #temperature, #glassworks #scene p {
+  position:absolute;
+  top:0;
+  width:max-content;
+  max-width:100%;
+  left:50%;
+  transform:translateX(-50%);
+  gap:.7em;
+  font-size:clamp(.94rem,4.4cqh,1.42rem);
+}
+#glassworks #scene p { top:auto; bottom:0; width:100% }
+#temperature b { font-size:1.32em }
+#temperature i {
+  height:2.1em; width:.76em; border:2px solid; border-radius:1em; position:relative;
+  background:linear-gradient(white 12%,#e73b13 12%);
+}
+#temperature i::after {
+  content:""; position:absolute; bottom:-.36em; left:50%; transform:translateX(-50%);
+  width:.96em; height:.96em; border-radius:50%; background:radial-gradient(circle at 35% 27%,#fff9af,#e73b13 35%);
+  border:2px solid;
+}
+[data-step=cool] #temperature i { background:linear-gradient(white 52%,#e73b13 52%) }
+[data-step=cool] #scene image { filter:saturate(.55) brightness(.88) }
+#bubble {
+  position:absolute;
+  left:50%; top:46%;
+  translate:-50% -50%;
+  width:21%; aspect-ratio:1;
+  background:radial-gradient(circle at 25% 23%,white 4%,#fff4ab 8%,#ffe672 52%,#ff950e 77%,#fff7d0);
+  border:3px solid #933414;
+  box-shadow:inset 0 0 0 3px #fff1b4,0 3px 9px #ac380e;
+  font-size:clamp(1.1rem,6.7cqh,2.25rem);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .gas { animation:rise 2.4s ease-out infinite }
+  @keyframes rise { from { opacity:0 } 16%,71% { opacity:1 } to { transform:translateY(-98px); opacity:0 } }
+  #spark { animation:polish 1.8s alternate infinite }
+  #materials [aria-pressed=true] svg { animation:reveal .18s ease-out }
+}
+@media (orientation:landscape) and (max-height:530px) {
+  #bench { grid-column:1; grid-row:1/4 }
+  #glassworks { --table:27% }
+  #glassworks[data-step=select], #glassworks[data-step=grind] { --table:49% }
+  #materials { width:95% }
+  #glassworks h1 { font-size:1.55rem }
+  #glassworks #lesson { padding:.35em .8em }
+  #glassworks #lesson,#glassworks #auto { font-size:.91rem }
+  #materials button { font-size:.87rem }
+  #glassworks #scene p { font-size:.86rem }
+}
+#glassworks[data-step=review] #lesson {
+  order:1;
+  margin-top:3px;
+  min-height:48px;
+  font-size:clamp(.92rem,1.94dvh,1.21rem);
+  padding:.25em 1em;
+}
+@media (prefers-reduced-motion:no-preference) {
+  [data-step=grind] .pestle { animation:pound .42s 3 }
+  @keyframes pound { 40% { translate:0 -43px } }
+}
+#glassworks header, #glassworks h1, #glassNotice { z-index:1 }
+#scene > svg { pointer-events:none }

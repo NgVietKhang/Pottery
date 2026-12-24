@@ -53,6 +53,12 @@ Khi chạy cùng bộ hồi quy, kéo dáng ở 390 × 844 và 1366 × 768 đạ
 
 Kết xuất bằng phần mềm chưa đạt mục tiêu 30 khung/giây. Thời gian xử lý đồng bộ chỉ tính khi nhận thao tác. Chưa đo độ trễ từ ngón tay tới hình hiện trên điện thoại. Số học sinh dùng thử là 0. Chưa thử trên điện thoại, máy chiếu hay GPU thật của lớp. Khi kiểm tra tại lớp, ưu tiên kéo đổi dáng trên chậu đã có họa tiết.
 
+#### Phát hành Phase 4
+
+Đã đẩy [`02a23ef`](https://github.com/NgVietKhang/Pottery/commit/02a23ef2e6823999959864af9b4756d7c18355d8) lên `main` và xác minh SHA trên `origin/main`. [GitHub Actions](https://github.com/NgVietKhang/Pottery/actions/runs/51623618160) phát hành thành công. So với bản dựng có QR, GitHub Pages trả về 59 tệp trùng từng byte và `student.svg` trùng sau khi chuẩn hóa XML.
+
+Thử trên [trang đã phát hành](https://ngvietkhang.github.io/Pottery/#gom) bằng Chromium headless ở 390 × 844. Từ đất ướt, làm dáng Loe, đóng sen, lùi về bàn xoay, đổi Tròn, tải lại, đổi góc, làm khô rồi nung, soi, lưu chậu và sang xi măng. Thành phẩm vẫn giữ đúng dáng Tròn và tọa độ dấu. Ở 1366 × 768, giải mã QR ra `https://ngvietkhang.github.io/Pottery/`, nhảy đến hai mốc đất và tạo dáng, thoát trình chiếu với bộ nhớ cục bộ vẫn trống. Cả hai lượt không gặp lỗi JavaScript hay yêu cầu HTTP lỗi.
+
 ### Phase 3 · Thủy tinh
 
 Bắt đầu từ `0fe3576` trên `origin/main`. Đã mở bản dựng trước khi sửa, đối chiếu hai tranh tham khảo và phần thủy tinh của Bài 5. Bàn giao riêng ảnh trước/sau ở 320 × 568, 390 × 844, 1366 × 768 cùng ảnh ngang, hai góc nhìn, hai nhịp thổi sau tải lại, dự phòng và trình chiếu. Ảnh không vào Git hay gói web.

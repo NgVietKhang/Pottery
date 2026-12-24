@@ -1,6 +1,6 @@
 # Tiến độ Xưởng Silicate
 
-**Đã hoàn tất 7 phase.** [Hướng dẫn chạy và đứng lớp](../README.md) · [Kết quả cuối](#phase-7). Bàn giao ZIP chạy cục bộ. Chưa có địa chỉ học sinh được phép công bố và xác minh nên QR vẫn ẩn.
+**Đã hoàn tất 7 phase.** [Hướng dẫn chạy và đứng lớp](../README.md) · [Kết quả cuối](#phase-7). [Bản học sinh trên GitHub Pages](https://ngvietkhang.github.io/Pottery/) đã hoạt động. Màn mở bài trình chiếu có QR. Giữ ZIP để chạy cục bộ khi mất mạng.
 
 | Phase | Phạm vi | Trạng thái |
 |---|---|---|
@@ -138,3 +138,13 @@ Chạy `python3 tests/measure.py --chromium /usr/bin/chromium` lần lượt tr�
 Bản giao tăng khoảng 120 KB heap sau 10 vòng. Có 5.340–5.341 nút DOM và 139 bộ lắng nghe sự kiện ở ba lần lấy mẫu. Gói vẫn dưới ngân sách 1,5 MB. Đây là một cặp lượt đo, có dao động theo tải máy. Nhịp gọi lại không đo trực tiếp số khung hiển thị trên điện thoại. Heap không bao gồm toàn bộ RAM hay GPU. Chưa kết luận về phiên kéo dài nhiều giờ.
 
 Chưa thử điện thoại, bút, loa, máy chiếu, camera quét QR, menu nhấn giữ của hệ điều hành hoặc buổi nói với lớp thật. Chưa có ảnh SGK để đối chiếu từng dòng. Nếu trình duyệt từ chối lưu, thay đổi mới chỉ còn trong tab. [README](../README.md) có hướng dẫn chạy, lộ trình nói và kiểm thử lại. Đây là phase cuối.
+
+
+## Phát hành trên GitHub Pages
+
+Theo yêu cầu công khai web, đã thêm [quy trình phát hành](../.github/workflows/pages.yml) và kiểm tra đường dẫn học sinh trong Chromium trước khi bật QR. [Lần phát hành có QR](https://github.com/NgVietKhang/Pottery/actions/runs/51560409315) dùng bản 88af6b0.
+
+- Đã chạy `python3 build.py`, `python3 tests/release.py --chromium /usr/bin/chromium` và `python3 tests/qr.py --chromium /usr/bin/chromium`. Gói mặc định qua kiểm thử hành trình và xuất ảnh. Ca QR giả lập đạt.
+- Chạy `python3 build.py --verified-student-url https://ngvietkhang.github.io/Pottery/` và đối chiếu bản công khai. Cả 42 tệp tải được, 41 tệp trùng từng byte. SVG của mã QR khác khoảng trắng khi ghi XML, cùng hình và thuộc tính.
+- Trên trang công khai, Chromium mô phỏng 390 × 844 vào được xưởng thủy tinh và chọn được nguyên liệu. Ở 1366 × 768, mã QR đọc từ ảnh chụp màn trình chiếu dẫn đúng về trang học sinh.
+- Từ một máy, gửi đồng thời 40 yêu cầu GET đến trang chủ. Cả 40 trả HTTP 200 và đúng HTML. Chưa thử 40 thiết bị tải toàn bộ tài nguyên cùng lúc trên Wi-Fi lớp học.

@@ -1,6 +1,12 @@
 # Xưởng Silicate · Thổi lọ, làm chậu và đúc bệ
 
-Trò chơi Bài 5 Công nghiệp silicate, Chuyên đề học tập Hóa học 12. Mỗi máy giữ bài riêng. **Chưa có URL công khai được duyệt cho học sinh.** Bản giao ẩn QR.
+Trò chơi Bài 5 Công nghiệp silicate, Chuyên đề học tập Hóa học 12. Mỗi máy giữ bài riêng. [Mở trò chơi trên GitHub Pages](https://ngvietkhang.github.io/Pottery/).
+
+## Dùng trong lớp
+
+- Học sinh mở https://ngvietkhang.github.io/Pottery/ rồi bấm **Vào xưởng**. Không cần đăng nhập.
+- Trên máy chiếu, mở cùng đường dẫn và chọn **Trình chiếu**. Mã QR ở màn mở bài dẫn về trang học sinh. Nếu lớp dùng Wi-Fi yếu, cho học sinh mở trang trước giờ học và giữ sẵn bản ZIP trên máy chiếu.
+- Khi đẩy thay đổi trong `app/`, `build.py` hoặc [quy trình phát hành](.github/workflows/pages.yml) lên `main`, GitHub Actions tự đóng gói và đăng nội dung `dist/Pottery/`. Kiểm tra [lần phát hành gần nhất](https://github.com/NgVietKhang/Pottery/actions/workflows/pages.yml). Nếu đổi tên miền hoặc đường dẫn, xác minh địa chỉ mới và cập nhật tham số `--verified-student-url` trong quy trình.
 
 ## Dùng ZIP trên máy chiếu, kể cả khi mất Internet
 
@@ -111,7 +117,7 @@ Mở toàn màn hình 16:9, kiểm tra dấu tiếng Việt và thử phím →.
 
 ### QR tùy chọn
 
-Bản mặc định ẩn QR. Chỉ khi đã được phép công bố và thử thành công bản học sinh trên một phiên độc lập, mới cài `python3 -m pip install qrcode==8.2` và chạy `python3 build.py --verified-student-url "$URL_HOC_SINH"` với biến chứa địa chỉ HTTPS đã xác minh. Dùng đúng đường dẫn sau chuyển hướng, kể cả dấu gạch cuối nếu có.
+Bản GitHub Pages có QR. Bản dựng cục bộ mặc định ẩn QR. Chỉ khi đã được phép công bố và thử thành công bản học sinh trên một phiên độc lập, mới cài `python3 -m pip install qrcode==8.2` và chạy `python3 build.py --verified-student-url "$URL_HOC_SINH"` với biến chứa địa chỉ HTTPS đã xác minh. Dùng đúng đường dẫn sau chuyển hướng, kể cả dấu gạch cuối nếu có.
 
 Lệnh này tạo SVG cục bộ bằng python-qrcode (BSD), giữ đường dẫn con, bỏ truy vấn và phần sau dấu #. Lệnh chỉ kiểm tra định dạng. Người phát hành cần xác minh quyền truy cập thực tế. Mã chỉ hiện trên màn mở bài trình chiếu khi mở đúng địa chỉ đã cấu hình và nạp được SVG. Chạy lại `python3 build.py` để tạo bản không có mã.
 

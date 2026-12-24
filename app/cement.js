@@ -1,5 +1,5 @@
 import { cement as workshop } from './workshops.js';
-import { steps, order, key, blank, inRange } from './cement-draft.js';
+import { steps, order, key, blank, inRange, ingredients, ready, curingTime } from './cement-draft.js';
 import { gestures } from './gestures.js';
 import { factory } from './factory.js';
 import { casting } from './casting.js';
@@ -20,6 +20,7 @@ function report(text) {
 
 export function reset() {
   delete data.power;
+  delete data.mix;
   Object.assign(data, blank(), {sound:data.sound});
   save();
 }
@@ -42,10 +43,11 @@ function save() {
 
 const plant = get('#plant'), angle = get('#turnFactory'), mode = get('#factoryMode');
 const up = get('#kilnUp'), down = get('#kilnDown');
-let view, pending, paused = false, turned = false, drag;
+const choices = [...root.querySelectorAll('[data-mix]')];
+let onSite, view, pending, waitingForFrame, paused = false, turned = false, drag;
 
-// Hủy lượt tải cũ khi đổi xưởng hoặc sang bàn trộn.
-function leaveFactory() {
+// Nhà máy và bàn đúc dùng luân phiên cùng bộ kết xuất.
+function leaveScene() {
   pending = null;
   view?.dispose();
   view = null;
@@ -54,32 +56,68 @@ function leaveFactory() {
   angle.hidden = mode.hidden = true;
 }
 
-function fallback() {
-  gesture.cancel();
-  leaveFactory();
-  mode.hidden = false;
-  scene.innerHTML = factory(data.step,data.power);
-  if (data.step === 'ratio') adjust();
+function drawSVG() {
+  scene.innerHTML = onSite ? casting(data) : factory(data.step,data.power);
 }
 
-function displayFactory() {
+function startCuring() {
+  waitingForFrame = false;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  transition.start(() => go('hard', true), reduced ? 0 : curingTime);
+  if (paused) transition.pause();
+}
+
+function fallback() {
+  gesture.cancel();
+  leaveScene();
+  mode.hidden = false;
+  drawSVG();
+  if (data.step === 'ratio') adjust();
+  if (onSite) mixHint();
+  if (waitingForFrame) startCuring();
+}
+
+function displayScene(from) {
   if (view) {
-    view.update(data,turned);
+    view.update(data,turned,from);
     return;
   }
-  scene.innerHTML = factory(data.step,data.power);
+  drawSVG();
   if (!mode.hidden || pending) return;
-  const ticket = pending = import('./factory-scene.js');
+  const ticket = pending = onSite ? import('./casting-scene.js') : import('./factory-scene.js');
   ticket.then(({mount}) => {
     if (ticket !== pending) return;
     view = mount(plant,fallback);
     scene.replaceChildren();
     angle.hidden = false;
-    view.update(data,turned);
+    view.update(data,turned,undefined,waitingForFrame ? startCuring : null);
     if (paused) view.pause();
+    if (onSite) mixHint();
   }).catch(() => {
     if (ticket === pending) fallback();
   });
+}
+
+function mixHint() {
+  if (data.step === 'use') {
+    next.disabled = !ready(data.mix);
+    for (const button of choices) button.setAttribute('aria-pressed',data.mix.includes(button.dataset.mix));
+    const missing = choices.filter(b => !data.mix.includes(b.dataset.mix)).map(b => b.textContent.toLowerCase());
+    if (!missing.length) {
+      hint.textContent = view ? 'Khuấy trong khay hoặc bấm Trộn vữa.' : 'Đã đủ vật liệu. Bấm Trộn vữa.';
+    } else hint.textContent = data.mix.length ? 'Còn thiếu ' + missing.join(' và ') + '.' : steps.use[1];
+  }
+  if (data.step === 'concrete') {
+    hint.textContent = view ? steps.concrete[1] : 'Sỏi hoặc đá nhỏ là cốt liệu thô để làm bê tông.';
+  }
+}
+
+function toggle(item) {
+  if (data.step !== 'use' || !ingredients.includes(item)) return;
+  data.mix = data.mix.includes(item) ? data.mix.filter(i => i !== item) : [...data.mix,item];
+  mixHint();
+  save();
+  displayScene();
 }
 
 function adjust() {
@@ -103,19 +141,50 @@ range.onchange = save;
 
 // Kéo lên làm đầy chính phễu đang chạm. Chỉ ghi nháp khi nhấc tay.
 const gesture = gestures(plant, event => {
-  if (paused || data.step !== 'ratio' || event.target.id !== 'factoryCanvas') return false;
+  if (paused || !view) return false;
+  if (onSite) {
+    if (event.target.id !== 'castingCanvas') return false;
+    const target = view.pick(event);
+    if (!target || (target === 'stir' && !ready(data.mix))) return false;
+    drag = {target,distance:0,dx:0,dy:0};
+    return true;
+  }
+  if (data.step !== 'ratio' || event.target.id !== 'factoryCanvas') return false;
   const side = view.hopper(event);
   if (!side) return false;
   drag = {side,initial:data.limestone};
   return true;
 }, point => {
+  if (onSite) {
+    drag.distance += Math.hypot(point.dx-drag.dx,point.dy-drag.dy);
+    Object.assign(drag,{dx:point.dx,dy:point.dy});
+    return view.preview(drag.target,point,drag.distance);
+  }
   range.value = drag.initial - drag.side * Math.round(point.dy * .55);
   adjust();
 }, point => {
+  if (onSite) {
+    const {target} = drag;
+    view.preview(null);
+    if (target==='pour' || target==='stir') {
+      const bounds = plant.getBoundingClientRect();
+      if (point.x<0 || point.x>400 || point.y<0 || point.y>400*bounds.height/bounds.width) return;
+    }
+    if (target === 'pour') {
+      if (point.dy >= 42) go('poured');
+    } else if (target === 'stir') {
+      if (drag.distance >= 68 && ready(data.mix)) go('mortar');
+    } else if (point.length < 12 && drag.distance < 18) {
+      if (data.step === 'use') toggle(target);
+      else if (data.step === 'mortar') go(target === 'gravel' ? 'concrete' : 'mortar');
+    }
+    return;
+  }
   range.value = drag.initial + drag.side * (point.length < 5 ? 5 : -Math.round(point.dy * .55));
   adjust();
   save();
 }, () => {
+  if (onSite) return view.preview(null);
   range.value = drag.initial;
   adjust();
 });
@@ -130,7 +199,7 @@ function power() {
     'Nhiệt quá cao. Giảm công suất về khoảng 1.450 °C.'][level];
 }
 
-function render() {
+function render(from) {
   transition.stop();
   const {step, retry} = data;
   const [title, text, action] = steps[step];
@@ -150,23 +219,29 @@ function render() {
   next.disabled = false;
   next.textContent = action || '';
   get('#kilnPower').hidden = step !== 'rotary';
-  if (site) {
-    leaveFactory();
-    scene.innerHTML = casting(step);
-  } else displayFactory();
+  get('#ingredients').hidden = step !== 'use';
+  if (onSite !== site) {
+    leaveScene();
+    onSite = site;
+    angle.setAttribute('aria-label',site ? 'Đổi góc nhìn bàn trộn' : 'Đổi góc nhìn nhà máy');
+  }
+  // Khi mở nháp, thời gian nạp mô-đun và dựng khung đầu không tính vào nhịp tua.
+  waitingForFrame = step === 'curing' && !view && mode.hidden;
+  displayScene(from);
+  if (site) mixHint();
   if (step === 'rotary') power();
   if (step === 'ratio') {
     range.value = data.limestone;
     adjust();
   }
-  if (step === 'curing') {
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    transition.start(() => go('hard', true), reduced ? 0 : 2200);
-  }
+  if (step === 'curing' && !waitingForFrame) startCuring();
 }
 
 function go(step, automatic = false) {
   gesture.cancel();
+  const from = data.step;
+  if (step === 'use') data.mix = from === 'mortar' ? [...ingredients] : [];
+  else delete data.mix;
   if (step === 'rotary') data.power = 0;
   else delete data.power;
   data.retry = step === 'mortar' && data.step === 'mortar';
@@ -174,10 +249,10 @@ function go(step, automatic = false) {
   if (step === 'saved') data.product = {cast:true, pattern:1};
   data.step = step;
   save();
-  render();
+  render(from);
   if (data.sound && !automatic) chime(data.retry ? 330 : step === 'saved' ? 880 : 550);
-  const focus = step === 'saved' ? get('#toGarden') : step === 'ratio' ? range : step === 'rotary' ? up : step === 'mortar' ? get('#moreWater') : next;
-  focus.focus({preventScroll:true});
+  const focus = {use:choices[0],saved:get('#toGarden'),ratio:range,rotary:up,mortar:get('#moreWater')};
+  (focus[step] || next).focus({preventScroll:true});
 }
 
 let last;
@@ -191,7 +266,8 @@ root.addEventListener('click', event => {
   } else if (event.detail > 1) return;
   const {step} = data;
   const i = order.indexOf(step);
-  if (button === angle) {
+  if (button.dataset.mix) toggle(button.dataset.mix);
+  else if (button === angle) {
     turned = !turned;
     angle.setAttribute('aria-pressed',turned);
     view.update(data,turned);
@@ -199,7 +275,7 @@ root.addEventListener('click', event => {
     data.power += button === up ? 1 : -1;
     power();
     save();
-    displayFactory();
+    displayScene();
     if (button.disabled) (button === up ? down : up).focus({preventScroll:true});
   } else if (step === 'ratio' && [preset,get('#addLime'),get('#addClay')].includes(button)) {
     range.value = button === preset ? 80 : data.limestone + (button.id === 'addLime' ? 5 : -5);
@@ -218,7 +294,7 @@ root.addEventListener('click', event => {
   } else if (button.id === 'toGarden') root.dispatchEvent(new Event('complete'));
   else if (button === next) {
     if (!steps[step][2] || (step === 'ratio' && !inRange(data.limestone))
-        || (step === 'rotary' && data.power !== 1)) return;
+        || (step === 'use' && !ready(data.mix)) || (step === 'rotary' && data.power !== 1)) return;
     go(step === 'saved' ? 'ratio' : order[i+1]);
   } else if (step === 'mortar' && ['gravel','moreWater'].includes(button.id)) go(button.id === 'gravel' ? 'concrete' : 'mortar');
 });
@@ -241,7 +317,7 @@ export function unpause() {
 export function leave() {
   gesture.cancel();
   transition.stop();
-  leaveFactory();
+  leaveScene();
 }
 export function resume() {
   paused = false;

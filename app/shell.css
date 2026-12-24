@@ -74,7 +74,7 @@ button:active:enabled { transform:none; filter:brightness(.94) }
 .workshop footer .action:disabled, #glassworks footer .action:disabled, #cement footer .action:disabled {
   background:#e3e6df; color:#525d58; opacity:1; filter:none;
 }
-#cement #moreWater { background:white; border:1px solid #baccc3; color:var(--accent) }
+#cement :is(#moreWater,#gravel) { background:white; border:1px solid #baccc3; color:var(--accent) }
 #cement footer #ratio { padding:0; font-size:1.05rem }
 #ratio input { background-size:100% 12px }
 #ratio input::-webkit-slider-runnable-track { height:16px; border:1px solid #826448 }

@@ -83,9 +83,21 @@
   @keyframes clockwise { to { rotate:360deg } }
 }
 
-#factoryCanvas { position:absolute; inset:0; width:100%; height:100% }
+:is(#factoryCanvas,#castingCanvas) { position:absolute; inset:0; width:100%; height:100% }
 #cement[data-step=ratio] #factoryCanvas { touch-action:none; cursor:ns-resize }
-#plant:has(#factoryCanvas) > :is(.room,.desk,.paper,svg) { display:none }
+#cement:is([data-step=use],[data-step=concrete]) #castingCanvas { touch-action:none; cursor:grab }
+#cement[data-step=mortar] #castingCanvas { touch-action:manipulation }
+#ingredients { display:flex; gap:6px; flex-wrap:wrap }
+#cement #ingredients button {
+  display:flex; justify-content:center; gap:.32em; flex:1 0 auto; font-size:1rem; padding:.45em .35em; color:var(--accent);
+  background:white; border:1px solid #baccc3; min-height:48px;
+}
+#cement #ingredients button[aria-pressed=true] { background:#d4ede2; border-color:var(--accent) }
+#ingredients button::before { content:''; width:.84em; height:.84em; border:1.5px solid currentColor; border-radius:50% }
+#ingredients [aria-pressed=true]::before {
+  background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 8 3 3 7-7' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/contain;
+}
+#plant:has(#factoryCanvas,#castingCanvas) > :is(.room,.desk,.paper,svg) { display:none }
 #factoryMode, #turnFactory {
   position:absolute; top:8px; background:var(--sheet); z-index:1; border-radius:12px;
 }

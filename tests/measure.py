@@ -58,7 +58,7 @@ def measure_sill(browser, url):
     p.evaluate("document.fonts.ready")
     print('Chromium',browser.version)
     initial = resources(p,url)
-    assert not initial.intersection({'glass.js','main.js','cement.js','kiln-scene.js','clay-scene.js','factory-scene.js','art.js'})
+    assert not initial.intersection({'glass.js','main.js','cement.js','kiln-scene.js','clay-scene.js','factory-scene.js','casting-scene.js','cement-models.js','art.js'})
     assert size('Mở bài 3D', initial) <= 1_500_000
     p.click('#start')
     p.wait_for_selector('#glassCanvas')
@@ -381,6 +381,7 @@ def measure_factory(browser, url):
             p.evaluate("""()=>{for (let i=0;i<10;i++) document.querySelector('#cementBack').click()}""")
             p.wait_for_selector('#factoryCanvas')
             p.wait_for_function('()=>byCanvas.factoryCanvas.geometry>0')
+            assert not any(p.evaluate('byCanvas.castingCanvas').values())
             for _ in range(3):
                 p.click('#process')
         p.click('#kilnUp')
@@ -389,9 +390,25 @@ def measure_factory(browser, url):
         p.wait_for_selector('#cement[data-step=bag]')
         count = p.evaluate('byCanvas.factoryCanvas')
         assert min(count.values())>0
+        if i==0:
+            before = resources(p,url)
+            assert 'casting-scene.js' not in before
         p.click('#process')
+        p.wait_for_selector('#castingCanvas')
+        p.wait_for_function('()=>byCanvas.castingCanvas?.geometry>0')
+        assert not p.locator('#factoryCanvas').count() and not any(p.evaluate('byCanvas.factoryCanvas').values())
+        if i==0:
+            size('Sang bàn trộn từ nhà máy',resources(p,url)-before)
+        # Mỗi vòng đúc đến bệ đã cứng, rồi dùng nút lùi về phễu qua bàn trộn.
+        p.evaluate("""()=>{
+          for(const b of ingredients.children) b.click();
+          process.click(); gravel.click(); process.click(); process.click();
+        }""")
+        p.wait_for_selector('#cement[data-step=hard]')
+        p.click('#process')
+        p.wait_for_selector('#cement[data-step=base]')
+        p.evaluate("""()=>{for (let n=0;n<5;n++) cementBack.click()}""")
         p.wait_for_selector('#cement[data-step=use]')
-        assert not p.locator('#factoryCanvas').count() and not any(p.evaluate('live').values())
         if i in (0,5,10):
             cdp.send('HeapProfiler.collectGarbage')
             print('Nhà máy · vòng',i, count, 'sang bàn trộn', p.evaluate('live'),
@@ -400,19 +417,66 @@ def measure_factory(browser, url):
     p.close()
 
 
+def measure_casting(browser,url):
+    p = browser.new_page(viewport=dict(width=390,height=844))
+    p.add_init_script("""localStorage.setItem('silicate.cement',JSON.stringify({
+        version:1,step:'use',sound:false,retry:false,product:null,limestone:80
+    }))""")
+    p.goto(url+'#xi-mang')
+    p.wait_for_function('()=>window.castingCanvas?.width>1')
+    print('GPU',p.evaluate("""()=>{
+      const gl=castingCanvas.getContext('webgl2');
+      return gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL);
+    }"""))
+    for w,h in [(390,844),(1366,768)]:
+        p.set_viewport_size(dict(width=w,height=h))
+        p.wait_for_timeout(550)
+        frames, response = p.evaluate("""async ()=>{
+          const tick=()=>new Promise(requestAnimationFrame);
+          const frames=[], response=[];
+          const click=b=>{
+            const start=performance.now();
+            b.click();
+            response.push(performance.now()-start);
+          };
+          for(const b of ingredients.children) {click(b);await tick()}
+          for(const [button,duration] of [[process,1250],[gravel,650],[process,1740],[process,2200]]) {
+            const base=await tick();
+            let last=base;
+            click(button);
+            do {
+              const now=await tick();
+              frames.push(now-last);
+              last=now;
+            } while(last-base<duration);
+          }
+          return [frames,response];
+        }""")
+        print(f'{w} × {h} · trộn, thêm sỏi, đổ và đóng rắn {1000/stats.mean(frames):.1f} lượt rAF/s, '
+              f"p95 {stats.quantiles(frames,n=100,method='inclusive')[94]:.1f} ms, "
+              f'xử lý đồng bộ tối đa {max(response):.1f} ms')
+        p.reload()
+        p.wait_for_function('()=>window.castingCanvas?.width>1')
+    p.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chromium")
+    parser.add_argument("--cement", action="store_true", help="Chỉ đo nhà máy và bàn đúc bệ")
     args = parser.parse_args()
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=BUILD)) as server:
         Thread(target=server.serve_forever, daemon=True).start()
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=args.chromium)
-            measure_sill(browser, f"http://127.0.0.1:{server.server_port}/Pottery/")
-            measure_glass(browser, f"http://127.0.0.1:{server.server_port}/Pottery/")
-            measure(browser, f"http://127.0.0.1:{server.server_port}/Pottery/")
-            measure_clay(browser, f"http://127.0.0.1:{server.server_port}/Pottery/")
-            measure_kiln(browser, f"http://127.0.0.1:{server.server_port}/Pottery/")
-            measure_factory(browser, f"http://127.0.0.1:{server.server_port}/Pottery/")
+            url = f"http://127.0.0.1:{server.server_port}/Pottery/"
+            if not args.cement:
+                measure_sill(browser, url)
+                measure_glass(browser, url)
+                measure(browser, url)
+                measure_clay(browser, url)
+                measure_kiln(browser, url)
+            measure_factory(browser, url)
+            measure_casting(browser, url)
             browser.close()
         server.shutdown()

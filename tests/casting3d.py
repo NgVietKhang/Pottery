@@ -1,0 +1,336 @@
+"""Bàn trộn từ nháp v1, vật liệu, ngắt cử chỉ và vân bệ sau khi lưu."""
+import argparse
+import json
+from functools import partial
+from http.server import ThreadingHTTPServer
+from threading import Thread
+
+from playwright.sync_api import sync_playwright
+
+from cement import KEY, OLD, check_old, draft, ingredients, step
+from cement3d import click
+from lesson import book, close, layout, stored
+from play import BUILD, Handler
+
+PRODUCT = dict(cast=True,pattern=1)
+
+
+def canvas(p):
+    p.wait_for_selector('#castingCanvas')
+    # Canvas dùng lại có thể còn giữ khung của nhà máy đến lượt vẽ kế tiếp.
+    p.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>r()))')
+    assert p.evaluate('castingCanvas.width>1 && castingCanvas.height>1')
+    assert p.is_hidden('#plant > svg') and not p.locator('#factoryCanvas').count()
+
+
+def snapshot(p):
+    return p.evaluate('castingCanvas.toDataURL()')
+
+
+def reload(p,name):
+    p.reload()
+    step(p,name)
+    canvas(p)
+    check_old(p)
+
+
+def sizes(p):
+    for w,h in [(320,568),(360,800),(390,844),(430,932),(568,320),(844,390),(1366,768),(1920,1080)]:
+        p.set_viewport_size(dict(width=w,height=h))
+        error = p.evaluate("""()=>{
+          for (const size of [100,125,150,200]) {
+            document.documentElement.style.fontSize=size+'%';
+            for(const name of ['use','mortar','retry','concrete','poured','curing','hard','base','saved']){
+              if (cement.dataset.step!==(name==='retry'?'mortar':name)) return [name,cement.dataset.step];
+              if(document.documentElement.scrollWidth>innerWidth) return [name,size,'tràn trang'];
+              for(const b of cement.querySelectorAll('button,h1,.tray,canvas')){
+                const r=b.getBoundingClientRect();
+                if(!r.width) continue;
+                if(r.left<-.1 || r.right>innerWidth+.1 || b.scrollWidth>b.clientWidth+1 ||
+                   (b.matches('button') && (r.width<48 || r.height<48)) ||
+                   (size===100 && (r.top<-.1 || r.bottom>innerHeight+.1)))
+                  return [name,size,b.id,r.toJSON(),b.scrollWidth];
+              }
+              if(name==='use') for(const b of ingredients.children) b.click();
+              if(name==='mortar') moreWater.click();
+              else if(name==='retry') gravel.click();
+              else if(name!=='saved') process.click();
+            }
+            for(let i=0;i<7;i++) cementBack.click();
+            process.click();
+          }
+          document.documentElement.style.fontSize='';
+        }""")
+        assert not error,(w,h,error)
+        canvas(p)
+    print('8 kích thước, chữ 100–200%, vùng chạm và tràn ngang ở từng bước đạt')
+
+
+def touch(p):
+    # Chạm vật thể trên cảnh chính diện ở 390 × 844, DPR 3.
+    for x,y,kind in [(93,260,'cement'),(326,288,'sand'),(206,263,'water')]:
+        before = snapshot(p)
+        p.touchscreen.tap(x,y)
+        assert kind in draft(p)['mix'],(kind,draft(p))
+        p.wait_for_function('s=>castingCanvas.toDataURL()!==s',arg=before)
+    assert p.is_enabled('#process')
+    cdp = p.context.new_cdp_session(p)
+    def send(kind,*points):
+        cdp.send('Input.dispatchTouchEvent',dict(type='touch'+kind,
+                 touchPoints=[dict(x=x,y=y,id=i+1) for i,(x,y) in enumerate(points)]))
+    send('Start',(160,380))
+    send('Start',(160,380),(96,263))
+    send('Move',(237,391),(112,275))
+    send('Cancel')
+    step(p,'use')
+    assert len(draft(p)['mix'])==3
+    for cancel in ['dispatchEvent(new Event("blur"))','plant.releasePointerCapture(window.pointer)']:
+        p.mouse.move(168,385)
+        p.mouse.down()
+        p.mouse.move(240,384,steps=2)
+        p.evaluate(cancel)
+        p.mouse.move(25,30)
+        p.mouse.up()
+        step(p,'use')
+    send('Start',(150,370))
+    for point in [(195,353),(248,381),(177,406)]:
+        send('Move',point)
+    send('End')
+    step(p,'mortar')
+    p.touchscreen.tap(105,302)
+    assert draft(p)['retry']
+    p.touchscreen.tap(303,303)
+    step(p,'concrete')
+    send('Start',(201,300))
+    send('Move',(201,375))
+    send('Cancel')
+    step(p,'concrete')
+    p.set_viewport_size(dict(width=844,height=390))
+    reload(p,'concrete')
+    p.set_viewport_size(dict(width=390,height=844))
+    canvas(p)
+    p.mouse.move(201,300)
+    p.mouse.down()
+    p.mouse.move(201,809)
+    p.mouse.up()
+    step(p,'concrete')
+    p.mouse.move(201,300)
+    p.mouse.down()
+    p.mouse.move(204,427,steps=3)
+    p.mouse.up()
+    step(p,'poured')
+    reload(p,'poured')
+    p.tap('#cementBack')
+    step(p,'concrete')
+    assert draft(p)['product'] is None
+    print('Chạm bao, cát, nước, hai xô, hai ngón, hủy, mất focus, khuấy, xoay và kéo đổ đạt')
+
+
+def student(p):
+    # Chưa có mix trong nháp v1 cũ.
+    assert p.is_disabled('#process')
+    p.dblclick('[data-mix=water]')
+    assert draft(p)['mix']==['water']
+    p.press('[data-mix=water]','Space')
+    assert draft(p)['mix']==[]
+    p.press('[data-mix=sand]','Enter')
+    p.press('[data-mix=cement]','Space')
+    reload(p,'use')
+    assert p.is_disabled('#process') and 'nước' in p.inner_text('#explanation')
+    p.evaluate('process.click(); gravel.click()')
+    step(p,'use')
+    p.press('[data-mix=water]','Enter')
+    click(p,'mortar')
+    assert p.evaluate("""()=>['backgroundColor','color','borderColor'].every(
+        key=>getComputedStyle(moreWater)[key]===getComputedStyle(gravel)[key])""")
+    p.click('#cementBack')
+    step(p,'use')
+    assert p.is_enabled('#process')
+    click(p,'mortar')
+    p.click('#moreWater')
+    reload(p,'mortar')
+    assert 'thiếu cốt liệu thô' in p.inner_text('#explanation')
+    p.click('#gravel')
+    step(p,'concrete')
+    p.emulate_media(reduced_motion='no-preference')
+    p.evaluate('process.click()')
+    step(p,'poured')
+    before = snapshot(p)
+    p.wait_for_function('s=>castingCanvas.toDataURL()!==s',arg=before)
+    p.evaluate("document.querySelector('#cement .route').click()")
+    p.wait_for_selector('#routes[open]')
+    still = snapshot(p)
+    p.wait_for_timeout(400)
+    assert snapshot(p)==still
+    p.keyboard.press('Escape')
+    reload(p,'poured')
+    assert 'Tua nhanh quá trình đông kết và cứng dần' in p.inner_text('#explanation')
+    p.evaluate("process.click();document.querySelector('#cement .book').click()")
+    p.wait_for_selector('#handbook[open]')
+    assert p.input_value('#pageList')=='mortar'
+    p.wait_for_timeout(2300)
+    step(p,'curing')
+    assert draft(p)['step']=='curing'
+    reload(p,'curing')
+    step(p,'hard')
+    p.emulate_media(reduced_motion='reduce')
+    click(p,'base')
+    assert draft(p)['product'] is None
+    p.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>r()))')
+    before = snapshot(p)
+    p.press('#turnFactory','Enter')
+    p.wait_for_function('s=>castingCanvas.toDataURL()!==s',arg=before)
+    p.click('#turnFactory')
+    click(p,'saved')
+    p.wait_for_function('s=>castingCanvas.toDataURL()===s',arg=before)
+    reload(p,'saved')
+    assert draft(p)['product']==PRODUCT and snapshot(p)==before
+    click(p,'ratio')
+    assert draft(p)['product']==PRODUCT
+    print('Nháp v1, phím, trả nguyên liệu, thử nước, sổ, tải lại lúc đúc, góc nhìn và vân bệ đạt')
+
+
+def recover(p):
+    broken = dict(version=1,step='use',mix=['sand','sand',False,'water','gravel'],
+                  limestone=80,retry=False,sound=False,product=PRODUCT)
+    p.evaluate('([k,v])=>localStorage.setItem(k,JSON.stringify(v))',[KEY,broken])
+    reload(p,'use')
+    assert p.is_disabled('#process')
+    assert p.locator('[data-mix][aria-pressed=true]').all_text_contents()==['Nước','Cát']
+    p.click('[data-mix=cement]')
+    assert draft(p)['product']==PRODUCT
+    original = stored(p)
+    p.evaluate("""()=>{Storage.prototype.setItem=function(){throw new DOMException('full','QuotaExceededError')}}""")
+    click(p,'mortar')
+    p.click('#gravel')
+    for name in ('poured','hard','base','saved'):
+        click(p,name)
+    assert 'tab' in p.inner_text('#explanation') and stored(p)==original
+    print('Nháp lỗi từng phần, làm lại và hết dung lượng đạt')
+
+
+def present(p):
+    original = stored(p)
+    for width,height,minutes in [(1920,1080,6),(1366,768,3)]:
+        p.set_viewport_size(dict(width=width,height=height))
+        p.click('#cement .route')
+        p.click('#presentHere')
+        if minutes==6:
+            p.select_option('#jump','powder')
+            for name in ('silo','bag','use'):
+                click(p,name)
+            canvas(p)
+            layout(p)
+            ingredients(p)
+            click(p,'mortar')
+        else:
+            p.click('[data-minutes="3"]')
+            p.select_option('#jump','mortar')
+        canvas(p)
+        layout(p)
+        p.click('#moreWater')
+        layout(p)
+        p.click('#gravel')
+        step(p,'concrete')
+        p.emulate_media(reduced_motion='no-preference')
+        p.evaluate('process.click(); pauseShow.click()')
+        p.wait_for_selector('#cement[inert][data-step=poured]')
+        still = snapshot(p)
+        book(p,'#showTop .book','mortar')
+        close(p,'#showTop .book')
+        assert snapshot(p)==still
+        p.click('#pauseShow')
+        p.wait_for_function('s=>castingCanvas.toDataURL()!==s',arg=still)
+        p.evaluate("""()=>{process.click();
+          Object.defineProperty(document,'hidden',{configurable:true,value:true});
+          document.dispatchEvent(new Event('visibilitychange'));
+        }""")
+        p.wait_for_timeout(2350)
+        step(p,'curing')
+        p.evaluate("delete document.hidden; document.dispatchEvent(new Event('visibilitychange'))")
+        step(p,'hard')
+        p.select_option('#jump','mortar')
+        step(p,'mortar')
+        assert 'thiếu cốt liệu' not in p.inner_text('#explanation')
+        p.click('#exitShow')
+        step(p,'saved')
+        assert original==stored(p)
+        p.emulate_media(reduced_motion='reduce')
+    print('Bài mẫu 3/6 phút, dừng đổ, sổ, ẩn tab khi đóng rắn, nhảy mốc và giữ dữ liệu đạt')
+
+
+def fallback(p,mode):
+    if mode=='loss':
+        canvas(p)
+        p.click('[data-mix=water]')
+        p.evaluate("castingCanvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
+    p.wait_for_selector('#factoryMode')
+    assert p.is_hidden('#turnFactory') and p.is_visible('#plant > svg')
+    assert not p.locator('#castingCanvas').count()
+    if mode=='loss':
+        assert p.get_attribute('[data-mix=water]','aria-pressed')=='true'
+        p.click('[data-mix=water]')
+    ingredients(p)
+    click(p,'mortar')
+    p.click('#moreWater')
+    assert draft(p)['retry']
+    p.click('#gravel')
+    for name in ('poured','hard','base','saved'):
+        click(p,name)
+    assert draft(p)['product']==PRODUCT
+    check_old(p)
+    print(mode,'· dự phòng giữ lựa chọn và lưu bệ đạt')
+
+
+def run(browser,url):
+    for mode in ('touch','3d','sizes','loss','no-module','no-gl'):
+        mobile = mode=='touch'
+        p = browser.new_page(viewport=dict(width=390,height=844),reduced_motion='reduce',
+                             device_scale_factor=3 if mobile else 1,has_touch=mobile,is_mobile=mobile)
+        p.set_default_timeout(15000)
+        errors = []
+        p.on('pageerror',lambda e: errors.append(str(e)))
+        p.on('response',lambda r: errors.append(r.url) if r.status>=400 else None)
+        p.on('request',lambda r: errors.append(r.url) if not r.url.startswith(url) else None)
+        p.add_init_script("addEventListener('pointerdown',e=>window.pointer=e.pointerId)")
+        if mode=='no-gl':
+            p.add_init_script("""const get=HTMLCanvasElement.prototype.getContext;
+              HTMLCanvasElement.prototype.getContext=function(name,...args){
+                return name==='webgl2' ? null : get.call(this,name,...args);
+              }""")
+        if mode=='no-module':
+            p.route('**/casting-scene.js',lambda route:route.abort())
+        # Gieo nháp v1 một lần trước khi trang đọc dữ liệu. Tải lại phải dùng nháp vừa ghi.
+        initial = dict(version=1,step='use',sound=False,limestone=80,retry=False,product=None)
+        seed = json.dumps({**OLD,KEY:json.dumps(initial)})
+        p.add_init_script(f"if (!localStorage.length) Object.assign(localStorage,{seed})")
+        p.goto(url+'#xi-mang')
+        step(p,'use')
+        if mode=='3d':
+            canvas(p)
+            student(p)
+            recover(p)
+            present(p)
+        elif mobile:
+            canvas(p)
+            touch(p)
+        elif mode=='sizes':
+            canvas(p)
+            sizes(p)
+        else:
+            fallback(p,mode)
+        assert not errors,errors
+        p.close()
+
+
+if __name__=='__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--chromium')
+    opts = parser.parse_args()
+    with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=BUILD)) as server:
+        Thread(target=server.serve_forever,daemon=True).start()
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=opts.chromium)
+            run(browser,f'http://127.0.0.1:{server.server_port}/Pottery/')
+            browser.close()
+        server.shutdown()

@@ -115,8 +115,12 @@ def rehearse(p, minutes):
         act(244, "process")
         act(249, "process")
         cue(255, "powder", "process")
-        for t in (258, 262, 269):
+        for t in (258, 261, 264):
             act(t, "process")
+        for t, item in zip((267, 269, 271), ("cement", "water", "sand")):
+            at(t)
+            p.click(f"[data-mix={item}]")
+        assert p.is_enabled("#process")
     cue(105 if quick else 275, "mortar", "toCement" if quick else "process")
     act(115 if quick else 280, "moreWater")
     act(126 if quick else 286, "gravel")

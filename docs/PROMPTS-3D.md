@@ -66,6 +66,8 @@ Trong NgVietKhang/Pottery, chỉ triển khai Phase 7 theo agents.md, docs/STATU
 
 ## Phase 8 · Góc xanh và xuất ảnh
 
+Sau khi dựng bản mặc định, chạy `python3 -u tests/casting3d.py --chromium /usr/bin/chromium` để hồi quy bàn đúc, vân bệ và hai sản phẩm cũ. Có thể thay đường dẫn Chromium.
+
 ```text
 Trong NgVietKhang/Pottery, chỉ triển khai Phase 8 theo agents.md, docs/STATUS.md và mục 8A–8C của docs/MEGAPLAN-3D.md. Dùng chung mô hình thật của các xưởng cho góc xanh và bưu thiếp. Cho chọn từng món để ôn, phân biệt mẫu và món tự làm, đặt tên và xuất PNG 1080 × 1350 cục bộ. Kiểm tra file thực tế, dấu tiếng Việt, nét, tẩy, dáng, mẫu, đường lưu dự phòng, làm lại một món và ma trận liên quan ở mục 7. Báo ảnh, cập nhật tài liệu và Git theo agents.md. Nếu đạt, in prompt Phase 9 từ docs/PROMPTS-3D.md. Nếu dở, in prompt tiếp tục Phase 8.
 ```

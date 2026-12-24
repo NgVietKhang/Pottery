@@ -79,6 +79,7 @@ function prepare(shops, cue, quick) {
   }
   if (cue.path === 'xi-mang') {
     delete base.power;
+    delete base.mix;
     Object.assign(base, {step, limestone:step === 'ratio' ? 55 : 80, retry:false});
   }
   if (cue.path === 'goc-xanh') {

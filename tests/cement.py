@@ -8,6 +8,13 @@ OLD = json.loads(Path(__file__).with_name('phase3.json').read_text())
 FACTORY = ['crushed','mixed','rotary','clinker','cooled','gypsum','powder','silo','bag','use','mortar']
 
 
+def ingredients(p):
+    assert p.is_disabled('#process')
+    for item in ('cement','water','sand'):
+        p.click(f'[data-mix={item}]')
+    assert p.is_enabled('#process')
+
+
 def draft(p):
     return p.evaluate('key => JSON.parse(localStorage.getItem(key))', KEY)
 
@@ -29,7 +36,7 @@ def layout(p):
           let missed = false;
           for (let i=0; i<22; i++) {
             const step = $('#cement').dataset.step;
-            for (const b of document.querySelectorAll('#cement :is(button,input,h1,.tray), #plant > svg, #factoryCanvas')) {
+            for (const b of document.querySelectorAll('#cement :is(button,input,h1,.tray), #plant > svg, #factoryCanvas, #castingCanvas')) {
               const r = b.getBoundingClientRect();
               if (r.width && ((b.matches('button,input') && (r.width<48 || r.height<48)) ||
                   r.left<-.1 || r.right>innerWidth+.1 || r.top<-.1 || r.bottom>innerHeight+.1 ||
@@ -41,6 +48,7 @@ def layout(p):
             if (step==='saved') return null;
             if (step==='ratio') $('#preset').click();
             if (step==='rotary') $('#kilnUp').click();
+            if (step==='use') for (const b of document.querySelectorAll('[data-mix]')) b.click();
             if (step==='mortar') {
               $(missed ? '#gravel' : '#moreWater').click();
               missed = true;
@@ -102,6 +110,9 @@ def mouse(p):
               await frame();
               return first!==canvas.toDataURL();
             }""")
+        elif name=='mortar':
+            ingredients(p)
+            p.click('#process')
         elif name=='crushed':
             p.dblclick('#process')
         else:
@@ -159,10 +170,16 @@ def mouse(p):
     assert draft(p)['product'] is None
     p.dblclick('#process')
     step(p,'saved')
-    slab = p.inner_html('#plant')
+    def surface():
+        p.wait_for_selector('#castingCanvas, #factoryMode:visible')
+        if p.is_visible('#factoryMode'):
+            return p.inner_html('#plant > svg')
+        p.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>r()))')
+        return p.evaluate('castingCanvas.toDataURL()')
+    slab = surface()
     p.reload()
     step(p,'saved')
-    assert p.inner_html('#plant') == slab
+    assert surface() == slab
     product = dict(cast=True, pattern=1)
     assert draft(p)['product'] == product
     p.click('#process')
@@ -182,6 +199,8 @@ def mouse(p):
     for name in FACTORY + ['concrete','poured','hard','base']:
         if name=='clinker':
             p.click('#kilnUp')
+        if name=='mortar':
+            ingredients(p)
         p.click('#gravel' if name=='concrete' else '#process')
         step(p,name)
         check_old(p)
@@ -199,6 +218,10 @@ def mouse(p):
     p.press('#preset','Space')
     p.focus('#process')
     for name in FACTORY:
+        if name=='mortar':
+            for _ in range(3):
+                p.keyboard.press('Space')
+                p.keyboard.press('Tab')
         if name=='clinker':
             p.keyboard.press('Enter')
             p.keyboard.press('Tab')

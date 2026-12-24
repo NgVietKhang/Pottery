@@ -93,6 +93,7 @@ get('#confirm').onclose = () => {
       delete shop.student.kiln;
       delete shop.student.thermal;
       delete shop.student.power;
+      delete shop.student.mix;
       try { localStorage.setItem(shop.key, JSON.stringify(shop.student)); }
       catch { warn('Thay đổi chỉ còn trong tab này.'); }
     }

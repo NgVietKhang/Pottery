@@ -9,15 +9,18 @@ export const steps = {
   powder: ['Bột xi măng', 'Đây mới là xi măng. Đưa bột mịn vào silo để bảo quản.', 'Chuyển vào silo'],
   silo: ['Silo xi măng', 'Xi măng được giữ trong silo trước khi đóng bao.', 'Đóng bao'],
   bag: ['Đóng bao', 'Xi măng đã đóng bao. Mang một bao sang bàn trộn để đúc bệ.', 'Sử dụng xi măng'],
-  use: ['Trộn vữa', 'Trộn xi măng với nước và cát.', 'Trộn đều'],
-  mortar: ['Vữa hay bê tông?', 'Bạn đã trộn được vữa! Cần thêm gì để tạo bê tông?'],
-  concrete: ['Bê tông', 'Sỏi là cốt liệu thô. Xi măng, nước, cát và sỏi hoặc đá nhỏ tạo thành bê tông.', 'Đổ vào khuôn'],
-  poured: ['Đổ khuôn', 'Bê tông còn ướt. Hãy tua nhanh để xem quá trình đóng rắn.', 'Tua nhanh đóng rắn'],
-  curing: ['Tua nhanh', 'Bê tông đông kết rồi cứng dần.', 'Bỏ qua'],
-  hard: ['Bê tông đã cứng', 'Sau khi tua nhanh, bệ đã đủ cứng để tháo khuôn.', 'Nhấc khuôn'],
+  use: ['Bàn trộn vữa', 'Chọn xi măng, nước và cát cho vào khay.', 'Trộn vữa'],
+  mortar: ['Vữa hay bê tông?', 'Đã có vữa sệt. Cần thêm gì để làm bê tông?'],
+  concrete: ['Bê tông', 'Sỏi hoặc đá nhỏ là cốt liệu thô. Kéo khay về phía khuôn.', 'Đổ khuôn'],
+  poured: ['Bê tông trong khuôn', 'Tua nhanh quá trình đông kết và cứng dần.', 'Tua nhanh đóng rắn'],
+  curing: ['Đang đóng rắn', 'Tua nhanh quá trình đông kết và cứng dần.', 'Xem kết quả'],
+  hard: ['Bê tông đã cứng', 'Bệ đã đủ cứng để tháo khuôn.', 'Tháo khuôn'],
   base: ['Bệ bê tông', 'Bệ đã sẵn sàng để đặt lọ và chậu.', 'Lưu cho góc xanh'],
   saved: ['Bệ của bạn', 'Đã lưu bệ cho góc xanh.', 'Đúc bệ mới']
 };
+export const curingTime = 2200;
+export const ingredients = ['cement','water','sand'];
+export const ready = mix => ingredients.every(item => mix.includes(item));
 export const order = Object.keys(steps);
 export const key = 'silicate.cement';
 export const inRange = n => Math.abs(n - 80) <= 3;
@@ -30,7 +33,7 @@ export function load(report) {
     if (raw === null) return empty;
     const data = JSON.parse(raw);
     if (data?.version !== 1) throw new Error();
-    const {step, limestone, sound, product, retry, power} = data;
+    const {step, limestone, sound, product, retry, power, mix} = data;
     const validProduct = product?.cast === true && product.pattern === 1;
     if (validProduct) empty.product = {cast:true, pattern:1};
     if (typeof sound === 'boolean') empty.sound = sound;
@@ -41,7 +44,11 @@ export function load(report) {
     }
     Object.assign(empty,{step,limestone,retry:step === 'mortar' && retry === true});
     if (step === 'rotary') empty.power = [0,1,2].includes(power) ? power : 0;
-    if (product !== null && !validProduct || typeof sound !== 'boolean'
+    if (step === 'use') {
+      empty.mix = ingredients.filter(item => Array.isArray(mix) && mix.includes(item));
+    }
+    const damaged = mix !== undefined && (!Array.isArray(mix) || mix.length !== empty.mix?.length);
+    if (damaged || product !== null && !validProduct || typeof sound !== 'boolean'
         || typeof retry !== 'boolean' || retry !== empty.retry || power !== empty.power)
       report('Đã khôi phục phần hợp lệ của nháp bệ.');
   } catch {

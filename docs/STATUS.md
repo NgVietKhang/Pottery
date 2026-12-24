@@ -2,7 +2,43 @@
 
 ## Lộ trình 3D
 
-**Đã triển khai Phase 6 · Dây chuyền sản xuất xi măng.** [MEGAPLAN 3D](MEGAPLAN-3D.md) · [Prompt Phase 7](PROMPTS-3D.md#phase-7--đúc-bệ) · [Cách thử nhanh](../README.md#03--xi-măng). Tiếp theo là bàn trộn và đúc bệ ở xưởng 03, mục 7A–7C.
+**Đã triển khai Phase 7 · Từ vữa đến bệ bê tông.** [MEGAPLAN 3D](MEGAPLAN-3D.md) · [Prompt Phase 8](PROMPTS-3D.md#phase-8--góc-xanh-và-xuất-ảnh) · [Cách thử nhanh](../README.md#thử-bàn-trộn-và-đúc-bệ). Tiếp theo là góc xanh và bưu thiếp ở mục 8A–8C.
+
+### Phase 7 · Từ vữa đến bệ bê tông
+
+Bắt đầu từ `5fb7575` trên `origin/main`. Đã dựng bản Phase 6, đối chiếu hai tranh tham khảo và [Bài 5](reference/Bai-5.txt). Thử bằng bài mẫu qua **Trình chiếu → 4:15 · Từ bột đến vữa → Chuyển vào silo → Đóng bao → Sử dụng xi măng**. Mốc **4:35** của bài dài và **1:45** của bài ngắn mở thẳng câu hỏi sau khi đã trộn vữa.
+
+- **7A.** Bao trên bàn và ở cuối dây chuyền dùng chung mô hình trong `cement-models.js`. Chạm vật hoặc chọn tên để thêm và trả xi măng, nước, cát. Chỉ khuấy trong khay hoặc bấm **Trộn vữa** khi đủ cả ba. Khay có bột rời, nước, bay và mặt vữa sệt. Không đặt tỉ lệ cho mẻ.
+- **7B.** Hai nút **Thêm nước** và **Thêm sỏi** cùng kiểu. Chạm xô nước thì thấy vệt nước trên vữa và gợi ý còn thiếu cốt liệu thô. Chạm xô sỏi thì thấy hạt xen trong bê tông. Được thử lại ngay.
+- **7C.** Kéo khay về phía khuôn hoặc chọn **Đổ khuôn**. Quan sát bê tông dâng trong khung gỗ, sau đó chọn **Tua nhanh đóng rắn**. Nhãn “Tua nhanh quá trình đông kết và cứng dần” xuất hiện cả trước và trong hoạt cảnh. Nhịp 2,2 giây chỉ để minh họa. **Tháo khuôn** để xem bệ. Tới **Lưu cho góc xanh** mới ghi `{cast:true, pattern:1}`. Bàn đúc và bậu cùng gọi `slab(1)` từ `models.js`, đáy ở mặt bàn. Góc xanh và bưu thiếp 2D vẫn dùng mẫu cũ, chờ Phase 8.
+- `casting-scene.js` chỉ tải khi đến bàn trộn, dùng lại bộ kết xuất Three.js sau khi trả tài nguyên nhà máy. Cảnh tĩnh ngừng vẽ. Nháp v1 có thêm mảng `mix` ở `use`. Khi đọc nháp cũ chưa có mảng này, bắt đầu từ khay trống. Loại phần tử lặp và vật liệu không hợp lệ. Lưu lúc chọn hoặc thả tay, không ghi từng khung. Nếu đã thả khay để đổ, tải lại sẽ thấy khuôn đầy. Tải lại khi đang đóng rắn bắt đầu lại nhịp tua nhanh. Khi dừng trình chiếu, mở sổ, mở danh sách xưởng hoặc ẩn tab, ứng dụng giữ thời gian còn lại. Thiếu WebGL2, mất ngữ cảnh hay thiếu mô-đun thì các nút hoạt động ở chế độ 2D.
+
+#### Kiểm thử Phase 7
+
+Dựng bằng `python3 build.py`, chạy `python3 -m http.server 4173 --bind 127.0.0.1 --directory dist`. Mở `http://127.0.0.1:4173/Pottery/#xi-mang`. Bản trước sửa chạy riêng ở cổng 4174. Các lệnh bên dưới dùng Playwright 1.62.0 trên Linux Cloud với Chromium 156 headless, thêm `--chromium /usr/bin/chromium` khi chạy từ gốc kho, trừ nơi ghi riêng.
+
+| Lệnh | Kết quả |
+|---|---|
+| `python3 -u tests/cement3d.py` | Đạt từ định lượng, chỉnh lò và làm nguội tới đóng bao, sang bàn trộn rồi quay lại. Có thử phím, hai ngón, ngắt con trỏ, tải lại, nháp lỗi, mất WebGL và thiếu mô-đun. |
+| `python3 -u tests/casting3d.py` | Đạt chọn, bỏ chọn, thiếu nguyên liệu, khuấy, thêm nước, thử lại với sỏi, nghiêng khay và dùng nút. Đã thử hai ngón, mất focus, hủy, thả ngoài, xoay ở DPR 3, chạm đúp, chuột và phím. Tám kích thước ở mục 7, chữ 100–200%, không tràn ngang, nút từ 48 × 48 CSS px. Đã so ảnh bệ ở cùng góc trước khi lưu, sau khi lưu và khi tải lại. Đạt dừng lúc đổ, mở sổ, ẩn tab khi đóng rắn, thoát cả hai bài mẫu, nháp cũ, hỏng từng phần, hết dung lượng và ba đường dự phòng. |
+| `python3 -u tests/release.py`, `python3 tests/qr.py` | 64 tệp từ ZIP trùng bản dựng, 1.144.254 byte chưa nén. Khi chặn mạng ngoài, đã qua cả hành trình, ẩn tab, ôn ba câu, làm lại chậu, tải PNG và bắt đầu lại. Không lỗi HTTP, JavaScript hay console. QR trên miền giả lập giải mã đúng đường dẫn học sinh, ẩn khi chạy cục bộ. |
+| `python3 -u tests/release.py --minutes 6` | 16 mốc ở 1920 × 1080, xong sau 360,00 giây. Vào mốc bột ở giây 255,53, nhận bao, chọn đủ vật liệu, tới vữa ở 275,54 và đúc ở 290,03. Kiểm tra trước khi sửa đồng hồ lúc mở lại nháp và chỉnh hình dòng đổ. |
+| `python3 -u tests/release.py --minutes 3` | 6 mốc ở 1366 × 768, xong sau 180,14 giây. Thử cả nước và sỏi ở mốc vữa. Cả hai bài mẫu chạy từ ZIP, chỉ tải tài nguyên cục bộ, không lỗi console và không ghi vào nháp học sinh. Bài ngắn chạy trước khi chỉnh hình dòng đổ, đi từ thêm sỏi tới góc xanh. |
+| `python3 -u tests/play.py` | Đạt toàn bộ trên Chromium với `--disable-webgl` qua `play.run`. Trên Chromium có WebGL đã đi 16 và 6 mốc bằng phím ở cả hai cỡ máy chiếu, thử sổ, nhảy giữa xưởng và trở về nháp. Chạy riêng `lesson.pause`, `cement.mouse` và `cement.touch` đều đạt. Đối chiếu chính xác dữ liệu lọ, chậu trong `tests/phase3.json` qua lần đúc đầu, tải lại, trở về xưởng cũ và làm lại bệ. Nháp hỏng, khóa lưu trữ và chơi bằng phím đều đạt. |
+| WebKit 26.5 | Chạy phần WebKit của `tests/play.py --webkit` qua `play.run` với thư viện bổ sung của phiên, đặt `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1`. Đạt sổ tay, hai lộ trình, dừng và tiếp tục khi đóng rắn, hành trình, ôn bài, PNG và xưởng lọ. Khi chạy đồng thời với các bộ khác, bước tạo dáng chậu vượt thời gian chờ 4 giây. |
+
+Lần đầu mở lại nháp đóng rắn, khâu dựng cảnh có thể lâu hơn 2,2 giây. Đã chuyển thời điểm bắt đầu đếm khi mở lại nháp tới sau khung 3D đầu tiên. Khi nhiều lượt WebGL chạy đồng thời có lần tải cảnh vượt 4 giây và mốc nung gốm bài ngắn trễ 3,57 giây. Chạy riêng bài ngắn đạt giây 75,18 ở mốc này. Giữ nguyên dung sai dưới 3 giây của hai bài.
+
+#### Ảnh đối chiếu Phase 7
+
+Giao riêng 103 ảnh trong `Phase-7.zip`. Giải nén rồi mở `index.html`. Có 36 cặp ảnh trước và sau ở 320 × 568, 390 × 844, 568 × 320 và 1366 × 768. Trong **Xem thêm** có 3 ảnh chọn vật liệu, 7 ảnh khi trộn và đúc, 4 ảnh góc nghiêng, 1 ảnh tải lại, 9 ảnh trình chiếu và 7 ảnh dự phòng 2D. Ba khung đổ cho thấy dòng bê tông và mực trong khuôn ở khoảng 0,6, 0,9 và 1,2 giây. Dùng đồng hồ mô phỏng của Playwright để lấy đúng khung từ canvas 3D. Đã kiểm tra ZIP và mở đủ 103 ảnh qua máy chủ cục bộ. Ảnh nằm ngoài Git và gói web.
+
+#### Đo và giới hạn Phase 7
+
+- `python3 -u tests/measure.py --cement --chromium /usr/bin/chromium`. Mở bài tải 28 tệp, 892.929 byte, khoảng 244.401 byte khi nén gzip theo tệp. Đo riêng bằng hàm `resources` và `size` trong cùng bộ thử. Từ mốc nhận bao ở nhà máy sang bàn đúc lần đầu nạp thêm 4 tệp, tổng 26.024 byte, khoảng 10.401 byte nếu gzip từng tệp. Chưa tải `casting-scene.js` khi nhận bao.
+- Trước khi chỉnh hình dòng đổ, sau một vòng làm nóng và 10 vòng qua lại, mỗi lần rời nhà máy hoặc bàn đúc, số hình học và texture được theo dõi của cảnh vừa rời đều về 0. Tại bàn trộn ở vòng 0, 5 và 10 có 111 hình học, 14 texture, 4 canvas trên trang, 85 bộ lắng nghe. Heap JavaScript sau thu gom lần lượt là 6.619.744, 7.484.568 và 7.765.392 byte. Chưa đủ dữ liệu để kết luận về bộ nhớ khi chơi lâu.
+- Trước lần chỉnh hình này, khi trộn, thêm sỏi, đổ và đóng rắn, nhịp `requestAnimationFrame` ở 390 × 844 và 1366 × 768 lần lượt là 6,8 và 6,9 lượt/giây. Khoảng khung p95 là 266,7 và 214,1 ms. Xử lý đồng bộ khi bấm tối đa 19,0 và 7,1 ms, chưa gồm thời gian chờ hiện ảnh. Đo lại bằng `measure_casting` trên bản cuối khi đang chạy cả WebKit cho 3,5 và 4,1 lượt/giây, p95 là 644,1 và 496,6 ms, xử lý đồng bộ tối đa 30,5 và 6,6 ms. Máy ảo dùng ANGLE Vulkan SwiftShader, dưới mục tiêu 30 khung/giây. Cần đo lại trên GPU của máy chiếu và điện thoại thực.
+- Tất cả màn hình, ngắt con trỏ và cảm ứng trong phiên đều mô phỏng. Chưa kiểm tra thiết bị thật hay trình đọc màn hình. Số học sinh dùng thử trong phiên là 0.
 
 ### Phase 6 · Dây chuyền sản xuất xi măng
 

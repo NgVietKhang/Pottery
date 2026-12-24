@@ -82,7 +82,9 @@ def boundaries(p):
             p.evaluate('gravel.click(); toGarden.click(); kilnUp.click()')
             step(p,'clinker')
         click(p,target)
-    assert p.is_visible('#plant > svg') and not p.locator('#factoryCanvas').count()
+    p.wait_for_selector('#castingCanvas')
+    assert p.is_hidden('#plant > svg') and not p.locator('#factoryCanvas').count()
+    assert p.is_disabled('#process')
     p.click('#cementBack')
     step(p,'bag')
     canvas(p)
@@ -255,7 +257,9 @@ def fallback(p,mode):
         click(p,name)
         if name=='bag':
             assert 'XI MĂNG' in p.text_content('#plant')
-    assert p.is_hidden('#factoryMode') and p.is_visible('#plant > svg')
+    p.wait_for_selector('#castingCanvas, #factoryMode:visible')
+    assert p.is_visible('#plant > svg') == p.is_visible('#factoryMode')
+    assert p.is_disabled('#process')
     print(mode,'· dự phòng SVG vẫn cần điều chỉnh lò, làm nguội và nghiền với thạch cao')
 
 

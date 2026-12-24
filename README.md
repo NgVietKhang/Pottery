@@ -36,7 +36,7 @@ Trang đầu là bậu cửa sổ 3D. Bấm **Vào xưởng** một lần để 
 
 ### Thử nhanh bậu cửa sổ
 
-Chạm lọ, lấy cát rồi bấm **01 Thủy tinh → Về trang đầu**. Mở **Chọn xưởng** để xem nháp lọ và hai món mẫu. Đóng danh sách, chọn **Chơi tiếp** và kiểm tra cát vẫn được chọn. Thử lại sau khi tải lại trang. Bậu cửa sổ, xưởng thủy tinh, xưởng gốm và dây chuyền sản xuất xi măng dùng 3D. Bàn trộn, góc xanh cuối bài và bưu thiếp vẫn dùng hình 2D.
+Chạm lọ, lấy cát rồi bấm **01 Thủy tinh → Về trang đầu**. Mở **Chọn xưởng** để xem nháp lọ và hai món mẫu. Đóng danh sách, chọn **Chơi tiếp** và kiểm tra cát vẫn được chọn. Thử lại sau khi tải lại trang. Bậu cửa sổ và cả ba xưởng dùng 3D. Góc xanh cuối bài và bưu thiếp vẫn dùng hình 2D.
 
 ### Thử nhanh xưởng thủy tinh
 
@@ -116,8 +116,14 @@ Nháp lọ v1 cũ vẫn mở được. Tải lại khi đang nung hoặc hạ nh
 - Bấm **Nghiền nhỏ → Phối trộn → Khởi động lò quay**. Tăng công suất một nấc đến khoảng 1.450 °C. Thử tăng quá rồi giảm lại. Chỉ khi đủ nhiệt mới bấm được **Nung tạo clinker**. Quan sát hạt nóng ra băng chuyền.
 - Clinker chưa thể đóng bao. Bật khí làm nguội, thêm thạch cao và nghiền mịn. Chuyển xi măng vào silo, đóng bao rồi chọn **Sử dụng xi măng**.
 - Nút hình khối đổi góc nhìn. Khi không có WebGL2 hoặc cảnh 3D không tải được, dùng các nút trong **Chế độ 2D**. Tải lại trang để tiếp tục từ bước vừa chốt. Dừng trình chiếu, mở sổ hoặc ẩn tab sẽ tạm dừng hoạt cảnh.
-- Trộn xi măng, nước và cát thành vữa. Chọn vật liệu cần thêm để tạo bê tông. Nếu chọn sai, đọc gợi ý và thử lại ngay.
-- Đổ vào khuôn, tua nhanh đóng rắn, nhấc khuôn và bấm **Lưu cho góc xanh**. Đúc bệ mới vẫn giữ bệ đã lưu cho đến lần xác nhận tiếp theo.
+
+#### Thử bàn trộn và đúc bệ
+
+- Để vào nhanh bằng bài mẫu, chọn **Trình chiếu → 4:15 · Từ bột đến vữa → Chuyển vào silo → Đóng bao → Sử dụng xi măng**. Bản 3 phút vào thẳng bước vữa ở 1:45. Thoát trình chiếu để trở về nháp học sinh.
+- Chạm bao xi măng, xô nước, bát cát hoặc bấm tên từng vật liệu. Chọn lần nữa để trả. Khi đủ ba loại, khuấy trong khay hoặc bấm **Trộn vữa**.
+- Thử **Thêm nước**. Vữa vẫn thiếu cốt liệu thô. Chọn **Thêm sỏi** và xem hạt sỏi xen trong hỗn hợp. Bê tông gồm xi măng, nước, cát và sỏi hoặc đá nhỏ.
+- Kéo khay xuống phía khuôn hoặc bấm **Đổ khuôn**. Chọn **Tua nhanh đóng rắn** để xem bê tông đông kết và cứng dần. **Tháo khuôn** rồi bấm **Lưu cho góc xanh**. Nếu đúc bệ mới, bệ cũ được giữ đến lần lưu tiếp theo.
+- Tải lại sau khi đổ sẽ mở khuôn đã đầy. Tải lại trong lúc đóng rắn sẽ chạy lại nhịp tua nhanh. Cả hai cách đều cần bạn tự tháo khuôn và lưu.
 
 ### Góc xanh và bưu thiếp
 
@@ -153,6 +159,7 @@ Mở toàn màn hình 16:9, kiểm tra dấu tiếng Việt và thử phím →.
 | 2:50 | Bỏ qua | **Phủ tự động** → **Nung chậu** lúc 2:58 → **Thêm củi** → **+** → **Giữ nhiệt** khi đủ nhiệt. |
 | 3:15 | 1:15 | **Soi tự động** rồi **Hiện câu chốt**. Men là lớp thủy tinh mỏng bên trên hình vẽ ở chậu này. |
 | 3:40 | Bỏ qua | Chọn **Mốc 80/20**, nung khoảng 1.450 °C. Hỏi “Đóng bao được chưa?”. Làm nguội clinker, nghiền với thạch cao rồi mới đưa vào silo và đóng bao. |
+| 4:15 | Bỏ qua | Chuyển bột vào silo, đóng bao, sang bàn trộn. Chọn xi măng, nước và cát rồi trộn vữa. |
 | 4:35 | 1:45 | Hỏi “Vữa còn thiếu gì để đúc bệ bê tông?”. Thử thêm nước rồi thêm sỏi. Bản dài đổ khuôn, tua nhanh và lưu bệ. Bản ngắn bấm **Tiến**. |
 | 5:10–6:00 | 2:20–3:00 | Ôn lần lượt lọ, chậu, bệ. Đáp án là **Không**, **Lớp men**, **Sỏi hoặc đá nhỏ**. Chọn **Lưu ảnh** → **Tải PNG**. |
 
@@ -195,6 +202,7 @@ python3 tests/glass3d.py
 python3 tests/clay3d.py
 python3 tests/paint3d.py
 python3 tests/cement3d.py
+python3 tests/casting3d.py
 python3 tests/measure.py
 ```
 
@@ -212,12 +220,14 @@ Bài thử riêng `tests/kiln.py` cần Chromium có WebGL2. Bài thử kiểm t
 
 `tests/cement3d.py` cần Chromium có WebGL2. Thử hai phễu, biên tỉ lệ, công suất thấp, đủ và quá cao, từng bước từ clinker đến bàn trộn, tải lại, nháp cũ, trình chiếu và các đường dự phòng.
 
-Lệnh cuối dùng Chromium đo tần suất `requestAnimationFrame` khi kéo cọ, thời gian chuyển cảnh, dung lượng mở bài và bộ nhớ JavaScript sau khi thu gom. Đo riêng phần nạp thêm khi vào 01, 02 rồi 03 và khi mở lò từ nháp vẽ ở `#gom`. Theo dõi nhịp khung khi thổi, kéo dáng, đổi gió và chỉnh lò quay, tài nguyên sau 10 lượt vào ra ở bậu, khay nguyên liệu, bàn đất, bàn xoay, màn vẽ, lò gốm và dây chuyền xi măng. Số đo phụ thuộc máy và tải lúc chạy. Xem [kết quả và giới hạn](docs/STATUS.md#lộ-trình-3d) trước khi dùng ở lớp.
+`tests/casting3d.py` kiểm tra chạm từng vật liệu, khuấy, hai đáp án, nghiêng khay và đổ bằng nút, dừng và tải lại giữa lúc đúc, vân bệ, cách ly bài mẫu và các đường dự phòng. Cần Chromium có WebGL2.
+
+Lệnh cuối dùng Chromium đo tần suất `requestAnimationFrame` khi kéo cọ, thời gian chuyển cảnh, dung lượng mở bài và bộ nhớ JavaScript sau khi thu gom. Đo riêng phần nạp thêm khi vào 01, 02 rồi 03 và khi mở lò từ nháp vẽ ở `#gom`. Theo dõi nhịp khung khi thổi, kéo dáng, đổi gió, chỉnh lò quay, trộn và đúc bệ, tài nguyên sau 10 lượt vào ra ở bậu, khay nguyên liệu, bàn đất, bàn xoay, màn vẽ, lò gốm, dây chuyền xi măng và bàn đúc. Thêm `--cement` vào lệnh đo để chỉ kiểm tra nhà máy và bàn đúc bệ. Số đo phụ thuộc máy và tải lúc chạy. Xem [kết quả và giới hạn](docs/STATUS.md#lộ-trình-3d) trước khi dùng ở lớp.
 
 ## Tài nguyên
 
-Bậu cửa sổ, xưởng thủy tinh, xưởng gốm và dây chuyền sản xuất xi măng dùng [Three.js 0.180.0](https://www.npmjs.com/package/three/v/0.180.0), gồm hai mô-đun ES thu gọn và [giấy phép MIT](app/vendor/three/LICENSE). `build.py` chép nguyên các tệp cục bộ. Trang đầu tải cảnh bậu. Mã dựng từng xưởng chỉ tải khi vào xưởng đó. Mở nháp vẽ ở `#gom` sẽ tải cảnh vẽ cùng bàn xoay, tới bước xem thử men mới nạp sẵn cảnh lò. Không cần npm hay CDN để chạy hoặc build.
+Bậu cửa sổ và cả ba xưởng dùng [Three.js 0.180.0](https://www.npmjs.com/package/three/v/0.180.0), gồm hai mô-đun ES thu gọn và [giấy phép MIT](app/vendor/three/LICENSE). `build.py` chép nguyên các tệp cục bộ. Trang đầu tải cảnh bậu. Mã dựng từng xưởng chỉ tải khi vào xưởng đó. Mở nháp vẽ ở `#gom` sẽ tải cảnh vẽ cùng bàn xoay, tới bước xem thử men mới nạp sẵn cảnh lò. Không cần npm hay CDN để chạy hoặc build.
 
-Hình học dựng bằng mã. `app/scene.js` dùng chung ánh sáng, bóng tiếp xúc và một bộ kết xuất. `app/models.js` dựng lọ theo lượng hơi và bệ theo vân sỏi. `app/vessel.js` dùng `replay` từ `app/drawing.js` để vẽ lại màu trên thân chậu. `app/clay-scene.js` dựng bàn nhào và bàn xoay, dùng cùng biên dạng chậu với lò. `app/paint-scene.js` chiếu tia tới lưới để đổi điểm chạm thành tọa độ tranh. Canvas 800 × 800 giữ lớp màu trong suốt, dùng chung với kính và đường 2D. Trong nháp gốm v2, `spot` tùy chọn giữ điểm đã soi ở bước `inspect` theo cùng hệ 0–4000 như nét vẽ. Góc xem và vị trí đang vuốt chỉ ở trong bộ nhớ. `app/studio.js` dùng chung cửa sổ giữa bậu, xưởng 01 và bàn đất. `app/factory-scene.js` dựng từng cụm máy khi đến công đoạn đó và giải phóng tài nguyên khi sang bàn trộn. Nháp `silicate.cement` v1 chỉ cần thêm `power` ở bước `rotary`. Các cảnh còn lại và các đường dự phòng dùng SVG, CSS và Canvas 2D. Các ảnh trong `docs/reference/` chỉ để đối chiếu mỹ thuật. Phông Nunito 900 gồm phần Latin và tiếng Việt từ `@fontsource/nunito` 5.3.1, kèm [giấy phép SIL OFL 1.1](app/fonts/LICENSE).
+Hình học dựng bằng mã. `app/scene.js` dùng chung ánh sáng, bóng tiếp xúc và một bộ kết xuất. `app/models.js` dựng lọ theo lượng hơi và bệ theo vân sỏi. `app/vessel.js` dùng `replay` từ `app/drawing.js` để vẽ lại màu trên thân chậu. `app/clay-scene.js` dựng bàn nhào và bàn xoay, dùng cùng biên dạng chậu với lò. `app/paint-scene.js` chiếu tia tới lưới để đổi điểm chạm thành tọa độ tranh. Canvas 800 × 800 giữ lớp màu trong suốt, dùng chung với kính và đường 2D. Trong nháp gốm v2, `spot` tùy chọn giữ điểm đã soi ở bước `inspect` theo cùng hệ 0–4000 như nét vẽ. Góc xem và vị trí đang vuốt chỉ ở trong bộ nhớ. `app/studio.js` dùng chung cửa sổ giữa bậu, xưởng 01 và bàn đất. `app/factory-scene.js` dựng từng cụm máy khi đến công đoạn đó và giải phóng tài nguyên khi sang bàn trộn. `app/casting-scene.js` dùng bao của nhà máy trong `cement-models.js` và cùng `slab(1)` với bậu. Đáy bệ nằm ở mặt bàn. Nháp `silicate.cement` v1 có `power` ở bước `rotary`, còn bước `use` giữ danh sách vật liệu `mix`. Các cảnh còn lại và các đường dự phòng dùng SVG, CSS và Canvas 2D. Các ảnh trong `docs/reference/` chỉ để đối chiếu mỹ thuật. Phông Nunito 900 gồm phần Latin và tiếng Việt từ `@fontsource/nunito` 5.3.1, kèm [giấy phép SIL OFL 1.1](app/fonts/LICENSE).
 
 Nội dung theo [Bài 5](docs/reference/Bai-5.txt). Hình ảnh và thời gian trong trò chơi chỉ có tính minh họa. Khoảng 1.200 °C trong sổ tay chỉ áp dụng cho ví dụ sứ Bát Tràng. Thời gian đông kết và đóng rắn đã được tua nhanh.

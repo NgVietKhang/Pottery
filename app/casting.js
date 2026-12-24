@@ -20,7 +20,6 @@ function bucket(stones=false) {
     <ellipse cy="78" rx="53" ry="12" fill="#592e32" opacity=".45"/>
     <path d="M-56-27H56L44 65Q43 85 0 84Q-42 85-44 65Z" fill="url(#brass)" stroke="#5b3427" stroke-width="3"/>
     <ellipse cy="-27" rx="56" ry="22" fill="#633d2e" stroke="#5b3427" stroke-width="8"/>
-    ${stones ? '<path d="M-64-50l-12-17M-50-64l-4-19M45-65l9-16" fill="none" stroke="#ffdb41" stroke-width="6" stroke-linecap="round"/><use href="#slabGlint" transform="translate(24 -73) scale(.64)"/>' : ''}
     ${stones ? repeat(4,j=>repeat(3+j,i=>`<use href="#grit" transform="translate(${(i-(j+2)/2)*16} ${j*11-56+i%2*5}) rotate(${i*32})"/>`)) :
       `<ellipse cy="-24" rx="52" ry="18" fill="#55cce4"/><path d="M-34-27Q-16-37 15-30M-13-18H8" stroke="#fffdd9" stroke-width="5" fill="none"/>`}
     <path d="M-56-28C-56 1 56 1 56-28" fill="none" stroke="#ffe783" stroke-width="8"/>
@@ -30,14 +29,16 @@ function bucket(stones=false) {
   </g>`;
 }
 
-function trough(step) {
+function trough({step,mix=[],retry}) {
   const use = step==='use', concrete = step==='concrete';
-  return `<g transform="translate(${concrete?200:137} 164) rotate(-8) scale(${concrete?1.12:1})">
+  return `<g transform="translate(${concrete?200:165} 164) rotate(-8) scale(${concrete?1.12:.94})">
     <ellipse cy="98" rx="126" ry="20" fill="#5b2d2a" opacity=".48"/>
     <path d="M-129-14L-113 73Q-102 112 0 109T113 73L129-14Z" fill="url(#zinc)" stroke="#4c3641" stroke-width="4"/>
     <path d="M-129-14L-113 73Q-102 112 0 109T113 73L129-14Z" fill="url(#fleck)"/>
     <ellipse cy="-10" rx="130" ry="61" fill="#48393b" stroke="#4c3035" stroke-width="8"/>
-    ${use ? `<g transform="translate(0 8) scale(1.24 1.19)">${powder('#ffdf9f','#da9948')}</g>` :
+    ${use ? `<ellipse cy="-7" rx="119" ry="50" fill="${mix.includes('water')?'#55cce4':'#635459'}"/>
+    ${mix.includes('cement')?`<g transform="translate(-49 5) scale(.71)">${powder('#e3dacf','#968982')}</g>`:''}
+    ${mix.includes('sand')?`<g transform="translate(49 5) scale(.71)">${powder('#ffdf9f','#da9948')}</g>`:''}` :
     `<ellipse cy="0" rx="122" ry="49" fill="url(#wetMortar)"/>
     <g fill="none" stroke-linecap="round">
       <path d="M-98 15Q-81-38 33-29T74 22Q22 50-58 24T-8-13Q56-19 42 5T-32 7" stroke="#554844" stroke-width="12"/>
@@ -45,6 +46,7 @@ function trough(step) {
       <path d="M-91-3Q-63-34-8-31M47-30Q81-25 88-14M-29 26Q-5 33 28 28M-36-12L-21-14" stroke="#fff3d4" stroke-width="4"/>
     </g>
     ${concrete ? repeat(27,i=>`<use href="#grit" transform="translate(${i%9*22-91+(i*11)%9} ${Math.floor(i/9)*22-24+(i*7)%11}) rotate(${i*31}) scale(.85)"/>`):''}
+    ${retry ? '<ellipse cx="-43" cy="-8" rx="58" ry="20" fill="#55cce4" opacity=".75"/>' : ''}
     <g class="trowel" transform="rotate(-32 0 0)">
       <path d="M-9 12Q-21 5 1-5L63-32Q84-33 86-8V10Z" fill="url(#steel)" stroke="#54393a" stroke-width="3"/>
       <path d="M-6 6L59-25 44-7Z" fill="#fff3db"/>
@@ -56,7 +58,7 @@ function trough(step) {
     <path d="M-129-12C-130 62 127 74 129-11M-129-12Q-130-50-68-64M126-24Q123-35 107-43" stroke="#fff2d7" stroke-width="7" fill="none"/>
     <path d="M-123 4Q-138 63-84 55" stroke="#523e39" stroke-width="12" fill="none"/>
     <path d="M-123 4Q-138 63-84 55" stroke="#ffcb6f" stroke-width="5" fill="none"/>
-    <text text-anchor="middle" y="87" fill="#201f39" font-size="26" stroke="#ffefcf" stroke-width="6" paint-order="stroke">${use?'Cát':concrete?'Bê tông':'Vữa'}</text>
+    <text text-anchor="middle" y="87" fill="#201f39" font-size="26" stroke="#ffefcf" stroke-width="6" paint-order="stroke">${use?'Khay trộn':concrete?'Bê tông':'Vữa'}</text>
   </g>`;
 }
 
@@ -105,7 +107,8 @@ function mold(step) {
    </g>`;
 }
 
-export function casting(step) {
+export function casting(data) {
+  const {step} = data;
   if (step==='base' || step==='saved') return `${materials}${tools}
     <g transform="translate(0 202)">${pedestal()}</g>
     ${step==='base' ? `<g class="unmold">${mold(step)}</g>` : ''}
@@ -118,5 +121,11 @@ export function casting(step) {
       ${step==='hard'?'<path d="M-26 0L-5 20 28-20" stroke="#087461" stroke-width="12" stroke-linecap="round" fill="none"/>' :
         '<path class="hand" d="M-22 5L0 0V-37" stroke="#a83c24" stroke-linecap="round" stroke-width="8" fill="none"/>'}
     </g>` :
-    (step==='use'?bag(99,79,.86)+bucket():step==='mortar'?bucket(true):'') + trough(step) + mold(step));
+    (step==='use'?bag(68,77,.71)+`
+      <g transform="translate(-50 -42) scale(.73)">${bucket()}</g>
+      <g transform="translate(323 94) scale(.73)">${powder('#ffdf9f','#da9948')}
+        <path d="M-86 0H86L72 51H-72Z" fill="#b56729"/><text y="37" font-size="31" fill="white" text-anchor="middle">Cát</text>
+      </g>` : step==='mortar'?`<g transform="translate(-160 -48) scale(.79)">${bucket()}</g>
+      <g transform="translate(60 -48) scale(.79)">${bucket(true)}</g>`:'') +
+    `<g transform="translate(49 76) scale(.84)">${trough(data)}</g>` + mold(step));
 }

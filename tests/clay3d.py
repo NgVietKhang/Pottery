@@ -23,11 +23,11 @@ def canvas(p):
     }""")
 
 
-def layout(p):
+def layout(p, check=canvas):
     for w,h in [(320,568),(360,800),(430,932),(568,320),(844,390),
                 (1366,768),(1920,1080),(390,844)]:
         p.set_viewport_size(dict(width=w,height=h))
-        canvas(p)
+        check(p)
         issue = p.evaluate("""()=>{
           const root=document.documentElement;
           for (const zoom of [100,125,150,200]) {

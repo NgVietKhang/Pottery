@@ -1,6 +1,6 @@
 # Xưởng Silicate 3D · MEGAPLAN
 
-**Trạng thái** · Đã triển khai Phase 4 trong 10 phase. Xem [kết quả và giới hạn](STATUS.md#lộ-trình-3d) trước khi làm Phase 5.
+**Trạng thái** · Đã triển khai Phase 5 trong 10 phase. Xem [kết quả và giới hạn](STATUS.md#lộ-trình-3d) trước khi làm Phase 6.
 
 [Prompt phiên mới](PROMPTS-3D.md) · [Tiến độ](STATUS.md) · [Bài học](reference/Bai-5.txt) · [Bản 2D đã phát hành](../README.md)
 
@@ -220,6 +220,7 @@ python3 -u tests/kiln.py --chromium /usr/bin/chromium
 python3 -u tests/sill.py --chromium /usr/bin/chromium
 python3 -u tests/glass3d.py --chromium /usr/bin/chromium
 python3 -u tests/clay3d.py --chromium /usr/bin/chromium
+python3 -u tests/paint3d.py --chromium /usr/bin/chromium
 python3 -u tests/release.py --chromium /usr/bin/chromium
 python3 -u tests/release.py --chromium /usr/bin/chromium --minutes 6
 python3 -u tests/release.py --chromium /usr/bin/chromium --minutes 3

@@ -52,6 +52,7 @@ def to_draw(p):
     for _ in range(9):
         p.click('#next')
     step(p, 'draw')
+    p.wait_for_selector('#paintCanvas, #paintMode:visible')
 
 
 def layout(p):
@@ -113,7 +114,10 @@ def mouse(p):
         p.get_by_role('button', name=color, exact=True).click()
         p.mouse.click(*point(p, 120 + 50*i, 110))
         assert draft(p)['actions'][-1]['color'] == i
-        assert pixel(p, 120 + 50*i, 110)[3] == 255
+        x,y = draft(p)['actions'][-1]['paths'][0]
+        # Điểm trên lớp màu chênh nhẹ với hình chiếu của nó trên màn hình.
+        assert abs(x/10-(120+50*i))<4 and abs(y/10-110)<4
+        assert pixel(p, x/10, y/10)[3] == 255
     tool(p, 'broad')
     p.mouse.move(*point(p, 160, 175))
     p.mouse.down()
@@ -226,7 +230,7 @@ def touch(p):
         p.set_viewport_size(dict(width=w, height=h))
         p.wait_for_function("""() => {
           const c = document.querySelector('#paint');
-          return c.width === Math.round(c.getBoundingClientRect().width * 2);
+          return c.width===800 && c.height===800 && c.getBoundingClientRect().width>0;
         }""")
         assert pixel(p, 130, 180)[3] and draft(p) == original
     p.reload()
@@ -394,7 +398,7 @@ def phase2(p):
     step(p, 'glaze')
     drag(p, (156,104), (160,264))
     step(p, 'preview')
-    assert p.is_visible('#shine')
+    assert p.is_visible('#paintCanvas') or p.is_visible('#shine')
     p.reload()
     step(p, 'preview')
     assert draft(p)['actions'] == art

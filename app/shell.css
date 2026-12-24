@@ -89,6 +89,7 @@ button:active:enabled { transform:none; filter:brightness(.94) }
 #pottery #shapes button { font-size:1rem }
 #pottery #shapes [aria-pressed=true] { background:var(--accent) }
 #pottery #tools { z-index:2; background:white; border:1px solid #baccc3; padding:5px 0 }
+#pottery:has(#tools:not([hidden])) h1 { opacity:0 }
 #pottery #tools [aria-pressed=true], #pottery #more[aria-expanded=true] { background:#d4ede2 }
 #palette .swatch::before { background:var(--paint); box-shadow:none; border:1px solid #61322e55 }
 #pottery #tools button, #pottery #palette button { aspect-ratio:auto; min-height:50px }
@@ -238,3 +239,46 @@ body.loading::before {
 }
 .presenting.loading::before { display:none }
 .presenting.loading main[inert]::after { content:"Đang mở xưởng…" }
+
+/* Màn vẽ, phủ và soi dùng cùng ô vuông nhận cử chỉ trên bàn xoay. */
+#paintMode {
+  position:absolute; left:8px; top:8px; padding:.35em .65em; border-radius:10px;
+  font-size:.875rem; background:var(--sheet); pointer-events:none;
+}
+#paintModes[inert] { visibility:hidden }
+.painting #pot { align-self:center; width:min(100cqw,100cqh) }
+#paintCanvas {
+  pointer-events:none; position:absolute; left:50%; top:50%;
+  transform:translate(-50%,-50%); width:100cqw; height:100cqh;
+}
+.paint3d :is(.room,.desk,.paper), .paint3d #pot > svg { display:none }
+.paint3d #paint { opacity:0 }
+.paint3d #pot:has(#paint:focus-visible) { outline:3px solid #1270ab; outline-offset:-4px }
+.turning #paint { pointer-events:none }
+.turning #pot { touch-action:none; cursor:grab }
+.turning #pot:active { cursor:grabbing }
+#paintModes, #turnControls {
+  display:flex; align-items:stretch; background:#e5eae4; border-radius:14px; padding:3px;
+}
+#paintModes button, #turnControls button {
+  flex:1; display:flex; align-items:center; justify-content:center;
+  gap:.4em; color:var(--accent); font-size:1rem;
+}
+#paintModes [aria-pressed=true], #turnControls button { background:white; border:1px solid var(--line) }
+#paintModes svg { width:1.36em; stroke-width:1.8; flex-shrink:0 }
+#turnControls { background:none; gap:6px; padding:0 }
+#turnControls button[value] { flex:0 0 18%; font-size:1.4rem }
+#spot {
+  position:absolute; width:15px; height:15px; transform:translate(-50%,-50%);
+  border-radius:50%; border:2px solid white; box-shadow:0 0 0 2px #16342c;
+  pointer-events:none;
+}
+@media (orientation:landscape) and (max-height:530px) {
+  #pottery #tools { bottom:calc(100% - 6px) }
+}
+#lens { width:47%; filter:drop-shadow(1px 4px 5px #301c1940) }
+#section { border:1.2cqw solid #213c36 }
+#section::after { box-shadow:inset 0 0 0 .8cqw #ffeca6,inset 0 0 0 2.4cqw #c08a47,inset 0 0 0 3cqw #73512c }
+#section div { font-size:8.2cqw; font-weight:600 }
+#pottery[data-step=inspect] #lens::before, .looking #lens::before { display:none }
+#pottery[data-step=fired] #pot:not(.looking) #lens { width:23%; left:79% !important; top:69% !important }

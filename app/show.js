@@ -72,6 +72,7 @@ function prepare(shops, cue, quick) {
     vase.air = 0;
   }
   if (cue.path === 'gom') {
+    delete pot.spot;
     Object.assign(pot, {step, kneads:step === 'water' ? 0 : 3, stones:step === 'water' ? [0,1,2] : []});
     if (step === 'draw' && quick) pot.tool = 'lotus';
     if (['glaze','fired'].includes(step) && !pot.actions.length) pot.actions = structuredClone(example.actions);

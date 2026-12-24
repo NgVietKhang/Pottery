@@ -59,7 +59,8 @@
             <use id="spare2d" href="#log" y="-42"/>
           </g>
         </svg>
-        <div id="lens" hidden>
+        <span id="spot" hidden></span>
+        <div id="lens" role="group" aria-label="Mặt cắt minh họa" hidden>
           <div id="section">
             <canvas id="detail" width="480" height="480" aria-hidden="true"></canvas>
             <div class="clear">Men trong</div>
@@ -69,6 +70,7 @@
         </div>
       </div>
       <span id="clayMode" role="status" hidden>Chế độ 2D</span>
+      <span id="paintMode" role="status" hidden>Chế độ 2D</span>
       <span id="kilnMode" role="status" hidden></span>
       <button id="viewAngle" aria-label="Đổi góc nhìn" title="Đổi góc nhìn" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 7 4-7 4-7-4zM5 6v7l7 4 7-4V6m-7 4v7M3 12c-5 6 4 9 9 9 6 0 13-3 9-9M5 12H2V9"/></svg>
@@ -92,6 +94,19 @@
         </div>
         <button id="kilnAction" aria-describedby="kilnHint"></button>
       </section>
+      <div id="paintModes" role="group" aria-label="Thao tác trên chậu" hidden>
+        <button id="drawMode" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 13 11-11a2 2 0 0 1 3 3L11 16M9 13q-4-2-5 4l-2 4q12 0 9-6z"/></svg>Vẽ
+        </button>
+        <button id="turnMode" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11C-4 15 3 19 12 19S28 15 18 11M9 16l3 3-3 3M6 4h12l-2 10H8z"/></svg>Xoay xem
+        </button>
+      </div>
+      <div id="turnControls" role="group" aria-label="Góc xoay" hidden>
+        <button value="-.45" aria-label="Xoay trái">←</button>
+        <button>Chính diện</button>
+        <button value=".45" aria-label="Xoay phải">→</button>
+      </div>
       <div id="tools" class="tray" role="group" aria-label="Cọ, tẩy và con dấu" hidden></div>
       <div id="palette" class="tray" role="group" aria-label="Khay màu">
         <button id="more" aria-label="Công cụ" aria-controls="tools" aria-expanded="false"></button>

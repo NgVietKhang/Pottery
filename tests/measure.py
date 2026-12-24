@@ -19,16 +19,20 @@ def watch_resources(p):
       const {Mesh}=await import('./vendor/three/three.module.min.js');
       const seen=new WeakSet();
       window.live={geometry:0,texture:0};
-      function count(key,obj){
+      window.byCanvas={};
+      function count(id,key,obj){
         if(!obj || seen.has(obj)) return;
         seen.add(obj);
         live[key]++;
-        obj.addEventListener('dispose',()=>live[key]--);
+        const pool=byCanvas[id]??={geometry:0,texture:0};
+        pool[key]++;
+        obj.addEventListener('dispose',()=>{live[key]--;pool[key]--;});
       }
       const render=Mesh.prototype.onBeforeRender;
       Mesh.prototype.onBeforeRender=function(...args){
-        count('geometry',this.geometry);
-        count('texture',args[4].map);
+        const id=args[0].domElement.id;
+        count(id,'geometry',this.geometry);
+        count(id,'texture',args[4].map);
         render.apply(this,args);
       };
     }""")
@@ -139,11 +143,16 @@ def measure(browser, url):
     p.goto(url+'#gom')
     p.evaluate('d=>localStorage.setItem("silicate.pottery",d)', (ROOT / "tests/phase2.json").read_text())
     p.reload()
-    p.wait_for_selector("#pottery[data-step=draw]")
+    p.wait_for_selector("#paintCanvas")
     p.wait_for_timeout(500)
     canvas = p.locator("#paint")
     r = canvas.bounding_box()
-    print("Cạnh Canvas", canvas.evaluate("c=>c.width"), "px")
+    print("Cạnh lớp màu", canvas.evaluate("c=>c.width"), "px")
+    p.evaluate("""()=>{
+      window.penTimes=[];
+      paint.addEventListener('pointermove',()=>{window.received=performance.now()},true);
+      paint.addEventListener('pointermove',()=>penTimes.push(performance.now()-received));
+    }""")
     p.mouse.move(r["x"] + 0.7 * r["width"], r["y"] + 0.5 * r["height"])
     p.mouse.down()
     p.evaluate("""()=>{
@@ -165,6 +174,7 @@ def measure(browser, url):
         f"Vẽ · {1000/stats.mean(delta):.1f} lượt rAF/s, {len(delta)} khoảng, "
         f"p95 {stats.quantiles(delta,n=100)[94]:.1f} ms, tối đa {max(delta):.1f} ms"
     )
+    print("Bút · xử lý đồng bộ tối đa", p.evaluate("Math.max(...penTimes)"), "ms")
     p.set_viewport_size(dict(width=1366, height=768))
     p.locator(".route:visible").click()
     p.click("#presentHere")
@@ -216,12 +226,15 @@ def measure_clay(browser, url):
         p.click('[data-shape=round]' if i%2 else '[data-shape=tapered]')
         count = p.evaluate('live')
         assert min(count.values())>0
+        if i:
+            assert not any(p.evaluate('byCanvas.paintCanvas').values())
         p.click('#next')
-        p.wait_for_selector('#pottery[data-step=draw]')
-        assert not p.locator('#clayCanvas').count() and not any(p.evaluate('live').values())
+        p.wait_for_selector('#paintCanvas')
+        assert not p.locator('#clayCanvas').count() and not any(p.evaluate('byCanvas.clayCanvas').values())
+        assert min(p.evaluate('byCanvas.paintCanvas').values())>0
         if i in (0,5,10):
             cdp.send('HeapProfiler.collectGarbage')
-            print('Bàn xoay · vòng',i,count,'còn lại',p.evaluate('live'),
+            print('Bàn xoay · vòng',i,count,'trở về vẽ',p.evaluate('byCanvas'),
                   'canvas',p.locator('canvas').count(), 'heap',cdp.send('Runtime.getHeapUsage')['usedSize'],
                   cdp.send('Memory.getDOMCounters'))
     p.click('#back')
@@ -264,16 +277,15 @@ def measure_kiln(browser, url):
     p.evaluate('d=>localStorage.setItem("silicate.pottery",d)', (ROOT / "tests/phase2.json").read_text())
     p.reload()
     p.wait_for_selector('#pottery[data-step=draw]')
-    assert not p.evaluate("performance.getEntriesByType('resource').some(r=>r.name.includes('/three/'))")
+    p.wait_for_selector('#paintCanvas')
+    files = resources(p,url)
+    assert 'paint-scene.js' in files and 'kiln-scene.js' not in files
+    size('Mở trực tiếp nháp vẽ 3D', files)
     p.click('#glaze')
     p.click('#next')
     p.click('#next')
     p.wait_for_selector('#kilnCanvas')
-    paths = p.evaluate(r"""()=>performance.getEntriesByType('resource')
-        .map(r=>r.name).filter(s=>/\/(three\.[^/]+|kiln-scene|scene|vessel)\.js$/.test(s))""")
-    sizes = [(BUILD/'Pottery'/s[len(url):]).read_bytes() for s in set(paths)]
-    assert len(sizes) == 5, paths
-    print('3D từ nháp vẽ #gom tới lò',sum(map(len,sizes)), 'byte, gzip', sum(len(gzip.compress(f)) for f in sizes))
+    size('Thêm khi đi từ nháp vẽ đến lò',resources(p,url)-files)
     print(p.evaluate("""()=>{
         const gl=document.querySelector('#kilnCanvas').getContext('webgl2');
         const info=gl.getExtension('WEBGL_debug_renderer_info');
@@ -313,10 +325,11 @@ def measure_kiln(browser, url):
         count = p.evaluate('live')
         assert min(count.values()) > 0
         p.click('#back')
-        assert not p.locator('#kilnCanvas').count() and not any(p.evaluate('live').values())
+        p.wait_for_selector('#paintCanvas')
+        assert not p.locator('#kilnCanvas').count() and not any(p.evaluate('byCanvas.kilnCanvas').values())
         if i in (0,5,10):
             cdp.send('HeapProfiler.collectGarbage')
-            print('Lò · vòng',i, count, 'còn lại', p.evaluate('live'),
+            print('Lò · vòng',i, count, 'trở về men', p.evaluate('byCanvas'),
                   'canvas',p.locator('canvas').count(), 'heap',cdp.send('Runtime.getHeapUsage')['usedSize'],
                   cdp.send('Memory.getDOMCounters'))
     p.close()

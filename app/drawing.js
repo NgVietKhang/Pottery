@@ -61,8 +61,11 @@ export function replay(ctx, shape, actions) {
   return mask;
 }
 
-export function drawing(canvas, data, commit, onStart, onResize) {
+export function drawing(canvas, data, commit, onStart, surface) {
+  // Cùng độ phân giải với lớp màu trong lò, độc lập kích thước CSS.
+  canvas.width = canvas.height = 800;
   const ctx = canvas.getContext('2d');
+  ctx.scale(2,2);
   const cursor = document.querySelector('#cursor');
   let mask;
   const inside = (x, y) => hit.isPointInPath(mask, x / 10, y / 10);
@@ -71,13 +74,17 @@ export function drawing(canvas, data, commit, onStart, onResize) {
 
   function redraw(shape = data.shape) {
     mask = replay(ctx, shape, data.actions);
+    surface.ink();
   }
 
   function flush(end = false) {
     cancelAnimationFrame(frame);
     frame = null;
     if (!line) return;
-    if (line.length > 2 || !rendered) paint(ctx, mask, data.shape, active.action, line, rendered, end);
+    if (line.length > 2 || !rendered) {
+      paint(ctx, mask, data.shape, active.action, line, rendered, end);
+      surface.ink();
+    }
     rendered = line.length;
     if (end) line = null;
   }
@@ -91,14 +98,21 @@ export function drawing(canvas, data, commit, onStart, onResize) {
     if (action.paths.length) commit(action);
   }
 
+  function pick(x,y) {
+    const point = surface.pick(x,y);
+    if (!point) return null;
+    const px = Math.round(point[0]*10), py = Math.round(point[1]*10);
+    return inside(px,py) ? [px,py] : null;
+  }
+
   function sample(event) {
     const { rect, action } = active;
-    const px = Math.round((event.clientX - rect.left) * 4000 / rect.width);
-    const py = Math.round((event.clientY - rect.top) * 4000 / rect.height);
-    if (!inside(px, py)) {
+    const point = pick((event.clientX-rect.left)*400/rect.width, (event.clientY-rect.top)*400/rect.height);
+    if (!point) {
       flush(true);
       return;
     }
+    const [px,py] = point;
     if (line) {
       const dx = px - line.at(-2), dy = py - line.at(-1);
       const distance = Math.hypot(dx, dy);
@@ -127,7 +141,7 @@ export function drawing(canvas, data, commit, onStart, onResize) {
   }
 
   canvas.addEventListener('pointerdown', event => {
-    if (active || !event.isPrimary || event.button !== 0 || data.step !== 'draw') return;
+    if (active || !event.isPrimary || event.button !== 0 || data.step !== 'draw' || canvas.tabIndex<0) return;
     event.preventDefault();
     canvas.setPointerCapture(event.pointerId);
     active = { id: event.pointerId, rect: canvas.getBoundingClientRect(), action: newAction() };
@@ -152,28 +166,35 @@ export function drawing(canvas, data, commit, onStart, onResize) {
   document.addEventListener('visibilitychange', finish);
 
   function position() {
-    cursor.style.left = x / 40 + '%';
-    cursor.style.top = y / 40 + '%';
+    if (document.activeElement!==canvas) return;
+    const [sx,sy] = surface.project(x/10,y/10) ?? [x/10,y/10];
+    cursor.style.left = sx/4 + '%';
+    cursor.style.top = sy/4 + '%';
     cursor.style.background = colors[data.color];
   }
   canvas.addEventListener('focus', position);
   canvas.addEventListener('blur', () => { x = 2000; y = 1830; });
   canvas.addEventListener('keydown', event => {
-    if (active || data.step !== 'draw') return;
+    if (active || canvas.tabIndex<0) return;
     const moves = { ArrowLeft: [-1,0], ArrowRight: [1,0], ArrowDown: [0,1], ArrowUp: [0,-1] };
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       if (event.repeat) return;
+      if (data.step!=='draw') return surface.inspect([x,y]);
       const action = newAction();
       action.paths.push([x,y]);
       onStart();
       paint(ctx, mask, data.shape, action, [x,y], 0, true);
+      surface.ink();
       commit(action);
     } else if (Object.hasOwn(moves, event.key)) {
       event.preventDefault();
       const [dx,dy] = moves[event.key];
       const step = event.shiftKey ? 20 : 100;
-      if (inside(x+dx*step, y+dy*step)) {
+      const nx = x+dx*step, ny = y+dy*step;
+      const screen = surface.project(nx/10,ny/10);
+      const hit = screen && pick(...screen);
+      if (hit && Math.hypot(hit[0]-nx,hit[1]-ny)<2) {
         x += dx*step;
         y += dy*step;
         position();
@@ -181,20 +202,6 @@ export function drawing(canvas, data, commit, onStart, onResize) {
     }
   });
 
-  function resize(force = false) {
-    const size = Math.round(canvas.getBoundingClientRect().width * Math.min(2, devicePixelRatio));
-    if (!size || (!force && canvas.width === size && mask)) return;
-    finish();
-    canvas.width = canvas.height = size;
-    ctx.setTransform(size/400, 0, 0, size/400, 0, 0);
-    redraw();
-    onResize();
-  }
-  new ResizeObserver(() => resize()).observe(canvas);
-  resize();
-  window.addEventListener('resize', () => {
-    finish();
-    resize();
-  });
-  return { redraw, resize, finish, use: draft => { data = draft; }, busy: () => Boolean(active) };
+  window.addEventListener('resize', finish);
+  return { redraw, finish, position, pick, use: draft => { data = draft; }, busy: () => Boolean(active) };
 }

@@ -3,7 +3,7 @@ import { replay } from './drawing.js';
 import { scaleAt } from './pot.js';
 
 // Biên dạng tính bằng đơn vị của bàn vẽ, đi từ chân lên miệng rồi vào lòng.
-function geometryFor(shape) {
+export function geometryFor(shape) {
   const scale = .00745, sides = 96;
   const profile = [], shades = [];
   function point(radius, y, shade = 1) {

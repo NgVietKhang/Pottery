@@ -46,6 +46,7 @@ def draw(p, redo=False):
     p.click('[data-shape=round]' if redo else '[data-shape=tapered]')
     p.click('#next')
     p.wait_for_selector('#pottery[data-step=draw]')
+    p.wait_for_selector('#paintCanvas, #paintMode:visible')
     box = p.locator('#paint').bounding_box()
     def point(x,y):
         return box['x']+box['width']*x/400, box['y']+box['height']*y/400

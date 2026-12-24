@@ -51,6 +51,8 @@ export function load(report) {
           if (step==='done') data.step = 'inspect';
         }
         data.product = product;
+        if (step!=='inspect' || !Array.isArray(data.spot) || data.spot.length!==2 ||
+            !data.spot.every(n=>Number.isInteger(n) && n>=0 && n<=4000)) delete data.spot;
         if (step === 'firing') data.kiln = readKiln(data.kiln);
         else delete data.kiln;
         return data;

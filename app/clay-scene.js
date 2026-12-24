@@ -18,7 +18,7 @@ function ring(parent, material, r, y, size) {
   mesh(parent,new T.TorusGeometry(r,size,8,64).rotateX(PI/2),material,0,y,0);
 }
 
-function room(scene) {
+export function room(scene) {
   daylight(scene);
   const rim = new T.DirectionalLight(0xffdda2,1.25);
   rim.position.set(-3,3,-4);
@@ -198,7 +198,7 @@ function bench(scene) {
   return {table, stones, lump, press, cup, pour};
 }
 
-function turntable(scene,data) {
+export function turntable(scene) {
   const base = group(scene), contact = shadows(base);
   const brass = glaze(0xbf7942), iron = matte(0x483834);
   contact(.06,.006,.09,4.5,3.95,.75);
@@ -218,6 +218,11 @@ function turntable(scene,data) {
   }
   contact(.1,.534,.06,2.56,2.2,.88);
   contact(0,.535,0,1.96,1.8,.79);
+  return {base,disk};
+}
+
+function clayWheel(scene,data) {
+  const {base,disk} = turntable(scene);
   const {pot,form} = wheelVessel(data);
   disk.add(pot);
   pot.position.y = .524;
@@ -259,7 +264,7 @@ export function mount(stage,pot,data,lost) {
       if (prep) prep.table.visible = !shaping;
       if (wheel) wheel.base.visible = shaping;
       if (shaping) {
-        wheel ??= turntable(scene,data);
+        wheel ??= clayWheel(scene,data);
         wheel.form(amount,dry);
         wheel.disk.rotation.y = angle;
       } else {

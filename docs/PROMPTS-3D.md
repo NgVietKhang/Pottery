@@ -50,6 +50,8 @@ Trong NgVietKhang/Pottery, chỉ triển khai Phase 5 theo agents.md, docs/STATU
 
 ## Phase 6 · Sản xuất xi măng
 
+Hồi quy vẽ, phủ và soi men bằng `python3 -u tests/paint3d.py --chromium /usr/bin/chromium` sau khi dựng bản mặc định. Có thể thay đường dẫn Chromium.
+
 ```text
 Trong NgVietKhang/Pottery, chỉ triển khai Phase 6 theo agents.md, docs/STATUS.md, mục 6A–6C của docs/MEGAPLAN-3D.md và phần xi măng của Bài 5. Dựng phễu, máy nghiền, lò quay công nghiệp và băng chuyền 3D. Điều chỉnh gần 80/20, nung khoảng 1.450 °C, cho thấy clinker, khí làm nguội, thạch cao, nghiền, silo và đóng bao. Giữ bàn sử dụng xi măng hiện tại hoạt động. Kiểm tra không thể bỏ bước cần thiết, nháp, trình chiếu, hai sản phẩm cũ và ma trận liên quan ở mục 7. Báo ảnh, cập nhật tài liệu và Git theo agents.md. Nếu đạt, in prompt Phase 7 từ docs/PROMPTS-3D.md. Nếu dở, in prompt tiếp tục Phase 6.
 ```

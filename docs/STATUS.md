@@ -2,7 +2,62 @@
 
 ## Lộ trình 3D
 
-**Đã triển khai Phase 4 · Xưởng đất và bàn xoay.** [MEGAPLAN 3D](MEGAPLAN-3D.md) · [Prompt Phase 5](PROMPTS-3D.md#phase-5--vẽ-phủ-và-soi-men) · [Cách thử nhanh](../README.md#thử-nhanh-bàn-xoay). Tiếp theo là vẽ trên mặt cong, phủ và soi men trong xưởng 02, mục 5A–5C.
+**Đã triển khai Phase 5 · Vẽ, phủ và soi men.** [MEGAPLAN 3D](MEGAPLAN-3D.md) · [Prompt Phase 6](PROMPTS-3D.md#phase-6--sản-xuất-xi-măng) · [Cách thử nhanh](../README.md#thử-nhanh-vẽ-và-soi-men). Tiếp theo là dây chuyền sản xuất xi măng ở xưởng 03, mục 6A–6C.
+
+### Phase 5 · Vẽ, phủ và soi men
+
+Bắt đầu từ `0d67f7d` sau khi cập nhật `origin/main`. Đã dựng bản Phase 4, đọc [Bài 5](reference/Bai-5.txt) và xem hai tranh Góc xanh, Xi măng. Để thử nhanh trên bài mẫu, mở **Trình chiếu → 2:30 · Đóng dấu hoa sen**.
+
+- **5A** · `paint-scene.js` dùng bàn xoay và phòng của `clay-scene.js`, cùng hình học và UV của `vessel.js` trong lò. Khi **Vẽ**, tia đi từ đầu bút đến tam giác gần nhất. Chỉ nhận phần mặt trước nằm trong đường biên tranh. Khi di chuyển bằng phím, chiếu điểm tranh ngược lên lưới để đặt con trỏ. **Xoay xem** có kéo ngang và nút, quay trong khoảng ±1,35 radian. Trở về **Vẽ** khóa lại góc chính diện.
+- **5B** · Giữ bốn màu, hai cỡ cọ, sen, lá, sóng, tẩy và hoàn tác theo cử chỉ. `drawing.js` vẽ trên lớp màu trong suốt 800 × 800 ở cả DPR 1 và 3. Đổi dáng dùng lại `scaleAt` và `replay`. Không viết lại tọa độ 0–4000. Khi khay công cụ mở, ẩn tiêu đề ngay dưới khay. Dùng phím chuyển sang **Xoay xem** cũng đóng khay. Chỉ tải lại texture sau khi lớp màu thay đổi. Cảnh đứng yên dừng vẽ, giữ phòng trong bộ đệm khi cập nhật thân chậu.
+- **5C** · Vuốt hoặc **Phủ tự động** để thấy ranh giới men và phản chiếu trên phần đã phủ. Có thể sửa trước khi qua lò Phase 1. Sau khi nguội, chạm hoặc kéo kính để soi điểm đã chọn, hoặc **Soi tự động** tìm nét gần tâm. Hình mẫu chỉ xuất hiện trong kính nếu cả chậu trơn. Ở chỗ đã tẩy, dải giữa ghi **Không có nét** và bỏ màu vừa soi. Câu chốt theo bài học là “Men gốm là lớp thủy tinh mỏng phủ trên thân gốm.”
+- Trong nháp `silicate.pottery` v2 chỉ thêm `spot` tùy chọn khi soi thủ công ở `inspect`. Giữ được nháp v1. Không lưu góc xoay, tiến độ giữa lần vuốt, ảnh hay dữ liệu trình chiếu. **Lưu cho góc xanh** mới thay thành phẩm. Khi thiếu mô-đun, thiếu WebGL2 hay mất ngữ cảnh, dùng **Chế độ 2D** ở đúng bước, ẩn chức năng xoay 3D. Bưu thiếp tiếp tục dùng bản 2D, giữ đúng dữ liệu sản phẩm.
+- Bàn giao riêng `Phase-5.zip`, mở `index.html` sau khi giải nén. Có 24 cặp ảnh trước/sau ở 320 × 568, 390 × 844, 568 × 320 và 1366 × 768. Thêm 18 ảnh theo lượt chơi gồm khay, xoay, đổi dáng, phủ dở, nung, soi hai màu và khoảng tẩy, lưu, sang 03, mẫu trình chiếu, dự phòng và PNG thực tế 1080 × 1350. Ảnh nằm ngoài Git và ngoài gói web.
+
+#### Kiểm thử Phase 5
+
+Dựng bằng `python3 build.py`. Chạy `python3 -m http.server 4173 --bind 127.0.0.1 --directory dist`, mở `http://127.0.0.1:4173/Pottery/#gom`. Kiểm tra bản cũ riêng ở cổng 4174. Bản mặc định có 61 tệp, 1.092.374 byte trước nén và 342.613 byte ZIP. Dựng lại trùng từng byte.
+
+Playwright 1.62.0 trên Linux Cloud. Các lệnh từ gốc kho dùng `--chromium /usr/bin/chromium` với Chromium 156 headless, trừ trường hợp ghi riêng.
+
+| Lệnh | Kết quả |
+|---|---|
+| `python3 -u tests/paint3d.py` | Đạt kiểm tra tọa độ của cọ, dấu, hai đầu nét cách nhau qua miệng, rời biên rồi trở vào, đổi dáng, hai chế độ, ngắt vuốt và sửa. Đọc trực tiếp điểm ảnh WebGL trước và sau khi tẩy. Kiểm tra 320 × 568, 360 × 800, 390 × 844, 430 × 932, 568 × 320, 844 × 390, 1366 × 768 và 1920 × 1080, nút tối thiểu 48 × 48 px và cỡ chữ 100–200%. Trên DPR 3, cả hai dáng cho đúng màu ở hai điểm chạm. Soi bằng phím, tải lại và mất WebGL vẫn giữ nét. Chặn riêng WebGL2 và mô-đun vẽ, cả hai lần chậu trơn vẫn trơn sau lưu. |
+| `python3 -u tests/clay3d.py`, `tests/glass3d.py`, `tests/sill.py` | Đạt hồi quy bàn đất, đổi dáng, ảnh sau khô, hai dáng lọ, chạm chọn xưởng, dữ liệu cũ, lỗi lưu và dự phòng. |
+| `python3 -u tests/release.py`, `python3 tests/qr.py` | ZIP giải nén dưới `/Pottery/` khớp build. Đi hết ba xưởng, khôi phục, làm lại riêng chậu, ôn và tải PNG khi chặn mạng ngoài. Không có lỗi console. Giải mã QR đúng đường dẫn con trên tên miền giả lập, mã ẩn khi chạy cục bộ. |
+| `python3 -u tests/kiln.py` | Đạt lò 3D và 2D, chạm củi, mức gió, góc nhìn, giữ nhiệt, mất WebGL, mở sổ, ẩn tab và tải lại. |
+| `python3 -u tests/play.py` | Đã thử trên Chromium 3D theo từng nhóm với phím, chuột và cảm ứng mô phỏng. Đạt các thử nghiệm nháp v1 ở vẽ và xem thử, hình từ Loe sang Tròn và ngược lại, mất capture, đổi tab, hai ngón, vuốt bị hủy và chạm đúp. Trình chiếu đủ 16 và 6 mốc bằng phím ở cả hai cỡ máy chiếu, giữ được nháp học sinh. |
+| `python3 -u tests/play.py --webkit` | Đạt toàn bộ trên Chromium khởi chạy với `--disable-webgl` để thử dự phòng rồi WebKit 26.5 headless với các thư viện bổ sung của phiên. Có đặt `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1`. QR dùng qrcode 8.2, Pillow và zxing-cpp. Đủ ba xưởng, sổ tay, phím, tải lại và PNG. |
+| `python3 -u tests/release.py --minutes 6` và `--minutes 3` | Đủ 16 mốc ở 1920 × 1080 sau 360,03 giây và 6 mốc ở 1366 × 768 sau 180,29 giây. Bài dài đến vẽ ở giây 150,71, tráng men ở 171,06 và sau nung ở 195,09. Bài ngắn nhảy từ vẽ đến soi. Cả hai lượt tải được PNG, thoát mẫu giữ trống dữ liệu học sinh và không báo lỗi console. |
+
+Ở lượt đầu, phép thử cũ lấy tọa độ màn hình làm tọa độ tranh và kiểm tra ánh men bằng lớp 2D. Đã chuyển sang đọc điểm trên lớp màu sau phép chiếu, chờ đúng cảnh hoặc đường dự phòng trước khi thử.
+
+Khi chạy nhiều trình duyệt cùng lúc, có lượt quá hạn khi tải lại lọ. Có lượt trượt kiểm tra trạng thái tăng nhiệt lò và mốc 0:50 của bài dài (tới ở giây 53,44–54,29). Lượt 6 phút sau đó đạt với ngưỡng 3 giây ban đầu. Khi chạy cùng thử ZIP, hai bề rộng lọ đo được 165 và 237 px nên không đạt tỉ số 1,45. Chạy lại riêng từ nhóm thủy tinh, giữ nguyên phép thử, được 135 và 237 px. Lượt 6 phút dùng bản trước khi ẩn tiêu đề dưới khay và đóng khay lúc chuyển chế độ bằng phím. Đã thử lại hai thay đổi này trong `tests/paint3d.py`.
+
+#### Dung lượng và giới hạn Phase 5
+
+Chạy `python3 tests/measure.py --chromium /usr/bin/chromium` với ANGLE Vulkan SwiftShader. Đã tính lại dung lượng sau chỉnh khay. Gzip tính riêng từng tệp, chưa tính tiêu đề HTTP. Hai dòng cuối là lượt vào trực tiếp từ nháp, độc lập với ba dòng đầu.
+
+| Lượt tải | Tệp | Byte thô | Byte gzip |
+|---|---:|---:|---:|
+| Mở bài 3D | 28 | 888.561 | 243.009 |
+| Thêm khi vào 01 | 5 | 40.352 | 15.151 |
+| Thêm khi vào 02 từ 01 | 10 | 63.074 | 23.306 |
+| Mở thẳng nháp vẽ 3D ở `#gom` | 38 | 951.712 | 266.125 |
+| Thêm khi từ nháp vẽ sang lò | 3 | 12.815 | 5.634 |
+
+Theo dõi 10 vòng bậu → 01 → bàn đất → 03, 10 vòng vẽ → bàn xoay → vẽ và 10 vòng xem men → lò → xem men. Các hình học và texture được đếm theo từng cảnh trên cùng bộ kết xuất. Khi rời màn vẽ, cả 69 hình học và 13 texture đã vẽ đều nhận `dispose`. Khi trở về, còn 4 canvas và 126 bộ lắng nghe ở cả ba lần đo. Heap JS sau thu gom ở vòng 0, 5, 10 lần lượt là 6.102.976, 6.663.396 và 6.920.660 byte. Ở lượt xem men sau khi rời lò là 6.490.412, 6.804.032 và 7.010.196 byte. Heap còn tăng nhẹ dù số tài nguyên theo dõi ổn định. Chưa đo toàn bộ bộ nhớ GPU.
+
+Khi chạy đồng thời với các bài hồi quy, kéo cọ ở 390 × 844, DPR 3 đạt 16,3 lượt rAF/giây, p95 giữa hai khung là 200,0 ms. Thời gian xử lý đồng bộ dài nhất của bút là 38,1 ms. Chuyển mốc có trung vị 130,0 ms và p95 2.146,1 ms.
+
+Đo riêng khi không chạy bộ thử khác, mở nháp `tests/phase2.json` ở bước vẽ, DPR 1. Nhấn chuột rồi phát một mẫu kéo theo đường elip mỗi khung trong 4,2 giây. Lượt rAF là nhịp gọi lại của trình duyệt. Kết xuất phần mềm chưa đạt mục tiêu 30 khung/giây.
+
+| Cỡ màn hình | Lượt rAF/giây | p95 giữa hai khung | Xử lý đồng bộ tối đa |
+|---|---:|---:|---:|
+| 390 × 844 | 20,0 | 83,4 ms | 6,8 ms |
+| 1366 × 768 | 9,2 | 203,3 ms | 6,6 ms |
+
+Chưa đo độ trễ từ ngón tay tới điểm ảnh. Chưa thử trên điện thoại, bút cảm ứng, GPU hay máy chiếu thật của lớp. Số học sinh dùng thử là 0. Chỉ vẽ chính diện. Nét cũ sát biên có thể hơi răng cưa khi nghiêng chậu. Góc xanh và ảnh PNG vẫn dùng cách dựng 2D.
 
 ### Phase 4 · Xưởng đất và bàn xoay
 

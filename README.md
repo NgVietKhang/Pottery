@@ -36,7 +36,7 @@ Trang đầu là bậu cửa sổ 3D. Bấm **Vào xưởng** một lần để 
 
 ### Thử nhanh bậu cửa sổ
 
-Chạm lọ, lấy cát rồi bấm **01 Thủy tinh → Về trang đầu**. Mở **Chọn xưởng** để xem nháp lọ và hai món mẫu. Đóng danh sách, chọn **Chơi tiếp** và kiểm tra cát vẫn được chọn. Thử lại sau khi tải lại trang. Bậu cửa sổ, xưởng thủy tinh, bàn đất, bàn xoay và lò gốm dùng 3D. Các bước chế tác khác và bưu thiếp vẫn dùng hình 2D.
+Chạm lọ, lấy cát rồi bấm **01 Thủy tinh → Về trang đầu**. Mở **Chọn xưởng** để xem nháp lọ và hai món mẫu. Đóng danh sách, chọn **Chơi tiếp** và kiểm tra cát vẫn được chọn. Thử lại sau khi tải lại trang. Bậu cửa sổ, xưởng thủy tinh và xưởng gốm dùng 3D. Xưởng xi măng, góc xanh cuối bài và bưu thiếp vẫn dùng hình 2D.
 
 ### Thử nhanh xưởng thủy tinh
 
@@ -47,6 +47,13 @@ Mở **Trình chiếu → 0:50 · Nung phối liệu**. Bấm **+**, đợi bọ
 Mở [02 Gốm](https://ngvietkhang.github.io/Pottery/#gom) trong một phiên mới. Kéo ca nước về phía đất, ấn đất ba lần, chạm từng viên sạn rồi bấm **Đặt lên bàn xoay**. Kéo ngang và thả để chọn dáng, hoặc dùng **Tròn** và **Loe**. Bấm **Làm khô**. Khi thấy khay cọ, đặt một dấu sen, bấm mũi tên quay lại và đổi dáng để xem dấu sen ôm theo thân chậu.
 
 Để thử mà không động đến nháp, mở **Trình chiếu** rồi chọn **1:50 · Chuẩn bị đất** hoặc **2:10 · Tạo dáng**. Bấm **Bản học sinh** khi xong.
+
+### Thử nhanh vẽ và soi men
+
+1. Mở **Trình chiếu → 2:30 · Đóng dấu hoa sen**. Bấm nút cọ cạnh màu vàng, chọn **Sen**, đặt dấu lên thân chậu khô. Thử cọ lớn màu san hô rồi tẩy giữa nét.
+2. Chọn **Xoay xem**. Kéo ngang hoặc bấm mũi tên để xem hình ôm quanh thân. Chọn **Vẽ** để trở về chính diện. Thử đổi dáng trên bàn xoay rồi làm khô lại.
+3. Chọn **Tráng men** và vuốt. Quan sát ranh giới giữa phần mờ và phần có ánh phản chiếu. Chọn **Vẽ tiếp** nếu muốn sửa. Khi ưng ý, bấm **Nung chậu → Thêm củi → +**. Chờ **Đủ nhiệt** rồi chọn **Giữ nhiệt**.
+4. Sau khi nguội, chạm vào nét san hô rồi chạm chỗ vừa tẩy. So sánh dải màu nằm giữa men trong và thân gốm. **Soi tự động** tìm một điểm có màu. Chọn **Bản học sinh** để thoát mẫu.
 
 ### Thử nhanh lò gốm
 
@@ -93,13 +100,14 @@ Nháp lọ v1 cũ vẫn mở được. Tải lại khi đang nung hoặc hạ nh
 - Đặt đất lên bàn xoay. Kéo ngang sang trái để tạo dáng tròn, sang phải để tạo dáng loe hoặc chọn nút **Tròn** hay **Loe**. Đổi góc bằng nút hình khối. Bấm **Làm khô** để tua nhanh đến thân mộc khô rồi vẽ dưới men. Có thể nhấn **Đến bước vẽ** để xem ngay kết quả.
 - Khi mất WebGL2 hoặc không tải được cảnh, dùng các nút như cũ trong **Chế độ 2D**. Mở sổ, chọn xưởng hoặc ẩn tab sẽ tạm dừng làm khô. Tải lại ở bước này sẽ chạy lại nhịp làm khô.
 - Chọn màu, chạm để chấm hoặc kéo để vẽ. Mở nút hình cọ bên cạnh màu vàng để chọn cọ nhỏ, cọ lớn, tẩy, sen, lá hoặc sóng. Chạm vào thân chậu để đóng dấu. Chọn lại cọ để vẽ tự do.
+- **Vẽ** khóa góc nhìn. Chỉ mặt trước nhận nét. Miệng chậu, lòng chậu và phần khuất ngắt nét. **Xoay xem** chỉ có ở 3D. Kéo ngang hoặc dùng hai nút mũi tên để xem. **Chính diện** đưa chậu về giữa, **Vẽ** mở lại khay màu.
 - Mũi tên cong hoàn tác từng cử chỉ, kể cả dấu và tẩy. Khi nhấc ngón tay ngoài chậu, chỉ phần đã vẽ trên thân được giữ lại.
 - Chọn **Tráng men**, vuốt trên chậu hoặc bấm **Phủ tự động**. Chọn **Vẽ tiếp** để sửa. Khi đang vẽ, mũi tên trên cùng đưa bạn về bàn xoay. Đổi dáng vẫn giữ nét.
 - Bấm **Nung chậu**, chạm đống củi hoặc chọn **Thêm củi**. Khi lửa yếu, bấm **+** ở cửa gió. Nếu lửa quá mạnh, bấm **−**. Để gió ở mức **Vừa** đến khi thấy **Đủ nhiệt**, rồi bấm **Giữ nhiệt**. Nút hình khối ở góc cảnh 3D đổi giữa góc nghiêng và chính diện.
-- Sau hai nhịp tua nhanh nung và nguội, kéo kính lúp trên chậu hoặc chọn **Soi tự động**. Với chậu trơn, hoa văn mẫu chỉ hiện trong kính. Lò củi và ba mức gió minh họa cách cấp nhiệt trong trò chơi. Không dùng các mức này để vận hành lò thật.
+- Sau hai nhịp tua nhanh nung và nguội, chạm lên thân chậu, kéo kính lúp hoặc chọn **Soi tự động**. Vòng nhỏ đánh dấu điểm đang soi. Sơ đồ trong kính minh họa ba lớp, chỗ trống ghi **Không có nét**. Nếu cả chậu trơn, kính ghi **Hình vẽ mẫu** và chỉ hiện mẫu ở trong kính. Lò củi và ba mức gió minh họa cách cấp nhiệt trong trò chơi. Không dùng các mức này để vận hành lò thật.
 - Bấm **Lưu cho góc xanh** để chốt chậu. Bạn có thể làm chậu mới sau khi xác nhận xóa nháp. Chậu đã lưu chỉ được thay khi bạn lưu sản phẩm tiếp theo.
 - Bấm loa để bật hoặc tắt âm phản hồi. Trang mới mặc định im lặng.
-- Dùng Tab hoặc Shift+Tab để chuyển nút, Enter hoặc phím cách để chọn. Khi chậu có tiêu điểm, vị trí ban đầu ở giữa. Dùng các phím mũi tên để di chuyển, giữ thêm Shift để đi từng bước nhỏ. Bấm Enter hoặc phím cách để chấm, tẩy hoặc đặt dấu. Escape đóng khay phụ hoặc hộp thoại.
+- Dùng Tab hoặc Shift+Tab để chuyển nút, Enter hoặc phím cách để chọn. Khi chậu có tiêu điểm, vị trí ban đầu ở giữa. Dùng các phím mũi tên để di chuyển, giữ thêm Shift để đi từng bước nhỏ. Bấm Enter hoặc phím cách để chấm, tẩy, đặt dấu hoặc soi điểm đang chọn. Escape đóng khay phụ hoặc hộp thoại.
 
 ### 03 · Xi măng
 
@@ -182,6 +190,7 @@ python3 tests/kiln.py
 python3 tests/sill.py
 python3 tests/glass3d.py
 python3 tests/clay3d.py
+python3 tests/paint3d.py
 python3 tests/measure.py
 ```
 
@@ -195,12 +204,14 @@ Bài thử riêng `tests/kiln.py` cần Chromium có WebGL2. Bài thử kiểm t
 
 `tests/clay3d.py` cần WebGL2 trên Chromium. Kiểm tra ca nước, từng viên sạn, biên dạng giữa lần kéo, hai dáng sau khi thả, đổi góc, khô, bài mẫu, lỗi nháp và mất ngữ cảnh. Chặn lần lượt WebGL2 và mô-đun cảnh đất, đi tiếp tới lưu chậu và xưởng 03.
 
-Lệnh cuối dùng Chromium đo tần suất `requestAnimationFrame` khi kéo cọ, thời gian chuyển cảnh, dung lượng mở bài và bộ nhớ JavaScript sau khi thu gom. Đo riêng phần nạp thêm khi vào 01 rồi 02 và khi mở lò từ nháp vẽ ở `#gom`. Theo dõi nhịp khung khi thổi, kéo dáng và đổi gió, tài nguyên sau 10 lượt vào ra ở bậu, khay nguyên liệu, bàn đất, bàn xoay và lò gốm. Số đo phụ thuộc máy và tải lúc chạy. Xem [kết quả và giới hạn](docs/STATUS.md#lộ-trình-3d) trước khi dùng ở lớp.
+`tests/paint3d.py` kiểm tra điểm ảnh WebGL trước và sau khi tẩy, nét qua miệng, hai chế độ, đổi dáng, ngắt vuốt men, lò, kiểm tra màu ngay chỗ chạm bằng kính, tải lại và chậu trơn. Cần Chromium có WebGL2 để thử cả đường chính và dự phòng.
+
+Lệnh cuối dùng Chromium đo tần suất `requestAnimationFrame` khi kéo cọ, thời gian chuyển cảnh, dung lượng mở bài và bộ nhớ JavaScript sau khi thu gom. Đo riêng phần nạp thêm khi vào 01 rồi 02 và khi mở lò từ nháp vẽ ở `#gom`. Theo dõi nhịp khung khi thổi, kéo dáng và đổi gió, tài nguyên sau 10 lượt vào ra ở bậu, khay nguyên liệu, bàn đất, bàn xoay, màn vẽ và lò gốm. Số đo phụ thuộc máy và tải lúc chạy. Xem [kết quả và giới hạn](docs/STATUS.md#lộ-trình-3d) trước khi dùng ở lớp.
 
 ## Tài nguyên
 
-Bậu cửa sổ, xưởng thủy tinh, bàn đất, bàn xoay và lò gốm dùng [Three.js 0.180.0](https://www.npmjs.com/package/three/v/0.180.0), gồm hai mô-đun ES thu gọn và [giấy phép MIT](app/vendor/three/LICENSE). `build.py` chép nguyên các tệp cục bộ. Trang đầu tải cảnh bậu. Mã dựng từng xưởng chỉ tải khi vào xưởng đó. Nếu vào thẳng `#gom`, cảnh đất tải ở các bước từ thêm nước đến làm khô. Mở nháp ở màn vẽ chỉ tải cảnh lò khi xem men hoặc nung. Không cần npm hay CDN để chạy hoặc build.
+Bậu cửa sổ, xưởng thủy tinh và xưởng gốm dùng [Three.js 0.180.0](https://www.npmjs.com/package/three/v/0.180.0), gồm hai mô-đun ES thu gọn và [giấy phép MIT](app/vendor/three/LICENSE). `build.py` chép nguyên các tệp cục bộ. Trang đầu tải cảnh bậu. Mã dựng từng xưởng chỉ tải khi vào xưởng đó. Mở nháp vẽ ở `#gom` sẽ tải cảnh vẽ cùng bàn xoay, tới bước xem thử men mới nạp sẵn cảnh lò. Không cần npm hay CDN để chạy hoặc build.
 
-Hình học dựng bằng mã. `app/scene.js` dùng chung ánh sáng, bóng tiếp xúc và một bộ kết xuất. `app/models.js` dựng lọ theo lượng hơi và bệ theo vân sỏi. `app/vessel.js` dùng `replay` từ `app/drawing.js` để vẽ lại màu trên thân chậu. `app/clay-scene.js` dựng bàn nhào và bàn xoay, dùng cùng biên dạng chậu với lò. `app/studio.js` dùng chung cửa sổ giữa bậu, xưởng 01 và bàn đất. Các cảnh còn lại và các đường dự phòng dùng SVG, CSS và Canvas 2D. Các ảnh trong `docs/reference/` chỉ để đối chiếu mỹ thuật. Phông Nunito 900 gồm phần Latin và tiếng Việt từ `@fontsource/nunito` 5.3.1, kèm [giấy phép SIL OFL 1.1](app/fonts/LICENSE).
+Hình học dựng bằng mã. `app/scene.js` dùng chung ánh sáng, bóng tiếp xúc và một bộ kết xuất. `app/models.js` dựng lọ theo lượng hơi và bệ theo vân sỏi. `app/vessel.js` dùng `replay` từ `app/drawing.js` để vẽ lại màu trên thân chậu. `app/clay-scene.js` dựng bàn nhào và bàn xoay, dùng cùng biên dạng chậu với lò. `app/paint-scene.js` chiếu tia tới lưới để đổi điểm chạm thành tọa độ tranh. Canvas 800 × 800 giữ lớp màu trong suốt, dùng chung với kính và đường 2D. Trong nháp gốm v2, `spot` tùy chọn giữ điểm đã soi ở bước `inspect` theo cùng hệ 0–4000 như nét vẽ. Góc xem và vị trí đang vuốt chỉ ở trong bộ nhớ. `app/studio.js` dùng chung cửa sổ giữa bậu, xưởng 01 và bàn đất. Các cảnh còn lại và các đường dự phòng dùng SVG, CSS và Canvas 2D. Các ảnh trong `docs/reference/` chỉ để đối chiếu mỹ thuật. Phông Nunito 900 gồm phần Latin và tiếng Việt từ `@fontsource/nunito` 5.3.1, kèm [giấy phép SIL OFL 1.1](app/fonts/LICENSE).
 
 Nội dung theo [Bài 5](docs/reference/Bai-5.txt). Hình ảnh và thời gian trong trò chơi chỉ có tính minh họa. Khoảng 1.200 °C trong sổ tay chỉ áp dụng cho ví dụ sứ Bát Tràng. Thời gian đông kết và đóng rắn đã được tua nhanh.

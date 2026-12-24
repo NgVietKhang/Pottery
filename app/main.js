@@ -6,6 +6,7 @@ import { blank, save } from './draft.js';
 import { timer as createTimer } from './timer.js';
 import { chime, silence } from './sound.js';
 import { mountPot } from './pot.js';
+import { painting } from './painting.js';
 import { drawing } from './drawing.js';
 import { mountClay, showClay, clayWork, dragShape, dryTime } from './clay.js';
 import { gestures } from './gestures.js';
@@ -15,9 +16,11 @@ const main = document.querySelector('#pottery');
 const get = selector => main.querySelector(selector);
 const palette = get('#palette'), tools = get('#tools'), more = get('#more');
 const canvas = get('#paint'), dialog = document.querySelector('#newPot');
-let timer, kiln, work;
+let timer, kiln, work, studio;
 export function leave() {
   transition.stop();
+  studio?.dispose();
+  studio = null;
   work?.dispose();
   work = null;
   kiln?.dispose();
@@ -40,7 +43,13 @@ export function useSample(enabled) {
 }
 let studentBrush, brush = data.tool === 'broad' ? 'broad' : 'fine';
 const pot = get('#pot'), next = get('#next'), lens = get('#lens');
-const glass = magnifier(canvas);
+const surface = {
+  pick: (x,y) => studio ? studio.pick(x,y) : [x,y],
+  project: (x,y) => studio ? studio.project(x,y) : [x,y],
+  ink: () => studio?.ink(),
+  inspect
+};
+const glass = magnifier(canvas,surface);
 mountClay(get('#earthwork'));
 let mounted;
 function showShape(shape) {
@@ -57,7 +66,7 @@ const pad = drawing(canvas, data, action => {
 }, () => {
   expand(false);
   if (data.sound) chime(390);
-}, glass.refresh);
+}, surface);
 
 function expand(open) {
   tools.hidden = !open;
@@ -76,7 +85,7 @@ const steps = {
   glaze: ['Tráng men', 'Vuốt lên chậu để phủ men lên hình vẽ.', 'Phủ tự động', 'draw'],
   preview: ['Xem thử men', 'Nung ở nhiệt độ cao', 'Nung chậu', 'draw'],
   firing: ['Nung chậu', '', '', 'preview'],
-  fired: ['Soi chậu', 'Thủy tinh ở đâu trên chậu? Kéo kính lúp để tìm.', 'Soi tự động', 'preview'],
+  fired: ['Soi chậu', 'Thủy tinh ở đâu trên chậu? Chạm hoặc kéo kính để soi.', 'Soi tự động', 'preview'],
   inspect: ['Soi lớp men', 'Men gốm là lớp thủy tinh mỏng phủ trên thân gốm.', 'Lưu cho góc xanh', 'fired'],
   done: ['Chậu của bạn', 'Đã lưu chậu cho góc xanh.', 'Làm chậu mới', 'inspect'],
 };
@@ -115,6 +124,8 @@ function render() {
   get('#edit').hidden = step !== 'preview';
   canvas.style.visibility = clay || step === 'dry' ? 'hidden' : '';
   canvas.tabIndex = drawing ? 0 : -1;
+  canvas.setAttribute('aria-label', lens.hidden ? 'Vẽ trên thân chậu. Dùng phím mũi tên để di chuyển, Enter hoặc phím cách để chấm hoặc đặt dấu.'
+    : 'Soi chậu. Dùng phím mũi tên để di chuyển, Enter hoặc phím cách để soi điểm đã chọn.');
   canvas.setAttribute('aria-disabled', !drawing);
   get('#undo').disabled = !data.actions.length;
   get('#sound').setAttribute('aria-pressed', data.sound);
@@ -126,13 +137,23 @@ function render() {
   more.innerHTML = icon(data.tool, colors[data.color]);
   more.title = 'Công cụ · ' + tools.querySelector('[aria-pressed=true]').getAttribute('aria-label');
   more.setAttribute('aria-label', more.title);
-  if (clay || step==='shape' || step==='dry') {
+  const shaping = clay || step==='shape' || step==='dry';
+  if (studio && (shaping || firing)) {
+    studio.dispose();
+    studio = null;
+  }
+  if (shaping) {
     work ??= clayWork(main,data,() => handling.cancel());
     work.update();
   } else if (work) {
     work.dispose();
     work = null;
   }
+  if (!shaping && !firing) {
+    studio ??= painting(main,data,pad,glass,handling);
+    studio.update();
+  }
+  get('#spot').hidden = step!=='inspect';
   if (firing) kiln ??= fire(main, data, persist, () => go('fired', true));
   if (step === 'preview') import('./kiln-scene.js').catch(() => {});
 }
@@ -183,6 +204,7 @@ more.onclick = () => {
   if (!tools.hidden) tools.querySelector('[aria-pressed=true]').focus({preventScroll:true});
   if (data.sound) chime();
 };
+get('#paintModes').addEventListener('focusin', () => expand(false));
 document.addEventListener('pointerdown', event => {
   if (!event.target.closest('#actions, #back, #shapes')) lastTap = null;
   if (!tools.contains(event.target) && !more.contains(event.target)) expand(false);
@@ -220,7 +242,7 @@ function schedule() {
   transition.start(() => go('draw', true), reduced ? 0 : dryTime);
 }
 
-function go(step, automatic = false) {
+function go(step, automatic = false, spot) {
   if (pad.busy() || handling()) return;
   expand(false);
   if (step === 'water' || step === 'knead') data.kneads = 0;
@@ -232,11 +254,12 @@ function go(step, automatic = false) {
   if (kiln) leave();
   if (step === 'firing') data.kiln = cold();
   else delete data.kiln;
+  if (step==='inspect' && spot) data.spot = spot;
+  else delete data.spot;
   data.step = step;
   render();
   persist();
-  if (step === 'fired') glass.prepare();
-  if (step === 'inspect') glass.auto();
+  if (step === 'fired' || step === 'inspect') glass.prepare(data.spot);
   if (data.sound && !automatic) chime(step === 'draw' ? 530 : 870);
   const focus = {firing:'#kilnAction', draw:'#glaze', done:'#toCement'};
   get(focus[step] || '#next').focus({preventScroll:true});
@@ -310,6 +333,7 @@ for (const button of get('#shapes').children) control(button, () => choose(butto
 
 function preview(point) {
   work?.preview(point);
+  studio?.preview(point);
   const {x,y,dx,length} = point;
   switch (data.step) {
     case 'shape':
@@ -322,10 +346,14 @@ function preview(point) {
       pot.style.setProperty('--uncovered', Math.max(0, 93-length) + '%');
       break;
     case 'fired':
-    case 'inspect':
-      pot.classList.add('looking');
-      glass.move(x,y);
+    case 'inspect': {
+      const spot = pad.pick(x,y);
+      if (spot) {
+        pot.classList.add('looking');
+        glass.move(spot);
+      }
       break;
+    }
     case 'knead':
       get('#dough').style.transform = `scale(1.05,${.93-Math.min(.14,length/600)})`;
       break;
@@ -333,6 +361,8 @@ function preview(point) {
 }
 function release() {
   work?.cancel();
+  studio?.cancel();
+  if (!lens.hidden) glass.restore();
   pot.style.removeProperty('--uncovered');
   pot.classList.remove('looking');
   get('#dough').style.transform = '';
@@ -341,10 +371,23 @@ function release() {
     pad.redraw();
   }
 }
+function inspect(spot) {
+  if (!spot) return;
+  if (data.step==='fired') go('inspect',false,spot);
+  else if (data.step==='inspect') {
+    data.spot = spot;
+    glass.select(spot);
+    persist();
+  }
+}
 function commit(point, x, y) {
-  if (!work) release();
+  if (!work && data.step==='glaze' && point.length>=38) {
+    studio.preview(point);
+    pot.style.removeProperty('--uncovered');
+  } else if (!work) release();
   else get('#dough').style.transform = '';
   switch (data.step) {
+    case 'draw': studio.turn(point); break;
     case 'water': go('knead'); break;
     case 'knead': knead(); break;
     case 'clean': {
@@ -361,17 +404,24 @@ function commit(point, x, y) {
       }
       break;
     case 'fired':
-      go('inspect');
-      glass.move(point.x,point.y);
-      break;
-    case 'inspect': glass.move(point.x,point.y); break;
+    case 'inspect': inspect(pad.pick(point.x,point.y)); break;
   }
 }
-const handling = gestures(pot, event => pot.classList.contains('interactive') &&
-  (!work || work.hit(event)), preview, commit, release);
+const handling = gestures(pot, event => {
+  if (main.classList.contains('turning')) return true;
+  if (!pot.classList.contains('interactive')) return false;
+  if (work) return work.hit(event);
+  if (!lens.hidden) {
+    const box = lens.getBoundingClientRect();
+    if (Math.hypot(event.clientX-box.x-box.width/2,event.clientY-box.y-box.height/2)<box.width/2) return true;
+  }
+  const r = pot.getBoundingClientRect();
+  return pad.pick((event.clientX-r.left)*400/r.width,(event.clientY-r.top)*400/r.width);
+}, preview, commit, release);
 export function reset() {
   leave();
   delete data.kiln;
+  delete data.spot;
   Object.assign(data, blank(), {sound:data.sound});
   brush = 'fine';
   persist();
@@ -382,6 +432,7 @@ export function pause() {
   handling.cancel();
   silence();
   transition.pause();
+  studio?.pause();
   work?.pause();
   kiln?.pause();
   expand(false);
@@ -389,6 +440,7 @@ export function pause() {
 }
 export function unpause() {
   transition.resume();
+  studio?.resume();
   work?.resume();
   kiln?.resume();
 }
@@ -398,10 +450,7 @@ export function resume() {
     workshop.warning = null;
   }
   render();
-  pad.resize(true);
-  if (!lens.hidden) {
-    glass.prepare();
-    glass.auto();
-  }
+  pad.redraw();
+  if (!lens.hidden) glass.prepare(data.spot);
   schedule();
 }

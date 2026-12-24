@@ -29,7 +29,13 @@ jobs:
         with:
           persist-credentials: false
       - name: Đóng gói web tĩnh
-        run: python3 build.py
+        run: |
+          if [[ "$GITHUB_REPOSITORY" == "NgVietKhang/Pottery" ]]; then
+            python3 -m pip install qrcode==8.2
+            python3 build.py --verified-student-url https://ngvietkhang.github.io/Pottery/
+          else
+            python3 build.py
+          fi
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist/Pottery

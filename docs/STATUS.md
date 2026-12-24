@@ -59,6 +59,14 @@ Khi chạy đồng thời với các bài hồi quy, kéo cọ ở 390 × 844, D
 
 Chưa đo độ trễ từ ngón tay tới điểm ảnh. Chưa thử trên điện thoại, bút cảm ứng, GPU hay máy chiếu thật của lớp. Số học sinh dùng thử là 0. Chỉ vẽ chính diện. Nét cũ sát biên có thể hơi răng cưa khi nghiêng chậu. Góc xanh và ảnh PNG vẫn dùng cách dựng 2D.
 
+#### Phát hành Phase 5
+
+Đã đẩy [`de48970`](https://github.com/NgVietKhang/Pottery/commit/de4897041593685df16442bf2ce219abb877e2d9) lên `main` và xác minh SHA trên `origin/main`. [GitHub Actions](https://github.com/NgVietKhang/Pottery/actions/runs/51630559561) phát hành thành công. Đối chiếu với bản dựng có QR, GitHub Pages trả về 61 tệp trùng từng byte và `student.svg` trùng sau khi chuẩn hóa XML.
+
+Thử trên [02 Gốm](https://ngvietkhang.github.io/Pottery/#gom) bằng Chromium headless ở 390 × 844. Chuẩn bị đất, chọn Tròn, đóng sen bằng Enter, chạm cọ lớn và tẩy tại cùng điểm `[1475,2525]`, chuyển **Xoay xem → Vẽ**, vuốt men rồi nung qua lò 3D. Khi nguội, chạm vào chỗ tẩy thấy **Không có nét**. Soi tự động tìm thấy hình vẽ. Lưu, tải lại và sang 03 vẫn giữ đúng dáng và cả ba thao tác. Không thấy lỗi JavaScript hay HTTP trong lượt chơi này.
+
+Ở 1366 × 768, giải mã QR trên trang trình chiếu được `https://ngvietkhang.github.io/Pottery/`. Nhảy đến mốc vẽ, đặt dấu bằng phím rồi thoát mẫu. Bộ nhớ cục bộ vẫn trống.
+
 ### Phase 4 · Xưởng đất và bàn xoay
 
 Bắt đầu từ `e8acc59` trên `origin/main`. Đã mở bản dựng cũ, xem trực tiếp hai tranh tham khảo và đọc phần gốm trong Bài 5. [Thử nhanh bàn xoay](../README.md#thử-nhanh-bàn-xoay) từ [02 Gốm](https://ngvietkhang.github.io/Pottery/#gom) hoặc chọn **Trình chiếu → 1:50 · Chuẩn bị đất**.

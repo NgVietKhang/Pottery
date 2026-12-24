@@ -52,6 +52,12 @@ Thời gian xử lý đồng bộ chỉ đo lúc nhận phím, chưa đo từ ch
 
 Số học sinh dùng thử là 0. Chưa thử trên điện thoại hoặc máy chiếu thật. Cần kiểm tra độ mượt trên thiết bị của lớp.
 
+#### Phát hành Phase 3
+
+Đã đẩy [`9fd33e7`](https://github.com/NgVietKhang/Pottery/commit/9fd33e7d395bddff4c57c1780e6be24167bdcac3) lên `main` và xác minh SHA trên `origin/main`. [GitHub Actions](https://github.com/NgVietKhang/Pottery/actions/runs/51616995386) phát hành thành công. Đối chiếu [GitHub Pages](https://ngvietkhang.github.io/Pottery/) với bản dựng có QR, 58 tệp trùng từng byte và `student.svg` tương đương về phần tử và thuộc tính XML.
+
+Đã mở trang thật bằng Chromium headless. Ở 390 × 844, làm một mẻ từ khay nguyên liệu, tự thổi dáng thon, xoay, chốt, tải lại còn `air = 22` rồi sang Gốm. Ở 1366 × 768, giải mã QR ra đúng `https://ngvietkhang.github.io/Pottery/`, tăng công suất và chạm bọt trong bài mẫu, thoát về học sinh với bộ nhớ cục bộ vẫn trống. Không gặp lỗi JavaScript hay phản hồi HTTP lỗi trong hai lượt.
+
 ### Phase 2 · Trang đầu và chọn xưởng
 
 Bắt đầu từ `f3c4f78` trên `origin/main`. Đã dựng bản cũ, mở nháp gốm v2, thêm củi, chỉnh gió, giữ nhiệt và đến bước soi. Đã đối chiếu hai tranh tham khảo, Bài 5 và ảnh trước/sau ở 320 × 568, 390 × 844, 1366 × 768. Bàn giao ảnh riêng, gồm cả nháp, danh sách, góc nhìn thứ hai, dự phòng và trình chiếu.

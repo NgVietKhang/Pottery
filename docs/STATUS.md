@@ -2,7 +2,56 @@
 
 ## Lộ trình 3D
 
-**Đã triển khai Phase 3 · Thủy tinh.** [MEGAPLAN 3D](MEGAPLAN-3D.md) · [Prompt Phase 4](PROMPTS-3D.md#phase-4--tạo-dáng-chậu) · [Cách thử nhanh](../README.md#thử-nhanh-xưởng-thủy-tinh). Tiếp theo là đất, bàn xoay và thân mộc trong xưởng 02, mục 4A–4C.
+**Đã triển khai Phase 4 · Xưởng đất và bàn xoay.** [MEGAPLAN 3D](MEGAPLAN-3D.md) · [Prompt Phase 5](PROMPTS-3D.md#phase-5--vẽ-phủ-và-soi-men) · [Cách thử nhanh](../README.md#thử-nhanh-bàn-xoay). Tiếp theo là vẽ trên mặt cong, phủ và soi men trong xưởng 02, mục 5A–5C.
+
+### Phase 4 · Xưởng đất và bàn xoay
+
+Bắt đầu từ `e8acc59` trên `origin/main`. Đã mở bản dựng cũ, xem trực tiếp hai tranh tham khảo và đọc phần gốm trong Bài 5. [Thử nhanh bàn xoay](../README.md#thử-nhanh-bàn-xoay) từ [02 Gốm](https://ngvietkhang.github.io/Pottery/#gom) hoặc chọn **Trình chiếu → 1:50 · Chuẩn bị đất**.
+
+- **4A** · Kéo nghiêng ca, chạm ca hoặc bấm **Thêm nước**. Khối đất ướt lõm dưới tay và mịn dần sau ba lần nhào. Chạm từng viên sạn hoặc bấm **Nhặt sạn**. Tính vị trí chạm từ tâm hạt đang thấy khi xoay máy. Sau khi thử vuốt ở mép, đã nới vùng nhận thao tác trên đất để giữ được lần ấn sát rìa.
+- **4B** · Bàn xoay, chân, thành, vành và lòng chậu chung trục. Kéo ngang để xem biên dạng thay đổi liên tục. Khi thả, chỉ lưu Tròn (`round`) hoặc Loe (`tapered`). Có nút chọn từng dáng và đổi góc nhìn. Hủy kéo trả về dáng đã lưu.
+- **4C** · **Làm khô · Tua nhanh** làm sáng thân mộc và giảm độ bóng trước khi vào màn vẽ dưới men. Có thể đến bước vẽ ngay. Quay lại bàn xoay từ màn vẽ sẽ thấy lớp màu cũ trên thân. `vessel.js` dùng chung hình học với lò, vẽ lại từ `actions` theo dáng đã chốt và giữ nguyên cả tọa độ lẫn thứ tự cọ, dấu, tẩy. Các màn vẽ, phủ men, soi và ghép ảnh vẫn dùng bản 2D hiện có.
+- `clay.js` điều khiển cử chỉ, dừng hoạt cảnh khi mở sổ, chọn xưởng, ẩn tab hoặc tạm dừng mẫu. Tải lại trong lúc khô sẽ chạy lại nhịp khô. `clay-scene.js` chỉ tải từ bước nước đến hết làm khô, dùng chung bộ kết xuất và cửa sổ. Cảnh đứng yên ngừng vẽ. Nếu mất WebGL2 hay thiếu mô-đun, chuyển sang 2D ở đúng bước. Nháp `silicate.pottery` vẫn là v2, đọc được v1. Xử lý riêng lỗi số lần nhào, danh sách sạn và thành phẩm.
+- Bàn giao riêng 109 ảnh PNG trong `Phase-4.zip`. Mở `index.html` sau khi giải nén để đối chiếu 48 cặp ở 320 × 568, 390 × 844, 568 × 320 và 1366 × 768. Có thêm ảnh rót nước, ấn đất, kéo, làm khô, đổi góc, vẽ lại, nung, soi, lưu, sang xi măng, dự phòng và trình chiếu. Dùng đồng hồ Playwright để dừng ở giữa nhịp rót và làm khô khi chụp hai ảnh. Ảnh nằm ngoài Git và gói web.
+
+#### Kiểm thử Phase 4
+
+Chạy `python3 build.py`, `python3 -m http.server 4173 --bind 127.0.0.1 --directory dist`, mở `http://127.0.0.1:4173/Pottery/#gom`. Từ gốc repo, thêm `--chromium /usr/bin/chromium` vào các lệnh Python trong bảng. Playwright 1.62.0, Chromium 156 và WebKit 26.5 headless trên Linux Cloud. Đã nạp thêm thư viện WebKit cho phiên này, kiểm tra khởi động rồi đặt `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1`. QR dùng qrcode 8.2, Pillow và zxing-cpp.
+
+| Lệnh | Kết quả |
+|---|---|
+| `python3 -u tests/clay3d.py` | Đạt trên 320 × 568, 360 × 800, 390 × 844, 430 × 932, 568 × 320, 844 × 390, 1366 × 768 và 1920 × 1080. DPR 3, chữ 100–200%, nút ≥ 48 px. Kiểm tra đúng hạt khi chạm, hình trung gian, hai góc, mất con trỏ, xoay máy, tải lại, dừng khi đang khô, giảm chuyển động, phục hồi nháp hỏng phần sạn, hết dung lượng và mất ngữ cảnh. Cả khi chặn WebGL2 và khi chặn riêng mô-đun đất đều lưu được chậu rồi sang 03. |
+| `python3 -u tests/play.py --webkit` | Đạt trên Chromium và WebKit. Mở nháp v1 ở vẽ và xem thử, đổi Loe → Tròn → Loe, kiểm tra điểm sát biên và đối chiếu nguyên dãy nét sau tải lại. Đi từ đất ướt qua lò, soi, lưu, làm lại, sang xi măng và xuất PNG. Đủ 16 và 6 mốc bằng phím ở hai cỡ máy chiếu. Chromium còn thử hai ngón, nhả ngoài, hủy chạm, đổi tab, chạm đúp và khóa lưu trữ. |
+| `python3 -u tests/kiln.py`, `python3 -u tests/sill.py`, `python3 -u tests/glass3d.py` | Đạt hồi quy lò, bậu, chọn xưởng, hai dáng lọ, mất WebGL và giữ sản phẩm. |
+| `python3 tests/qr.py` | Giải mã đúng URL học sinh trên tên miền giả lập, ẩn mã khi chạy cục bộ. |
+| `python3 -u tests/release.py --minutes 6` và `--minutes 3` | Trình chiếu 1920 × 1080 đủ 16 mốc trong 360,03 giây và 1366 × 768 đủ 6 mốc trong 180,10 giây. Lượt dài tới đất ở 110,32 giây, tạo dáng ở 130,90, vẽ ở 150,00 và chậu sau nung ở 195,00. Cả hai tải PNG, thoát mẫu giữ dữ liệu học sinh trống, chỉ dùng tài nguyên cục bộ. |
+| `python3 -u tests/release.py` | 59 tệp, 1.075.410 byte. Gói ZIP 336.149 byte, dựng lại trùng từng byte. Đạt thử qua HTTP ở `/Pottery/` từ ZIP giải nén, chặn mạng ngoài, đổi xưởng, âm thanh, làm lại, lỗi bộ nhớ và PNG. Không lỗi console. |
+
+Ở lượt đầu, bài thử ZIP nhìn thấy đường dẫn mới trước khi mô-đun nạp xong nên chờ bấm nút của xưởng vừa ẩn. `tests/release.py` nay chờ đúng màn hoạt động trước khi đo chữ và đi tiếp. Khi chạy nhiều bộ đồng thời, một lượt 6 phút tới mốc 0:50 ở giây 53,02 và có lượt chờ quá hạn ở bước lưu lọ và giữ nhiệt lò. Đã chạy lại, giữ nguyên ngưỡng 3 giây của trình chiếu.
+
+#### Dung lượng và giới hạn Phase 4
+
+Chạy `python3 tests/measure.py --chromium /usr/bin/chromium` trên ANGLE Vulkan SwiftShader. Dung lượng gzip tính từng tệp, chưa tính tiêu đề HTTP.
+
+| Lượt tải | Tệp | Byte thô | Byte gzip |
+|---|---:|---:|---:|
+| Trang đầu 3D | 28 | 884.935 | 241.914 |
+| Thêm khi mở 01 từ bậu | 5 | 40.352 | 15.151 |
+| Thêm khi mở 02 từ 01 | 9 | 56.328 | 21.078 |
+| Phần 3D riêng khi vào lò từ nháp vẽ ở `#gom` | 5 | 740.676 | 188.083 |
+
+Sau một vòng làm nóng và 10 vòng bậu → khay 01 → bàn đất → 03, các hình học và texture theo dõi đều nhận lệnh giải phóng sau mỗi lượt, gồm 53 hình học và 9 texture ở bàn đất. Thử riêng 10 vòng từ nháp vẽ về bàn xoay, đổi dáng rồi làm khô, cả 68 hình học và 10 texture của cảnh đều được giải phóng. Ở vòng 0, 5 và 10 sau khi trở lại vẽ còn 3 canvas và 123 bộ lắng nghe. Heap JS sau thu gom lần lượt là 4.797.608, 5.217.732 và 5.294.916 byte. Phép đếm dựa trên đối tượng Three.js đã vẽ và sự kiện `dispose`, chưa đo toàn bộ bộ nhớ GPU.
+
+Khi chạy cùng bộ hồi quy, kéo dáng ở 390 × 844 và 1366 × 768 đạt 3,4 và 3,5 lượt rAF/giây, p95 tương ứng 536,6 và 490,0 ms. Vẽ 2D đạt 59,2 lượt rAF/giây, p95 16,7 ms. Chuyển mốc có trung vị 76,4 ms và p95 1.382,2 ms.
+
+Đo lại riêng bằng `measure_clay` trong `tests/measure.py` trên cùng máy, cùng bản dựng và cùng đường dẫn. Dùng chuột nhấn vào chậu rồi phát mẫu kéo theo mỗi khung trong 4,2 giây.
+
+| Kéo trên bàn xoay | Lượt rAF/giây | p95 khoảng giữa hai khung | Xử lý đồng bộ tối đa |
+|---|---:|---:|---:|
+| 390 × 844 | 10,3 | 150,0 ms | 2,9 ms |
+| 1366 × 768 | 11,1 | 150,0 ms | 3,0 ms |
+
+Kết xuất bằng phần mềm chưa đạt mục tiêu 30 khung/giây. Thời gian xử lý đồng bộ chỉ tính khi nhận thao tác. Chưa đo độ trễ từ ngón tay tới hình hiện trên điện thoại. Số học sinh dùng thử là 0. Chưa thử trên điện thoại, máy chiếu hay GPU thật của lớp. Khi kiểm tra tại lớp, ưu tiên kéo đổi dáng trên chậu đã có họa tiết.
 
 ### Phase 3 · Thủy tinh
 

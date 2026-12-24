@@ -42,6 +42,8 @@ Trong NgVietKhang/Pottery, triển khai riêng Phase 4 theo agents.md, docs/STAT
 
 ## Phase 5 · Vẽ, phủ và soi men
 
+Hồi quy bàn đất và đổi dáng bằng `python3 -u tests/clay3d.py --chromium /usr/bin/chromium` sau khi dựng bản mặc định. Thay đường dẫn Chromium nếu cần.
+
 ```text
 Trong NgVietKhang/Pottery, chỉ triển khai Phase 5 theo agents.md, docs/STATUS.md, mục 5A–5C của docs/MEGAPLAN-3D.md và Bài 5. Vẽ lên chậu 3D, tách chế độ xoay xem, giữ bốn màu, cọ, dấu, tẩy, hoàn tác, hai dáng và nháp cũ. Vuốt phủ men, đi qua lò Phase 1, soi mặt cắt ở vị trí đã vẽ. Thử nét sát biên, miệng, ngắt cử chỉ, đổi dáng, kính, PNG, trình chiếu, cảm ứng và phím. Chạy ma trận liên quan ở mục 7, báo ảnh và giới hạn, cập nhật tài liệu và Git theo agents.md. Nếu đạt, in prompt Phase 6 từ docs/PROMPTS-3D.md. Nếu dở, in prompt tiếp tục Phase 5.
 ```

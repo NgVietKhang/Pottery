@@ -3,7 +3,7 @@ import { replay } from './drawing.js';
 import { scaleAt } from './pot.js';
 
 // Biên dạng tính bằng đơn vị của bàn vẽ, đi từ chân lên miệng rồi vào lòng.
-export function vessel({shape, actions}) {
+function geometryFor(shape) {
   const scale = .00745, sides = 96;
   const profile = [], shades = [];
   function point(radius, y, shade = 1) {
@@ -48,17 +48,6 @@ export function vessel({shape, actions}) {
     }
   }
   geometry.setAttribute('color', new T.Float32BufferAttribute(tint,3));
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 800;
-  const ctx = canvas.getContext('2d');
-  ctx.scale(2,2);
-  replay(ctx,shape,actions);
-  // Tẩy đã xóa màu trên lớp trong suốt. Lót ngà phía sau cả những chỗ bị tẩy.
-  ctx.globalCompositeOperation = 'destination-over';
-  ctx.fillStyle = '#ffefda';
-  ctx.fillRect(0,0,400,400);
-  const map = new T.CanvasTexture(canvas);
-  map.colorSpace = T.SRGBColorSpace;
   // Không nội suy từ UV sát biên qua hình vẽ đến (0,0) của mặt sau.
   const painted = [], plain = [], indices = geometry.index.array;
   for (let i=0; i<indices.length; i+=3) {
@@ -69,9 +58,94 @@ export function vessel({shape, actions}) {
   geometry.setIndex(painted.concat(plain));
   geometry.addGroup(0,painted.length,0);
   geometry.addGroup(painted.length,plain.length,1);
+  return geometry;
+}
+
+function decorate(canvas, shape, actions, opaque = true) {
+  canvas.width = canvas.height = 800;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(2,2);
+  replay(ctx,shape,actions);
+  if (!opaque) return;
+  // Tẩy đã xóa màu trên lớp trong suốt. Lót ngà phía sau cả những chỗ bị tẩy.
+  ctx.globalCompositeOperation = 'destination-over';
+  ctx.fillStyle = '#ffefda';
+  ctx.fillRect(0,0,400,400);
+}
+
+export function vessel({shape, actions}) {
+  const geometry = geometryFor(shape);
+  const canvas = document.createElement('canvas');
+  decorate(canvas,shape,actions);
+  const map = new T.CanvasTexture(canvas);
+  map.colorSpace = T.SRGBColorSpace;
   const glaze = {vertexColors:true, specular:0x6f6051, shininess:44};
   return new T.Mesh(geometry, [
     new T.MeshPhongMaterial({...glaze, map}),
     new T.MeshPhongMaterial({...glaze, color:0xffefda})
   ]);
+}
+
+// Hai lưới có cùng số lát, thứ tự đỉnh và trục quay. Chỉ nội suy hình học.
+// UV của dáng đã chốt giữ hình vẽ bám vào từng lát trong lúc kéo.
+export function wheelVessel(data) {
+  const geometry = geometryFor(data.shape);
+  const other = geometryFor(data.shape==='round' ? 'tapered' : 'round');
+  const ends = {
+    [data.shape]:{...geometry.attributes},
+    [data.shape==='round' ? 'tapered' : 'round']:other.attributes
+  };
+  // Tách các mảng đang thay đổi khỏi hai biên dạng gốc.
+  for (const name of ['position','normal','uv']) {
+    const attr = geometry.attributes[name];
+    geometry.setAttribute(name,attr.clone());
+  }
+  const clay = new T.MeshPhongMaterial({vertexColors:true,shininess:18});
+  const pot = new T.Mesh(geometry,clay);
+  let map;
+  if (data.actions.length) {
+    const canvas = document.createElement('canvas');
+    decorate(canvas,data.shape,data.actions,false);
+    map = new T.CanvasTexture(canvas);
+    map.colorSpace = T.SRGBColorSpace;
+    // Lớp màu trong suốt chỉ phủ nhóm tam giác mặt trước. Tẩy để lộ đất bên dưới.
+    const paint = new T.MeshLambertMaterial({map,transparent:true,depthWrite:false,
+      polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+    pot.add(new T.Mesh(geometry,[paint,new T.MeshBasicMaterial({visible:false})]));
+  }
+  const wet = new T.Color(0xd17a52), dry = new T.Color(0xfff8ec);
+  const damp = new T.Color(0x78503d), chalk = new T.Color(0x100b08);
+  let shape = data.shape, last;
+  // Tạo rãnh nhỏ do tay vuốt đất. Giữ bề mặt mộc mờ khi khô.
+  const tint = geometry.attributes.color;
+  const pos = geometry.attributes.position;
+  for (let i=0; i<tint.count; i++) {
+    const y = pos.getY(i);
+    const light = tint.getX(i)*(1+.029*Math.sin(y*37)+.016*Math.sin(y*71));
+    tint.setXYZ(i,light,light,light);
+  }
+  function form(amount, dryness) {
+    if (shape !== data.shape) {
+      shape = data.shape;
+      const uv = geometry.attributes.uv;
+      uv.copyArray(ends[shape].uv.array);
+      uv.needsUpdate = true;
+      if (map) {
+        decorate(map.image,shape,data.actions,false);
+        map.needsUpdate = true;
+      }
+    }
+    if (last !== amount) {
+      for (const name of ['position','normal']) {
+        const a = ends.round[name].array, b = ends.tapered[name].array;
+        const attr = geometry.attributes[name];
+        for (let i=0; i<a.length; i++) attr.array[i] = a[i]+amount*(b[i]-a[i]);
+        attr.needsUpdate = true;
+      }
+      last = amount;
+    }
+    clay.color.lerpColors(wet,dry,dryness);
+    clay.specular.lerpColors(damp,chalk,dryness);
+  }
+  return {pot, form};
 }

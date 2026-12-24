@@ -7,7 +7,7 @@ import { timer as createTimer } from './timer.js';
 import { chime, silence } from './sound.js';
 import { mountPot } from './pot.js';
 import { drawing } from './drawing.js';
-import { mountClay, showClay, nearestStone } from './clay.js';
+import { mountClay, showClay, clayWork, dragShape, dryTime } from './clay.js';
 import { gestures } from './gestures.js';
 import { magnifier } from './lens.js';
 
@@ -15,8 +15,11 @@ const main = document.querySelector('#pottery');
 const get = selector => main.querySelector(selector);
 const palette = get('#palette'), tools = get('#tools'), more = get('#more');
 const canvas = get('#paint'), dialog = document.querySelector('#newPot');
-let timer, kiln;
+let timer, kiln, work;
 export function leave() {
+  transition.stop();
+  work?.dispose();
+  work = null;
   kiln?.dispose();
   kiln = null;
 }
@@ -63,12 +66,12 @@ function expand(open) {
 
 // Tiêu đề, gợi ý, hành động chạm, đường lùi.
 const steps = {
-  water: ['Nhào đất sét', 'Trộn đất sét với nước trước khi nhào.', 'Thêm nước'],
-  knead: ['Nhào đất sét', 'Vuốt hoặc ấn đất cho thật dẻo.', 'Nhào đất', 'water'],
-  clean: ['Lọc tạp chất', 'Chạm hoặc vuốt để nhặt từng viên sạn.', 'Nhặt sạn', 'knead'],
+  water: ['Trộn đất sét', 'Nghiêng ca để thêm nước vào đất.', 'Thêm nước'],
+  knead: ['Nhào đất sét', 'Ấn hoặc vuốt khối đất cho dẻo mịn.', 'Nhào đất', 'water'],
+  clean: ['Lọc tạp chất', 'Chạm từng viên sạn để lấy ra khỏi đất.', 'Nhặt sạn', 'knead'],
   smooth: ['Đất đã mịn', 'Đất đã sạch sạn và sẵn sàng tạo hình.', 'Đặt lên bàn xoay', 'clean'],
-  shape: ['Tạo dáng', '', 'Làm khô', 'smooth'],
-  dry: ['Làm khô', 'Thân chậu khô dần trước khi vẽ.', 'Tua nhanh', 'shape'],
+  shape: ['Tạo dáng', 'Kéo trái để nặn tròn, kéo phải để loe miệng.', 'Làm khô', 'smooth'],
+  dry: ['Làm khô · Tua nhanh', 'Thân chậu khô dần trước khi vẽ dưới men.', 'Đến bước vẽ', 'shape'],
   draw: ['Vẽ lên chậu', '', '', 'shape'],
   glaze: ['Tráng men', 'Vuốt lên chậu để phủ men lên hình vẽ.', 'Phủ tự động', 'draw'],
   preview: ['Xem thử men', 'Nung ở nhiệt độ cao', 'Nung chậu', 'draw'],
@@ -104,7 +107,7 @@ function render() {
   const firing = step === 'firing';
   next.hidden = drawing || firing;
   get('#kilnControls').hidden = !firing;
-  get('#stage').setAttribute('aria-label', firing ? 'Lò nung gốm' : 'Bàn xoay');
+  get('#stage').setAttribute('aria-label', firing ? 'Lò nung gốm' : clay ? 'Bàn nhào đất' : 'Bàn xoay');
   next.textContent = label;
   if (step === 'knead') next.textContent += ' · ' + (kneads+1) + '/3';
   if (step === 'clean') next.textContent += ' · ' + stones.length;
@@ -123,6 +126,13 @@ function render() {
   more.innerHTML = icon(data.tool, colors[data.color]);
   more.title = 'Công cụ · ' + tools.querySelector('[aria-pressed=true]').getAttribute('aria-label');
   more.setAttribute('aria-label', more.title);
+  if (clay || step==='shape' || step==='dry') {
+    work ??= clayWork(main,data,() => handling.cancel());
+    work.update();
+  } else if (work) {
+    work.dispose();
+    work = null;
+  }
   if (firing) kiln ??= fire(main, data, persist, () => go('fired', true));
   if (step === 'preview') import('./kiln-scene.js').catch(() => {});
 }
@@ -207,7 +217,7 @@ function schedule() {
   const { step } = data;
   if (step !== 'dry') return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  transition.start(() => go('draw', true), reduced ? 0 : 1050);
+  transition.start(() => go('draw', true), reduced ? 0 : dryTime);
 }
 
 function go(step, automatic = false) {
@@ -219,7 +229,7 @@ function go(step, automatic = false) {
     data.product = { shape: data.shape, actions: structuredClone(data.actions), glazed: true, fired: true };
   }
   if (step !== 'preview') pot.style.removeProperty('--remaining');
-  leave();
+  if (kiln) leave();
   if (step === 'firing') data.kiln = cold();
   else delete data.kiln;
   data.step = step;
@@ -298,14 +308,13 @@ control(get('#back'), () => {
 });
 for (const button of get('#shapes').children) control(button, () => choose(button.dataset.shape));
 
-function dragShape(dx) {
-  return Math.abs(dx) < 20 ? data.shape : dx < 0 ? 'round' : 'tapered';
-}
-function preview({x,y,dx,length}) {
+function preview(point) {
+  work?.preview(point);
+  const {x,y,dx,length} = point;
   switch (data.step) {
     case 'shape':
-      if (mounted !== dragShape(dx)) {
-        showShape(dragShape(dx));
+      if (mounted !== dragShape(data.shape,dx)) {
+        showShape(dragShape(data.shape,dx));
         pad.redraw(mounted);
       }
       break;
@@ -323,6 +332,7 @@ function preview({x,y,dx,length}) {
   }
 }
 function release() {
+  work?.cancel();
   pot.style.removeProperty('--uncovered');
   pot.classList.remove('looking');
   get('#dough').style.transform = '';
@@ -332,17 +342,17 @@ function release() {
   }
 }
 function commit(point, x, y) {
-  if (data.step !== 'shape') release();
+  if (!work) release();
+  else get('#dough').style.transform = '';
   switch (data.step) {
     case 'water': go('knead'); break;
     case 'knead': knead(); break;
     case 'clean': {
-      const stone = nearestStone(x,y,data.stones);
+      const stone = work.stone(x,y);
       if (stone !== null) removeStone(stone);
-      else if (point.length >= 38) removeStone(data.stones[0]);
       break;
     }
-    case 'shape': choose(dragShape(point.dx)); break;
+    case 'shape': choose(dragShape(data.shape,point.dx)); break;
     case 'glaze':
       if (point.length >= 38) {
         // Tiếp tục từ mép men lúc nhấc tay, tránh phủ lại từ đầu.
@@ -357,7 +367,8 @@ function commit(point, x, y) {
     case 'inspect': glass.move(point.x,point.y); break;
   }
 }
-const handling = gestures(pot, () => pot.classList.contains('interactive'), preview, commit, release);
+const handling = gestures(pot, event => pot.classList.contains('interactive') &&
+  (!work || work.hit(event)), preview, commit, release);
 export function reset() {
   leave();
   delete data.kiln;
@@ -371,12 +382,14 @@ export function pause() {
   handling.cancel();
   silence();
   transition.pause();
+  work?.pause();
   kiln?.pause();
   expand(false);
   if (dialog.open) dialog.close('keep');
 }
 export function unpause() {
   transition.resume();
+  work?.resume();
   kiln?.resume();
 }
 export function resume() {

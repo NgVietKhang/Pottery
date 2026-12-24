@@ -8,7 +8,7 @@ export function gestures(element, enabled, preview, commit, cancel) {
     return { x, y, dx, dy, length: Math.hypot(dx,dy) };
   }
   element.addEventListener('pointerdown', event => {
-    if (active || !enabled() || !event.isPrimary || event.button !== 0) return;
+    if (active || !enabled(event) || !event.isPrimary || event.button !== 0) return;
     event.preventDefault();
     element.setPointerCapture(event.pointerId);
     active = { id: event.pointerId, rect: element.getBoundingClientRect(), x: 0, y: 0 };

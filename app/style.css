@@ -299,21 +299,17 @@ dialog .action { font-size: 1.4rem; min-height: 54px }
 }
 #wetClay { opacity: 0 }
 [data-step=shape] #wetClay { opacity: 1 }
-[data-step=shape] #pot::after {
-  content: "←  Kéo ngang  →";
-  position: absolute;
-  top: 42%;
-  left: 50%;
-  transform: translateX(-50%);
-  pointer-events: none;
-  white-space: nowrap;
-  background: #ffefcfee;
-  border: 2px solid #85442d;
-  font-size: clamp(1rem, 5cqw, 1.4rem);
-  padding: .4em .65em;
-  border-radius: 2em;
+#clayMode {
+  position:absolute; top:8px; left:8px; padding:.3em .6em;
+  background:var(--sheet); font-size:.875rem; border-radius:10px; pointer-events:none;
 }
-[data-step=shape] #pot:active::after { display:none }
+.clay3d #pot { align-self:center; width:min(100cqw,100cqh) }
+.clay3d :is(.room,.desk,.paper), .clay3d #pot > :is(svg,#paint) { visibility:hidden }
+#clayCanvas {
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:100cqw; height:100cqh; pointer-events:none;
+}
+.clay3d #viewAngle svg { stroke-width:1.5 }
 #dough { transform-origin: 200px 320px }
 [data-step=glaze] #finish {
   visibility: visible;
@@ -346,7 +342,6 @@ dialog .action { font-size: 1.4rem; min-height: 54px }
   border-radius: 4em;
 }
 [data-step=inspect] #lens.left::before, .looking #lens.left::before { left: 6%; transform: rotate(42deg) }
-[data-step=shape] #pot.decorated::after { top: 84% }
 #section {
   position: absolute;
   inset: 0;

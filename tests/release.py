@@ -168,10 +168,13 @@ def unpack(folder):
 def conditions(p):
     p.set_viewport_size(dict(width=320, height=568))
     p.evaluate("document.fonts.ready")
-    for path in ("", "thuy-tinh", "gom", "xi-mang", "goc-xanh"):
+    for path, root in [("", "garden"), ("thuy-tinh", "glassworks"), ("gom", "pottery"),
+                       ("xi-mang", "cement"), ("goc-xanh", "garden")]:
         if path:
             journey.jump(p, path)
             p.wait_for_function("s=>JSON.parse(localStorage.getItem('silicate.journey'))?.path===s", arg=path)
+        # Đường dẫn được lưu trước khi mô-đun tải xong. Đo chữ trên đúng xưởng.
+        p.wait_for_selector(f"main#{root}:not([inert])")
         for percent in (125, 150, 200):
             issue = p.evaluate(
                 """size=>{

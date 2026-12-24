@@ -54,11 +54,12 @@ def measure_sill(browser, url):
     p.evaluate("document.fonts.ready")
     print('Chromium',browser.version)
     initial = resources(p,url)
-    assert not initial.intersection({'glass.js','main.js','cement.js','kiln-scene.js','art.js'})
+    assert not initial.intersection({'glass.js','main.js','cement.js','kiln-scene.js','clay-scene.js','art.js'})
     assert size('Mở bài 3D', initial) <= 1_500_000
     p.click('#start')
     p.wait_for_selector('#glassCanvas')
-    size('Vào xưởng 01 lần đầu', resources(p,url)-initial)
+    batch = resources(p,url)
+    size('Vào xưởng 01 lần đầu', batch-initial)
     p.emulate_media(reduced_motion='reduce')
     watch_resources(p)
     cdp = p.context.new_cdp_session(p)
@@ -74,11 +75,17 @@ def measure_sill(browser, url):
         glass = p.evaluate('live')
         assert min(glass.values())>0
         p.evaluate("location.hash='gom'")
-        p.wait_for_selector('#pottery[data-step=water]')
-        assert not p.locator('#glassCanvas').count() and not any(p.evaluate('live').values())
+        p.wait_for_selector('#clayCanvas')
+        if i == 0:
+            size('Vào xưởng 02 sau xưởng 01', resources(p,url)-batch)
+        earth = p.evaluate('live')
+        assert min(earth.values())>0 and not p.locator('#glassCanvas').count()
+        p.evaluate("location.hash='xi-mang'")
+        p.wait_for_selector('#cement[data-step=ratio]')
+        assert not p.locator('#clayCanvas').count() and not any(p.evaluate('live').values())
         if i in (0,5,10):
             cdp.send('HeapProfiler.collectGarbage')
-            print('Bậu · vòng',i,count,'khay',glass,'còn lại',p.evaluate('live'),
+            print('Bậu · vòng',i,count,'khay',glass,'đất',earth,'còn lại',p.evaluate('live'),
                   'canvas',p.locator('canvas').count(), 'heap',cdp.send('Runtime.getHeapUsage')['usedSize'],
                   cdp.send('Memory.getDOMCounters'))
         p.evaluate("location.hash='thuy-tinh'")
@@ -195,14 +202,69 @@ def measure(browser, url):
     p.close()
 
 
-def measure_kiln(browser, url):
-    p = browser.new_page(viewport=dict(width=390, height=844))
+def measure_clay(browser, url):
+    p = browser.new_page(viewport=dict(width=390,height=844), reduced_motion='reduce')
     p.goto(url+'#gom')
-    p.wait_for_selector('#pottery[data-step=water]')
-    assert not p.evaluate("performance.getEntriesByType('resource').some(r=>r.name.includes('/three/'))")
     p.evaluate('d=>localStorage.setItem("silicate.pottery",d)', (ROOT / "tests/phase2.json").read_text())
     p.reload()
     p.wait_for_selector('#pottery[data-step=draw]')
+    watch_resources(p)
+    cdp = p.context.new_cdp_session(p)
+    for i in range(11):
+        p.click('#back')
+        p.wait_for_selector('#clayCanvas')
+        p.click('[data-shape=round]' if i%2 else '[data-shape=tapered]')
+        count = p.evaluate('live')
+        assert min(count.values())>0
+        p.click('#next')
+        p.wait_for_selector('#pottery[data-step=draw]')
+        assert not p.locator('#clayCanvas').count() and not any(p.evaluate('live').values())
+        if i in (0,5,10):
+            cdp.send('HeapProfiler.collectGarbage')
+            print('Bàn xoay · vòng',i,count,'còn lại',p.evaluate('live'),
+                  'canvas',p.locator('canvas').count(), 'heap',cdp.send('Runtime.getHeapUsage')['usedSize'],
+                  cdp.send('Memory.getDOMCounters'))
+    p.click('#back')
+    p.wait_for_selector('#clayCanvas')
+    p.emulate_media(reduced_motion='no-preference')
+    p.evaluate("pot.addEventListener('pointerdown', e=>window.pid=e.pointerId)")
+    for w,h in [(390,844),(1366,768)]:
+        p.set_viewport_size(dict(width=w,height=h))
+        p.wait_for_timeout(600)
+        p.locator('#pot').hover()
+        p.mouse.down()
+        # Bắt đầu với chuột thật, sau đó phát một mẫu kéo mỗi khung, không chờ CDP.
+        delta, response = p.evaluate("""async ()=>{
+          const r=pot.getBoundingClientRect(), frames=[], response=[];
+          const tick=()=>new Promise(requestAnimationFrame);
+          const start=await tick();
+          let last=start;
+          do {
+            const x=.5-.27*(1-Math.cos((last-start)*Math.PI/700))/2;
+            const before=performance.now();
+            pot.dispatchEvent(new PointerEvent('pointermove',{pointerId:pid,
+                clientX:r.x+x*r.width,clientY:r.y+r.height/2}));
+            response.push(performance.now()-before);
+            const now=await tick();
+            frames.push(now-last);
+            last=now;
+          } while(last-start<4200);
+          return [frames,response];
+        }""")
+        p.mouse.up()
+        print(f'{w} × {h} · kéo dáng {1000/stats.mean(delta):.1f} lượt rAF/s, '
+              f"p95 {stats.quantiles(delta,n=100,method='inclusive')[94]:.1f} ms, "
+              f'xử lý đồng bộ tối đa {max(response):.1f} ms')
+    p.close()
+
+
+def measure_kiln(browser, url):
+    p = browser.new_page(viewport=dict(width=390, height=844))
+    p.goto(url+'#gom')
+    p.evaluate('d=>localStorage.setItem("silicate.pottery",d)', (ROOT / "tests/phase2.json").read_text())
+    p.reload()
+    p.wait_for_selector('#pottery[data-step=draw]')
+    assert not p.evaluate("performance.getEntriesByType('resource').some(r=>r.name.includes('/three/'))")
     p.click('#glaze')
     p.click('#next')
     p.click('#next')
@@ -211,7 +273,7 @@ def measure_kiln(browser, url):
         .map(r=>r.name).filter(s=>/\/(three\.[^/]+|kiln-scene|scene|vessel)\.js$/.test(s))""")
     sizes = [(BUILD/'Pottery'/s[len(url):]).read_bytes() for s in set(paths)]
     assert len(sizes) == 5, paths
-    print('3D khi vào thẳng #gom, chưa qua trang đầu',sum(map(len,sizes)), 'byte, gzip', sum(len(gzip.compress(f)) for f in sizes))
+    print('3D từ nháp vẽ #gom tới lò',sum(map(len,sizes)), 'byte, gzip', sum(len(gzip.compress(f)) for f in sizes))
     print(p.evaluate("""()=>{
         const gl=document.querySelector('#kilnCanvas').getContext('webgl2');
         const info=gl.getExtension('WEBGL_debug_renderer_info');
@@ -271,6 +333,7 @@ if __name__ == "__main__":
             measure_sill(browser, f"http://127.0.0.1:{server.server_port}/Pottery/")
             measure_glass(browser, f"http://127.0.0.1:{server.server_port}/Pottery/")
             measure(browser, f"http://127.0.0.1:{server.server_port}/Pottery/")
+            measure_clay(browser, f"http://127.0.0.1:{server.server_port}/Pottery/")
             measure_kiln(browser, f"http://127.0.0.1:{server.server_port}/Pottery/")
             browser.close()
         server.shutdown()

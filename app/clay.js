@@ -80,3 +80,138 @@ export function nearestStone(x, y, stones) {
   const id = stones.reduce((a,b) => distance(a) < distance(b) ? a : b);
   return distance(id) <= 42 ? id : null;
 }
+
+export const dryTime = 1300;
+const clamp = n => Math.max(0,Math.min(1,n));
+const endpoint = shape => shape==='round' ? 0 : 1;
+function dragAmount(shape,dx) {
+  return clamp(endpoint(shape)+dx/108);
+}
+export function dragShape(shape,dx) {
+  return dragAmount(shape,dx)<.5 ? 'round' : 'tapered';
+}
+
+// Hoạt cảnh chỉ minh họa. Các nút vẫn dùng được khi cảnh tải chậm
+// hoặc khi mất ngữ cảnh WebGL.
+export function clayWork(main,data,cancel) {
+  const stage = main.querySelector('#stage'), pot = main.querySelector('#pot');
+  const angle = main.querySelector('#viewAngle'), mode = main.querySelector('#clayMode');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let view, frame, paused = false, disposed = false, turned = false;
+  let step, shape, kneads, touch, animation, start, elapsed = 0, from, lastAmount;
+  const observer = new ResizeObserver(paint);
+  observer.observe(stage);
+  function paint() {
+    cancelAnimationFrame(frame);
+    if (!view || paused || disposed) return;
+    const shaping = step==='shape' || step==='dry';
+    const ms = elapsed+performance.now()-start;
+    const t = reduced.matches || !animation ? 1 : clamp(ms/animation.duration);
+    const pulse = t===1 ? 0 : Math.sin(Math.PI*t), action = animation?.action;
+    const pour = action==='pour' && t<1;
+    const moving = t<1 || !!touch;
+    const value = endpoint(shape);
+    lastAmount = touch && shaping ? dragAmount(shape,touch.dx)
+      : action==='spin' ? from+(value-from)*(1-(1-t)**3) : value;
+    const tilt = touch && step==='water' ? clamp(.21+touch.length/105)
+      : pour ? Math.min(1,from+4*t,4*(1-t)) : 0;
+    const flow = pour ? clamp(Math.min(t-.23,.75-t)*12) : 0;
+    const wet = step==='knead' ? (pour ? clamp((t-.23)*3) : 1)*[1,.65,0][kneads] : 0;
+    const force = touch && step==='knead' ? clamp(.54+touch.length/140) : action==='press' ? pulse : 0;
+    const rotation = touch ? (lastAmount-value)*.52 : action==='spin' ? pulse*.56 : 0;
+    try {
+      view.draw({shaping,turned,moving,amount:lastAmount,angle:rotation,
+        dry:step==='dry' ? t : 0,tilt,flow,wet,force,at:touch ? (touch.x-200)/150 : 0});
+    } catch {
+      fallback();
+      return;
+    }
+    if (t<1) frame = requestAnimationFrame(paint);
+  }
+  function update() {
+    if (data.step!==step || data.shape!==shape || data.kneads!==kneads) {
+      animation = null;
+      if (data.step==='knead' && step==='water') {
+        from = touch ? clamp(.21+touch.length/105) : 0;
+        animation = {action:'pour',duration:850};
+      } else if (step==='knead' && data.kneads>kneads) {
+        animation = {action:'press',duration:310};
+      } else if (data.step==='shape' && (shape!==data.shape || touch || step==='smooth')) {
+        from = lastAmount ?? endpoint(data.shape);
+        animation = {action:'spin',duration:460};
+      } else if (data.step==='dry') {
+        animation = {action:'dry',duration:dryTime*.83};
+      }
+      start = performance.now();
+      elapsed = 0;
+      ({step,shape,kneads} = data);
+    }
+    touch = null;
+    if (step!=='shape') turned = false;
+    angle.hidden = !view || step!=='shape';
+    cancelAnimationFrame(frame);
+    if (view) frame = requestAnimationFrame(paint);
+  }
+  function fallback() {
+    if (disposed) return;
+    view?.dispose();
+    view = null;
+    cancelAnimationFrame(frame);
+    cancel();
+    main.classList.remove('clay3d');
+    angle.hidden = true;
+    mode.hidden = false;
+  }
+  angle.onclick = () => { turned = !turned; paint(); };
+  reduced.addEventListener('change',paint);
+  import('./clay-scene.js').then(({mount}) => {
+    if (disposed) return;
+    cancel();
+    view = mount(stage,pot,data,fallback);
+    main.classList.add('clay3d');
+    update();
+    paint();
+  }).catch(fallback);
+  return {
+    update,
+    hit(event) {
+      return !view || view.hit(event);
+    },
+    preview(point) {
+      if (!view || step==='clean') return;
+      touch = point;
+      if (step!=='dry') animation = null;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(paint);
+    },
+    cancel() {
+      touch = null;
+      paint();
+    },
+    stone(x,y) {
+      return view ? view.stone(x,y) : nearestStone(x,y,data.stones);
+    },
+    pause() {
+      if (paused) return;
+      paused = true;
+      elapsed += performance.now()-start;
+      cancelAnimationFrame(frame);
+    },
+    resume() {
+      if (!paused) return;
+      paused = false;
+      start = performance.now();
+      paint();
+    },
+    dispose() {
+      disposed = true;
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      reduced.removeEventListener('change',paint);
+      view?.dispose();
+      angle.onclick = null;
+      angle.hidden = mode.hidden = true;
+      main.classList.remove('clay3d');
+    }
+  };
+}

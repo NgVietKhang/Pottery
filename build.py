@@ -3,7 +3,8 @@ import argparse
 import html
 import re
 from pathlib import Path
-from shutil import copytree, rmtree
+from shutil import copyfile, rmtree
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 from urllib.parse import urlsplit
 
 
@@ -29,13 +30,39 @@ def build(target, verified=None):
         qr = qrcode.make(verified, image_factory=SvgPathFillImage, border=4)
     if target.exists():
         rmtree(target)
-    copytree(Path(__file__).resolve().parent / "app", target)
+    # Chỉ phát hành tài nguyên chạy web, kể cả khi có tệp thử cạnh mã nguồn.
+    source = Path(__file__).resolve().parent / "app"
+    (target / "fonts").mkdir(parents=True)
+    assets = """
+        index.html style.css glass.css cement.css garden.css lesson.css
+        art.js batch.js casting.js cement.js clay.js draft.js drawing.js entry.js
+        factory.js garden.js gestures.js glass.js handbook.js lens.js main.js
+        patterns.js pot.js show.js sound.js timer.js vase.js
+        desk.svg glass-room.svg grain.svg hall.svg kiln.svg mixing-room.svg
+        room.svg swipe.svg window.svg works.svg worktop.svg
+        fonts/nunito-latin-900-normal.woff2 fonts/nunito-vietnamese-900-normal.woff2
+        fonts/LICENSE
+    """
+    for name in assets.split():
+        copyfile(source / name, target / name)
     if verified:
         qr.save(str(target / "student.svg"))
         index = target / "index.html"
         page = index.read_text(encoding="utf-8").replace(
             'id="invite" hidden', f'id="invite" data-student="{html.escape(verified)}" hidden')
         index.write_text(page, encoding="utf-8")
+
+
+def archive(target):
+    # Giữ một thư mục gốc và mốc thời gian cố định để dựng lại cùng tệp ZIP.
+    output = target.with_suffix(".zip")
+    with ZipFile(output, "w") as bundle:
+        for path in sorted(target.rglob("*")):
+            if path.is_file():
+                item = ZipInfo(path.relative_to(target.parent).as_posix())
+                item.external_attr = 0o100644 << 16
+                bundle.writestr(item, path.read_bytes(), compress_type=ZIP_DEFLATED)
+    return output
 
 
 if __name__ == "__main__":
@@ -46,3 +73,4 @@ if __name__ == "__main__":
     target = Path(__file__).resolve().parent / "dist" / "Pottery"
     build(target, args.verified_student_url)
     print(target)
+    print(archive(target))

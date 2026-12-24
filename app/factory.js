@@ -22,8 +22,10 @@ export const materials = `<defs>
   <radialGradient id="granule" cx=".35" cy=".2" r=".8">
     <stop stop-color="#bfb3a3"/><stop offset=".34" stop-color="#807573"/><stop offset="1" stop-color="#2b2632"/>
   </radialGradient>
-  <g id="pellet"><path d="M-11-2Q-10-11-2-11Q10-12 12-2Q14 9 3 11Q-12 12-11-2Z" fill="url(#granule)" stroke="#372c34" stroke-width="1.5"/>
-    <circle r="10" fill="url(#fleck)"/><path d="M-7-6l4-2m4 3 3 1" stroke="#ffdfad" stroke-width="1.7"/></g>
+  <g id="pellet"><path d="M-12-2L-8-9-3-10 1-12 8-9 12-3 11 6 6 10-2 11-6 8-10 7Z" fill="url(#granule)" stroke="#372c34" stroke-width="1.5"/>
+    <circle r="10" fill="url(#fleck)"/>
+    <path d="M-7-5l4-2m4 3 3 1M-4 2h2" stroke="#e8bb86" stroke-width="1.5"/>
+    <path d="M-9-1l2-3 2 4ZM0 4l4-4 3 3-4 3ZM5-6l2 1-1 2Z" fill="#312634" opacity=".68"/></g>
  </defs>`;
 
 function plate(text,x,y,width) {
@@ -42,7 +44,14 @@ export function powder(light,shadow) {
 }
 
 function heap(clay) {
-  const [light, mid, dark] = clay ? ['#ffab51','#de5421','#96301d'] : ['#fff9d6','#edc38a','#a87558'];
+  if (clay) return `<g clip-path="url(#rim)"><g class="pile" stroke-linejoin="round">
+    <path fill="#ac3c1b" stroke="#652e25" stroke-width="2" d="M-89 233L-70 177Q-67 157-44 156L-28 126L-9 117Q7 92 27 116L43 146Q66 146 70 179L91 233Z"/>
+    <path fill="#ed6727" d="M-89 233L-65 168L-41 156L-26 128L-6 118Q11 95 25 117L42 151L59 161L37 158L16 128L20 149L-17 158L-32 193L-50 181L-66 218Z"/>
+    <path fill="#ffb552" d="M-46 161L-27 128L-6 117L7 108L20 113L1 117L-4 134L-15 130ZM-70 185L-63 166L-42 158L-46 165Z"/>
+    <path d="M-47 156L-30 154L-13 143M14 114L8 136L-1 140M33 138L30 149L41 165" stroke="#843022" stroke-width="3" fill="none"/>
+    <path fill="url(#fleck)" d="M-84 233L-61 164L9 105L67 163L85 233Z"/>
+  </g></g>`;
+  const [light, mid, dark] = ['#fff9d6','#edc38a','#a87558'];
   return `<g clip-path="url(#rim)"><g class="pile"><path d="M-89 233L0 106 89 233Z" fill="${dark}"/>
    ${repeat(5, row => repeat(2+row, j => {
      const x = (j-(row+1)/2)*26, y = 126 + row*23 + (j*23+row*5)%9;
@@ -85,6 +94,10 @@ function yard(step) {
       <rect x="-58" y="80" width="116" height="17" fill="url(#caution)"/></g>`)).join('');
 }
 
+function pellet(i,x,y) {
+  return `<use href="#pellet" transform="translate(${x} ${y-i%3}) rotate(${i*47%83-41}) scale(${.89+i%4*.07} ${.85+i%5*.07})"/>`;
+}
+
 function kiln(hot) {
   return `<defs>
     <radialGradient id="blaze" cx=".46" cy=".9" r=".94">
@@ -111,14 +124,14 @@ function kiln(hot) {
      <path stroke="none" fill="#fff5ad" d="M222 252Q245 257 265 215L269 246 287 231Q291 261 261 283Z"/>
     </g>
    </g>
-   ${repeat(8,i => `<use href="#pellet" x="${213+(i%4)*19}" y="${274+Math.floor(i/4)*18}"/>`)}
+   ${repeat(8,i => pellet(i,213+(i%4)*19,274+Math.floor(i/4)*18))}
    <g transform="translate(85 378) rotate(-7)">
     <rect width="302" height="44" rx="22" fill="#34313d" stroke="#332536" stroke-width="5"/>
     ${repeat(8,i=>`<g transform="translate(${22+37*i} 21)"><circle r="17" fill="url(#steel)"/><circle r="10" fill="#564450"/><use href="#bolt"/></g>`)}
     <rect x="8" y="34" width="289" height="11" rx="5" fill="url(#brass)" stroke="#683a23" stroke-width="2"/>
     <path d="M10 1H289" stroke="#fff2d2" stroke-width="5"/>
-    ${repeat(13,i=>`<use href="#pellet" x="${26+i*21}" y="-12"/>`)}
-    ${repeat(5,i=>`<use href="#pellet" x="${140+i*21}" y="-30"/>`)}
+    ${repeat(13,i=>pellet(i,26+i*21,-11))}
+    ${repeat(5,i=>pellet(i,140+i*21,-28))}
    </g>
    ${hot ? `<g>${repeat(4,i=>`<g class="fall" style="animation-delay:-${i*.19}s;--x:${-14*i}px;--y:${-4*i*i}px"><use href="#pellet" x="${258+14*i}" y="${285+4*i*i}"/></g>`)}</g>
    ${plate('≈ 1.450 °C',219,39,201)}` : `

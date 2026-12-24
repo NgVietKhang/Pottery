@@ -1,6 +1,6 @@
 # Tiến độ Xưởng Silicate
 
-**Phiên kế tiếp — Phase 7 · Kiểm thử, tối ưu và bàn giao.** Bắt đầu bằng diễn tập có bấm giờ trên cả hai lộ trình. Xem [README](../README.md) để chạy và kiểm thử. Chưa công bố website hoặc QR.
+**Đã hoàn tất 7 phase.** [Hướng dẫn chạy và đứng lớp](../README.md) · [Kết quả cuối](#phase-7). Bàn giao ZIP chạy cục bộ. Chưa có địa chỉ học sinh được phép công bố và xác minh nên QR vẫn ẩn.
 
 | Phase | Phạm vi | Trạng thái |
 |---|---|---|
@@ -11,11 +11,7 @@
 | 4 | Sản xuất xi măng và đúc bệ | Đã xong, thử cảm ứng mô phỏng |
 | 5 | Hành trình chung, góc xanh, ôn bài và xuất ảnh | Đã xong, thử cảm ứng mô phỏng |
 | 6 | Sổ tay và chế độ thuyết trình | Đã xong, thử máy chiếu mô phỏng |
-| 7 | Kiểm thử, tối ưu, bàn giao | Sẵn sàng |
-
-## Cách tiếp tục
-
-Đọc [agents.md](../agents.md), [kế hoạch](PLAN.md) và [prompt đúng phase](PROMPTS.md). Xem lịch sử bằng `git log --oneline -10`. Đối chiếu commit thực tế trên main nếu checkout đang ở nhánh khác. Khi làm xong, cập nhật bảng và ghi thêm một mục bên dưới.
+| 7 | Kiểm thử, tối ưu, bàn giao | Đã xong, gói tĩnh đã thử |
 
 ## Nhật ký
 
@@ -97,10 +93,48 @@
 - `python3 tests/qr.py --chromium /usr/bin/chromium` với qrcode 8.2, Pillow và zxing-cpp. Thử trên tên miền giả lập, chặn mạng, đọc lại mã từ màn hình, giữ đường dẫn con, loại truy vấn và phần sau dấu #. Đã sửa QR tràn vùng đọc ở 1366 × 768. Ẩn mã khi chạy cục bộ, thiếu hình hoặc rời mở bài. Cờ build `--verified-student-url` chỉ dành cho đường dẫn HTTPS đã được phép và kiểm tra riêng. Chưa có địa chỉ phát cho lớp, chưa bật hosting.
 - Chưa kiểm tra trên máy chiếu, điện thoại, loa thật hoặc quét bằng camera thật. Đã thử các mốc bằng thao tác, chưa diễn tập theo thời lượng nói thực tế. Phase 7 bắt đầu bằng diễn tập 6 phút và 3 phút rồi kiểm tra theo ma trận, đo hiệu năng, thử dự phòng và bàn giao.
 
-### Mẫu ghi sau mỗi phase
+### Phase 7
 
-- Đã hoàn thành và cách mở bản chạy
-- Lệnh kiểm tra đã chạy và kết quả thực tế
-- Cỡ màn hình, trình duyệt, tương tác đã quan sát
-- Quyết định mới, dữ liệu cần giữ và lỗi còn tồn tại
-- Phase tiếp theo và việc đầu tiên cần làm
+Bắt đầu từ `fca2077` trên `origin/main`. Đã đọc lại [Bài 5](reference/Bai-5.txt) và xem hai tranh gốc ở 1536 × 1024. Đối chiếu sáu cảnh thật ở 390 × 844 trước và sau sửa, xem thêm bản nhỏ và màn chiếu. Toàn bộ cảnh và điều khiển vẫn dựng bằng code.
+
+- **Thủy tinh, gốm và góc xanh** — Tăng tương phản số đo hơi trên khăn, bổ sung phản sáng theo dáng lọ, mặt nước, hoa, gân lá và bóng gốc cây. Giữ mặt nạ, tọa độ nét, dấu và tẩy dùng chung. Chậu bắt đầu trơn, họa tiết do người chơi đặt. Khay có công cụ sửa và nút thay cho giữ.
+- **Xi măng** — Đất sét thành khối đỏ có nếp, tách khỏi đá vôi góc cạnh. Viên clinker có mặt sần, kích thước và hướng khác nhau. Thêm vệt sáng cạnh xô sỏi. Giữ câu hỏi và cả hai lựa chọn để học sinh thử sai.
+- **Lỗi đã sửa** — Khi tăng chữ, nút sổ tay và nhãn khay có thể tràn ở 320 px. Bố cục hẹp cho xuống dòng và cuộn dọc. Dừng hoạt cảnh và đồng hồ khi trang báo ẩn, giữ trạng thái tạm dừng thủ công. Xử lý trình duyệt từ chối Web Audio. Giảm lần đặt lại Canvas trùng kích thước, bỏ tham chiếu đến lọ cũ và chỉ ghi đồng hồ khi chuyển giây.
+- **Nội dung** — Ba phản ứng trùng nguồn, phản ứng K₂CO₃ chỉ ở mục có nguyên liệu đó. Tách 75% SiO₂ trong thủy tinh thường khỏi phối liệu. Nung phối liệu 1.500–1.800 °C, hạ còn khoảng 700–1.200 °C. Thủy tinh không có nhiệt độ nóng chảy xác định. Mức khoảng 1.200 °C chỉ dùng cho ví dụ sứ Bát Tràng. Men nằm trên hình vẽ ở chậu này. Tỉ lệ 80/20 gần đúng dành cho nguyên liệu thô, lò quay khoảng 1.450 °C tạo clinker. Làm nguội, nghiền với thạch cao rồi mới đóng bao. Phân biệt vữa và bê tông, ghi rõ tua nhanh đóng rắn.
+
+#### Kiểm thử bản phát hành
+
+Dùng Linux Cloud, Playwright 1.62.0, Chromium 156.0.8078.79 và WebKit 26.5 headless. Đã bổ sung thư viện WebKit cục bộ cho phiên Cloud. Chạy `python3 build.py` và `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1 python3 -u tests/play.py --chromium /usr/bin/chromium --webkit`. Bộ hồi quy đạt trên cả hai trình duyệt.
+
+| Phạm vi | Kết quả |
+|---|---|
+| Bố cục | Đạt kiểm tra tràn trang và vùng bấm ở 320 × 568, 360 × 800, 390 × 844, 430 × 932, 568 × 320, 844 × 390, 1366 × 768, 1920 × 1080. Thử thêm chữ 125%, 150%, 200% trên Chromium 320 × 568 tại trang đầu, đầu ba xưởng và góc xanh. |
+| Thao tác | Chuột, bàn phím, giảm chuyển động, giữ và thả ngoài nút, hai dáng chậu, hai mức hơi, nét sát biên, nhấn đúp, sổ tay và dừng giữa hoạt cảnh đạt. Chromium thử thêm chạm hai ngón, hủy chạm, mất capture, đổi tab mất tiêu điểm, xoay dọc/ngang ở DPR 3. |
+| Phiên | Thử dữ liệu trống, nháp Phase 1–3, dữ liệu hỏng, khóa ghi và hết dung lượng. Dùng các bản `45deb91`, `238a518`, `fca2077` tạo phiên Phase 4–6 từ cùng cặp lọ, chậu. Mở lại cùng nguồn trên bản mới giữ nguyên từng khóa cũ. PNG với cùng tên trùng từng byte ở cả ba lần phục hồi. Thử làm lại từng món và thoát bài mẫu về đúng nháp. |
+| PNG | Tải và giải mã PNG 1080 × 1350, so điểm đục với Canvas. Mở ảnh kiểm tra trực tiếp dấu tiếng Việt, tên dài, ký tự đặc biệt, vị trí nét, tẩy và dáng lọ. Thử cả tên trống và xem ảnh khi chặn lưu trữ. |
+| Âm thanh và tab | Chromium xác nhận AudioContext chạy sau bật, đóng khi tắt hoặc mở sổ. Giả lập lỗi khởi tạo vẫn thao tác được. Mất tiêu điểm thật trong trình duyệt headless không luôn đặt `document.hidden`, nên thử riêng bằng sự kiện ẩn mô phỏng khi đóng rắn và khi đã tạm dừng. |
+
+#### Diễn tập và dự phòng
+
+- Chạy `python3 -u tests/release.py --chromium /usr/bin/chromium` cho học sinh, rồi thử với `--minutes 6` và `--minutes 3` trên bản ZIP. Giải nén trong thư mục tạm, phục vụ dưới `/Pottery/`, chặn yêu cầu ngoài máy chủ thử. Hành trình học sinh từ trang trống qua cả ba xưởng, tải lại và xuất ảnh đạt. Không ghi nhận yêu cầu ngoài, lỗi HTTP, lỗi trang hoặc lỗi console trong các lượt đạt.
+- Diễn tập Playwright theo thời gian thực, có khoảng chờ nói. Bản 1920 × 1080 đi 16 mốc trong 360,36 giây. Bản 1366 × 768 đi 6 mốc trong 180,15 giây. Đã thổi lọ, in sen, soi lớp men, thử thêm nước rồi sỏi, trả lời ba câu, tải PNG và trở về bài học sinh. Một lượt ngắn lỡ thời điểm kiểm tra đúng giây 3:00. Đã sửa phép thử để theo dõi đồng hồ ngay sau khi tải ảnh, chạy lại đạt. Cả hai lộ trình cũng đã thử bằng phím trên cả hai kích thước.
+- Thử riêng thư mục giải nén bằng `python3 -m http.server 4173 --bind 127.0.0.1 --directory Pottery` tại thư mục cha. Mở `http://127.0.0.1:4173/` trong Chromium chặn DNS ngoài, thử tải lại, trình chiếu, lưu ảnh và khôi phục nháp. Đây là mô phỏng mất Internet từ trình duyệt. Không thêm cache ngoại tuyến.
+- Gói `dist/Pottery.zip` có 41 tệp, 253.732 byte thô, 114.557 byte ZIP, SHA-256 `8bbd5fdec668e8a9ae701b7902fa0dc842981f22093136110a9ca5e366ca1356`. Dựng lại trùng từng byte. Chỉ gồm mã chạy, SVG tự dựng, hai phần Nunito 900 và giấy phép OFL. Gói không kèm PNG, tài liệu dự án, bộ thử hoặc thư viện cài đặt. ZIP nằm ngoài Git.
+- `python3 tests/qr.py --chromium /usr/bin/chromium` đạt với tên miền giả lập và giải mã bằng phần mềm. Không có nơi công khai đã được phép và xác minh. Gói mặc định không chứa QR. Không bật hosting hoặc thay đổi quyền repo.
+
+#### Hiệu năng và giới hạn
+
+Chạy `python3 tests/measure.py --chromium /usr/bin/chromium` lần lượt trên bản dựng lại từ `fca2077` và bản giao, cùng máy Cloud Linux. Đo 180 lần di chuột trên nháp Phase 2 ở 390 × 844, DPR 3, Canvas 780 × 780. Sau đó đổi sang 1366 × 768, giữ DPR 3, khởi động một vòng rồi đo 40 lần chuyển qua thổi lọ, vẽ, phối nguyên liệu và góc xanh. Tính từ lúc chọn mốc đến khung kế sau khi cảnh có thể dùng, có chờ nút xuất ảnh. Đọc heap JavaScript sau thu gom rác bằng CDP.
+
+| Chỉ số | Trước | Bản giao |
+|---|---:|---:|
+| Mở bài, 31 tệp, byte thô | 217.158 | 222.553 |
+| Ước tính nén gzip riêng từng tệp, byte | 96.713 | 98.499 |
+| Nhịp requestAnimationFrame khi vẽ, lượt/giây | 58,8 | 60,0 |
+| Khoảng khung p95, ms | 16,8 | 16,8 |
+| Đổi cảnh, trung vị / p95, ms | 47,9 / 186,1 | 38,8 / 137,4 |
+| JS heap sau 0 / 5 / 10 vòng, byte | 2.618.992 / 2.700.868 / 2.735.412 | 2.619.620 / 2.704.180 / 2.739.764 |
+
+Bản giao tăng khoảng 120 KB heap sau 10 vòng. Có 5.340–5.341 nút DOM và 139 bộ lắng nghe sự kiện ở ba lần lấy mẫu. Gói vẫn dưới ngân sách 1,5 MB. Đây là một cặp lượt đo, có dao động theo tải máy. Nhịp gọi lại không đo trực tiếp số khung hiển thị trên điện thoại. Heap không bao gồm toàn bộ RAM hay GPU. Chưa kết luận về phiên kéo dài nhiều giờ.
+
+Chưa thử điện thoại, bút, loa, máy chiếu, camera quét QR, menu nhấn giữ của hệ điều hành hoặc buổi nói với lớp thật. Chưa có ảnh SGK để đối chiếu từng dòng. Nếu trình duyệt từ chối lưu, thay đổi mới chỉ còn trong tab. [README](../README.md) có hướng dẫn chạy, lộ trình nói và kiểm thử lại. Đây là phase cuối.

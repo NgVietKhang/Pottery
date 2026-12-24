@@ -181,17 +181,20 @@ export function drawing(canvas, data, commit, onStart, onResize) {
     }
   });
 
-  function resize() {
-    finish();
+  function resize(force = false) {
     const size = Math.round(canvas.getBoundingClientRect().width * Math.min(2, devicePixelRatio));
-    if (!size) return;
+    if (!size || (!force && canvas.width === size && mask)) return;
+    finish();
     canvas.width = canvas.height = size;
     ctx.setTransform(size/400, 0, 0, size/400, 0, 0);
     redraw();
     onResize();
   }
-  new ResizeObserver(resize).observe(canvas);
+  new ResizeObserver(() => resize()).observe(canvas);
   resize();
-  window.addEventListener('resize', resize);
+  window.addEventListener('resize', () => {
+    finish();
+    resize();
+  });
   return { redraw, resize, finish, use: draft => { data = draft; }, busy: () => Boolean(active) };
 }

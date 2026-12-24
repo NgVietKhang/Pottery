@@ -1,7 +1,16 @@
 let context;
 
 export function chime(hz = 610) {
-  if (!window.AudioContext) return;
+  if (!window.AudioContext || document.hidden) return;
+  try {
+    play(hz);
+  } catch {
+    // Trình duyệt có thể từ chối tạo ngữ cảnh âm thanh dù có API.
+    silence();
+  }
+}
+
+function play(hz) {
   context ??= new AudioContext();
   if (context.state === 'suspended') context.resume().catch(() => {});
   const tone = context.createOscillator();

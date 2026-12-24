@@ -99,8 +99,9 @@ header .route { margin-inline:auto }
   #handbook .round { padding:.2em .5em }
   #page svg { float:left; margin:.25em .5em .25em 0 }
 }
-body:has(#handbook[open]) main *, main[inert] *,
-body:has(#handbook[open]) main *::after, main[inert] *::after {
+body.background main *, body.background main *::after,
+body:has(#handbook[open], #routes[open]) main *, main[inert] *,
+body:has(#handbook[open], #routes[open]) main *::after, main[inert] *::after {
   animation-play-state:paused !important;
 }
 
@@ -192,4 +193,38 @@ body:has(#handbook[open]) main *::after, main[inert] *::after {
   color:#102252;
   text-decoration:underline .18em #e27423;
   text-underline-offset:.17em;
+}
+
+/* Khi chữ lớn, nhường chỗ cho nhãn và cho phép cuộn dọc qua sân khấu. */
+body { container-type:inline-size }
+@container (width < 16rem) {
+  main, #garden { height:auto; min-height:100dvh; grid-template-columns:minmax(0,1fr) }
+  #garden { grid-template-rows:auto auto 1fr auto }
+  #stage, #bench, #plant, #sunlight { min-height:260px }
+  #garden header, #options, #review, #auto, #shapes, .bookBottom, #showNav { flex-wrap:wrap }
+  #garden header { justify-content:center }
+  #brand { white-space:normal }
+  main h1, #garden h1, #glassworks h1, #cement h1 { padding-inline:.4em; font-size:1.4rem }
+  .route.round, #garden .route.round { font-size:1rem; padding-inline:.4em; gap:.35em }
+  header .route.round { padding-inline:.25em }
+  header { width:98%; gap:4px }
+  #actions, #glassActions, #cementActions { flex-direction:column }
+  #materials { width:98% }
+  #materials button { font-size:.82rem }
+  .action::after { display:none }
+  #glassworks[data-step=select] #scene { align-self:start; width:min(100cqw,68cqh) }
+  #materials span { padding-inline:0 }
+  #glassworks[data-step=select] #bench { min-height:15rem }
+  #glassworks[data-step=gas] #lesson { font-size:.88rem }
+  #auto button, #review .round { flex:1 0 5em }
+  #auto #blowHint { width:100% }
+  #tools { display:grid; grid-template-columns:repeat(3,1fr) }
+  #tools button { width:100%; aspect-ratio:auto }
+  #cement #ratio { font-size:1rem }
+  #shapes button { flex-basis:100% }
+  #routes, #handbook, #quiz, #card, dialog { padding:10px; overflow-wrap:anywhere }
+  .bookBottom { justify-content:center }
+  #handbook .round, #showNav .round { padding-inline:.35em }
+  #folio { order:-1; width:100% }
+  #handbook[open] { grid-template-columns:minmax(0,1fr) }
 }

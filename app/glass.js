@@ -94,6 +94,7 @@ function render() {
   blow.hidden = get('#auto').hidden = !blowing;
   get('#breath').hidden = !blowing && step!=='review';
   materials.hidden = step!=='select';
+  draw = null;
   scene.innerHTML = '<svg viewBox="0 0 400 430" aria-hidden="true"></svg>';
   const svg = scene.firstChild;
   if (['select','grind','mix'].includes(step)) {

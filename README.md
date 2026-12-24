@@ -1,10 +1,31 @@
 # Xưởng Silicate · Thổi lọ, làm chậu và đúc bệ
 
+Trò chơi Bài 5 Công nghiệp silicate, Chuyên đề học tập Hóa học 12. Mỗi máy giữ bài riêng. **Chưa có URL công khai được duyệt cho học sinh.** Bản giao ẩn QR.
+
+## Dùng ZIP trên máy chiếu, kể cả khi mất Internet
+
+1. Chuẩn bị trình duyệt hiện đại và Python 3.10 trở lên trên máy chiếu trước giờ học. Kiểm tra bằng `python3 --version` hoặc `py -3 --version` trên Windows. Bản chạy chỉ dùng thư viện chuẩn của Python.
+2. Giải nén `Pottery.zip`. Mở terminal tại thư mục **chứa** thư mục `Pottery`, nơi nhìn thấy `Pottery/index.html`. Chạy một trong hai lệnh sau và giữ cửa sổ này mở.
+
+```sh
+# macOS hoặc Linux
+python3 -m http.server 4173 --bind 127.0.0.1 --directory Pottery
+# Windows có Python Launcher
+py -3 -m http.server 4173 --bind 127.0.0.1 --directory Pottery
+```
+
+3. Trên chính máy đó, mở [http://127.0.0.1:4173/](http://127.0.0.1:4173/). Chọn **Trình chiếu**. Trước buổi học, ngắt Wi-Fi, tải lại trang, thử vào một xưởng và tải một bưu thiếp. Dùng Ctrl+C để dừng máy chủ sau buổi học.
+4. Nếu cổng bận, thay `4173` trong lệnh và địa chỉ bằng cùng một cổng trống. Nếu trình duyệt hiện danh sách tệp, kiểm tra lại thư mục giải nén. Trang dùng mô-đun JavaScript nên mở trực tiếp `index.html` bằng `file://` có thể bị chặn.
+
+Máy chủ chỉ nghe trên máy chiếu. Điện thoại học sinh không truy cập được qua địa chỉ này. Không cần Internet khi phục vụ từ bản giải nén. Không có service worker, vì thế đừng dựa vào bộ nhớ đệm của một trang từng mở qua mạng. Nếu chuyển máy hoặc đổi địa chỉ, hãy lưu PNG trước.
+
+## Điều hướng cho học sinh
+
 Trang đầu mở ở bậu cửa sổ. Bấm **Vào xưởng** để lần lượt thổi lọ, làm chậu và đúc bệ. Khi đã có nháp, bấm **Chơi tiếp** để trở lại nơi vừa chơi. Tải lại ngay trong xưởng sẽ mở bước đã lưu. **Bắt đầu lại** ở trang đầu cần xác nhận và xóa cả hành trình.
 
 Bấm **Chọn xưởng** hoặc nút tiến độ như **01 / 03** để đi thẳng đến một xưởng, xem góc xanh hoặc về trang đầu. Có thể thêm `#thuy-tinh`, `#gom`, `#xi-mang` hoặc `#goc-xanh` vào cuối địa chỉ. Mỗi xưởng có nháp riêng. Để thay một món, vào xưởng của món đó rồi chọn **Thổi lại**, **Làm chậu mới** hoặc **Đúc bệ mới**.
 
-## Chạy trên máy
+## Chạy từ mã nguồn
 
 Dùng Python 3.10 trở lên và trình duyệt hiện đại. Từ thư mục gốc của repo, chạy
 
@@ -21,7 +42,7 @@ python3 build.py
 python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 ```
 
-Mở [http://127.0.0.1:4173/Pottery/](http://127.0.0.1:4173/Pottery/). Lệnh build tạo lại `dist/Pottery/` từ `app/`. Chỉ thư mục này cần có trên máy chủ tĩnh. Các đường dẫn đều tương đối. Không cần npm, CDN hay dịch vụ lưu dữ liệu.
+Mở [http://127.0.0.1:4173/Pottery/](http://127.0.0.1:4173/Pottery/). Lệnh build tạo lại `dist/Pottery/` và `dist/Pottery.zip`. Đưa riêng nội dung `dist/Pottery/` lên thư mục đích của máy chủ tĩnh khi có phép. Gói được tạo từ danh sách tài nguyên trong `build.py`, gồm mã giao diện, hai phần phông Nunito 900 và giấy phép. Khi thêm tài nguyên, cập nhật danh sách đó rồi chạy lại kiểm thử gói. Không đưa ZIP hoặc thư mục build vào Git. Các đường dẫn đều tương đối. Không cần npm, CDN hay dịch vụ lưu dữ liệu.
 
 ## Cách chơi
 
@@ -72,6 +93,22 @@ Bấm hình cuốn sách để đọc mục ứng với bước hiện tại. Ch
 - Dùng Tab và Enter để chọn nút. Khi đang sửa tên, chỉnh thanh trượt hoặc đặt dấu, phím mũi tên điều khiển chính công cụ đó. Escape đóng hộp thoại hoặc khay đang mở. Bấm **Bản học sinh** hoặc Escape để thoát trình chiếu.
 - Lượt mẫu dùng bộ nhớ riêng, kể cả tên và câu ôn. Thoát trình chiếu hoặc tải lại sẽ bỏ lượt mẫu. Bài học sinh vẫn giữ nguyên. Mỗi máy hoạt động độc lập.
 
+### Lời dẫn diễn tập
+
+Mở toàn màn hình 16:9, kiểm tra dấu tiếng Việt và thử phím →. Bắt đầu lại lượt mẫu bằng cách thoát rồi vào **Trình chiếu**. Khi ẩn tab hoặc mở sổ, đồng hồ dừng. Khi cần chuyển cửa sổ mà tab vẫn hiện trên màn chiếu, bấm **Tạm dừng** trước. Ở bản ngắn, dùng **Tiến** để bỏ qua công đoạn trung gian.
+
+| Bài 6 phút | Lối tắt 3 phút | Thao tác và lời dẫn |
+|---|---|---|
+| 0:00 | 0:00 | Hỏi “Trên chậu gốm, thủy tinh nằm ở đâu?” và giữ câu trả lời đến khi soi. |
+| 0:30 | Bỏ qua | Chọn ba nguyên liệu, nghiền riêng, trộn rồi nung. Chạm bọt để xem hai phản ứng tạo CO₂. Hạ nhiệt cho đủ độ nhớt. |
+| 1:25 | 0:15 | Giữ để thổi, thả và hoàn thiện lọ. Chốt rằng 1.500–1.800 °C là khoảng nung phối liệu. Thủy tinh không có nhiệt độ nóng chảy xác định. |
+| 1:50 | Bỏ qua | Nhào, nhặt sạn, tạo dáng và làm khô. |
+| 2:30 | 0:50 | Dành khoảng 20 giây vẽ. Bản ngắn đã chọn dấu sen, chạm giữa chậu rồi bấm **Tiến**. Bản dài tráng men và nung từ 2:50. |
+| 3:15 | 1:15 | **Soi tự động** rồi **Hiện câu chốt**. Men là lớp thủy tinh mỏng bên trên hình vẽ ở chậu này. |
+| 3:40 | Bỏ qua | Chọn **Mốc 80/20**, nung khoảng 1.450 °C. Hỏi “Đóng bao được chưa?”. Làm nguội clinker, nghiền với thạch cao rồi mới đưa vào silo và đóng bao. |
+| 4:35 | 1:45 | Hỏi “Vữa còn thiếu gì để đúc bệ bê tông?”. Thử thêm nước rồi thêm sỏi. Bản dài đổ khuôn, tua nhanh và lưu bệ. Bản ngắn bấm **Tiến**. |
+| 5:10–6:00 | 2:20–3:00 | Ôn lần lượt lọ, chậu, bệ. Đáp án là **Không**, **Lớp men**, **Sỏi hoặc đá nhỏ**. Chọn **Lưu ảnh** → **Tải PNG**. |
+
 ### QR tùy chọn
 
 Bản mặc định ẩn QR. Chỉ khi đã được phép công bố và thử thành công bản học sinh trên một phiên độc lập, mới cài `python3 -m pip install qrcode==8.2` và chạy `python3 build.py --verified-student-url "$URL_HOC_SINH"` với biến chứa địa chỉ HTTPS đã xác minh. Dùng đúng đường dẫn sau chuyển hướng, kể cả dấu gạch cuối nếu có.
@@ -97,8 +134,23 @@ Tệp `tests/phase3.json` chứa lọ và chậu thật từ Phase 3 để so d�
 
 `tests/play.py` cũng chạy `tests/lesson.py` để thử sổ tay, đối chiếu phương trình, đi cả hai lộ trình bằng phím, dừng giữa hoạt cảnh và quay lại nháp. Kiểm tra QR riêng bằng `python3 -m pip install qrcode==8.2 pillow zxing-cpp` rồi `python3 tests/qr.py` (có thể thêm `--chromium /usr/bin/chromium`). Ca này tạo gói tạm, giả lập tên miền trong trình duyệt và đọc lại mã ngay từ màn hình.
 
+### Thử bản phát hành và đo lại
+
+Sau `python3 build.py` mặc định, chạy các lệnh sau. Có thể thêm `--chromium /usr/bin/chromium` cho từng lệnh nếu dùng Chromium hệ thống.
+
+```sh
+python3 tests/release.py
+python3 -u tests/release.py --minutes 6
+python3 -u tests/release.py --minutes 3
+python3 tests/measure.py
+```
+
+Ba lệnh đầu so từng tệp ZIP với bản build, giải nén vào thư mục tạm và chỉ cho trang tải từ máy chủ cục bộ tại `/Pottery/`. Lượt học sinh thử thêm tăng chữ, Web Audio, tab ẩn mô phỏng, phục hồi và xuất ảnh. Hai lượt diễn tập dùng thời gian thực, điều khiển bằng Playwright và chờ giữa các mốc để dành thời gian nói. Chạy riêng từng lệnh trên máy rảnh để tránh sai lệch nhịp.
+
+Lệnh cuối dùng Chromium đo tần suất `requestAnimationFrame` khi kéo cọ, thời gian chuyển cảnh, dung lượng mở bài và bộ nhớ JavaScript sau khi thu gom. Số đo phụ thuộc máy và tải lúc chạy. Xem [kết quả và giới hạn](docs/STATUS.md#phase-7) trước khi dùng ở lớp.
+
 ## Tài nguyên
 
 Cảnh, lọ, chậu, bệ, dụng cụ và dấu được dựng bằng SVG, CSS và Canvas 2D. Hai tranh trong `docs/reference/` chỉ để đối chiếu mỹ thuật. Phông Nunito 900 gồm phần Latin và tiếng Việt từ `@fontsource/nunito` 5.3.1, kèm [giấy phép SIL OFL 1.1](app/fonts/LICENSE).
 
-Xem [tiến độ](docs/STATUS.md) và [kế hoạch](docs/PLAN.md) để tiếp tục phát triển.
+Nội dung theo [Bài 5](docs/reference/Bai-5.txt). Các hình và tốc độ chuyển cảnh là minh họa 2D. Khoảng 1.200 °C trong sổ tay chỉ áp dụng cho ví dụ sứ Bát Tràng. Thời gian đông kết và đóng rắn đã được tua nhanh.

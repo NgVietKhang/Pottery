@@ -51,7 +51,7 @@
 #again { font-size:clamp(1rem,2.4dvh,1.4rem) }
 #auto { display:flex; justify-content:center; gap:5px; align-items:center; margin-top:3px; font-size:clamp(.88rem,1.85dvh,1.12rem) }
 #auto button { flex:1; padding:0 .25em }
-#blowHint { text-align:center; width:21%; text-shadow:0 1px 3px #ffefb5 }
+#blowHint { text-align:center; width:21%; padding:.25em 0; background:#fff5d9ed; border-radius:16px }
 #breath { gap:10px }
 #breath svg { width:13%; stroke:var(--ink); stroke-width:3; stroke-linecap:round; fill:none }
 meter {

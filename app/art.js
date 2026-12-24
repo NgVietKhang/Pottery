@@ -37,6 +37,8 @@ function foliage(round) {
     <ellipse cx="746" cy="283" rx="${round ? 139 : 187}" ry="13" fill="#56362c"/>
     ${leaves.map(([x,y],i) => `<path d="M${728+i*6} 288Q${744+i*2} ${y-13} ${x} ${y}" fill="none" stroke="#396c26" stroke-width="12"/>
       <path d="M${725+i*6} 288Q${741+i*2} ${y-13} ${x} ${y}" fill="none" stroke="#aac42c" stroke-width="4"/>`).join('')}
+    <path d="M684 290Q725 279 752 285T815 288Q753 299 684 290" fill="#382426"/>
+    <path d="M705 288l13-4 8 4m27 1 15-4 16 4" fill="#925036"/>
     ${leaves.map(([x,y,side,angle,k]) => `<use href="#pothos" transform="translate(${x} ${y}) scale(${side*k} ${k}) rotate(${angle})"/>`).join('')}`;
 }
 

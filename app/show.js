@@ -90,7 +90,11 @@ export function presentation(shops, display, exit) {
   const modes = panel.querySelectorAll('[data-minutes]');
   const active = () => !panel.hidden;
   const current = () => shops.find(s => s.path === route[index].path);
-  const tick = () => { get('#elapsed').textContent = clock(Math.floor((elapsed+performance.now()-start)/1000)); };
+  const elapsedLabel = get('#elapsed');
+  function tick() {
+    const value = clock(Math.floor((elapsed+performance.now()-start)/1000));
+    if (elapsedLabel.textContent !== value) elapsedLabel.textContent = value;
+  }
   function suspend() {
     if (!interval) return;
     elapsed += performance.now()-start;

@@ -82,7 +82,7 @@ menu.onclick = e => {
 };
 menu.onclose = () => {
   if (!show.active() && current && menu.dataset.from === current.path && current.path === location.hash.slice(1)) {
-    current.module.unpause?.();
+    if (!document.hidden) current.module.unpause?.();
   }
 };
 get('#restart').onclick = () => {
@@ -126,6 +126,7 @@ addBooks(() => {
   else pause();
   return {path:show.active() ? show.path() : location.hash.slice(1), step:current?.module.data.step};
 }, () => {
+  if (document.hidden) return;
   if (show.active()) show.resume();
   else current?.module.unpause?.();
 });
@@ -159,5 +160,19 @@ function navigate() {
   }
   display(path);
 }
+// Giữ thời gian còn lại khi đổi tab. Đóng sổ hoặc bấm Tiếp tục
+// vẫn là thao tác riêng nếu người dùng đã dừng trước khi rời tab.
+function visibility() {
+  document.body.classList.toggle('background', document.hidden);
+  if (document.hidden) {
+    if (show.active()) show.suspend();
+    else pause();
+  } else if (!get('#handbook[open], #routes[open]')) {
+    if (show.active()) show.resume();
+    else current?.module.unpause?.();
+  }
+}
+document.addEventListener('visibilitychange', visibility);
 window.addEventListener('hashchange', navigate);
 navigate();
+if (document.hidden) visibility();

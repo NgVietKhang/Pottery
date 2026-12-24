@@ -350,6 +350,7 @@ export function reset() {
 export function pause() {
   pad.finish();
   handling.cancel();
+  silence();
   transition.pause();
   expand(false);
   if (dialog.open) dialog.close('keep');
@@ -357,7 +358,7 @@ export function pause() {
 export const unpause = transition.resume;
 export function resume() {
   render();
-  pad.resize();
+  pad.resize(true);
   if (!lens.hidden) {
     glass.prepare();
     glass.auto();

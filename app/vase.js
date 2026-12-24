@@ -35,11 +35,18 @@ const pipe = `
 
 const flowers = `
   <defs>
+    <radialGradient id="petals" cy=".76" r=".8">
+      <stop stop-color="#ff9422"/><stop offset=".62" stop-color="#ffda35"/><stop offset="1" stop-color="#fff89d"/>
+    </radialGradient>
     <g id="bloom" stroke="#db6c16" stroke-width="1.5">
-      ${Array.from({length:8},(_,i)=>`<ellipse cy="-18" rx="10" ry="19" transform="rotate(${i*45})" fill="#ffcf32"/>`).join('')}
+      ${Array.from({length:8},(_,i)=>`<ellipse cy="-18" rx="10" ry="19" transform="rotate(${i*45})" fill="url(#petals)"/>`).join('')}
       <circle r="14" fill="#fff7aa"/><circle r="9" fill="#f18b27"/><circle r="4" fill="#b95427"/>
     </g>
-    <path id="blade" d="M0 0Q-79 8-95-57Q-25-62 0 0" fill="#79ad32" stroke="#386632" stroke-width="3"/>
+    <g id="blade">
+      <path d="M0 0Q-79 8-95-57Q-25-62 0 0" fill="#79ad32" stroke="#386632" stroke-width="3"/>
+      <path d="M-3-2Q-58-36-91-54Q-34-57-3-2" fill="#c9d935"/>
+      <path d="M0 0Q-51-38-92-55M-29-20L-42-42M-47-30L-68-26" fill="none" stroke="#49782b" stroke-width="2"/>
+    </g>
   </defs>
   <g fill="none" stroke="#49782b" stroke-width="6" stroke-linecap="round">
     <path d="M37 311Q-4 43-8-13T-71-120M-38 317L6-8Q17-98 85-99M12 312Q-26 35 27-163"/>
@@ -67,11 +74,21 @@ export function mountVase(svg, finished) {
       <use href="#outline" fill="url(#aqua)" stroke="#174052" stroke-width="6"/>
       <use href="#outline" fill="url(#reflex)" stroke="url(#edge)" stroke-width="4"/>
       <g clip-path="url(#vaseClip)">
+        ${finished ? `<g id="waterline">
+          <path d="M-100 0Q0 19 100 0V193H-100Z" fill="#38ebe1" opacity=".28"/>
+          <ellipse rx="92" ry="10" fill="#a0fff1" fill-opacity=".35" stroke="#fffed9" stroke-width="3"/>
+          <path d="M-81 5Q-54 13-11 12M32 10Q66 9 82 4" fill="none" stroke="white" stroke-width="4"/>
+          <g fill="none" stroke="#d4ffed" stroke-width="2" opacity=".8">
+            <circle cx="-46" cy="70" r="5"/><circle cx="-52" cy="56" r="2"/><circle cx="36" cy="111" r="3"/>
+          </g>
+        </g>` : ''}
         <g id="reflections">
           <path d="M-96 19Q-89 89-4 88T96 16Q83 103-4 100T-96 19" fill="#afffe6" opacity=".76"/>
           <path d="M-88-3Q-84-41-54-59L-39-40Q-64-29-66-8ZM-52-61L-38-69-21-52-37-42Z" fill="white" opacity=".67"/>
           <path d="M50-58Q98-28 89 21L66 10Q72-12 39-33Z" fill="#ffe480" opacity=".63"/>
           <path d="M57-25L76-20 81-5 62-10Z" fill="#fffae4"/>
+          <path d="M-76 21Q-67 54-53 59L-46 68Q-68 63-76 21M11 82Q65 74 75 34Q69 75 11 82" fill="#fff7bc" opacity=".78"/>
+          <path d="M-70 13L-63 30M-59 38L-56 42M70 23L62 42" stroke="#f2fff5" stroke-width="4" stroke-linecap="round"/>
           <path d="M-76 42Q-60 77-9 84Q-70 86-76 42" fill="white"/>
         </g>
         ${[-1,1].map(sign => `<g transform="scale(${sign} 1)" fill="none" stroke-linecap="round">
@@ -104,6 +121,7 @@ export function mountVase(svg, finished) {
       C${-r*.87} ${y*.16} ${5-n} ${y*.52} ${-n} 0
       ${finished ? 'Z' : 'Q-9 -32 '+n+' 0Z'}`);
     for (const id of ['wall1','wall-1']) find(id).setAttribute('stroke-width',23-9*t);
+    if (finished) find('waterline').setAttribute('transform',`translate(0 166) scale(${r/100} 1)`);
     find('reflections').setAttribute('transform',`translate(0 ${y}) scale(${r/100} ${(h-y)/100})`);
     find('vaseShadow').setAttribute('opacity',finished ? 1 : .35+.48*t);
     find('vaseShadow').setAttribute('transform',`translate(${finished?200:132+.31*h} 415) scale(${r/148} ${finished?1:.53})`);

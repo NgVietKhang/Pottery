@@ -20,6 +20,7 @@ function bucket(stones=false) {
     <ellipse cy="78" rx="53" ry="12" fill="#592e32" opacity=".45"/>
     <path d="M-56-27H56L44 65Q43 85 0 84Q-42 85-44 65Z" fill="url(#brass)" stroke="#5b3427" stroke-width="3"/>
     <ellipse cy="-27" rx="56" ry="22" fill="#633d2e" stroke="#5b3427" stroke-width="8"/>
+    ${stones ? '<path d="M-64-50l-12-17M-50-64l-4-19M45-65l9-16" fill="none" stroke="#ffdb41" stroke-width="6" stroke-linecap="round"/><use href="#slabGlint" transform="translate(24 -73) scale(.64)"/>' : ''}
     ${stones ? repeat(4,j=>repeat(3+j,i=>`<use href="#grit" transform="translate(${(i-(j+2)/2)*16} ${j*11-56+i%2*5}) rotate(${i*32})"/>`)) :
       `<ellipse cy="-24" rx="52" ry="18" fill="#55cce4"/><path d="M-34-27Q-16-37 15-30M-13-18H8" stroke="#fffdd9" stroke-width="5" fill="none"/>`}
     <path d="M-56-28C-56 1 56 1 56-28" fill="none" stroke="#ffe783" stroke-width="8"/>

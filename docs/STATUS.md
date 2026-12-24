@@ -41,6 +41,10 @@ Trang đầu dưới mức 1,5 MB sau nén. Chưa tải `glass.js`, `main.js`, `
 
 Kéo cọ đạt 58,8 lượt rAF/giây, p95 16,8 ms. Đổi mốc trình chiếu có trung vị 33,7 ms, p95 154,0 ms. Đo riêng lò bằng ANGLE Vulkan SwiftShader khi không chạy bộ khác, đổi gió đạt 26,9 lượt rAF/giây ở 390 × 844 và 17,7 ở 1366 × 768. Khoảng khung p95 tương ứng 116,7 và 166,6 ms. Xử lý đồng bộ tối đa 11,8 ms. Khi cùng chạy diễn tập, nhịp giảm còn 6,2 và 10,9 lượt/giây. Máy dựng bằng phần mềm chưa đạt mục tiêu 30 khung/giây ở lò. Số đo rAF không phải thời gian từ chạm đến hiển thị. Chưa thử trên điện thoại hay máy chiếu thật. Số học sinh dùng thử là 0.
 
+#### Phát hành Phase 2
+
+[GitHub Actions](https://github.com/NgVietKhang/Pottery/actions/runs/51608422188) đã phát hành [bản `3ddaa9e`](https://github.com/NgVietKhang/Pottery/commit/3ddaa9e6896e71187df0b2bbba094ad2583c3da2) lên [trang học sinh](https://ngvietkhang.github.io/Pottery/). Đối chiếu 57 tệp với bản dựng có QR. 56 tệp trùng từng byte, `student.svg` trùng phần tử và thuộc tính. Trên Pages, Chromium đã mở bậu 3D, thấy QR trong trình chiếu, nung chậu mẫu tới bước soi và thoát mà không ghi vào bộ nhớ học sinh. Ở 390 × 844, DPR 2, đã chạm chậu vào `#gom`, lùi về bậu và nhấn Enter trên **Chơi tiếp** để trở về Gốm. Không gặp lỗi trang hoặc HTTP.
+
 ### Phase 1 · Lò gốm
 
 Bắt đầu từ `1141b7c` trên `origin/main`. Đã dựng và chụp màn nung 2D trước khi sửa. Đối chiếu cùng nháp có nét sát biên, dấu sen, sóng, vệt tẩy và thành phẩm cũ. Xem ba ảnh tham khảo và đọc phần gốm trong Bài 5. Ảnh chụp trước/sau được bàn giao riêng, không đưa vào gói web.

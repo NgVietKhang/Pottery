@@ -57,8 +57,9 @@ def measure_sill(browser, url):
     assert not initial.intersection({'glass.js','main.js','cement.js','kiln-scene.js','art.js'})
     assert size('Mở bài 3D', initial) <= 1_500_000
     p.click('#start')
-    p.wait_for_selector('#glassworks[data-step=select]')
+    p.wait_for_selector('#glassCanvas')
     size('Vào xưởng 01 lần đầu', resources(p,url)-initial)
+    p.emulate_media(reduced_motion='reduce')
     watch_resources(p)
     cdp = p.context.new_cdp_session(p)
     for i in range(11):
@@ -68,13 +69,59 @@ def measure_sill(browser, url):
         count = p.evaluate('live')
         assert min(count.values()) > 0
         p.click('#start')
-        p.wait_for_selector('#glassworks[data-step=select]')
-        assert not p.locator('#sillCanvas').count() and not any(p.evaluate('live').values())
+        p.wait_for_selector('#glassCanvas')
+        assert not p.locator('#sillCanvas').count()
+        glass = p.evaluate('live')
+        assert min(glass.values())>0
+        p.evaluate("location.hash='gom'")
+        p.wait_for_selector('#pottery[data-step=water]')
+        assert not p.locator('#glassCanvas').count() and not any(p.evaluate('live').values())
         if i in (0,5,10):
             cdp.send('HeapProfiler.collectGarbage')
-            print('Bậu · vòng',i,count,'còn lại',p.evaluate('live'),
+            print('Bậu · vòng',i,count,'khay',glass,'còn lại',p.evaluate('live'),
                   'canvas',p.locator('canvas').count(), 'heap',cdp.send('Runtime.getHeapUsage')['usedSize'],
                   cdp.send('Memory.getDOMCounters'))
+        p.evaluate("location.hash='thuy-tinh'")
+        p.wait_for_selector('#glassCanvas')
+    p.close()
+
+
+def measure_glass(browser,url):
+    p = browser.new_page(viewport=dict(width=390,height=844))
+    p.goto(url+'#thuy-tinh')
+    p.wait_for_selector('#glassCanvas')
+    p.evaluate("""()=>{
+      const state={version:1,step:'blow',air:0,items:[0,1,2],sound:false,product:null};
+      localStorage.setItem('silicate.glass',JSON.stringify(state));
+    }""")
+    p.reload()
+    p.wait_for_selector('#glassCanvas')
+    for w,h in [(390,844),(1366,768)]:
+        p.set_viewport_size(dict(width=w,height=h))
+        p.wait_for_timeout(650)
+        delta, response = p.evaluate("""async ()=>{
+          const tick=()=>new Promise(requestAnimationFrame);
+          const frames=[], response=[];
+          for(let i=0; i<3; i++) {
+            const b=document.querySelector('#blow');
+            b.focus();
+            const first=await tick();
+            let last=first;
+            const start=performance.now();
+            b.dispatchEvent(new KeyboardEvent('keydown',{key:' '}));
+            response.push(performance.now()-start);
+            do {
+              const now=await tick();
+              frames.push(now-last);
+              last=now;
+            } while(last-first<1400);
+            b.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));
+          }
+          return [frames,response];
+        }""")
+        print(f'{w} × {h} · thổi {1000/stats.mean(delta):.1f} lượt rAF/s, '
+              f"p95 {stats.quantiles(delta,n=100,method='inclusive')[94]:.1f} ms, "
+              f'xử lý đồng bộ tối đa {max(response):.1f} ms')
     p.close()
 
 
@@ -222,6 +269,7 @@ if __name__ == "__main__":
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=args.chromium)
             measure_sill(browser, f"http://127.0.0.1:{server.server_port}/Pottery/")
+            measure_glass(browser, f"http://127.0.0.1:{server.server_port}/Pottery/")
             measure(browser, f"http://127.0.0.1:{server.server_port}/Pottery/")
             measure_kiln(browser, f"http://127.0.0.1:{server.server_port}/Pottery/")
             browser.close()

@@ -80,12 +80,6 @@ button:active:enabled { transform:none; filter:brightness(.94) }
 #ratio input::-webkit-slider-runnable-track { height:16px; border:1px solid #826448 }
 #ratio input::-webkit-slider-thumb { background:var(--accent); border:2px solid white; box-shadow:none; margin-top:-11px }
 #glassworks #materials button { font-size:1rem; font-weight:600; border-radius:12px }
-#materials button span, #materials [aria-pressed=true] span {
-  border:1px solid var(--line); border-radius:10px; box-shadow:none;
-  background:var(--sheet);
-}
-#materials [aria-pressed=true] span { background:var(--accent) }
-#glassworks #scene .tray { background:#fff9ec; box-shadow:none; border:1px solid #ba9776; border-radius:12px }
 #glassworks #auto { font-size:.94rem; margin:0 }
 #auto #blowHint { background:none }
 #auto button.round { padding-inline:.23em; font-size:.94rem }

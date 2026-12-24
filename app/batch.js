@@ -22,17 +22,7 @@ function pile(i, fine) {
 
 export function bins() {
   return ingredients.map(([name,formula],i) => `
-    <button data-item="${i}">
-      <svg viewBox="-58 -39 116 90" aria-hidden="true" style="stroke:none">
-        <ellipse cy="43" rx="43" ry="6" fill="#70392b" opacity=".44"/>
-        <ellipse cy="9" rx="52" ry="13" fill="#61382e"/>
-        ${pile(i,false)}
-        <path d="M-52 7Q0 26 52 7L38 40Q0 50-38 40Z" fill="#bc643a" stroke="#502e36"/>
-        <path d="M-47 20Q0 36 47 20M-39 35Q0 46 39 35" stroke="#f59847"/>
-        <path d="M-52 9Q0 27 52 9" stroke="#ffdd8e" stroke-width="7"/>
-      </svg>
-      <span>${name}<br>${formula}</span>
-    </button>`).join('');
+    <button data-item="${i}"><span>${name}<br>${formula}</span></button>`).join('');
 }
 
 export function mortar(step, selected) {
@@ -73,7 +63,7 @@ export function mortar(step, selected) {
   }).join('')}`;
 }
 
-export function furnace(hot) {
+export function furnace(hot, bubbles) {
   return `
   <g transform="translate(0 39)">
     <image href="./kiln.svg" width="400" height="400"/>
@@ -81,7 +71,7 @@ export function furnace(hot) {
     <ellipse cx="200" cy="221" rx="145" ry="42" fill="${hot?'#ff8a13':'#ffa640'}" stroke="#763932" stroke-width="10"/>
     <path d="M69 220Q113 195 194 215T331 219Q301 248 190 245T69 220" fill="#fff476"/>
     <path d="M68 247Q207 308 332 247" stroke="#ffcc68" stroke-width="7" fill="none"/>
-    ${hot ? [92,136,168,241,296,268,109,222].map((x,i)=>`
+    ${bubbles ? [92,136,168,241,296,268,109,222].map((x,i)=>`
       <g class="gas" style="animation-delay:-${i*.43}s">
         <circle cx="${x}" cy="${220-i%3*26}" r="${7+i%4*3}" fill="#fff2a6" stroke="#df5813" stroke-width="3"/>
         <circle cx="${x-3}" cy="${217-i%3*26}" r="4" fill="white"/>

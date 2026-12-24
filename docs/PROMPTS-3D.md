@@ -34,6 +34,8 @@ Trong NgVietKhang/Pottery, chỉ triển khai Phase 3 theo agents.md, docs/STATU
 
 ## Phase 4 · Tạo dáng chậu
 
+Khi hồi quy xưởng 01, chạy thêm `python3 -u tests/glass3d.py --chromium /usr/bin/chromium` trên bản build mặc định. Có thể thay đường dẫn bằng Chromium đang có.
+
 ```text
 Trong NgVietKhang/Pottery, triển khai riêng Phase 4 theo agents.md, docs/STATUS.md, mục 4A–4C của docs/MEGAPLAN-3D.md và phần gốm của Bài 5. Dựng đất, nước, sạn và bàn xoay 3D. Cho nhào, nhặt sạn, đổi dáng tròn hoặc loe, làm khô rồi chuyển vào màn vẽ hiện có. Giữ tọa độ nét, hỗ trợ quay lại, nút thay kéo, lò và trình chiếu. Chạy ma trận liên quan ở mục 7, thử nháp cũ, hai dáng, lưu chậu và sang xi măng. Báo ảnh, cập nhật tài liệu và Git theo agents.md. Nếu đạt, in prompt Phase 5 từ docs/PROMPTS-3D.md. Nếu dở, in prompt tiếp tục Phase 4.
 ```

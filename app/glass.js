@@ -1,3 +1,4 @@
+import { gestures } from './gestures.js';
 import { glass as workshop } from './workshops.js';
 import { steps, order, key, blank } from './glass-draft.js';
 import { bins, mortar, furnace } from './batch.js';
@@ -16,6 +17,7 @@ function report(text) {
 }
 
 export function reset() {
+  delete data.thermal;
   Object.assign(data, blank(), {sound:data.sound});
   save();
 }
@@ -37,107 +39,207 @@ function save() {
   }
 }
 
-let draw;
-function render() {
-  const {step, items, air} = data;
-  const [title, hint, action] = steps[step];
+const up = get('#powerUp'), down = get('#powerDown'), bubble = get('#bubble');
+const mode = get('#glassMode'), turn = get('#turnGlass');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let view, mount, kind, flat, paused = true, ticket = 0, turned, drawVase;
+let frame, started, elapsed, duration, time, tilt = 0;
+const station = step => ['select','grind','mix'].includes(step) ? 'batch'
+  : ['heat','gas','cool'].includes(step) ? 'furnace' : step==='saved' ? 'saved' : 'pipe';
+const adjusting = () => ['heat','cool'].includes(data.step);
+const high = () => data.step==='gas' || (data.step==='heat' ? !!data.thermal : !data.thermal);
+const ready = () => data.thermal==='ready';
+
+function controls() {
+  const {step,items} = data;
+  const [title,hint,action] = steps[step];
   root.dataset.step = step;
   get('h1').textContent = title;
-  const blowing = step==='blow', saved = step==='saved';
+  const blowing = step==='blow', saved = step==='saved', heating = step==='heat';
   get('#glassBack').setAttribute('aria-label', step==='select' ? 'Về trang đầu' : 'Quay lại');
   get('#glassSound').setAttribute('aria-pressed', data.sound);
-  get('#lesson').hidden = blowing;
-  get('#lesson').textContent = saved && data === student && temporary ? 'Lọ chỉ được giữ trong tab này.' : hint || '';
+  const lesson = get('#lesson');
+  lesson.hidden = blowing;
+  lesson.textContent = saved && data===student && temporary ? 'Lọ chỉ được giữ trong tab này.' : hint || '';
   next.hidden = blowing;
-  next.disabled = step==='select' && items.length<3;
+  next.disabled = step==='select' && items.length<3 || adjusting() && !ready();
   next.textContent = action || '';
   if (step==='select') {
     next.textContent += ' · '+items.length+'/3';
-    if (items.length===3) get('#lesson').textContent = 'Đã đủ nguyên liệu. Nghiền riêng từng loại trong cối.';
+    if (items.length===3) lesson.textContent = 'Đủ ba loại. Nghiền riêng từng loại trong cối.';
+    for (const b of materials.children) b.setAttribute('aria-pressed',items.includes(+b.dataset.item));
+  }
+  const temp = get('#temperature');
+  temp.hidden = station(step)!=='furnace';
+  get('#power').hidden = !adjusting();
+  bubble.hidden = !heating || !ready();
+  if (!temp.hidden) {
+    const changing = data.thermal==='changing';
+    const hot = heating ? ready() : step==='gas' || !data.thermal;
+    temp.textContent = hot ? 'Nung phối liệu · 1.500–1.800 °C'
+      : heating ? 'Mục tiêu nung · 1.500–1.800 °C'
+      : changing ? 'Mục tiêu ủ · 700–1.200 °C' : 'Tạo hình · 700–1.200 °C';
+    if (changing) lesson.textContent = heating ? 'Đang nung phối liệu · Tua nhanh' : 'Đang hạ nhiệt · Tua nhanh';
+    if (ready()) lesson.textContent = heating ? 'Còn quá nóng để thổi. Chạm bọt CO₂ để xem phản ứng.'
+      : 'Có thể tạo hình. Thủy tinh đã có độ nhớt thích hợp.';
+    up.disabled = high();
+    down.disabled = !high();
+    get('#powerLevel').textContent = high() ? 'Cao' : 'Thấp';
   }
   again.hidden = !['review','saved'].includes(step);
   blow.hidden = get('#auto').hidden = !blowing;
   get('#breath').hidden = !blowing && step!=='review';
   materials.hidden = step!=='select';
-  draw = null;
+  turn.hidden = !view || again.hidden;
+  turn.setAttribute('aria-pressed',turned);
+}
+
+function flatScene() {
   scene.innerHTML = '<svg viewBox="0 0 400 430" aria-hidden="true"></svg>';
   const svg = scene.firstChild;
-  if (['select','grind','mix'].includes(step)) {
-    svg.innerHTML = mortar(step, items);
-    for (const button of materials.children) button.setAttribute('aria-pressed',items.includes(+button.dataset.item));
-  } else if (['heat','gas','cool'].includes(step)) {
-    const hot = step!=='cool';
-    svg.innerHTML = furnace(hot);
-    scene.insertAdjacentHTML('beforeend',`
-      <div id="temperature" class="tray">
-        <i aria-hidden="true"></i>
-        <div>${hot?'Nung phối liệu':'Ủ trước khi tạo hình'}<br>
-        <b>${hot?'1.500–1.800':'700–1.200'} °C</b></div>
-      </div>
-      ${step==='heat'?'<button id="bubble" aria-label="Bọt CO₂ · Xem phản ứng">CO₂</button>':''}`);
-  } else {
-    draw = mountVase(svg,saved);
-    showAir(step==='soft' ? 8 : air);
-    if (step==='soft') scene.insertAdjacentHTML('beforeend',
-      '<p class="tray">Hai khoảng nhiệt trên dùng trong sản xuất. Khi đun nóng, thủy tinh mềm dần.</p>');
+  const {step,items} = data;
+  drawVase = null;
+  if (kind==='batch') svg.innerHTML = mortar(step,items);
+  else if (kind==='furnace') svg.innerHTML = furnace(high(),step==='gas' || step==='heat' && ready());
+  else drawVase = mountVase(svg,step==='saved');
+}
+
+function fallback() {
+  view?.dispose();
+  view = null;
+  flat = true;
+  root.classList.add('flatGlass');
+  mode.textContent = 'Chế độ 2D';
+  mode.hidden = false;
+  turn.hidden = true;
+  flatScene();
+  paint();
+}
+
+function buildScene() {
+  if (flat) return flatScene();
+  if (!mount || view) return;
+  try {
+    view = mount(scene,kind,data.air,fallback);
+    mode.hidden = true;
+    turn.hidden = again.hidden;
+  } catch { fallback(); }
+}
+
+// Một đồng hồ cho cả thay đổi công suất và hình ảnh. Mốc nháp không chứa thời gian thực.
+function paint() {
+  if (paused) return;
+  cancelAnimationFrame(frame);
+  const now = performance.now();
+  elapsed += now-started;
+  time += now-started;
+  started = now;
+  const t = duration ? Math.min(1,elapsed/duration) : 1;
+  if (t===1 && data.thermal==='changing') {
+    data.thermal = 'ready';
+    controls();
+    save();
+    if (flat) flatScene();
   }
+  const {step} = data;
+  const air = step==='soft' ? 8 : step==='blow' ? meter.value : data.air;
+  if (view) view.draw(data,t,reduced.matches ? 0 : time,air,turned,tilt);
+  else drawVase?.(air);
+  // Dừng bọt ở màn đọc phương trình để nhường tài nguyên cho phần trình chiếu.
+  const rising = step==='heat' && ready();
+  if (t<1 || (view && rising && !reduced.matches)) frame = requestAnimationFrame(paint);
+}
+
+function render(animate=false) {
+  const {step} = data;
+  const target = station(step);
+  if (kind!==target) {
+    view?.dispose();
+    view = null;
+    kind = target;
+  }
+  turned = false;
+  controls();
+  if (step==='blow' || step==='review') showAir(data.air);
+  buildScene();
+  elapsed = 0;
+  started = performance.now();
+  duration = data.thermal==='changing' ? (reduced.matches ? 180 : 1350)
+    : animate && !reduced.matches && ['grind','mix'].includes(step) ? 1050 : 0;
+  paint();
 }
 
 function go(step, air=0) {
+  const forward = order.indexOf(step)>order.indexOf(data.step);
   data.step = step;
   data.air = air;
+  if (step==='heat' && !forward) data.thermal = 'ready';
+  else delete data.thermal;
   if (step==='saved') data.product = {air, finished:true};
-  render();
+  render(forward);
   save();
   if (data.sound) chime(step==='saved'?880:540);
-  (step==='blow' ? blow : step==='select' ? materials.firstElementChild : next).focus({preventScroll:true});
+  (step==='blow' ? blow : step==='select' ? materials.firstElementChild :
+    next.disabled ? (high() ? down : up) : next).focus({preventScroll:true});
+}
+
+function power(higher) {
+  if (!adjusting() || high()===higher) return;
+  if (higher===(data.step==='heat')) data.thermal = 'changing';
+  else delete data.thermal;
+  render();
+  save();
+  (higher ? down : up).focus({preventScroll:true});
 }
 
 function showAir(value) {
   meter.value = value;
   meter.style.setProperty('--fill', value+'%');
   get('#blowHint').textContent = value ? value+'%' : 'Thả để chốt';
-  draw(value);
 }
 
-let hold, frame;
-function amount() {
-  const t = (performance.now()-hold.start)/1000;
+let hold, breathFrame;
+function amount(now=performance.now()) {
+  // Khi GPU bận, lấy mốc của sự kiện nhấc tay, không tính thời gian đợi vẽ.
+  const t = Math.max(0,now-hold.start)/1000;
   return Math.min(100,Math.round(10+96*(1-Math.exp(-t/1.5))));
 }
 function update() {
   const value = amount();
-  if (meter.value!==value) showAir(value);
-  if (value<100) frame = requestAnimationFrame(update);
+  if (meter.value!==value) {
+    showAir(value);
+    paint();
+  }
+  if (value<100) breathFrame = requestAnimationFrame(update);
 }
-function start(id) {
-  if (hold || data.step!=='blow') return;
-  hold = {id, start:performance.now()};
+function start(id, start) {
+  if (paused || hold || data.step!=='blow') return;
+  hold = {id, start};
   blow.textContent = 'Thả để chốt';
   blow.classList.add('holding');
   update();
 }
-function stop(commit=false) {
+function stop(commit=false, end) {
   if (!hold) return;
-  const air = amount(), {id} = hold;
+  const air = amount(end), {id} = hold;
   hold = null;
-  cancelAnimationFrame(frame);
+  cancelAnimationFrame(breathFrame);
   if (typeof id==='number' && blow.hasPointerCapture(id)) blow.releasePointerCapture(id);
   blow.classList.remove('holding');
   blow.textContent = 'Giữ để thổi';
   if (commit) go('review',air);
-  else showAir(0);
+  else { showAir(0); paint(); }
 }
 
 blow.onpointerdown = event => {
   if (!event.isPrimary || event.button!==0 || hold) return;
   blow.setPointerCapture(event.pointerId);
-  start(event.pointerId);
+  start(event.pointerId,event.timeStamp);
 };
 blow.onpointerup = event => {
   if (hold?.id!==event.pointerId) return;
   last = event;
-  stop(blow.hasPointerCapture(event.pointerId));
+  stop(blow.hasPointerCapture(event.pointerId),event.timeStamp);
 };
 blow.onpointercancel = blow.onlostpointercapture = event => {
   if (hold?.id===event.pointerId) stop();
@@ -146,50 +248,76 @@ blow.oncontextmenu = event => event.preventDefault();
 blow.onkeydown = event => {
   if (['Enter',' '].includes(event.key)) {
     event.preventDefault();
-    if (!event.repeat) start(event.key);
+    if (!event.repeat) start(event.key,event.timeStamp);
   }
   if (event.key==='Escape') stop();
 };
 blow.onkeyup = event => {
-  if (hold?.id===event.key) stop(true);
+  if (hold?.id===event.key) stop(true,event.timeStamp);
 };
 blow.onblur = () => stop();
-for (const event of ['blur','pagehide']) window.addEventListener(event, () => {
-  if (!root.hidden) pause();
-});
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden && !root.hidden) pause();
+window.addEventListener('blur', () => { stop(); pouring.cancel(); });
+window.addEventListener('pagehide',pause);
+window.addEventListener('pageshow', () => {
+  if (!root.hidden && !root.inert && !document.hidden && !document.querySelector('dialog[open]')) unpause();
 });
 
 materials.innerHTML = bins();
+function take(id) {
+  const {items} = data;
+  if (items.includes(id)) items.splice(items.indexOf(id),1);
+  else items.push(id);
+  render();
+  save();
+  if (data.sound) chime(480+id*80);
+}
+
+function cancelTilt() {
+  tilt = 0;
+  paint();
+}
+const pouring = gestures(scene, () => !paused && data.step==='grind', ({dy}) => {
+  tilt = Math.max(0,Math.min(1,dy/82));
+  paint();
+}, ({dy}) => {
+  tilt = 0;
+  if (dy>39) go('mix');
+  else paint();
+}, cancelTilt);
+
 let last;
 root.addEventListener('click', event => {
   const button = event.target.closest('button');
-  if (!button || hold || button===blow || button.disabled) return;
+  const onModel = event.target===get('#glassCanvas');
+  if (paused || (!button && !onModel) || hold || button===blow || button?.disabled) return;
   if (event.pointerType==='touch' || event.sourceCapabilities?.firesTouchEvents) {
     if (last && event.timeStamp-last.timeStamp<280 &&
         Math.hypot(event.clientX-last.clientX,event.clientY-last.clientY)<20) return;
     last = event;
   } else if (event.detail>1) return;
-  const {step,items} = data;
+  const {step} = data;
   const index = order.indexOf(step);
-  if (button===next) {
+  if (onModel) {
+    const id = view.hit(event);
+    if (id<0) return;
+    if (step==='select') take(id);
+    else if (step==='heat' && ready()) go('gas');
+  } else if (button===next) {
     if (step==='saved') root.dispatchEvent(new Event('complete'));
     else if (step==='review') go('saved',data.air);
-    else if (step!=='blow') go(order[index+1]);
+    else if (step!=='blow' && (!adjusting() || ready())) go(order[index+1]);
   } else if (button===again) go('blow');
   else if (button.id==='glassBack' && !index) location.hash='';
   else if (button.id==='glassBack') go(order[index-1],step==='saved'?data.air:0);
-  else if (button.id==='bubble') go('gas');
-  else if (button.dataset.air) go('review', +button.dataset.air);
-  else if (button.dataset.item) {
-    const id = +button.dataset.item;
-    if (items.includes(id)) items.splice(items.indexOf(id),1);
-    else items.push(id);
-    render();
-    save();
-    if (data.sound) chime(480+id*80);
-  } else if (button.id==='glassSound') {
+  else if (button===up || button===down) power(button===up);
+  else if (button===bubble && !bubble.hidden) go('gas');
+  else if (button===turn) {
+    turned = !turned;
+    turn.setAttribute('aria-pressed',turned);
+    paint();
+  } else if (button.dataset.air) go('review', +button.dataset.air);
+  else if (button.dataset.item) take(+button.dataset.item);
+  else if (button.id==='glassSound') {
     data.sound = !data.sound;
     button.setAttribute('aria-pressed',data.sound);
     if (data.sound) chime();
@@ -201,14 +329,56 @@ root.addEventListener('keydown', event => {
   if (event.repeat && event.key==='Enter') event.preventDefault();
 });
 
+const observer = new ResizeObserver(paint);
+reduced.addEventListener('change',paint);
+
 export function pause() {
+  if (paused) return;
+  elapsed += performance.now()-started;
+  paused = true;
+  root.classList.add('glassPaused');
   stop();
+  pouring.cancel();
+  cancelAnimationFrame(frame);
   silence();
+}
+export function unpause() {
+  if (!paused || root.hidden) return;
+  paused = false;
+  root.classList.remove('glassPaused');
+  started = performance.now();
+  paint();
+}
+export function leave() {
+  pause();
+  ticket++;
+  observer.disconnect();
+  view?.dispose();
+  view = drawVase = null;
+  scene.replaceChildren();
+  clearTimeout(message);
+  get('#glassNotice').textContent = '';
 }
 export function resume() {
   if (data === student && workshop.warning) {
     report(workshop.warning);
     workshop.warning = null;
   }
+  const current = ++ticket;
+  paused = flat = false;
+  time = tilt = 0;
+  last = null;
+  root.classList.remove('flatGlass','glassPaused');
+  mode.textContent = 'Đang tải xưởng 3D…';
+  mode.hidden = false;
   render();
+  observer.observe(scene);
+  if (!mount) import('./glass-scene.js').then(module => {
+    if (current!==ticket) return;
+    mount = module.mount;
+    buildScene();
+    paint();
+  }).catch(() => {
+    if (current===ticket) fallback();
+  });
 }

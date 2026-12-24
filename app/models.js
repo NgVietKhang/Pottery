@@ -2,25 +2,35 @@ import * as T from './vendor/three/three.module.min.js';
 import { block, mesh, texture } from './scene.js';
 
 // Cùng hai đoạn Bézier của lọ đã hoàn thiện trong vase.js, quy về chân y = 0.
-export function bottle(air) {
-  const group = new T.Group();
+function profile(air, blowing) {
   const r = 44+103*air/100, n = 19+7*air/100, h = 340, y = h*.61;
   const path = new T.Path();
   path.moveTo(n,0);
   path.bezierCurveTo(n-5,y*.52,r*.87,y*.16,r,y*.86);
-  path.bezierCurveTo(r*1.09,y*1.25,r*.84,h,r*.42,h);
-  const wall = path.getPoints(24).reverse().map(p => new T.Vector2(p.x*.0075,(h-p.y)*.0075));
+  path.bezierCurveTo(r*1.09,y*1.25,r*.84,h,blowing ? 0 : r*.42,h);
+  const wall = path.getPoints(blowing ? 16 : 24).reverse().map(p => new T.Vector2(p.x*.0075,(h-p.y)*.0075));
   const outline = [new T.Vector2(0,0), ...wall];
   const neck = n*.0075;
   outline.push(new T.Vector2(neck+.04,2.57), new T.Vector2(neck-.025,2.57));
-  for (const p of wall.slice().reverse()) outline.push(new T.Vector2(p.x-.034,.072+p.y*.97));
+  for (const p of wall.slice().reverse()) outline.push(new T.Vector2(Math.max(0,p.x-.034),.072+p.y*.97));
   outline.push(new T.Vector2(0,.072));
-  const shell = new T.LatheGeometry(outline,80,-Math.PI);
+  const shell = new T.LatheGeometry(outline,blowing ? 48 : 80,-Math.PI);
+  return {shell, neck, wall, count:outline.length};
+}
+
+export function bottle(air, blowing=false) {
+  const group = new T.Group();
+  const {shell,neck,wall,count} = profile(blowing ? 0 : air, blowing);
+  // Hai biên dạng cùng số đỉnh. Nội suy ngay trên GPU, không cấp phát lại khi giữ.
+  if (blowing) {
+    const wide = profile(100,true).shell;
+    for (const name of ['position','normal']) shell.morphAttributes[name] = [wide.attributes[name]];
+  }
   // Các dải sáng hẹp phản chiếu khung cửa trên thành cong. Mép kính đậm hơn.
   const colors = [], normal = shell.attributes.normal;
   for (let i=0; i<normal.count; i++) {
     const edge = (1-Math.abs(normal.getZ(i)))**2;
-    const t = Math.floor(i/outline.length)/80;
+    const t = Math.floor(i/count)/shell.parameters.segments;
     const v = shell.attributes.position.getY(i);
     const streak = (Math.abs(t-.36)<.019 && v>.76 && v<2.04) ||
       (Math.abs(t-.604)<.01 && v>1.05 && v<1.78);
@@ -32,7 +42,17 @@ export function bottle(air) {
   const glass = new T.MeshPhongMaterial({
     vertexColors:true, transparent:true, depthWrite:false, side:T.DoubleSide, specular:0xffffff, shininess:56
   });
-  mesh(group,shell,glass,0,0,0).renderOrder = 2;
+  const body = mesh(group,shell,glass,0,0,0);
+  body.renderOrder = 2;
+  if (blowing) {
+    group.userData.inflate = value => {
+      body.morphTargetInfluences[0] = value/100;
+      group.scale.y = .51+.49*Math.sqrt(value/100);
+      group.position.y = -2.565*group.scale.y;
+    };
+    group.userData.inflate(air);
+    return group;
+  }
   const rim = new T.MeshPhongMaterial({color:0x3cbfb3, specular:0xffffff, shininess:20});
   mesh(group,new T.TorusGeometry(neck,.036,10,48).rotateX(Math.PI/2),rim,0,2.565,0);
   const water = wall.filter(p => p.y < 1.31).map(p => new T.Vector2(p.x-.04,.08+p.y*.94));

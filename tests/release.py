@@ -16,10 +16,18 @@ from play import Handler, BUILD
 
 def rehearse(p, minutes):
     quick = minutes == 3
+    # Bắt đầu từ lúc trang nhận thao tác chọn bài. Trên GPU phần mềm,
+    # Playwright có thể trả quyền điều khiển vài giây sau khi đồng hồ đã chạy.
+    p.wait_for_selector('#sillCanvas, #sillMode:text("2D")')
+    mode = '[data-minutes="3"]'
+    p.evaluate("""selector=>document.querySelector(selector).addEventListener(
+        'click',()=>{window.lessonStart=performance.now()}, {once:true})""",
+        mode if quick else '#present')
     p.click("#present")
     if quick:
-        p.click('[data-minutes="3"]')
-    start = time.monotonic()
+        p.click(mode)
+    elapsed = p.evaluate('(performance.now()-lessonStart)/1000')
+    start = time.monotonic() - elapsed
 
     def at(t):
         time.sleep(max(0, start + t - time.monotonic()))
@@ -48,8 +56,10 @@ def rehearse(p, minutes):
         act(42, "continue")
         act(46, "continue")
         cue(50, "heat", "continue")
+        act(53, "powerUp")
         act(58, "bubble")
         cue(70, "cool", "continue")
+        act(73, "powerDown")
         act(77, "continue")
     cue(15 if quick else 85, "blow", "forward" if quick else "continue")
     at(23 if quick else 92)

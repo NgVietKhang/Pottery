@@ -67,6 +67,7 @@ function prepare(shops, cue, quick) {
   const step = cue.steps[0];
   if (cue.path === 'thuy-tinh') {
     Object.assign(vase, {step, items:step === 'select' ? [] : [0,1,2]});
+    delete vase.thermal;
     if (vase.air) vase.product = {air:vase.air,finished:true};
     vase.air = 0;
   }

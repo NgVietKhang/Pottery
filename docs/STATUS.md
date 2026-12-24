@@ -2,7 +2,55 @@
 
 ## Lộ trình 3D
 
-**Đã triển khai Phase 2 · Trang đầu và chọn xưởng.** [MEGAPLAN 3D](MEGAPLAN-3D.md) · [Prompt Phase 3](PROMPTS-3D.md#phase-3--thủy-tinh) · [Cách thử nhanh](../README.md#thử-nhanh-bậu-cửa-sổ). Bước tiếp theo là xưởng thủy tinh, mục 3A–3C.
+**Đã triển khai Phase 3 · Thủy tinh.** [MEGAPLAN 3D](MEGAPLAN-3D.md) · [Prompt Phase 4](PROMPTS-3D.md#phase-4--tạo-dáng-chậu) · [Cách thử nhanh](../README.md#thử-nhanh-xưởng-thủy-tinh). Tiếp theo là đất, bàn xoay và thân mộc trong xưởng 02, mục 4A–4C.
+
+### Phase 3 · Thủy tinh
+
+Bắt đầu từ `0fe3576` trên `origin/main`. Đã mở bản dựng trước khi sửa, đối chiếu hai tranh tham khảo và phần thủy tinh của Bài 5. Bàn giao riêng ảnh trước/sau ở 320 × 568, 390 × 844, 1366 × 768 cùng ảnh ngang, hai góc nhìn, hai nhịp thổi sau tải lại, dự phòng và trình chiếu. Ảnh không vào Git hay gói web.
+
+- **3A** · Trên bàn 3D, chạm khay hoặc nút tên và công thức để lấy hay trả cát trắng, soda và đá vôi. **Nghiền riêng** cho ba chày hoạt động ở ba cối khác nhau. Kéo xuống hoặc **Phối trộn** để nghiêng cối, đổ bột vào bát chung. Không dùng tỉ lệ SiO₂ trong thành phẩm để chấm phối liệu.
+- **3B** · **Đưa vào lò → +** để nung phối liệu ở 1.500–1.800 °C. Chạm bọt hoặc bấm **Xem phản ứng**. Chỉ hai phản ứng với CaCO₃ và Na₂CO₃ của mẻ này. Trong sổ tay, phương trình kali nằm riêng dưới mục có điều kiện K₂CO₃. **Hạ nhiệt → −** để ủ xuống khoảng 700–1.200 °C. Chỉ đi tiếp khi có độ nhớt thích hợp. Đổi công suất ngược lại khóa bước tiếp ngay. Mức công suất và nhịp tua nhanh là quy ước trò chơi. Thủy tinh vô định hình không có nhiệt độ nóng chảy xác định.
+- **3C** · Giữ rồi thả hoặc tự thổi Thon / Tròn. Cổ gắn với đầu ống, thân nở theo `air`. Xoay xem, thổi lại, **Hoàn thiện lọ** rồi sang Gốm. Chỉ thay `{air, finished:true}` khi xác nhận. `models.js` dùng chung biên dạng lọ với bậu, `studio.js` tách hoa và cửa sổ từ `sill.js`. `glass-scene.js` dùng bộ kết xuất, ánh sáng và dọn tài nguyên của `scene.js`. Không đổi mô hình chậu, bệ, ảnh PNG hay tọa độ nét.
+- `glass.js` giữ tên các bước cũ, điều khiển HTML, đồng hồ và đường SVG. Nháp `silicate.glass` v1 có thể thêm `thermal` ở `heat` hoặc `cool`. Thiếu hoặc sai thì bắt đầu ở mức cần chỉnh, `changing` chạy lại nhịp dở, `ready` mở tiếp ngay. Không tính thời gian ẩn tab. Hỏng riêng phần đang làm vẫn giữ lọ hợp lệ. Mẫu không ghi vào dữ liệu học sinh.
+- Đã sửa khung WebGL bị cao quá vùng cảnh sau khi chuyển dụng cụ trên màn rộng. Đã đổi phép đo nhịp thổi sang mốc sự kiện nhấn và nhả. Bộ thử đợi khung đầu sau tải lại rồi đo hơi ngay trước khi thả ngoài nút. Giữ ngưỡng so bề rộng hai dáng sau tải lại. Trên máy kết xuất chậm, giảm độ phân giải trong chuyển động và khôi phục khi xem thành phẩm.
+
+#### Kiểm thử Phase 3
+
+Từ gốc repo, chạy `python3 build.py` và `python3 -m http.server 4173 --bind 127.0.0.1 --directory dist`, mở `http://127.0.0.1:4173/Pottery/#thuy-tinh`. Các lệnh dưới dùng `--chromium /usr/bin/chromium` trên Linux Cloud. Chromium 156 và WebKit 26.5 headless, Playwright 1.62.0. Trên máy Cloud đã bổ sung thư viện WebKit riêng cho phiên và đặt `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1` khi chạy `play.py` sau khi kiểm tra WebKit khởi động được.
+
+| Lệnh | Kết quả |
+|---|---|
+| `python3 -u tests/glass3d.py` | Chạm khay trực tiếp ở DPR 3, trả nguyên liệu, kéo ngắn và kéo trộn, tăng giảm công suất, dừng bằng sổ và ẩn tab, tải lại giữa nhịp, mất focus, nháp hỏng riêng từng phần, bài mẫu và giữ cả ba sản phẩm. Khi mất WebGL2 giữa mẻ, chặn WebGL2 hoặc thiếu mô-đun cảnh, hoàn tất bằng SVG. Có thử hết dung lượng. |
+| `python3 -u tests/play.py --webkit` | Bàn phím qua 16 và 6 mốc ở cả hai cỡ máy chiếu, đủ 10 mục sổ, hai phương trình đối chiếu Bài 5. Kiểm tra vùng bấm 48 px, khung cảnh và hồi quy ba xưởng tới PNG. Thả chuột ngoài nút, lưu và tải lại, bề rộng hai lọ trên Chromium 133 / 231 px, WebKit 115 / 231 px. Chromium còn thử hai ngón, hủy chạm, mất capture, xoay máy và chuyển tab thật trong trình duyệt headless. |
+| `python3 tests/sill.py` và `python3 tests/kiln.py` | Đạt chọn xưởng và trở lại bậu, hai góc nhìn, hai dáng lọ, phóng chữ 125–200%, hồi quy lò gốm, dừng, khôi phục và thiếu WebGL2. |
+| `python3 tests/qr.py` | Đạt giải mã đường dẫn con trên tên miền mô phỏng, ẩn QR ở bản chạy cục bộ. Dùng qrcode 8.2, Pillow và zxing-cpp. |
+| `python3 -u tests/release.py` | 58 tệp, 1.053.843 byte, ZIP 327.778 byte. Dựng lại trùng từng byte. Giải nén qua HTTP dưới `/Pottery/`, chặn mạng ngoài, thử âm thanh, bộ nhớ, đổi xưởng, làm lại và tải PNG. |
+| Lệnh trên thêm `--minutes 6` và `--minutes 3` | Cả hai đạt đủ mốc theo thời gian thực, tải PNG, không ghi mẫu vào dữ liệu học sinh. Bản 1920 × 1080 chạy 16 mốc trong 360,01 giây, bản 1366 × 768 chạy 6 mốc trong 180,13 giây. Không lỗi HTTP, console hoặc yêu cầu mạng ngoài. |
+
+Sau chỉnh sửa cuối về dừng bọt, chạy lại bộ riêng xưởng 01 và các lượt ZIP. Các màn đã kiểm tra gồm 320 × 568, 360 × 800, 390 × 844, 430 × 932, 568 × 320, 844 × 390, 1366 × 768, 1920 × 1080. Ảnh chụp riêng hai lần giữ ngắn và dài ở 390 × 844 cho `air` 22 và 87 sau tải lại. Lượt kiểm thử tự động có thể cho số hơi khác do thời gian truyền thao tác thực tế. Hai lượt đầu đã tính cả thời gian máy thử đợi dựng cảnh và đọc thước trước khi phát lệnh nhả. Đã sửa thứ tự đo, không hạ ngưỡng. Hai lượt chạy nhiều bộ đồng thời trễ 3,15 và 3,11 giây ở mốc 1:10, quá giới hạn 3 giây. Đã dừng vòng vẽ bọt khi mở phương trình. Sau đó một lượt đủ 16 mốc báo 356,92 giây vì bắt đầu bấm giờ khi đồng hồ trên trang đã là 0:03. Bài thử chờ cảnh đầu và lấy mốc bắt đầu từ sự kiện bấm trong trình duyệt để không bỏ sót thời gian Playwright chờ hình đầu. Giữ nguyên dung sai 3 giây.
+
+#### Dung lượng và giới hạn Phase 3
+
+`python3 tests/measure.py --chromium /usr/bin/chromium` trên ANGLE Vulkan SwiftShader, kết xuất bằng phần mềm. Nén gzip riêng từng tài nguyên được yêu cầu, chưa tính tiêu đề HTTP.
+
+| Lượt tải | Tệp | Byte thô | Byte gzip |
+|---|---:|---:|---:|
+| Trang đầu 3D | 28 | 881.138 | 240.579 |
+| Thêm khi mở 01 từ bậu | 5 | 40.347 | 15.151 |
+| Riêng phần 3D khi mở lò từ `#gom` | 5 | 737.774 | 187.083 |
+
+Sau một vòng làm nóng và 10 lần vào ra bậu → 01 → 02, cả 75 hình học và 6 texture đã vẽ trên bậu, 69 hình học và 5 texture ở bàn nguyên liệu đều nhận lệnh giải phóng. Ở các vòng 0, 5 và 10 còn 3 canvas, 146 bộ lắng nghe. Heap JS sau thu gom lần lượt là 5.226.036, 5.560.248 và 5.646.852 byte. Lò gốm giải phóng 13 hình học và 6 texture sau mỗi lượt. Chưa đo toàn bộ bộ nhớ GPU.
+
+Trong lúc các bộ khác chạy, thổi ở 390 × 844 và 1366 × 768 lần lượt đạt 9,5 và 11,9 lượt rAF/giây, p95 165,8 và 160,0 ms. Chuyển mốc có trung vị 89,1 ms, p95 1.496,3 ms. Không dùng các số đo khi máy bận này để kết luận tốc độ trên thiết bị lớp học.
+
+Khi chỉ chạy lại `measure_glass` trong `tests/measure.py` trên cùng bản dựng và cùng máy, kết quả như sau.
+
+- 390 × 844 đạt 31,6 lượt rAF/s, p95 50,0 ms, xử lý đồng bộ tối đa 6,0 ms.
+- 1366 × 768 đạt 31,5 lượt rAF/s, p95 50,0 ms, xử lý đồng bộ tối đa 13,4 ms.
+
+Thời gian xử lý đồng bộ chỉ đo lúc nhận phím, chưa đo từ chạm tới khi ảnh xuất hiện. Trung bình trên 30 lượt rAF mỗi giây khi đo riêng. Với p95 50 ms, vẫn có những khung chậm trên SwiftShader.
+
+Số học sinh dùng thử là 0. Chưa thử trên điện thoại hoặc máy chiếu thật. Cần kiểm tra độ mượt trên thiết bị của lớp.
 
 ### Phase 2 · Trang đầu và chọn xưởng
 

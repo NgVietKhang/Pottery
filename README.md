@@ -36,7 +36,11 @@ Trang đầu là bậu cửa sổ 3D. Bấm **Vào xưởng** một lần để 
 
 ### Thử nhanh bậu cửa sổ
 
-Chạm lọ, lấy cát rồi bấm **01 Thủy tinh → Về trang đầu**. Mở **Chọn xưởng** để xem nháp lọ và hai món mẫu. Đóng danh sách, chọn **Chơi tiếp** và kiểm tra cát vẫn được chọn. Thử lại sau khi tải lại trang. Bậu và lò nung dùng 3D, các bước chế tác khác và bưu thiếp vẫn dùng hình 2D.
+Chạm lọ, lấy cát rồi bấm **01 Thủy tinh → Về trang đầu**. Mở **Chọn xưởng** để xem nháp lọ và hai món mẫu. Đóng danh sách, chọn **Chơi tiếp** và kiểm tra cát vẫn được chọn. Thử lại sau khi tải lại trang. Bậu cửa sổ, xưởng thủy tinh và lò gốm dùng 3D. Các bước chế tác khác và bưu thiếp vẫn dùng hình 2D.
+
+### Thử nhanh xưởng thủy tinh
+
+Mở **Trình chiếu → 0:50 · Nung phối liệu**. Bấm **+**, đợi bọt nổi và chạm **CO₂**. Chọn **Hạ nhiệt** rồi **−**. Khi hiện **Có thể tạo hình**, bấm **Vì sao thổi được? → Bắt đầu thổi**. Giữ rồi thả, xoay xem và **Hoàn thiện lọ**. Trở về **Bản học sinh** để chơi từ khay nguyên liệu và lưu lọ thật.
 
 ### Thử nhanh lò gốm
 
@@ -67,11 +71,15 @@ Mở [http://127.0.0.1:4173/Pottery/](http://127.0.0.1:4173/Pottery/). Lệnh bu
 
 ### 01 · Thủy tinh
 
-- Chạm cả ba khay để lấy cát trắng, soda và đá vôi. Nghiền riêng từng loại, phối trộn rồi nung. Chạm bọt CO₂ hoặc chọn **Xem phản ứng**.
-- Hạ nhiệt để đạt độ nhớt thích hợp rồi chọn **Vì sao thổi được?** để phân biệt khoảng nhiệt sản xuất với tính chất của thủy tinh.
+- Chạm khay 3D hoặc bấm tên để lấy cát trắng, soda và đá vôi. Bấm lại để trả. Chọn **Nghiền riêng** rồi kéo cối xuống hoặc bấm **Phối trộn**.
+- Chọn **Đưa vào lò**. Tăng công suất bằng **+** để nung phối liệu ở 1.500–1.800 °C. Chạm bọt CO₂ hoặc bấm **Xem phản ứng**. Mẻ này có soda và đá vôi nên hiện hai phương trình.
+- Bấm **Hạ nhiệt** rồi giảm công suất bằng **−**. Ủ xuống khoảng 700–1.200 °C để đạt độ nhớt thích hợp. Tăng công suất trở lại sẽ khóa bước tiếp theo. Hai dải nhiệt dùng trong sản xuất. Thủy tinh vô định hình không có nhiệt độ nóng chảy xác định.
+- Khi hiện **Có thể tạo hình**, bấm **Vì sao thổi được? → Bắt đầu thổi**.
 - Giữ **Giữ để thổi** bằng ngón tay, chuột, phím cách hoặc Enter. Thả để chốt dáng. Có thể bấm **Tự thổi · Thon** hoặc **Tự thổi · Tròn**. Khi mất chạm hoặc chuyển tab, nhịp thổi dở sẽ bị hủy.
-- Bấm **Thổi lại** để đổi dáng. **Hoàn thiện lọ** dựng lọ đứng, cắm hoa và lưu cho góc xanh. Lọ cũ được giữ đến khi bạn hoàn thiện lọ mới.
+- Bấm nút xoay ở góc cảnh 3D để xem từ phía khác hoặc **Thổi lại** để đổi dáng. **Hoàn thiện lọ** dựng lọ đứng, cắm hoa và lưu cho góc xanh. Lọ cũ được giữ đến khi bạn hoàn thiện lọ mới.
 - Bấm **Sang xưởng gốm** để tiếp tục với nháp hoặc chậu đã lưu. Dùng nút quay lại của trình duyệt để về lọ.
+
+Nháp lọ v1 cũ vẫn mở được. Tải lại khi đang nung hoặc hạ nhiệt sẽ chạy lại nhịp đang dở. Nếu nhịp đã xong, bạn có thể đi tiếp ngay. Mở sổ, chọn xưởng hoặc ẩn tab sẽ dừng nhịp. Nếu thiếu WebGL2, mất ngữ cảnh hoặc không tải được cảnh, dùng các nút ở **Chế độ 2D** để hoàn tất cùng mẻ.
 
 ### 02 · Gốm
 
@@ -120,7 +128,7 @@ Mở toàn màn hình 16:9, kiểm tra dấu tiếng Việt và thử phím →.
 | Bài 6 phút | Lối tắt 3 phút | Thao tác và lời dẫn |
 |---|---|---|
 | 0:00 | 0:00 | Hỏi “Trên chậu gốm, thủy tinh nằm ở đâu?” và giữ câu trả lời đến khi soi. |
-| 0:30 | Bỏ qua | Chọn ba nguyên liệu, nghiền riêng, trộn rồi nung. Chạm bọt để xem hai phản ứng tạo CO₂. Hạ nhiệt cho đủ độ nhớt. |
+| 0:30 | Bỏ qua | Chọn ba nguyên liệu, nghiền riêng rồi trộn. Lúc 0:50 đưa vào lò và bấm **+**. Chạm bọt để xem hai phản ứng tạo CO₂. Lúc 1:10 bấm **Hạ nhiệt** rồi **−** để đạt độ nhớt thích hợp. |
 | 1:25 | 0:15 | Giữ để thổi, thả và hoàn thiện lọ. Chốt rằng 1.500–1.800 °C là khoảng nung phối liệu. Thủy tinh không có nhiệt độ nóng chảy xác định. |
 | 1:50 | Bỏ qua | Nhào, nhặt sạn, tạo dáng và làm khô. |
 | 2:30 | 0:50 | Dành khoảng 20 giây vẽ. Bản ngắn đã chọn dấu sen, chạm giữa chậu rồi bấm **Tiến**. |
@@ -165,6 +173,7 @@ python3 -u tests/release.py --minutes 6
 python3 -u tests/release.py --minutes 3
 python3 tests/kiln.py
 python3 tests/sill.py
+python3 tests/glass3d.py
 python3 tests/measure.py
 ```
 
@@ -174,12 +183,14 @@ Bài thử riêng `tests/kiln.py` cần Chromium có WebGL2. Bài thử kiểm t
 
 `tests/sill.py` cần Chromium có WebGL2. Thử chạm lọ, chậu, bệ, đổi góc, đi bằng phím, tăng chữ, quay lại, giữ thành phẩm khi làm nháp mới và khôi phục khi mất WebGL2. Chặn riêng WebGL2 và mô-đun Three.js để thử lại đường 2D.
 
-Lệnh cuối dùng Chromium đo tần suất `requestAnimationFrame` khi kéo cọ, thời gian chuyển cảnh, dung lượng mở bài và bộ nhớ JavaScript sau khi thu gom. Đo riêng phần nạp thêm khi vào xưởng 01 lần đầu và khi mở lò từ `#gom`. Theo dõi nhịp khung khi đổi gió và tài nguyên sau 10 lượt vào ra ở cả bậu và lò. Số đo phụ thuộc máy và tải lúc chạy. Xem [kết quả và giới hạn](docs/STATUS.md#lộ-trình-3d) trước khi dùng ở lớp.
+`tests/glass3d.py` dùng Chromium có WebGL2. Thử chạm khay, trả nguyên liệu, kéo cối, đổi công suất, giữ mốc nhiệt khi gián đoạn, xoay xem, tăng cỡ chữ, lỗi nháp, thiếu mô-đun và mất ngữ cảnh.
+
+Lệnh cuối dùng Chromium đo tần suất `requestAnimationFrame` khi kéo cọ, thời gian chuyển cảnh, dung lượng mở bài và bộ nhớ JavaScript sau khi thu gom. Đo riêng phần nạp thêm khi vào xưởng 01 lần đầu và khi mở lò từ `#gom`. Theo dõi nhịp khung khi thổi và đổi gió, tài nguyên sau 10 lượt vào ra ở bậu, khay nguyên liệu và lò gốm. Số đo phụ thuộc máy và tải lúc chạy. Xem [kết quả và giới hạn](docs/STATUS.md#lộ-trình-3d) trước khi dùng ở lớp.
 
 ## Tài nguyên
 
-Bậu cửa sổ và lò nung dùng [Three.js 0.180.0](https://www.npmjs.com/package/three/v/0.180.0), gồm hai mô-đun ES thu gọn và [giấy phép MIT](app/vendor/three/LICENSE). `build.py` chép nguyên các tệp cục bộ. Trang đầu tải cảnh bậu. Mã dựng từng xưởng chỉ tải khi vào xưởng đó. Nếu vào thẳng `#gom`, cảnh lò tải khi xem men hoặc mở nháp đang nung. Không cần npm hay CDN để chạy hoặc build.
+Bậu cửa sổ, xưởng thủy tinh và lò gốm dùng [Three.js 0.180.0](https://www.npmjs.com/package/three/v/0.180.0), gồm hai mô-đun ES thu gọn và [giấy phép MIT](app/vendor/three/LICENSE). `build.py` chép nguyên các tệp cục bộ. Trang đầu tải cảnh bậu. Mã dựng từng xưởng chỉ tải khi vào xưởng đó. Nếu vào thẳng `#gom`, cảnh lò tải khi xem men hoặc mở nháp đang nung. Không cần npm hay CDN để chạy hoặc build.
 
-Hình học dựng bằng mã. `app/scene.js` dùng chung ánh sáng, bóng tiếp xúc và một bộ kết xuất. `app/models.js` dựng lọ theo lượng hơi và bệ theo vân sỏi. `app/vessel.js` dùng `replay` từ `app/drawing.js` để vẽ lại màu trên thân chậu. Các cảnh còn lại và hai đường dự phòng dùng SVG, CSS và Canvas 2D. Các ảnh trong `docs/reference/` chỉ để đối chiếu mỹ thuật. Phông Nunito 900 gồm phần Latin và tiếng Việt từ `@fontsource/nunito` 5.3.1, kèm [giấy phép SIL OFL 1.1](app/fonts/LICENSE).
+Hình học dựng bằng mã. `app/scene.js` dùng chung ánh sáng, bóng tiếp xúc và một bộ kết xuất. `app/models.js` dựng lọ theo lượng hơi và bệ theo vân sỏi. `app/vessel.js` dùng `replay` từ `app/drawing.js` để vẽ lại màu trên thân chậu. `app/studio.js` dùng chung cửa sổ và hoa giữa bậu và xưởng 01. Các cảnh còn lại và các đường dự phòng dùng SVG, CSS và Canvas 2D. Các ảnh trong `docs/reference/` chỉ để đối chiếu mỹ thuật. Phông Nunito 900 gồm phần Latin và tiếng Việt từ `@fontsource/nunito` 5.3.1, kèm [giấy phép SIL OFL 1.1](app/fonts/LICENSE).
 
 Nội dung theo [Bài 5](docs/reference/Bai-5.txt). Hình ảnh và thời gian trong trò chơi chỉ có tính minh họa. Khoảng 1.200 °C trong sổ tay chỉ áp dụng cho ví dụ sứ Bát Tràng. Thời gian đông kết và đóng rắn đã được tua nhanh.

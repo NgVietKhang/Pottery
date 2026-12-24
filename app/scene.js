@@ -90,6 +90,7 @@ export function release(scene) {
   const resources = new Set();
   scene.traverse(obj => {
     if (!obj.isMesh) return;
+    if (obj.isInstancedMesh) resources.add(obj);
     resources.add(obj.geometry);
     for (const mat of [obj.material].flat()) {
       resources.add(mat);

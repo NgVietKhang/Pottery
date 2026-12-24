@@ -24,13 +24,20 @@ def prepare(p):
     p.click('#continue')
     step(p, 'heat')
     assert '1.500–1.800 °C' in p.inner_text('#temperature')
-    assert p.locator('.gas').count() > 1
+    assert p.is_disabled('#continue') and p.is_hidden('#bubble')
+    p.press('#powerUp','Enter')
+    p.wait_for_selector('#bubble')
+    assert p.locator('.gas').count() > 1 or p.is_visible('#glassCanvas')
     p.click('#bubble')
     step(p, 'gas')
     assert p.text_content('#lesson').splitlines() == [
         'CaCO₃ + SiO₂ → CaSiO₃ + CO₂↑', 'Na₂CO₃ + SiO₂ → Na₂SiO₃ + CO₂↑']
     p.click('#continue')
     step(p, 'cool')
+    assert p.is_disabled('#continue') and 'Còn quá nóng' in p.inner_text('#lesson')
+    p.press('#powerDown','Space')
+    p.wait_for_selector('#continue:enabled')
+    assert 'Có thể tạo hình' in p.inner_text('#lesson')
     assert '700–1.200 °C' in p.inner_text('#temperature')
     p.click('#continue')
     step(p, 'soft')
@@ -47,7 +54,8 @@ def layout(p):
         p.reload()
         step(p, 'select')
         p.evaluate('document.fonts.ready')
-        issue = p.evaluate("""() => {
+        p.wait_for_selector('#glassCanvas,#scene > svg')
+        issue = p.evaluate("""async () => {
           const $ = s => document.querySelector(s);
           for (let i=0; i<14; i++) {
             const name = $('#glassworks').dataset.step;
@@ -57,17 +65,44 @@ def layout(p):
                 r.left<0 || r.right>innerWidth || r.top<0 || r.bottom>innerHeight ||
                 b.scrollWidth > b.clientWidth+1)) return [name,b.outerHTML,r.toJSON()];
             }
+            const canvas=$('#glassCanvas'), bench=$('#bench');
+            if (canvas && (canvas.clientWidth!==bench.clientWidth || canvas.clientHeight!==bench.clientHeight))
+              return [name,'Khung 3D',canvas.clientWidth,canvas.clientHeight,bench.clientWidth,bench.clientHeight];
             const root=document.documentElement;
             if (root.scrollWidth>innerWidth || root.scrollHeight>innerHeight)
               return [name,root.scrollWidth,root.scrollHeight];
             if (name==='saved') return null;
             if (name==='select') document.querySelectorAll('[data-item]').forEach(b=>b.click());
+            if (['heat','cool'].includes(name)) {
+              $(name==='heat' ? '#powerUp' : '#powerDown').click();
+              const limit = performance.now()+5000;
+              while ($('#continue').disabled && performance.now()<limit)
+                await new Promise(requestAnimationFrame);
+            }
             $(name==='blow' ? '[data-air]' : '#continue').click();
           }
           return 'Không tới thành phẩm';
         }""")
         assert issue is None, (w,h,issue)
     print('Bố cục và vùng bấm xưởng thủy tinh ở 8 kích thước đạt')
+
+
+def glass_width(p):
+    # So bề rộng thật của phần xanh trên ảnh 3D, giữ phép đo SVG khi thiếu WebGL.
+    p.wait_for_selector('#glassCanvas,#outline', state='attached')
+    if p.is_visible('#glassCanvas'):
+        return p.eval_on_selector('#glassCanvas', """c=>{
+          const gl=c.getContext('webgl2'), w=c.width, h=c.height;
+          const pixels=new Uint8Array(w*h*4);
+          gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+          let left=w, right=0;
+          for(let i=0;i<w*h;i++) {
+            const [r,g,b]=pixels.subarray(i*4,i*4+3);
+            if (g-r>45 && b-r>33) {left=Math.min(left,i%w); right=Math.max(right,i%w)}
+          }
+          return right-left;
+        }""")
+    return p.locator('#outline').evaluate('s=>s.getBBox().width')
 
 
 def mouse(p):
@@ -83,12 +118,21 @@ def mouse(p):
     step(p, 'blow')
     shapes = []
     for ms in [180, 2400]:
+        # Chờ cả mô-đun và khung đầu sau reload, không tính thời gian dựng vào nhịp.
+        p.wait_for_selector('#glassCanvas,#scene > svg')
+        p.evaluate("""async ()=>{
+          await new Promise(requestAnimationFrame);
+          await new Promise(requestAnimationFrame);
+          document.querySelector('#blow').addEventListener('pointerup',()=>{
+            window.breathBeforeRelease=document.querySelector('meter').value;
+          },{capture:true,once:true});
+        }""")
         p.hover('#blow')
         p.mouse.down()
         p.wait_for_timeout(ms)
         p.mouse.move(4, 4)
-        assert 0 < p.locator('meter').evaluate('m=>m.value') <= 100
         p.mouse.up()
+        assert 0 < p.evaluate('breathBeforeRelease') <= 100
         step(p, 'review')
         air = glass(p)['air']
         p.reload()
@@ -98,12 +142,13 @@ def mouse(p):
             assert glass(p)['product']['air'] == shapes[0][0]
         p.click('#continue')
         step(p, 'saved')
-        path = p.get_attribute('#outline','d')
+        width = glass_width(p)
+        assert width>0
         p.reload()
         step(p, 'saved')
-        assert p.get_attribute('#outline','d') == path
+        assert abs(glass_width(p)-width) < 2
         assert glass(p)['product'] == dict(air=air, finished=True)
-        shapes.append((air, p.locator('#outline').evaluate('s=>s.getBBox().width')))
+        shapes.append((air, width))
         p.click('#again')
     assert shapes[1][1] > shapes[0][1]*1.45, shapes
     p.focus('#blow')

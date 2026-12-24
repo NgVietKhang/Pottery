@@ -209,13 +209,7 @@ body { container-type:inline-size }
   header .route.round { padding-inline:.25em }
   header { width:98%; gap:4px }
   #actions, #glassActions, #cementActions { flex-direction:column }
-  #materials { width:98% }
-  #materials button { font-size:.82rem }
   .action::after { display:none }
-  #glassworks[data-step=select] #scene { align-self:start; width:min(100cqw,68cqh) }
-  #materials span { padding-inline:0 }
-  #glassworks[data-step=select] #bench { min-height:15rem }
-  #glassworks[data-step=gas] #lesson { font-size:.88rem }
   #auto button, #review .round { flex:1 0 5em }
   #auto #blowHint { width:100% }
   #tools { display:grid; grid-template-columns:repeat(3,1fr) }

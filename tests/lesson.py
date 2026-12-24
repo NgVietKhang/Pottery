@@ -81,6 +81,7 @@ def notebook(p):
         p.locator('[data-item][aria-pressed=false]').first.click()
     for _ in range(3):
         p.click('#continue')
+    p.click('#powerUp')
     p.click('#bubble')
     original = stored(p)
     source = (ROOT/'docs/reference/Bai-5.txt').read_text(encoding='utf-8')

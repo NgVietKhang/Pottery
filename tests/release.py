@@ -83,8 +83,10 @@ def rehearse(p, minutes):
             p.keyboard.press("ArrowUp")
         p.keyboard.press("Enter")
         cue(170, "glaze", "glaze")
-        act(176, "next")
-        act(191, "next")
+        for t, label in [(174, "Phủ tự động"), (178, "Nung chậu"), (180, "Thêm củi"),
+                         (183, "Tăng gió"), (188, "Giữ nhiệt")]:
+            at(t)
+            journey.pottery_button(p, label).click()
         p.wait_for_selector("#pottery[data-step=fired]")
     cue(75 if quick else 195, "fired", "forward" if quick else None)
     act(80 if quick else 200, "next")
@@ -141,11 +143,14 @@ def unpack(folder):
         for f in paths:
             key = f.relative_to(BUILD).as_posix()
             assert (
-                f.suffix in {".svg", ".js", ".css", ".html", ".woff2"} or key == "Pottery/fonts/LICENSE"
+                f.suffix in {".svg", ".js", ".css", ".html", ".woff2"} or key in {
+                    "Pottery/fonts/LICENSE", "Pottery/vendor/three/LICENSE"
+                }
             )
             assert z.read(key) == f.read_bytes()
         assert "Pottery/student.svg" not in z.namelist()
         assert sum(f.suffix == ".woff2" for f in paths) == 2 and "Pottery/fonts/LICENSE" in z.namelist()
+        assert "Pottery/vendor/three/LICENSE" in z.namelist()
         z.extractall(folder)
         print(len(paths), "tệp trùng bản build,", sum(f.stat().st_size for f in paths), "byte")
 
@@ -156,7 +161,7 @@ def conditions(p):
     for path in ("", "thuy-tinh", "gom", "xi-mang", "goc-xanh"):
         if path:
             journey.jump(p, path)
-            p.wait_for_function("s=>JSON.parse(localStorage['silicate.journey']).path===s", arg=path)
+            p.wait_for_function("s=>JSON.parse(localStorage.getItem('silicate.journey'))?.path===s", arg=path)
         for percent in (125, 150, 200):
             issue = p.evaluate(
                 """size=>{

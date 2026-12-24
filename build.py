@@ -32,7 +32,6 @@ def build(target, verified=None):
         rmtree(target)
     # Chỉ phát hành tài nguyên chạy web, kể cả khi có tệp thử cạnh mã nguồn.
     source = Path(__file__).resolve().parent / "app"
-    (target / "fonts").mkdir(parents=True)
     assets = """
         index.html style.css glass.css cement.css garden.css lesson.css
         art.js batch.js casting.js cement.js clay.js draft.js drawing.js entry.js
@@ -41,9 +40,12 @@ def build(target, verified=None):
         desk.svg glass-room.svg grain.svg hall.svg kiln.svg mixing-room.svg
         room.svg swipe.svg window.svg works.svg worktop.svg
         fonts/nunito-latin-900-normal.woff2 fonts/nunito-vietnamese-900-normal.woff2
+        kiln.css kiln.js firing.js kiln-scene.js vessel.js
+        vendor/three/three.core.min.js vendor/three/three.module.min.js vendor/three/LICENSE
         fonts/LICENSE
     """
     for name in assets.split():
+        (target / name).parent.mkdir(parents=True, exist_ok=True)
         copyfile(source / name, target / name)
     if verified:
         qr.save(str(target / "student.svg"))

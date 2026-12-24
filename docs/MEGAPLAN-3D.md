@@ -1,6 +1,6 @@
 # Xưởng Silicate 3D · MEGAPLAN
 
-**Trạng thái** · Thiết kế cho 10 phase phát triển. Chưa triển khai Phase 1.
+**Trạng thái** · Đã triển khai Phase 1 trong 10 phase. Xem [kết quả và giới hạn](STATUS.md#lộ-trình-3d) trước khi làm Phase 2.
 
 [Prompt phiên mới](PROMPTS-3D.md) · [Tiến độ](STATUS.md) · [Bài học](reference/Bai-5.txt) · [Bản 2D đã phát hành](../README.md)
 
@@ -100,10 +100,10 @@ Nút chính ở đáy đổi từ **Thêm củi** sang **Giữ nhiệt**. Khi c�
 
 ### 1E · Điều kiện kết thúc Phase 1
 
-- [ ] Có ảnh trước/sau 390 × 844 và 1366 × 768, ảnh 320 × 568, góc nghiêng, lửa yếu, đủ nhiệt, lửa mạnh và chậu sau nguội. Nhìn rõ mô hình 3D thật trên ít nhất một trình duyệt. Chỉ có ảnh đường dự phòng thì chưa đạt.
-- [ ] Thử hai đường thêm củi, tăng quá rồi giảm, dừng trước khi chốt, chạm đúp, quay lại, phím, chạm, chuột. Để yên quá hai giây hoặc bật giảm chuyển động không tự vượt điều kiện.
-- [ ] Kiểm tra hai dáng, chậu trơn, dấu, tẩy, nét sát biên, nháp cũ, reload, bộ nhớ bị chặn, mở sổ và ẩn tab khi giữ nhiệt, chuyển sang mẫu và quay lại, lỗi WebGL. Đi được đến lưu chậu, sang xi măng và xuất PNG cũ.
-- [ ] Kiểm tra build thường, ZIP và đường dẫn con. Chạy hồi quy và diễn tập phần chịu ảnh hưởng. Đo tải thêm, độ mượt khi đổi gió và tài nguyên sau nhiều lượt. Ghi trình duyệt, kiểu GPU nếu biết và giới hạn. Không gọi kết quả headless là thử điện thoại thật.
+- [x] Có ảnh trước/sau 390 × 844 và 1366 × 768, ảnh 320 × 568, góc nghiêng, lửa yếu, đủ nhiệt, lửa mạnh và chậu sau nguội. Nhìn rõ mô hình 3D thật trên ít nhất một trình duyệt. Chỉ có ảnh đường dự phòng thì chưa đạt.
+- [x] Thử hai đường thêm củi, tăng quá rồi giảm, dừng trước khi chốt, chạm đúp, quay lại, phím, chạm, chuột. Để yên quá hai giây hoặc bật giảm chuyển động không tự vượt điều kiện.
+- [x] Kiểm tra hai dáng, chậu trơn, dấu, tẩy, nét sát biên, nháp cũ, reload, bộ nhớ bị chặn, mở sổ và ẩn tab khi giữ nhiệt, chuyển sang mẫu và quay lại, lỗi WebGL. Đi được đến lưu chậu, sang xi măng và xuất PNG cũ.
+- [x] Kiểm tra build thường, ZIP và đường dẫn con. Chạy hồi quy và diễn tập phần chịu ảnh hưởng. Đo tải thêm, độ mượt khi đổi gió và tài nguyên sau nhiều lượt. Ghi trình duyệt, kiểu GPU nếu biết và giới hạn. Không gọi kết quả headless là thử điện thoại thật.
 - [ ] Người mới có thể phát hiện **Thêm củi**, biết khi nào nên giảm gió và thấy chậu mình vẽ mà không có đoạn hướng dẫn dài. Nếu chưa thử với người dùng, ghi là tiêu chí cần xác nhận.
 
 **Chốt hướng sau Phase 1** · Chỉ nhân rộng khi lò có chiều sâu rõ, chạm thay đổi cảnh, giao diện dễ đọc và vẫn qua hành trình thật. Nếu một trong các phần này hỏng, phiên kế tiếp sửa Phase 1 trước.

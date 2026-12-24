@@ -2,7 +2,45 @@
 
 ## Lộ trình 3D
 
-**Đã lập kế hoạch. Phase 1 chưa triển khai.** [MEGAPLAN 3D](MEGAPLAN-3D.md) · [Prompt Phase 1 và các phiên tiếp theo](PROMPTS-3D.md). Bắt đầu ở bước nung trong xưởng 02, giữ thứ tự học 01 → 02 → 03 → Góc xanh.
+**Đã triển khai Phase 1 · Lò gốm 3D.** [MEGAPLAN 3D](MEGAPLAN-3D.md) · [Prompt Phase 2](PROMPTS-3D.md#phase-2--trang-đầu-và-chọn-xưởng) · [Cách thử nhanh](../README.md#thử-nhanh-lò-gốm). Bước tiếp theo là trang đầu và chọn xưởng. Giữ thứ tự học 01 → 02 → 03 → Góc xanh.
+
+### Phase 1 · Lò gốm
+
+Bắt đầu từ `1141b7c` trên `origin/main`. Đã dựng và chụp màn nung 2D trước khi sửa. Đối chiếu cùng nháp có nét sát biên, dấu sen, sóng, vệt tẩy và thành phẩm cũ. Xem ba ảnh tham khảo và đọc phần gốm trong Bài 5. Ảnh chụp trước/sau được bàn giao riêng, không đưa vào gói web.
+
+- Chỉ thay bước `firing` giữa xem men và soi chậu. Chạm đống củi hoặc chọn **Thêm củi** một lần. Mở gió đến **Vừa**, đợi **Đủ nhiệt** và bấm **Giữ nhiệt**. Rời mức vừa khóa chốt ngay. Cảnh tua nhanh nung và nguội rồi trở lại kính lúp. Làm khô đất vẫn dùng hẹn giờ cũ. Không suy ra °C cho chậu chung.
+- `app/kiln.js` giữ quy tắc độc lập với hình ảnh. `app/firing.js` nối điều khiển, đồng hồ, vòng vẽ và dự phòng. `silicate.pottery` v2 có thêm `kiln` chỉ khi nung, gồm `phase` và `air`. Mỗi mốc được kiểm tra khi đọc, tải lại bắt đầu từ đầu nhịp hợp lệ. Nháp cũ hay phần lò sai chỉ khởi tạo lại lò. Sổ tay, chọn xưởng, ẩn tab và tạm dừng giữ thời gian còn lại. Mẫu của giáo viên không ghi vào nháp. Chỉ thay thành phẩm khi lưu.
+- `app/kiln-scene.js` dựng vòm gạch, buồng đốt, bệ kê, củi, tay gạt, lửa và ánh sáng bằng Three.js 0.180.0 cục bộ. `app/vessel.js` xoay biên dạng, dùng `scaleAt` và `replay` để chiếu màu vào mặt trước của hai dáng chậu. Không đổi dữ liệu 0–4000. Thiếu WebGL2, lỗi tải mô-đun hay mất ngữ cảnh chuyển sang SVG và Canvas với cùng mốc, nút và quy tắc.
+- Đã sửa vòm che miệng chậu, canvas chặn nút đổi góc và hiện tượng tăng canvas rời sau mỗi lượt. Chỉ cập nhật vùng buồng đốt khi lửa ổn định, giảm độ phân giải khi vẽ chậm và dừng vẽ liên tục khi chưa nhóm lửa. Giữa các lượt dùng lại một bộ kết xuất với bộ đệm 1 × 1. Giải phóng tài nguyên từng cảnh khi rời.
+
+#### Kiểm tra Phase 1
+
+Dựng bằng `python3 build.py`, chạy `python3 -m http.server 4173 --bind 127.0.0.1 --directory dist`, mở `http://127.0.0.1:4173/Pottery/`. ZIP thường gồm 49 tệp, 1.006.997 byte trước nén, 308.763 byte ZIP. Dựng lại trùng từng byte. Chỉ gói có cờ URL học sinh mới có QR.
+
+| Lệnh với `--chromium /usr/bin/chromium` | Kết quả |
+|---|---|
+| `python3 -u tests/play.py --webkit` | Hồi quy ba xưởng, sổ tay, trình chiếu, góc xanh và PNG 1080 × 1350 trên Chromium 156 và WebKit 26.5 headless. Có thử dữ liệu Phase 1–3 cũ, bộ nhớ bị chặn, chậu trơn, hai dáng, bàn phím, chuột, cảm ứng mô phỏng trên Chromium và tám kích thước. WebKit dùng thêm thư viện cục bộ trên Linux Cloud. |
+| `python3 -u tests/kiln.py` | Xác nhận WebGL2, hai góc, chạm củi hai lần, gió trước củi, tăng quá rồi giảm, để yên quá hai giây, quay lại, khôi phục, mẫu riêng, mất ngữ cảnh, thiếu WebGL2 và chặn tệp Three.js. Thử tăng chữ 125–200% ở đường 2D. |
+| `python3 -u tests/release.py` | Đối chiếu và giải nén ZIP dưới `/Pottery/`, chặn mạng ngoài, đi hết lượt học sinh. Đã sửa điều kiện chờ khóa hành trình để không đọc `.path` quá sớm. Kiểm tra đúng hai đường dẫn giấy phép. |
+| Cùng lệnh với `--minutes 6` và `--minutes 3` | Diễn tập thời gian thực trong phiên, lần lượt 359,74 và 180,15 giây. Bản dài vào lò ở giây 178 và tới mốc soi ở giây 195. Bản ngắn chuyển từ đóng dấu tới soi trên mẫu. Không lỗi console, không tải ngoài. Sau diễn tập đã tối ưu bộ đệm và kiểm tra lại luồng trình chiếu bằng phím. |
+| `python3 tests/qr.py` | Giải mã QR bằng phần mềm trên tên miền mô phỏng, giữ đường dẫn con và ẩn đúng lúc. |
+
+Đã xem ảnh 320 × 568, 390 × 844 và 1366 × 768 khi chờ củi, chỉnh gió, đủ nhiệt và soi men. Ở góc chính diện thấy rõ nét sát biên. Màn rộng chia cảnh bên trái và thao tác bên phải. Chế độ trình chiếu vẫn có lời dẫn riêng.
+
+#### Số đo và giới hạn
+
+`python3 tests/measure.py --chromium /usr/bin/chromium` trên Linux Cloud, Chromium 156 headless, ANGLE Vulkan SwiftShader. Mở bài tải 34 tệp, 237.982 byte thô, ước tính gzip riêng từng tệp 104.210 byte. Bốn mô-đun 3D tải thêm 737.276 byte thô, gzip 186.511 byte. Chưa vào xem men thì chưa tải Three.js. Khi kéo cọ đạt 55,8 lượt gọi lại khung hình mỗi giây, p95 16,8 ms.
+
+| Đổi gió 8 lần, DPR 1 | Số lượt rAF/giây | Khoảng khung p95 | Xử lý đồng bộ lâu nhất |
+|---|---:|---:|---:|
+| 390 × 844 | 28,0 | 118,4 ms | 5,0 ms |
+| 1366 × 768 | 22,6 | 133,2 ms | 4,3 ms |
+
+Sau khởi động và sau 5, 10 lượt, mỗi lần ra khỏi lò còn 3 canvas trong trang, 4.146 nút DOM và 139 bộ lắng nghe. Cả 13 đối tượng hình học và 6 texture đã vẽ đều nhận lệnh giải phóng. JS heap sau thu gom lần lượt là 5.112.400, 5.246.708 và 5.321.656 byte. Chưa đo toàn bộ bộ nhớ GPU.
+
+Máy dựng hình bằng phần mềm chưa đạt mục tiêu 30 khung/giây khi đổi gió. Số đo rAF và thời gian xử lý sự kiện không đo trực tiếp thời gian đến lúc điểm ảnh hiện trên màn hình. Chưa thử điện thoại hoặc máy chiếu thật, chưa thử với học sinh mới (0 người). Cần xác nhận tốc độ, khả năng tự tìm nút và nhận ra chậu trên thiết bị lớp học trước khi nhân rộng. Phase 2 chỉ làm trang đầu, chọn xưởng và khung điều hướng theo mục 2A–2C.
+
+### Ghi nhận trước khi triển khai 3D
 
 - Chuẩn đối chiếu tại `baaad16` trên main. Đã chạy `python3 build.py` và mở bản dựng qua HTTP dưới `/Pottery/` bằng Chromium headless. Đã xem trang đầu, nguyên liệu, vẽ, xem men, nung, soi và phối liệu xi măng ở 390 × 844, thêm lò ở 1366 × 768. Đã thử từ nháp có nét và dấu qua tráng men, nung và soi. Chưa có thử nghiệm thiết bị thật cho lộ trình mới.
 - Hiện trạng của bản 2D là nút “Bỏ qua” và bộ hẹn giờ 2 giây. Các bài thử và lịch diễn tập còn phụ thuộc vào bước tự động này. Phase 1 sẽ thay bằng lò 3D có thêm củi, cửa gió, giữ nhiệt, tua nhanh nung và nguội. Chưa thay mã chạy, bài kiểm thử hay cấu hình phát hành trong phiên lập kế hoạch.

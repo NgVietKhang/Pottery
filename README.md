@@ -31,6 +31,12 @@ Trang đầu mở ở bậu cửa sổ. Bấm **Vào xưởng** để lần lư�
 
 Bấm **Chọn xưởng** hoặc nút tiến độ như **01 / 03** để đi thẳng đến một xưởng, xem góc xanh hoặc về trang đầu. Có thể thêm `#thuy-tinh`, `#gom`, `#xi-mang` hoặc `#goc-xanh` vào cuối địa chỉ. Mỗi xưởng có nháp riêng. Để thay một món, vào xưởng của món đó rồi chọn **Thổi lại**, **Làm chậu mới** hoặc **Đúc bệ mới**.
 
+### Thử nhanh lò gốm
+
+Mở **Trình chiếu** → **2:50 · Tráng men và nung** → **Phủ tự động** → **Nung chậu** để thử trên chậu mẫu. Nhấn **Bản học sinh** để về nháp riêng. Bản 3 phút có đường tắt từ đóng dấu sang soi men.
+
+Khi thiếu WebGL2, mất ngữ cảnh hoặc tải mô-đun 3D lỗi, dòng **Chế độ 2D** xuất hiện trên lò. Các nút và điều kiện nung giữ nguyên. Mở sổ tay, mở chọn xưởng, tạm dừng trình chiếu hoặc ẩn tab sẽ dừng cả cảnh và thời gian. Bật giảm chuyển động để rút ngắn hoạt cảnh. Vẫn cần tự chốt khi đủ nhiệt.
+
 ## Chạy từ mã nguồn
 
 Dùng Python 3.10 trở lên và trình duyệt hiện đại. Từ thư mục gốc của repo, chạy
@@ -67,7 +73,8 @@ Mở [http://127.0.0.1:4173/Pottery/](http://127.0.0.1:4173/Pottery/). Lệnh bu
 - Chọn màu, chạm để chấm hoặc kéo để vẽ. Mở nút hình cọ bên cạnh màu vàng để chọn cọ nhỏ, cọ lớn, tẩy, sen, lá hoặc sóng. Chạm vào thân chậu để đóng dấu. Chọn lại cọ để vẽ tự do.
 - Mũi tên cong hoàn tác từng cử chỉ, kể cả dấu và tẩy. Khi nhấc ngón tay ngoài chậu, chỉ phần đã vẽ trên thân được giữ lại.
 - Chọn **Tráng men**, vuốt trên chậu hoặc bấm **Phủ tự động**. Chọn **Vẽ tiếp** để sửa. Khi đang vẽ, mũi tên trên cùng đưa bạn về bàn xoay. Đổi dáng vẫn giữ nét.
-- Bấm **Nung chậu**. Sau khoảng hai giây hoặc khi bấm **Bỏ qua**, kéo kính lúp trên chậu hay bấm **Soi tự động**. Với chậu trơn, hoa văn mẫu chỉ hiện trong kính.
+- Bấm **Nung chậu**, chạm đống củi hoặc chọn **Thêm củi**. Khi lửa yếu, bấm **+** ở cửa gió. Nếu lửa quá mạnh, bấm **−**. Để gió ở mức **Vừa** đến khi thấy **Đủ nhiệt**, rồi bấm **Giữ nhiệt**. Nút hình khối ở góc cảnh 3D đổi giữa góc nghiêng và chính diện.
+- Sau hai nhịp tua nhanh nung và nguội, kéo kính lúp trên chậu hoặc chọn **Soi tự động**. Với chậu trơn, hoa văn mẫu chỉ hiện trong kính. Lò củi và ba mức gió minh họa cách cấp nhiệt trong trò chơi. Không dùng các mức này để vận hành lò thật.
 - Bấm **Lưu cho góc xanh** để chốt chậu. Bạn có thể làm chậu mới sau khi xác nhận xóa nháp. Chậu đã lưu chỉ được thay khi bạn lưu sản phẩm tiếp theo.
 - Bấm loa để bật hoặc tắt âm phản hồi. Trang mới mặc định im lặng.
 - Dùng Tab hoặc Shift+Tab để chuyển nút, Enter hoặc phím cách để chọn. Khi chậu có tiêu điểm, vị trí ban đầu ở giữa. Dùng các phím mũi tên để di chuyển, giữ thêm Shift để đi từng bước nhỏ. Bấm Enter hoặc phím cách để chấm, tẩy hoặc đặt dấu. Escape đóng khay phụ hoặc hộp thoại.
@@ -86,7 +93,7 @@ Mở [http://127.0.0.1:4173/Pottery/](http://127.0.0.1:4173/Pottery/). Lệnh bu
 - Bấm **Lưu ảnh**. Có thể đặt tên tác phẩm tối đa 40 ký tự hoặc để trống. Bấm **Tải PNG** để lưu bưu thiếp 1080 × 1350. Nếu trình duyệt di động chặn tải, nhấn giữ ảnh xem trước và chọn lưu ảnh trong menu của máy.
 - Tên và tranh được xử lý ngay trên máy. Tên không được thêm vào đường dẫn hay tên tệp. Nếu dùng món mẫu, tiêu đề bưu thiếp sẽ ghi rõ món nào.
 
-Bản nháp tự lưu trong `localStorage` theo địa chỉ, cổng và trình duyệt. Nếu bị chặn hoặc hết chỗ, trang báo lỗi và vẫn chơi được trong tab hiện tại. Xóa dữ liệu trang sẽ xóa cả bản nháp, lọ, chậu và bệ đã lưu. Trang đọc được nháp Phase 1 ở bước vẽ hoặc xem men. Tên tác phẩm và câu đã ôn cũng chỉ lưu trong trình duyệt đang dùng.
+Bản nháp tự lưu trong `localStorage` theo địa chỉ, cổng và trình duyệt. Nếu bị chặn hoặc hết chỗ, trang báo lỗi và vẫn chơi được trong tab hiện tại. Xóa dữ liệu trang sẽ xóa cả bản nháp, lọ, chậu và bệ đã lưu. Trang đọc được nháp gốm v1 và v2. Khi tải lại giữa lúc nung, lò bắt đầu lại nhịp đã lưu. Nháp cũ thiếu trạng thái lò hoặc có phần lò sai sẽ chờ thêm củi, giữ hình vẽ và thành phẩm cũ. Quay về xem men rồi nung lại cũng bắt đầu từ bước thêm củi. Tên tác phẩm và câu đã ôn cũng chỉ lưu trong trình duyệt đang dùng.
 
 ## Sổ tay và trình chiếu
 
@@ -109,7 +116,8 @@ Mở toàn màn hình 16:9, kiểm tra dấu tiếng Việt và thử phím →.
 | 0:30 | Bỏ qua | Chọn ba nguyên liệu, nghiền riêng, trộn rồi nung. Chạm bọt để xem hai phản ứng tạo CO₂. Hạ nhiệt cho đủ độ nhớt. |
 | 1:25 | 0:15 | Giữ để thổi, thả và hoàn thiện lọ. Chốt rằng 1.500–1.800 °C là khoảng nung phối liệu. Thủy tinh không có nhiệt độ nóng chảy xác định. |
 | 1:50 | Bỏ qua | Nhào, nhặt sạn, tạo dáng và làm khô. |
-| 2:30 | 0:50 | Dành khoảng 20 giây vẽ. Bản ngắn đã chọn dấu sen, chạm giữa chậu rồi bấm **Tiến**. Bản dài tráng men và nung từ 2:50. |
+| 2:30 | 0:50 | Dành khoảng 20 giây vẽ. Bản ngắn đã chọn dấu sen, chạm giữa chậu rồi bấm **Tiến**. |
+| 2:50 | Bỏ qua | **Phủ tự động** → **Nung chậu** lúc 2:58 → **Thêm củi** → **+** → **Giữ nhiệt** khi đủ nhiệt. |
 | 3:15 | 1:15 | **Soi tự động** rồi **Hiện câu chốt**. Men là lớp thủy tinh mỏng bên trên hình vẽ ở chậu này. |
 | 3:40 | Bỏ qua | Chọn **Mốc 80/20**, nung khoảng 1.450 °C. Hỏi “Đóng bao được chưa?”. Làm nguội clinker, nghiền với thạch cao rồi mới đưa vào silo và đóng bao. |
 | 4:35 | 1:45 | Hỏi “Vữa còn thiếu gì để đúc bệ bê tông?”. Thử thêm nước rồi thêm sỏi. Bản dài đổ khuôn, tua nhanh và lưu bệ. Bản ngắn bấm **Tiến**. |
@@ -148,15 +156,20 @@ Sau `python3 build.py` mặc định, chạy các lệnh sau. Có thể thêm `-
 python3 tests/release.py
 python3 -u tests/release.py --minutes 6
 python3 -u tests/release.py --minutes 3
+python3 tests/kiln.py
 python3 tests/measure.py
 ```
 
 Ba lệnh đầu so từng tệp ZIP với bản build, giải nén vào thư mục tạm và chỉ cho trang tải từ máy chủ cục bộ tại `/Pottery/`. Lượt học sinh thử thêm tăng chữ, Web Audio, tab ẩn mô phỏng, phục hồi và xuất ảnh. Hai lượt diễn tập dùng thời gian thực, điều khiển bằng Playwright và chờ giữa các mốc để dành thời gian nói. Chạy riêng từng lệnh trên máy rảnh để tránh sai lệch nhịp.
 
-Lệnh cuối dùng Chromium đo tần suất `requestAnimationFrame` khi kéo cọ, thời gian chuyển cảnh, dung lượng mở bài và bộ nhớ JavaScript sau khi thu gom. Số đo phụ thuộc máy và tải lúc chạy. Xem [kết quả và giới hạn](docs/STATUS.md#phase-7) trước khi dùng ở lớp.
+Bài thử riêng `tests/kiln.py` cần Chromium có WebGL2. Bài thử kiểm tra hai góc nhìn, chạm củi, đổi gió vượt mức, khóa nút, tải lại, đổi bài mẫu, mất ngữ cảnh và hai đường dự phòng khi thiếu WebGL2 hoặc mô-đun Three.js.
+
+Lệnh cuối dùng Chromium đo tần suất `requestAnimationFrame` khi kéo cọ, thời gian chuyển cảnh, dung lượng mở bài và bộ nhớ JavaScript sau khi thu gom. Phần đo lò kiểm tra dung lượng nạp thêm, nhịp khung khi đổi gió và tài nguyên sau 10 lượt. Số đo phụ thuộc máy và tải lúc chạy. Xem [kết quả và giới hạn](docs/STATUS.md#lộ-trình-3d) trước khi dùng ở lớp.
 
 ## Tài nguyên
 
-Cảnh, lọ, chậu, bệ, dụng cụ và dấu được dựng bằng SVG, CSS và Canvas 2D. Hai tranh trong `docs/reference/` chỉ để đối chiếu mỹ thuật. Phông Nunito 900 gồm phần Latin và tiếng Việt từ `@fontsource/nunito` 5.3.1, kèm [giấy phép SIL OFL 1.1](app/fonts/LICENSE).
+Lò nung dùng [Three.js 0.180.0](https://www.npmjs.com/package/three/v/0.180.0), gồm hai mô-đun ES thu gọn và [giấy phép MIT](app/vendor/three/LICENSE). `build.py` chép nguyên các tệp cục bộ. Chỉ tải cảnh khi xem men hoặc mở nháp đang nung. Không cần npm hay CDN để chạy hoặc build.
 
-Nội dung theo [Bài 5](docs/reference/Bai-5.txt). Các hình và tốc độ chuyển cảnh là minh họa 2D. Khoảng 1.200 °C trong sổ tay chỉ áp dụng cho ví dụ sứ Bát Tràng. Thời gian đông kết và đóng rắn đã được tua nhanh.
+Hình học lò và chậu dựng bằng mã. `app/vessel.js` dùng `replay` từ `app/drawing.js` để vẽ lại màu trên thân chậu. Phần còn lại và lò dự phòng dùng SVG, CSS và Canvas 2D. Các ảnh trong `docs/reference/` chỉ để đối chiếu mỹ thuật. Phông Nunito 900 gồm phần Latin và tiếng Việt từ `@fontsource/nunito` 5.3.1, kèm [giấy phép SIL OFL 1.1](app/fonts/LICENSE).
+
+Nội dung theo [Bài 5](docs/reference/Bai-5.txt). Hình ảnh và thời gian trong trò chơi chỉ có tính minh họa. Khoảng 1.200 °C trong sổ tay chỉ áp dụng cho ví dụ sứ Bát Tràng. Thời gian đông kết và đóng rắn đã được tua nhanh.

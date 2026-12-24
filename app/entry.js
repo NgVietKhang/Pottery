@@ -132,6 +132,7 @@ addBooks(() => {
 });
 
 function display(path) {
+  current?.module.leave?.();
   leaveGarden();
   current = shops.find(s => s.path === path);
   const result = path === 'goc-xanh';

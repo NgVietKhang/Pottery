@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="./cement.css">
   <link rel="stylesheet" href="./garden.css">
   <link rel="stylesheet" href="./lesson.css">
+  <link rel="stylesheet" href="./kiln.css">
   <script type="module" src="./entry.js"></script>
 </head>
 <body>
@@ -39,6 +40,24 @@
           aria-label="Vẽ trên thân chậu. Dùng phím mũi tên để di chuyển, Enter hoặc phím cách để chấm hoặc đặt dấu."></canvas>
         <div id="cursor"></div>
         <svg id="finish" aria-hidden="true" viewBox="0 0 400 400"></svg>
+        <svg id="hearth" viewBox="0 0 400 400" aria-hidden="true">
+          <defs>
+            <g id="log"><path d="M0-10h42l8 10-8 10H0" fill="#764329"/><circle r="10" fill="#e6ab67" stroke="#80462b" stroke-width="3"/><circle r="5" fill="none" stroke="#af6e41"/></g>
+            <g id="tongue"><path fill="#ff7925" d="M0 0Q-28-7-10-50Q-6-40-1-35Q9-48 4-72Q40-5 0 0"/><path fill="#ffed93" d="M0 0Q-12-4 1-38Q20-9 0 0"/></g>
+          </defs>
+          <g id="fuel2d"><use href="#log" transform="translate(173 346) scale(1.3)"/></g>
+          <g id="fire2d"><use href="#tongue" x="146"/><use href="#tongue" x="185" transform="scale(1 .78)"/><use href="#tongue" x="221"/></g>
+          <g transform="translate(263 310)">
+            <rect width="58" height="41" rx="5" fill="#423832"/>
+            <path d="M11 10v4m18-4v4m18-4v4" stroke="#ffeac5" stroke-width="3"/>
+            <path d="M8 25h42" stroke="#251d15" stroke-width="7"/>
+            <circle id="lever2d" cx="11" cy="25" r="8" fill="#eda95d"/>
+          </g>
+          <g id="wood2d" transform="translate(337 371) rotate(-22)">
+            <use href="#log"/><use href="#log" y="-21"/>
+            <use id="spare2d" href="#log" y="-42"/>
+          </g>
+        </svg>
         <div id="lens" hidden>
           <div id="section">
             <canvas id="detail" width="480" height="480" aria-hidden="true"></canvas>
@@ -48,8 +67,29 @@
           </div>
         </div>
       </div>
+      <span id="kilnMode" role="status" hidden></span>
+      <button id="viewAngle" aria-label="Đổi góc nhìn" title="Đổi góc nhìn" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 7 4-7 4-7-4zM5 6v7l7 4 7-4V6m-7 4v7M3 12c-5 6 4 9 9 9 6 0 13-3 9-9M5 12H2V9"/></svg>
+      </button>
     </section>
     <footer>
+      <section id="kilnControls" hidden>
+        <div class="kilnHeading">
+          <span aria-hidden="true">Nung chậu</span>
+          <span id="heatLabel" role="status"></span>
+        </div>
+        <div id="heatTrack" role="meter" aria-label="Mức nhiệt" aria-valuemin="0" aria-valuemax="100">
+          <div></div>
+        </div>
+        <p id="kilnHint" aria-live="polite"></p>
+        <div id="vent" role="group" aria-label="Cửa gió">
+          <span>Cửa gió</span>
+          <button id="lessAir" aria-label="Giảm gió">−</button>
+          <output id="airLevel"></output>
+          <button id="moreAir" aria-label="Tăng gió">+</button>
+        </div>
+        <button id="kilnAction" aria-describedby="kilnHint"></button>
+      </section>
       <div id="tools" class="tray" role="group" aria-label="Cọ, tẩy và con dấu" hidden></div>
       <div id="palette" class="tray" role="group" aria-label="Khay màu">
         <button id="more" aria-label="Công cụ" aria-controls="tools" aria-expanded="false"></button>

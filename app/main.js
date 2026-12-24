@@ -1,3 +1,5 @@
+import { cold } from './kiln.js';
+import { fire } from './firing.js';
 import { colors, names, labels, icon } from './patterns.js';
 import { blank, load, save } from './draft.js';
 import { timer as createTimer } from './timer.js';
@@ -12,7 +14,11 @@ const main = document.querySelector('#pottery');
 const get = selector => main.querySelector(selector);
 const palette = get('#palette'), tools = get('#tools'), more = get('#more');
 const canvas = get('#paint'), dialog = document.querySelector('#newPot');
-let timer;
+let timer, kiln;
+export function leave() {
+  kiln?.dispose();
+  kiln = null;
+}
 function report(message) {
   get('#notice').textContent = message;
   clearTimeout(timer);
@@ -21,6 +27,7 @@ function report(message) {
 const student = load(report);
 export let data = student;
 export function useSample(enabled) {
+  leave();
   if (enabled) studentBrush = brush;
   data = enabled ? blank() : student;
   pad.use(data);
@@ -64,7 +71,7 @@ const steps = {
   draw: ['Vẽ lên chậu', '', '', 'shape'],
   glaze: ['Tráng men', 'Vuốt lên chậu để phủ men lên hình vẽ.', 'Phủ tự động', 'draw'],
   preview: ['Xem thử men', 'Nung ở nhiệt độ cao', 'Nung chậu', 'draw'],
-  firing: ['Đang nung', 'Nung ở nhiệt độ cao', 'Bỏ qua', 'preview'],
+  firing: ['Nung chậu', '', '', 'preview'],
   fired: ['Soi chậu', 'Thủy tinh ở đâu trên chậu? Kéo kính lúp để tìm.', 'Soi tự động', 'preview'],
   inspect: ['Soi lớp men', 'Men gốm là lớp thủy tinh mỏng phủ trên thân gốm.', 'Lưu cho góc xanh', 'fired'],
   done: ['Chậu của bạn', 'Đã lưu chậu cho góc xanh.', 'Làm chậu mới', 'inspect'],
@@ -93,7 +100,11 @@ function render() {
   }
   get('#toCement').hidden = step !== 'done';
   next.className = step === 'done' ? 'round' : 'action';
-  next.hidden = drawing;
+  const firing = step === 'firing';
+  next.hidden = drawing || firing;
+  get('#kilnControls').hidden = !firing;
+  get('#stage').setAttribute('aria-label', firing ? 'Lò nung gốm' : 'Bàn xoay');
+  get('.route').textContent = firing ? '02 Gốm' : '02 / 03';
   next.textContent = label;
   if (step === 'knead') next.textContent += ' · ' + (kneads+1) + '/3';
   if (step === 'clean') next.textContent += ' · ' + stones.length;
@@ -112,6 +123,8 @@ function render() {
   more.innerHTML = icon(data.tool, colors[data.color]);
   more.title = 'Công cụ · ' + tools.querySelector('[aria-pressed=true]').getAttribute('aria-label');
   more.setAttribute('aria-label', more.title);
+  if (firing) kiln ??= fire(main, data, persist, () => go('fired', true));
+  if (step === 'preview') import('./kiln-scene.js').catch(() => {});
 }
 
 function change(update, hz) {
@@ -192,9 +205,9 @@ const transition = createTimer();
 function schedule() {
   transition.stop();
   const { step } = data;
-  if (step !== 'dry' && step !== 'firing') return;
-  const delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : step === 'dry' ? 1050 : 2000;
-  transition.start(() => go(step === 'dry' ? 'draw' : 'fired', true), delay);
+  if (step !== 'dry') return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  transition.start(() => go('draw', true), reduced ? 0 : 1050);
 }
 
 function go(step, automatic = false) {
@@ -206,13 +219,17 @@ function go(step, automatic = false) {
     data.product = { shape: data.shape, actions: structuredClone(data.actions), glazed: true, fired: true };
   }
   if (step !== 'preview') pot.style.removeProperty('--remaining');
+  leave();
+  if (step === 'firing') data.kiln = cold();
+  else delete data.kiln;
   data.step = step;
   render();
   persist();
   if (step === 'fired') glass.prepare();
   if (step === 'inspect') glass.auto();
   if (data.sound && !automatic) chime(step === 'draw' ? 530 : 870);
-  (step === 'draw' ? get('#glaze') : step === 'done' ? get('#toCement') : next).focus({preventScroll:true});
+  const focus = {firing:'#kilnAction', draw:'#glaze', done:'#toCement'};
+  get(focus[step] || '#next').focus({preventScroll:true});
   schedule();
 }
 
@@ -249,7 +266,7 @@ dialog.onclose = () => {
 const advance = {
   water: () => go('knead'), knead, clean: () => removeStone(data.stones[0]),
   smooth: () => go('shape'), shape: () => go('dry'), dry: () => go('draw'),
-  glaze: () => go('preview'), preview: () => go('firing'), firing: () => go('fired'),
+  glaze: () => go('preview'), preview: () => go('firing'),
   fired: () => go('inspect'), inspect: () => go('done'), done: resetDialog
 };
 
@@ -270,7 +287,7 @@ function control(button, action) {
   };
 }
 control(get('#toCement'), () => { main.dispatchEvent(new Event('complete')); });
-control(next, () => advance[data.step]());
+control(next, () => advance[data.step]?.());
 control(get('#glaze'), () => go('glaze'));
 control(get('#edit'), () => go('draw'));
 control(get('#back'), () => {
@@ -342,6 +359,8 @@ function commit(point, x, y) {
 }
 const handling = gestures(pot, () => pot.classList.contains('interactive'), preview, commit, release);
 export function reset() {
+  leave();
+  delete data.kiln;
   Object.assign(data, blank(), {sound:data.sound});
   brush = 'fine';
   persist();
@@ -352,10 +371,14 @@ export function pause() {
   handling.cancel();
   silence();
   transition.pause();
+  kiln?.pause();
   expand(false);
   if (dialog.open) dialog.close('keep');
 }
-export const unpause = transition.resume;
+export function unpause() {
+  transition.resume();
+  kiln?.resume();
+}
 export function resume() {
   render();
   pad.resize(true);

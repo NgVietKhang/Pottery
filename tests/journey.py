@@ -68,10 +68,32 @@ def draw(p, redo=False):
     p.mouse.click(*point(196,72))
 
 
+def pottery_button(p, label):
+    return p.locator('#pottery').get_by_role('button', name=label, exact=True)
+
+
+def operate(p, method='click', wait=True):
+    p.wait_for_selector('#pottery[data-step=firing]')
+    for label in ['Thêm củi', 'Tăng gió', 'Giữ nhiệt']:
+        button = pottery_button(p, label)
+        if label == 'Giữ nhiệt':
+            p.wait_for_selector('#kilnControls[data-heat=ready]')
+        if method == 'press':
+            button.press('Enter')
+        elif method == 'tap':
+            button.tap()
+        else:
+            button.click()
+    if wait:
+        p.wait_for_selector('#pottery[data-step=fired]')
+
+
 def fire(p):
-    p.click('#glaze')
-    for _ in range(4):
-        p.click('#next')
+    for label in ['Tráng men','Phủ tự động','Nung chậu']:
+        pottery_button(p, label).click()
+    operate(p)
+    pottery_button(p, 'Soi tự động').click()
+    pottery_button(p, 'Lưu cho góc xanh').click()
     p.wait_for_selector('#pottery[data-step=done]')
 
 

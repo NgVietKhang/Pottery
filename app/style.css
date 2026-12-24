@@ -352,19 +352,6 @@ dialog .action { font-size: 1.4rem; min-height: 54px }
   clip-path: inset(0 0 var(--uncovered,100%));
 }
 [data-step=glaze] #stars { display: none }
-[data-step=firing] #pot { background: url(./kiln.svg) center / contain no-repeat }
-[data-step=firing] #wheel { display:none }
-[data-step=firing] #pot > :is(#clay,#paint,#finish) {
-  transform: translateY(10%) scale(.65);
-  filter: sepia(.85) saturate(2.6);
-}
-[data-step=firing] #pot::after {
-  content: "";
-  position: absolute;
-  inset: 8% 11% 19%;
-  border-radius: 50% 50% 3% 3%;
-  background: radial-gradient(ellipse,#ff880020,#ff542d6b 67%,transparent 76%);
-}
 #lens {
   position: absolute;
   left: 50%;
@@ -441,11 +428,9 @@ dialog .action { font-size: 1.4rem; min-height: 54px }
   #dough, #chunks { transition: transform .16s, opacity .2s }
   #water { animation: reveal .26s ease-out }
   [data-step=dry] #wetClay { animation: dry 1s ease-out }
-  [data-step=firing] #pot::after { animation: heat .4s alternate infinite }
   [data-step=preview] #finish { animation: coat .45s ease-out }
   [data-step=done] #stars { animation: polish .55s 2 alternate }
   @keyframes drip { from { transform: translateY(-22px); opacity: 0 } 40% { opacity: 1 } to { transform: translateY(42px); opacity: 0 } }
   @keyframes dry { from { opacity: 1 } }
-  @keyframes heat { from { opacity:.45 } to { background-color: #ff9e2888 } }
   @keyframes coat { from { clip-path: inset(0 0 var(--remaining,100%)) } to { clip-path: inset(0) } }
 }

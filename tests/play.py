@@ -63,7 +63,7 @@ def layout(p):
         p.evaluate('document.fonts.ready')
         step(p, 'water')
         # Đo ngay trong lượt xử lý để thấy cả bước khô và nung khi giảm chuyển động.
-        issue = p.evaluate("""() => {
+        issue = p.evaluate("""async () => {
           const $ = s => document.querySelector(s);
           for (let i=0; i<18; i++) {
             const name = $('#pottery').dataset.step;
@@ -77,7 +77,20 @@ def layout(p):
             if (root.scrollWidth>innerWidth || root.scrollHeight>innerHeight)
               return [name,root.scrollWidth,root.scrollHeight];
             if (name==='done') return null;
-            $(name==='draw' ? '#glaze' : '#next').click();
+            if (name==='firing') {
+              $('#kilnAction').click();
+              $('#moreAir').click();
+              const until=async test=>{
+                const deadline=performance.now()+8000;
+                while (!test()) {
+                  if (performance.now()>deadline) throw Error($('#heatLabel').textContent);
+                  await new Promise(requestAnimationFrame);
+                }
+              };
+              await until(()=>!$('#kilnAction').disabled);
+              $('#kilnAction').click();
+              await until(()=>$('#pottery').dataset.step==='fired');
+            } else $(name==='draw' ? '#glaze' : '#next').click();
           }
           return 'Không tới thành phẩm';
         }""")
@@ -263,7 +276,8 @@ def touch(p):
     send('End')
     step(p, 'preview')
     p.wait_for_timeout(300)
-    p.tap('#next')
+    journey.pottery_button(p, 'Nung chậu').tap()
+    journey.operate(p, 'tap')
     step(p, 'fired')
     send('Start', point(p,286,194))
     send('Move', point(p,172,180))
@@ -291,8 +305,11 @@ def storage(p):
     p.click('#undo')
     assert not pixel(p, 200, 200)[3]
     p.click('#glaze')
-    for target in ['preview','fired','inspect','done']:
-        p.click('#next')
+    for target, label in [('preview','Phủ tự động'),('fired','Nung chậu'),
+                          ('inspect','Soi tự động'),('done','Lưu cho góc xanh')]:
+        journey.pottery_button(p,label).click()
+        if target == 'fired':
+            journey.operate(p)
         step(p, target)
         if target == 'inspect':
             assert 'Hình vẽ mẫu' in p.inner_text('#section')
@@ -385,16 +402,15 @@ def phase2(p):
     p.click('#glaze')
     p.click('#next')
     p.emulate_media(reduced_motion='no-preference')
-    p.click('#next')
+    journey.pottery_button(p, 'Nung chậu').click()
     step(p, 'firing')
-    assert p.text_content('#hint') == 'Nung ở nhiệt độ cao'
+    assert p.inner_text('#heatLabel') == 'Chưa nhóm lửa'
     p.reload()
-    step(p, 'firing')
-    p.click('#next')
+    journey.operate(p)
     step(p, 'fired')
     p.click('#back')
-    p.click('#next')
-    step(p, 'firing')
+    journey.pottery_button(p, 'Nung chậu').click()
+    journey.operate(p)
     step(p, 'fired')
     assert draft(p)['product'] is None
     p.click('#next')
@@ -424,6 +440,8 @@ def phase2(p):
     for target, button in [('glaze','#glaze'), ('preview','#next'), ('fired','#next')]:
         p.focus(button)
         p.keyboard.press('Enter')
+        if target == 'fired':
+            journey.operate(p, 'press')
         step(p,target)
     drag(p, (285,196), (130,195))
     step(p, 'inspect')
@@ -432,7 +450,7 @@ def phase2(p):
     step(p, 'done')
     assert draft(p)['product']['shape'] == 'tapered'
     assert draft(p)['product']['actions'] == draft(p)['actions']
-    print('Nhào, nhặt sạn, tạo hình, vẽ, vuốt men, nung, bỏ qua, soi, lưu và làm lại đạt')
+    print('Nhào, nhặt sạn, tạo hình, vẽ, vuốt men, chỉnh gió, nung, soi, lưu và làm lại đạt')
 
 
 def run(browser, url, chromium):

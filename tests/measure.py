@@ -97,6 +97,90 @@ def measure(browser, url):
     print(
         f"Đổi cảnh · trung vị {stats.median(timings):.1f} ms, p95 {stats.quantiles(timings,n=100)[94]:.1f} ms"
     )
+    p.close()
+
+
+def measure_kiln(browser, url):
+    p = browser.new_page(viewport=dict(width=390, height=844))
+    p.goto(url)
+    p.wait_for_selector('#start')
+    assert not p.evaluate("performance.getEntriesByType('resource').some(r=>r.name.includes('/three/'))")
+    p.evaluate('d=>localStorage.setItem("silicate.pottery",d)', (ROOT / "tests/phase2.json").read_text())
+    p.reload()
+    p.click('#start')
+    p.wait_for_selector('#pottery[data-step=draw]')
+    p.click('#glaze')
+    p.click('#next')
+    p.click('#next')
+    p.wait_for_selector('#kilnCanvas')
+    paths = p.evaluate(r"""()=>performance.getEntriesByType('resource')
+        .map(r=>r.name).filter(s=>/\/(three\.[^/]+|kiln-scene|vessel)\.js$/.test(s))""")
+    sizes = [(BUILD/'Pottery'/s[len(url):]).read_bytes() for s in set(paths)]
+    assert len(sizes) == 4, paths
+    print('Nạp thêm 3D',sum(map(len,sizes)), 'byte, gzip', sum(len(gzip.compress(f)) for f in sizes))
+    print(p.evaluate("""()=>{
+        const gl=document.querySelector('#kilnCanvas').getContext('webgl2');
+        const info=gl.getExtension('WEBGL_debug_renderer_info');
+        return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+    }"""))
+    p.click('#kilnAction')
+    for w,h in [(390,844),(1366,768)]:
+        p.set_viewport_size(dict(width=w,height=h))
+        p.wait_for_timeout(1100)
+        frames, response = p.evaluate("""async ()=>{
+          const tick=()=>new Promise(requestAnimationFrame);
+          const base=await tick(), frames=[], response=[];
+          let last=base;
+          for(let i=0; i<8; i++){
+            const t=performance.now();
+            document.querySelector(i%2 ? '#lessAir' : '#moreAir').click();
+            response.push(performance.now()-t);
+            do {
+              const now=await tick();
+              frames.push(now-last);
+              last=now;
+            } while(last-base<(i+1)*400);
+          }
+          return [frames,response];
+        }""")
+        print(f'{w} × {h} · gió {1000/stats.mean(frames):.1f} lượt rAF/s, '
+              f"p95 {stats.quantiles(frames,n=100,method='inclusive')[94]:.1f} ms, dài nhất {max(frames):.1f} ms, "
+              f'xử lý đồng bộ tối đa {max(response):.1f} ms')
+    p.click('#back')
+    p.set_viewport_size(dict(width=390,height=844))
+    cdp = p.context.new_cdp_session(p)
+    # Chỉ đếm tài nguyên Three thực sự đã vẽ, không giữ tham chiếu tới cảnh.
+    p.evaluate("""async ()=>{
+      const {Mesh}=await import('./vendor/three/three.module.min.js');
+      const seen=new WeakSet();
+      window.live={geometry:0,texture:0};
+      function count(key,obj){
+        if(!obj || seen.has(obj)) return;
+        seen.add(obj);
+        live[key]++;
+        obj.addEventListener('dispose',()=>live[key]--);
+      }
+      const render=Mesh.prototype.onBeforeRender;
+      Mesh.prototype.onBeforeRender=function(...args){
+        count('geometry',this.geometry);
+        count('texture',args[4].map);
+        render.apply(this,args);
+      };
+    }""")
+    for i in range(11):
+        p.click('#next')
+        p.wait_for_selector('#kilnCanvas')
+        p.click('#kilnAction')
+        count = p.evaluate('live')
+        assert min(count.values()) > 0
+        p.click('#back')
+        assert not p.locator('#kilnCanvas').count() and not any(p.evaluate('live').values())
+        if i in (0,5,10):
+            cdp.send('HeapProfiler.collectGarbage')
+            print('Lò · vòng',i, count, 'còn lại', p.evaluate('live'),
+                  'canvas',p.locator('canvas').count(), 'heap',cdp.send('Runtime.getHeapUsage')['usedSize'],
+                  cdp.send('Memory.getDOMCounters'))
+    p.close()
 
 
 if __name__ == "__main__":
@@ -108,5 +192,6 @@ if __name__ == "__main__":
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=args.chromium)
             measure(browser, f"http://127.0.0.1:{server.server_port}/Pottery/")
+            measure_kiln(browser, f"http://127.0.0.1:{server.server_port}/Pottery/")
             browser.close()
         server.shutdown()

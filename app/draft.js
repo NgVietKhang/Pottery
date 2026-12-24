@@ -1,3 +1,4 @@
+import { readKiln } from './kiln.js';
 import { colors, labels, stamps } from './patterns.js';
 
 const key = 'silicate.pottery';
@@ -38,6 +39,8 @@ export function load(report) {
         && new Set(stones).size === stones.length
         && (step !== 'clean' || stones.length) && (step !== 'done' || product)
         && (product === null || (product.glazed === true && product.fired === true && validArt(product)))) {
+        if (step === 'firing') data.kiln = readKiln(data.kiln);
+        else delete data.kiln;
         return data;
       }
     }

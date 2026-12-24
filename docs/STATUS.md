@@ -40,6 +40,10 @@ Sau khởi động và sau 5, 10 lượt, mỗi lần ra khỏi lò còn 3 canva
 
 Máy dựng hình bằng phần mềm chưa đạt mục tiêu 30 khung/giây khi đổi gió. Số đo rAF và thời gian xử lý sự kiện không đo trực tiếp thời gian đến lúc điểm ảnh hiện trên màn hình. Chưa thử điện thoại hoặc máy chiếu thật, chưa thử với học sinh mới (0 người). Cần xác nhận tốc độ, khả năng tự tìm nút và nhận ra chậu trên thiết bị lớp học trước khi nhân rộng. Phase 2 chỉ làm trang đầu, chọn xưởng và khung điều hướng theo mục 2A–2C.
 
+#### Phát hành Phase 1
+
+[GitHub Actions](https://github.com/NgVietKhang/Pottery/actions/runs/51578086906) đã phát hành [bản `0580f75`](https://github.com/NgVietKhang/Pottery/commit/0580f75fc2b1af47b9bafd6f3dcea3beca9eb18a) lên [trang học sinh](https://ngvietkhang.github.io/Pottery/). Đã tải được cả 50 tệp. So với bản có QR dựng cục bộ, 49 tệp trùng từng byte, `student.svg` có cùng phần tử và thuộc tính. Chromium 1366 × 768 mở trình chiếu trên trang công khai, thấy QR, vào lò 3D từ mốc 2:50, thêm củi, tăng gió, giữ nhiệt và soi men. Lượt mẫu không ghi vào localStorage. Không gặp lỗi trang hoặc lỗi HTTP.
+
 ### Ghi nhận trước khi triển khai 3D
 
 - Chuẩn đối chiếu tại `baaad16` trên main. Đã chạy `python3 build.py` và mở bản dựng qua HTTP dưới `/Pottery/` bằng Chromium headless. Đã xem trang đầu, nguyên liệu, vẽ, xem men, nung, soi và phối liệu xi măng ở 390 × 844, thêm lò ở 1366 × 768. Đã thử từ nháp có nét và dấu qua tráng men, nung và soi. Chưa có thử nghiệm thiết bị thật cho lộ trình mới.

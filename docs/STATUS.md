@@ -47,6 +47,12 @@ Khi chạy chung với các bộ thử khác, trung vị chuyển mốc là 126,
 
 Chưa đo độ trễ từ chạm đến điểm ảnh trên máy thật. Chưa thử điện thoại, GPU hay máy chiếu của lớp. Số học sinh dùng thử là 0. Bàn trộn, góc xanh và ảnh PNG vẫn là bản 2D.
 
+#### Phát hành Phase 6
+
+Đã đẩy [`9db3676`](https://github.com/NgVietKhang/Pottery/commit/9db36768450261c1d8b2a5370bad08738db74080) lên `main` và đối chiếu SHA với `origin/main` cùng nhánh từ xa. [GitHub Actions](https://github.com/NgVietKhang/Pottery/actions/runs/51683741934) phát hành thành công. So với bản dựng có QR, GitHub Pages trả về 62 tệp trùng từng byte và `student.svg` trùng sau khi chuẩn hóa XML.
+
+Đã chơi trực tiếp tại [03 Xi măng](https://ngvietkhang.github.io/Pottery/#xi-mang) bằng Chromium headless 390 × 844 với giảm chuyển động. Chọn 80/20, nghiền, phối trộn, kiểm tra nút nung bị khóa, tăng công suất, tải lại và xác nhận mốc khoảng 1.450 °C. Từ câu hỏi về clinker nóng, đã làm nguội, thêm thạch cao, nghiền, vào silo, đóng bao và chuyển sang bàn trộn. Thử thêm nước rồi chọn sỏi, đổ khuôn, tháo, lưu và tải lại được bệ. Không ghi nhận lỗi JavaScript hay HTTP. Ở 1366 × 768 đã giải mã QR trên màn trình chiếu đúng `https://ngvietkhang.github.io/Pottery/`.
+
 ### Phase 5 · Vẽ, phủ và soi men
 
 Bắt đầu từ `0d67f7d` sau khi cập nhật `origin/main`. Đã dựng bản Phase 4, đọc [Bài 5](reference/Bai-5.txt) và xem hai tranh Góc xanh, Xi măng. Để thử nhanh trên bài mẫu, mở **Trình chiếu → 2:30 · Đóng dấu hoa sen**.

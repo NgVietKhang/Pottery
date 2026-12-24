@@ -1,5 +1,6 @@
 import { colors, names, labels, icon } from './patterns.js';
 import { blank, load, save } from './draft.js';
+import { timer as createTimer } from './timer.js';
 import { chime, silence } from './sound.js';
 import { mountPot } from './pot.js';
 import { drawing } from './drawing.js';
@@ -17,8 +18,16 @@ function report(message) {
   clearTimeout(timer);
   timer = setTimeout(() => get('#notice').textContent = '', 3600);
 }
-export const data = load(report);
-let brush = data.tool === 'broad' ? 'broad' : 'fine';
+const student = load(report);
+export let data = student;
+export function useSample(enabled) {
+  if (enabled) studentBrush = brush;
+  data = enabled ? blank() : student;
+  pad.use(data);
+  brush = enabled ? 'fine' : studentBrush;
+  pot.style.removeProperty('--remaining');
+}
+let studentBrush, brush = data.tool === 'broad' ? 'broad' : 'fine';
 const pot = get('#pot'), next = get('#next'), lens = get('#lens');
 const glass = magnifier(canvas);
 mountClay(get('#earthwork'));
@@ -33,7 +42,7 @@ showShape(data.shape);
 const pad = drawing(canvas, data, action => {
   data.actions.push(action);
   get('#undo').disabled = false;
-  save(data, report);
+  persist();
 }, () => {
   expand(false);
   if (data.sound) chime(390);
@@ -157,6 +166,7 @@ document.addEventListener('pointerdown', event => {
 });
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !tools.hidden) {
+    event.preventDefault();
     expand(false);
     more.focus();
   }
@@ -173,18 +183,18 @@ window.addEventListener('blur', silence);
 document.addEventListener('visibilitychange', () => { if (document.hidden) silence(); });
 
 function persist() {
-  if (!save(data, report) && data.step === 'done') {
+  if (data === student && !save(data, report) && data.step === 'done') {
     get('#hint').textContent = 'Chậu chỉ được giữ trong tab này.';
   }
 }
 
-let transition;
+const transition = createTimer();
 function schedule() {
-  clearTimeout(transition);
+  transition.stop();
   const { step } = data;
   if (step !== 'dry' && step !== 'firing') return;
   const delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : step === 'dry' ? 1050 : 2000;
-  transition = setTimeout(() => go(step === 'dry' ? 'draw' : 'fired', true), delay);
+  transition.start(() => go(step === 'dry' ? 'draw' : 'fired', true), delay);
 }
 
 function go(step, automatic = false) {
@@ -259,7 +269,7 @@ function control(button, action) {
     if (event.repeat && event.key === 'Enter') event.preventDefault();
   };
 }
-control(get('#toCement'), () => { location.hash = 'xi-mang'; });
+control(get('#toCement'), () => { main.dispatchEvent(new Event('complete')); });
 control(next, () => advance[data.step]());
 control(get('#glaze'), () => go('glaze'));
 control(get('#edit'), () => go('draw'));
@@ -340,10 +350,11 @@ export function reset() {
 export function pause() {
   pad.finish();
   handling.cancel();
-  clearTimeout(transition);
+  transition.pause();
   expand(false);
   if (dialog.open) dialog.close('keep');
 }
+export const unpause = transition.resume;
 export function resume() {
   render();
   pad.resize();

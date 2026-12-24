@@ -6,12 +6,13 @@ const root = document.querySelector('#glassworks');
 const get = s => root.querySelector(s);
 const scene = get('#scene'), materials = get('#materials'), next = get('#continue');
 const blow = get('#blow'), meter = get('meter'), again = get('#again');
+export const reactions = 'CaCO₃ + SiO₂ → CaSiO₃ + CO₂↑\nNa₂CO₃ + SiO₂ → Na₂SiO₃ + CO₂↑';
 const steps = {
   select: ['Chọn nguyên liệu', 'Chạm vào cả ba khay để lấy nguyên liệu.', 'Nghiền riêng'],
   grind: ['Nghiền riêng', 'Ba loại bột đã nghiền mịn. Trộn đều để có phối liệu đồng nhất.', 'Phối trộn'],
   mix: ['Phối liệu', 'Đưa hỗn hợp đã trộn đều vào lò gạch.', 'Nung phối liệu'],
   heat: ['Nấu thủy tinh', 'Chạm vào bọt CO₂ để xem khí sinh ra từ đâu.', 'Xem phản ứng'],
-  gas: ['Bọt khí CO₂', 'CaCO₃ + SiO₂ → CaSiO₃ + CO₂↑\nNa₂CO₃ + SiO₂ → Na₂SiO₃ + CO₂↑', 'Hạ nhiệt'],
+  gas: ['Bọt khí CO₂', reactions, 'Hạ nhiệt'],
   cool: ['Hạ nhiệt', 'Hạ nhiệt để thủy tinh có độ nhớt thích hợp cho việc tạo hình.', 'Vì sao thổi được?'],
   soft: ['Thủy tinh mềm dần', 'Thủy tinh là chất rắn vô định hình, không có nhiệt độ nóng chảy xác định.', 'Bắt đầu thổi'],
   blow: ['Thổi thủy tinh'],
@@ -54,8 +55,13 @@ function load() {
   return empty;
 }
 
-export const data = load();
+const student = load();
+export let data = student;
+export function useSample(enabled) {
+  data = enabled ? blank() : student;
+}
 function save() {
+  if (data !== student) return;
   try {
     localStorage.setItem(key,JSON.stringify(data));
     temporary = false;
@@ -76,7 +82,7 @@ function render() {
   get('#glassBack').setAttribute('aria-label', step==='select' ? 'Về trang đầu' : 'Quay lại');
   get('#glassSound').setAttribute('aria-pressed', data.sound);
   get('#lesson').hidden = blowing;
-  get('#lesson').textContent = saved && temporary ? 'Lọ chỉ được giữ trong tab này.' : hint || '';
+  get('#lesson').textContent = saved && data === student && temporary ? 'Lọ chỉ được giữ trong tab này.' : hint || '';
   next.hidden = blowing;
   next.disabled = step==='select' && items.length<3;
   next.textContent = action || '';
@@ -202,7 +208,7 @@ root.addEventListener('click', event => {
   const {step,items} = data;
   const index = order.indexOf(step);
   if (button===next) {
-    if (step==='saved') location.hash='gom';
+    if (step==='saved') root.dispatchEvent(new Event('complete'));
     else if (step==='review') go('saved',data.air);
     else if (step!=='blow') go(order[index+1]);
   } else if (button===again) go('blow');

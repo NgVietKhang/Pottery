@@ -3,7 +3,7 @@ import { potLayers } from './pot.js';
 import { replay } from './drawing.js';
 import { pedestal } from './casting.js';
 
-const example = {
+export const example = {
   shape:'tapered',
   actions:[
     ['lotus',200,176], ['wave',125,72], ['wave',275,72],

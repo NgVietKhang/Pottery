@@ -1,6 +1,6 @@
 # Tiến độ Xưởng Silicate
 
-**Phiên kế tiếp — Phase 6 · Sổ tay và chế độ thuyết trình.** Giữ riêng dữ liệu trình diễn và bài của học sinh. Xem [README](../README.md) để chạy và kiểm thử. Chưa công bố website hoặc QR.
+**Phiên kế tiếp — Phase 7 · Kiểm thử, tối ưu và bàn giao.** Bắt đầu bằng diễn tập có bấm giờ trên cả hai lộ trình. Xem [README](../README.md) để chạy và kiểm thử. Chưa công bố website hoặc QR.
 
 | Phase | Phạm vi | Trạng thái |
 |---|---|---|
@@ -10,8 +10,8 @@
 | 3 | Nấu và thổi lọ thủy tinh | Đã xong, thử cảm ứng mô phỏng |
 | 4 | Sản xuất xi măng và đúc bệ | Đã xong, thử cảm ứng mô phỏng |
 | 5 | Hành trình chung, góc xanh, ôn bài và xuất ảnh | Đã xong, thử cảm ứng mô phỏng |
-| 6 | Sổ tay và chế độ thuyết trình | Sẵn sàng |
-| 7 | Kiểm thử, tối ưu, bàn giao | Chờ 6 |
+| 6 | Sổ tay và chế độ thuyết trình | Đã xong, thử máy chiếu mô phỏng |
+| 7 | Kiểm thử, tối ưu, bàn giao | Sẵn sàng |
 
 ## Cách tiếp tục
 
@@ -84,6 +84,18 @@
 - Đã đo vùng bấm và tràn trang ở 320 × 568, 360 × 800, 390 × 844, 430 × 932, 568 × 320, 844 × 390, 1366 × 768 và 1920 × 1080. Đã xem ảnh điện thoại dọc, ngang và máy tính, thử tăng cỡ chữ trang đầu lên 125%. Đã sửa nền hụt ở màn hình rộng, khoảng trống dưới nút, lá chạm hoa văn và hộp lưu ảnh phải cuộn trên điện thoại ngang.
 - Giới hạn gồm hình minh họa 2D, một mẫu vân bệ, chưa kiểm chứng menu nhấn giữ lưu ảnh trên iOS hoặc Android thật, chưa thử máy chiếu và loa thật. Khi không ghi được bộ nhớ, thay đổi mới chỉ còn trong tab hiện tại. Chưa bật hosting công khai.
 - Phase 6 bắt đầu bằng chạy bản hiện tại, giữ một bài đang vẽ và một bưu thiếp để thử sổ tay, dữ liệu trình diễn riêng và đường quay về bài học sinh.
+
+### Phase 6 · Sổ tay và chế độ thuyết trình
+
+- Bắt đầu từ `238a518` trên `origin/main`. Đã chạy bộ thử Chromium trước khi sửa, giữ nháp và bưu thiếp Phase 5 để đối chiếu. Đã xem hai tranh tham khảo và đọc [Bài 5](reference/Bai-5.txt). Hình trong sổ tay dựng bằng SVG, trình chiếu dùng lại xưởng tương tác trên sân khấu rộng. Không đưa ảnh tham khảo vào web.
+- Bấm hình cuốn sách ở trang đầu, các xưởng, góc xanh hoặc khi trình chiếu. `app/handbook.js` có 10 mục, mở đúng chủ đề theo bước, có phần đọc thêm về vật liệu và nghề Việt Nam. Hai phản ứng với đá vôi và soda dùng chung với xưởng 01. Phản ứng kali chỉ hiện khi mở trường hợp có K₂CO₃. Không điền bảng nhiệt độ gốm còn thiếu. Đóng sổ trả tiêu điểm về nút mở. `app/timer.js` giữ thời gian còn lại của hoạt cảnh.
+- Chọn **Trình chiếu** ở trang đầu hoặc **Trình chiếu từ đây** trong **Chọn xưởng**. `app/show.js` có 16 mốc cho 6 phút và 6 mốc cho 3 phút. Bản ngắn vào thẳng thổi lọ, đóng sen, soi men, thêm sỏi rồi nhận tranh. Mốc là gợi ý, đồng hồ đếm lên. Dùng danh sách theo xưởng, ← →, **Tạm dừng** và **Hiện câu chốt**. Escape đóng hộp thoại hoặc khay trước khi thoát về học sinh.
+- Lượt mẫu chỉ ở bộ nhớ, có trạng thái riêng của cả ba xưởng, câu ôn và tên. Không đổi đường dẫn hay ghi đè bốn khóa học sinh. Quay lại bằng **Bản học sinh**. Khi tải lại, lượt mẫu bị bỏ và trang học sinh được mở theo URL. Nếu bộ nhớ bị khóa, bài học sinh chỉ còn trong tab như trước.
+- Chạy `python3 build.py`, `python3 -m http.server 4173 --bind 127.0.0.1 --directory dist` và mở `http://127.0.0.1:4173/Pottery/`. Bản mặc định gồm 41 tệp, 248.337 byte trước nén trên Linux, không có QR, ảnh PNG, tài liệu hay kiểm thử.
+- Đã chạy `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1 python3 -u tests/play.py --chromium /usr/bin/chromium --webkit` sau khi bổ sung thư viện cục bộ cho WebKit trong Cloud. Playwright 1.62.0, Chromium 156 và WebKit 26.5 headless trên Linux. Đi hết hai lộ trình bằng phím ở 1366 × 768 và 1920 × 1080, thử lùi, nhảy bước, hiện câu chốt, sửa tên và dùng phím trên thanh trượt, Canvas. Đã dừng lúc đóng rắn, mở sổ lúc nung, đợi quá thời gian hoạt cảnh rồi tiếp tục. Đối chiếu cả ba phương trình với tệp nguồn. Đã sửa nền ô chọn bước trên WebKit và giảm độ đậm của vân giấy.
+- Hồi quy hành trình, ba xưởng và xuất PNG. Trên Chromium, sau khi vào trình chiếu từ góc xanh, thao tác và đổi tên mẫu rồi thoát, bốn khóa lưu trữ và PNG 1080 × 1350 trùng từng byte với bản Phase 5 đã giữ. Đã xem ảnh chụp hai cỡ trình chiếu và điện thoại. Thử thêm cảm ứng mô phỏng khi chặn lưu trữ, mở sổ, xoay ở 320 × 568, 568 × 320, 390 × 844, 844 × 390, 430 × 932, tăng cỡ chữ lên 125% rồi trở về nháp.
+- `python3 tests/qr.py --chromium /usr/bin/chromium` với qrcode 8.2, Pillow và zxing-cpp. Thử trên tên miền giả lập, chặn mạng, đọc lại mã từ màn hình, giữ đường dẫn con, loại truy vấn và phần sau dấu #. Đã sửa QR tràn vùng đọc ở 1366 × 768. Ẩn mã khi chạy cục bộ, thiếu hình hoặc rời mở bài. Cờ build `--verified-student-url` chỉ dành cho đường dẫn HTTPS đã được phép và kiểm tra riêng. Chưa có địa chỉ phát cho lớp, chưa bật hosting.
+- Chưa kiểm tra trên máy chiếu, điện thoại, loa thật hoặc quét bằng camera thật. Đã thử các mốc bằng thao tác, chưa diễn tập theo thời lượng nói thực tế. Phase 7 bắt đầu bằng diễn tập 6 phút và 3 phút rồi kiểm tra theo ma trận, đo hiệu năng, thử dự phòng và bàn giao.
 
 ### Mẫu ghi sau mỗi phase
 

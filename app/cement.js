@@ -1,5 +1,6 @@
 import { factory } from './factory.js';
 import { casting } from './casting.js';
+import { timer as createTimer } from './timer.js';
 import { chime, silence } from './sound.js';
 
 const root = document.querySelector('#cement');
@@ -28,7 +29,8 @@ const steps = {
 const order = Object.keys(steps);
 const key = 'silicate.cement';
 const inRange = n => Math.abs(n - 80) <= 3;
-let notice, timer, temporary = false;
+const transition = createTimer();
+let notice, temporary = false;
 function report(text) {
   get('#cementNotice').textContent = text;
   clearTimeout(notice);
@@ -61,8 +63,13 @@ function load() {
   return empty;
 }
 
-export const data = load();
+const student = load();
+export let data = student;
+export function useSample(enabled) {
+  data = enabled ? blank() : student;
+}
 function save() {
+  if (data !== student) return;
   try {
     localStorage.setItem(key, JSON.stringify(data));
     temporary = false;
@@ -89,7 +96,7 @@ range.oninput = adjust;
 range.onchange = save;
 
 function render() {
-  clearTimeout(timer);
+  transition.stop();
   const {step, retry} = data;
   const [title, text, action] = steps[step];
   const site = order.indexOf(step) >= order.indexOf('use');
@@ -99,7 +106,7 @@ function render() {
   get('#cementSound').setAttribute('aria-pressed', data.sound);
   get('#cementBack').setAttribute('aria-label', step === 'ratio' ? 'Quay lại · Xưởng gốm' : 'Quay lại');
   hint.textContent = retry ? 'Thêm nước vẫn thiếu cốt liệu thô. Hãy chọn vật liệu có hạt lớn hơn cát.'
-    : step === 'saved' && temporary ? 'Bệ chỉ được giữ trong tab này.' : text;
+    : step === 'saved' && data === student && temporary ? 'Bệ chỉ được giữ trong tab này.' : text;
   get('#toGarden').hidden = step !== 'saved';
   get('#ratio').hidden = preset.hidden = step !== 'ratio';
   get('#moreWater').hidden = get('#gravel').hidden = step !== 'mortar';
@@ -114,7 +121,7 @@ function render() {
   }
   if (step === 'curing') {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    timer = setTimeout(() => go('hard', true), reduced ? 0 : 2200);
+    transition.start(() => go('hard', true), reduced ? 0 : 2200);
   }
 }
 
@@ -155,7 +162,7 @@ root.addEventListener('click', event => {
   } else if (button.id === 'cementBack') {
     if (!i) location.hash = 'gom';
     else go(step === 'hard' ? 'poured' : order[i-1]);
-  } else if (button.id === 'toGarden') location.hash = 'goc-xanh';
+  } else if (button.id === 'toGarden') root.dispatchEvent(new Event('complete'));
   else if (button === next) go(step === 'saved' ? 'ratio' : order[i+1]);
   else if (step === 'mortar' && ['gravel','moreWater'].includes(button.id)) go(button.id === 'gravel' ? 'concrete' : 'mortar');
 });
@@ -164,9 +171,10 @@ root.addEventListener('keydown', event => {
 });
 
 export function pause() {
-  clearTimeout(timer);
+  transition.pause();
   silence();
 }
+export const unpause = transition.resume;
 export function resume() {
   render();
 }

@@ -1,3 +1,5 @@
+import { addBooks } from './handbook.js';
+import { presentation } from './show.js';
 import * as glass from './glass.js';
 import * as pottery from './main.js';
 import * as cement from './cement.js';
@@ -79,8 +81,8 @@ menu.onclick = e => {
   location.hash = button.dataset.route;
 };
 menu.onclose = () => {
-  if (current && menu.dataset.from === current.path && current.path === location.hash.slice(1)) {
-    current.module.resume();
+  if (!show.active() && current && menu.dataset.from === current.path && current.path === location.hash.slice(1)) {
+    current.module.unpause?.();
   }
 };
 get('#restart').onclick = () => {
@@ -96,29 +98,66 @@ get('#confirm').onclose = () => {
 get('#start').onclick = () => { location.hash = resumePath() || shops[0].path; };
 get('#home').onclick = () => { location.hash = ''; };
 
-function navigate() {
+let sample, returnFocus;
+const show = presentation(shops, display, () => {
+  show.end();
+  display(location.hash.slice(1));
+  returnFocus?.focus({preventScroll:true});
+});
+
+function begin() {
+  menu.close();
+  returnFocus = get('main:not([hidden]) .route:not([hidden])');
+  if (!current && get('#garden').dataset.page === 'welcome') returnFocus = get('#present');
   pause();
+  sample = fresh();
+  show.begin(location.hash.slice(1),current?.module.data.step);
+}
+get('#present').onclick = get('#presentHere').onclick = begin;
+for (const [i,shop] of shops.entries()) {
+  get(shop.root).addEventListener('complete', () => {
+    if (show.active()) show.nextShop();
+    else location.hash = shops[i+1]?.path || 'goc-xanh';
+  });
+}
+
+addBooks(() => {
+  if (show.active()) show.suspend();
+  else pause();
+  return {path:show.active() ? show.path() : location.hash.slice(1), step:current?.module.data.step};
+}, () => {
+  if (show.active()) show.resume();
+  else current?.module.unpause?.();
+});
+
+function display(path) {
   leaveGarden();
-  for (const d of document.querySelectorAll('dialog[open]')) d.close();
-  const path = location.hash.slice(1);
   current = shops.find(s => s.path === path);
   const result = path === 'goc-xanh';
   const active = get(current?.root || '#garden');
   for (const main of document.querySelectorAll('main')) main.hidden = main !== active;
-  if (current || result) {
-    journey.path = path;
-    save();
-  }
-  if (current) {
-    current.module.resume();
-  } else {
-    showGarden(result, shops.map(s => s.module.data.product), journey, save, !!resumePath());
+  if (current) current.module.resume();
+  else {
+    const products = shops.map(s => s.module.data.product);
+    if (show.active()) showGarden(result, result ? products : [], sample, () => true, false, true);
+    else showGarden(result, products, journey, save, !!resumePath());
   }
   document.title = (current ? 'Xưởng ' + current.title.toLowerCase() : get('#garden h1').textContent)
     + ' · Xưởng Silicate';
   active.tabIndex = -1;
   active.focus({preventScroll:true});
   window.scrollTo(0,0);
+}
+function navigate() {
+  pause();
+  show.end();
+  for (const d of document.querySelectorAll('dialog[open]')) d.close();
+  const path = location.hash.slice(1);
+  if (shops.some(s => s.path === path) || path === 'goc-xanh') {
+    journey.path = path;
+    save();
+  }
+  display(path);
 }
 window.addEventListener('hashchange', navigate);
 navigate();

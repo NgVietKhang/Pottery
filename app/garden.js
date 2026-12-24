@@ -81,10 +81,10 @@ art.onclick = event => {
   else if (x >= 493) ask(1);
 };
 
-export async function showGarden(result, products, state, persist, started) {
+export async function showGarden(result, products, state, persist, started, demo = false) {
   journey = state;
   save = persist;
-  samples = titles.filter((_,i) => !products[i]);
+  samples = titles.filter((_,i) => demo || !products[i]);
   const version = ++generation;
   garden.dataset.page = result ? 'result' : 'welcome';
   get('#garden h1').textContent = result ? 'Góc xanh của tớ' : 'Góc xanh lớp mình';

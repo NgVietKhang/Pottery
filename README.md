@@ -1,6 +1,6 @@
 # Xưởng Silicate · Thổi lọ, làm chậu và đúc bệ
 
-Phase 5 mở ở bậu cửa sổ. Bấm **Vào xưởng** để lần lượt thổi lọ, làm chậu và đúc bệ. Khi đã có nháp, bấm **Chơi tiếp** để trở lại nơi vừa chơi. Tải lại ngay trong xưởng sẽ mở bước đã lưu. **Bắt đầu lại** ở trang đầu cần xác nhận và xóa cả hành trình.
+Trang đầu mở ở bậu cửa sổ. Bấm **Vào xưởng** để lần lượt thổi lọ, làm chậu và đúc bệ. Khi đã có nháp, bấm **Chơi tiếp** để trở lại nơi vừa chơi. Tải lại ngay trong xưởng sẽ mở bước đã lưu. **Bắt đầu lại** ở trang đầu cần xác nhận và xóa cả hành trình.
 
 Bấm **Chọn xưởng** hoặc nút tiến độ như **01 / 03** để đi thẳng đến một xưởng, xem góc xanh hoặc về trang đầu. Có thể thêm `#thuy-tinh`, `#gom`, `#xi-mang` hoặc `#goc-xanh` vào cuối địa chỉ. Mỗi xưởng có nháp riêng. Để thay một món, vào xưởng của món đó rồi chọn **Thổi lại**, **Làm chậu mới** hoặc **Đúc bệ mới**.
 
@@ -61,6 +61,23 @@ Mở [http://127.0.0.1:4173/Pottery/](http://127.0.0.1:4173/Pottery/). Lệnh bu
 
 Bản nháp tự lưu trong `localStorage` theo địa chỉ, cổng và trình duyệt. Nếu bị chặn hoặc hết chỗ, trang báo lỗi và vẫn chơi được trong tab hiện tại. Xóa dữ liệu trang sẽ xóa cả bản nháp, lọ, chậu và bệ đã lưu. Trang đọc được nháp Phase 1 ở bước vẽ hoặc xem men. Tên tác phẩm và câu đã ôn cũng chỉ lưu trong trình duyệt đang dùng.
 
+## Sổ tay và trình chiếu
+
+Bấm hình cuốn sách để đọc mục ứng với bước hiện tại. Chọn mục khác trong danh sách hoặc lật trang bằng **Trước** và **Sau**. Bấm dòng có tam giác để xem thêm. **Đóng** hoặc Escape trở về đúng bước và tiếp tục hoạt cảnh đang dở.
+
+- Trên máy chiếu 16:9, bấm **Trình chiếu** ở trang đầu. Khi đang chơi, mở **Chọn xưởng** rồi bấm **Trình chiếu từ đây** để tới mốc tương ứng trong bài mẫu.
+- Chọn **6 phút** cho 16 mốc hoặc **3 phút** cho 6 mốc. Bản ngắn đi từ mở bài đến thổi lọ, in sen, soi men, thêm sỏi và góc xanh. Đổi lộ trình đưa người nói về mở bài và đặt lại đồng hồ.
+- Đồng hồ đếm thời gian đã nói. Mốc trong danh sách là gợi ý. Dùng **Lùi**, **Tiến**, phím ← → hoặc chọn mốc theo xưởng. Các nút trong cảnh vẫn dùng được. Khi nhảy qua công đoạn, xưởng dùng mẫu cho phần còn thiếu.
+- **Hiện câu chốt** mở phần trả lời. **Tạm dừng** giữ cảnh và đồng hồ đến khi bấm **Tiếp tục**. Mở sổ khi đang tạm dừng rồi đóng lại vẫn giữ trạng thái dừng.
+- Dùng Tab và Enter để chọn nút. Khi đang sửa tên, chỉnh thanh trượt hoặc đặt dấu, phím mũi tên điều khiển chính công cụ đó. Escape đóng hộp thoại hoặc khay đang mở. Bấm **Bản học sinh** hoặc Escape để thoát trình chiếu.
+- Lượt mẫu dùng bộ nhớ riêng, kể cả tên và câu ôn. Thoát trình chiếu hoặc tải lại sẽ bỏ lượt mẫu. Bài học sinh vẫn giữ nguyên. Mỗi máy hoạt động độc lập.
+
+### QR tùy chọn
+
+Bản mặc định ẩn QR. Chỉ khi đã được phép công bố và thử thành công bản học sinh trên một phiên độc lập, mới cài `python3 -m pip install qrcode==8.2` và chạy `python3 build.py --verified-student-url "$URL_HOC_SINH"` với biến chứa địa chỉ HTTPS đã xác minh. Dùng đúng đường dẫn sau chuyển hướng, kể cả dấu gạch cuối nếu có.
+
+Lệnh này tạo SVG cục bộ bằng python-qrcode (BSD), giữ đường dẫn con, bỏ truy vấn và phần sau dấu #. Lệnh chỉ kiểm tra định dạng. Người phát hành cần xác minh quyền truy cập thực tế. Mã chỉ hiện trên màn mở bài trình chiếu khi mở đúng địa chỉ đã cấu hình và nạp được SVG. Chạy lại `python3 build.py` để tạo bản không có mã.
+
 ## Kiểm thử
 
 Có thể dùng môi trường Python riêng. Playwright chỉ phục vụ kiểm thử. Tại thư mục gốc, chạy
@@ -77,6 +94,8 @@ Nếu có sẵn Chromium, dùng `python3 tests/play.py --chromium /usr/bin/chrom
 Bộ thử tự chạy máy chủ tạm tại đường dẫn con, kiểm tra nội dung gói, lỗi tải tài nguyên, tám kích thước, điểm ảnh trên Canvas, chuột, bàn phím, hoàn tác và toàn bộ quy trình thủy tinh, gốm và xi măng. Bộ thử `tests/journey.py` chạy qua trang đầu và cả ba xưởng, tiếp tục nháp, làm lại riêng chậu, kiểm tra câu trả lời, tải và giải mã tệp PNG để so điểm ảnh, thử tên dài, tên trống, ký tự đặc biệt, hết dung lượng và chặn lưu trữ.
 
 Tệp `tests/phase3.json` chứa lọ và chậu thật từ Phase 3 để so dữ liệu sau khi đúc bệ. Các ca thử xưởng 03 gồm chỉnh tỉ lệ, cả hai đáp án, đóng rắn, tải lại và chơi không cần kéo. Tệp `tests/phase2.json` chứa chậu đã lưu cùng một nháp khác để kiểm tra khi chuyển xưởng. Các ca thử thủy tinh bao gồm công thức, thứ tự nhiệt, giữ ngắn và dài, tự thổi, tải lại và thổi lại. Tệp `tests/phase1.json` là nháp thật có nét sát biên để thử đổi dáng, quay lại và tải lại. Bộ thử kiểm tra cả việc giữ sản phẩm cũ khi làm chậu mới. Chromium còn thử cảm ứng mô phỏng, ngắt cử chỉ và xoay màn hình. Kiểm tra bằng mắt ở 320 × 568, 390 × 844 và 1366 × 768 sau khi sửa giao diện.
+
+`tests/play.py` cũng chạy `tests/lesson.py` để thử sổ tay, đối chiếu phương trình, đi cả hai lộ trình bằng phím, dừng giữa hoạt cảnh và quay lại nháp. Kiểm tra QR riêng bằng `python3 -m pip install qrcode==8.2 pillow zxing-cpp` rồi `python3 tests/qr.py` (có thể thêm `--chromium /usr/bin/chromium`). Ca này tạo gói tạm, giả lập tên miền trong trình duyệt và đọc lại mã ngay từ màn hình.
 
 ## Tài nguyên
 

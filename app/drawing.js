@@ -193,5 +193,5 @@ export function drawing(canvas, data, commit, onStart, onResize) {
   new ResizeObserver(resize).observe(canvas);
   resize();
   window.addEventListener('resize', resize);
-  return { redraw, resize, finish, busy: () => Boolean(active) };
+  return { redraw, resize, finish, use: draft => { data = draft; }, busy: () => Boolean(active) };
 }

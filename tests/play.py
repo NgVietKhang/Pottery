@@ -3,6 +3,7 @@ import argparse
 import glass
 import cement
 import journey
+import lesson
 import json
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -440,7 +441,9 @@ def run(browser, url, chromium):
     print(browser.browser_type.name, browser.version)
     for screen in (['mouse', 'touch'] if chromium else ['mouse']):
         mobile = screen == 'touch'
-        for workshop in ('journey', 'glass', 'pottery', 'cement'):
+        for workshop in ('lesson', 'journey', 'glass', 'pottery', 'cement'):
+            if mobile and workshop == 'lesson':
+                continue
             context = browser.new_context(viewport=dict(width=390, height=844), has_touch=mobile,
                                  is_mobile=mobile, device_scale_factor=3 if mobile else 1,
                                  reduced_motion="reduce")
@@ -450,7 +453,10 @@ def run(browser, url, chromium):
             p.on('response', lambda r: errors.append(r.url) if r.status >= 400 else None)
             p.on('request', lambda r: errors.append(r.url) if not r.url.startswith(local) else None)
             p.add_init_script("addEventListener('pointerdown',e=>window.pointer=e.pointerId)")
-            if workshop == 'journey':
+            if workshop == 'lesson':
+                p.goto(url)
+                lesson.run(p)
+            elif workshop == 'journey':
                 p.goto(url)
                 if mobile:
                     journey.touch(p)

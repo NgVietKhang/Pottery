@@ -58,6 +58,8 @@ Trong NgVietKhang/Pottery, chỉ triển khai Phase 6 theo agents.md, docs/STATU
 
 ## Phase 7 · Đúc bệ
 
+Hồi quy dây chuyền và việc chuyển bao sang bàn trộn bằng `python3 -u tests/cement3d.py --chromium /usr/bin/chromium` sau khi dựng bản mặc định. Có thể thay đường dẫn Chromium.
+
 ```text
 Trong NgVietKhang/Pottery, chỉ triển khai Phase 7 theo agents.md, docs/STATUS.md, mục 7A–7C của docs/MEGAPLAN-3D.md và phần vữa, bê tông của Bài 5. Làm bàn trộn 3D từ bao xi măng đã nhận. Cho chọn vật liệu, trộn vữa, thử thêm nước hoặc sỏi, đổ khuôn, tua nhanh đóng rắn, tháo khuôn và lưu bệ. Giữ vân bệ nhất quán. Thử nhánh sai, đúng, dừng, tải lại, trình chiếu và ma trận liên quan ở mục 7. Báo ảnh, cập nhật tài liệu và Git theo agents.md. Nếu đạt, in prompt Phase 8 từ docs/PROMPTS-3D.md. Nếu dở, in prompt tiếp tục Phase 7.
 ```

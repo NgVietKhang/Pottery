@@ -30,7 +30,7 @@ const full = [
   [170, 'gom', 'glaze preview firing', 'Tráng men và nung', 'Sau khi phủ men, chậu còn cần qua bước nào?', 'Nung chậu ở nhiệt độ cao. Hoa văn nằm dưới lớp men.'],
   [195, 'gom', 'fired inspect done', 'Soi lớp men', 'Kéo kính qua hoa văn. Lớp nào là thủy tinh?', 'Men gốm là lớp thủy tinh mỏng phủ trên thân gốm.'],
   [220, 'xi-mang', 'ratio crushed mixed', 'Phối nguyên liệu', 'Đá vôi hay đất sét chiếm phần lớn?', 'Nguyên liệu thô gồm khoảng 80% đá vôi và 20% đất sét.'],
-  [235, 'xi-mang', 'clinker cooled gypsum', 'Tạo clinker', 'Hạt vừa ra khỏi lò quay đã đóng bao được chưa?', 'Nung ở khoảng 1.450 °C tạo clinker. Cần làm nguội rồi nghiền với thạch cao.'],
+  [235, 'xi-mang', 'clinker rotary cooled gypsum', 'Tạo clinker', 'Hạt vừa ra khỏi lò quay đã đóng bao được chưa?', 'Nung ở khoảng 1.450 °C tạo clinker. Cần làm nguội rồi nghiền với thạch cao.'],
   [255, 'xi-mang', 'powder silo bag use', 'Từ bột đến vữa', 'Từ bao xi măng, làm thế nào để có vữa?', 'Trộn xi măng với nước và cát để tạo vữa.'],
   [275, 'xi-mang', 'mortar concrete', 'Vữa hay bê tông?', 'Muốn đúc bệ bê tông, vữa còn thiếu gì?', 'Thêm sỏi hoặc đá nhỏ để bổ sung cốt liệu thô.'],
   [290, 'xi-mang', 'poured curing hard base saved', 'Đúc bệ', 'Khi nào có thể nhấc khuôn?', 'Bê tông đông kết rồi cứng dần. Xưởng tua nhanh quá trình này.'],
@@ -78,6 +78,7 @@ function prepare(shops, cue, quick) {
     if (['glaze','fired'].includes(step) && !pot.actions.length) pot.actions = structuredClone(example.actions);
   }
   if (cue.path === 'xi-mang') {
+    delete base.power;
     Object.assign(base, {step, limestone:step === 'ratio' ? 55 : 80, retry:false});
   }
   if (cue.path === 'goc-xanh') {

@@ -98,7 +98,8 @@ function pellet(i,x,y) {
   return `<use href="#pellet" transform="translate(${x} ${y-i%3}) rotate(${i*47%83-41}) scale(${.89+i%4*.07} ${.85+i%5*.07})"/>`;
 }
 
-function kiln(hot) {
+function kiln(hot, power) {
+  const turning = power !== undefined;
   return `<defs>
     <radialGradient id="blaze" cx=".46" cy=".9" r=".94">
       <stop stop-color="#fffcca"/><stop offset=".38" stop-color="#ffca14"/><stop offset=".75" stop-color="#ff5300"/><stop offset="1" stop-color="#891a0f"/>
@@ -118,22 +119,26 @@ function kiln(hot) {
       ${repeat(7,j=>`<use href="#bolt" x="${11-66*Math.sin(.27+j*.43)}" y="${-98*Math.cos(.27+j*.43)}"/>`)}
      </g>`).join('')}
      <ellipse cx="257" cy="208" rx="88" ry="104" fill="url(#steel)"/>
+     <g opacity="${power===0 ? .36 : 1}">
      <ellipse cx="261" cy="207" rx="72" ry="89" fill="url(#blaze)" stroke="#8a4837"/>
      <ellipse class="rotor" cx="258" cy="208" rx="80" ry="96" stroke-dasharray="8 22" stroke="#ffd497" stroke-width="5" fill="none"/>
      <path stroke="none" class="flame" fill="#ffdc33" d="M205 232Q225 241 223 189Q247 206 245 228Q258 207 270 161Q295 193 288 238L309 216Q307 279 258 287Q214 275 205 232"/>
      <path stroke="none" fill="#fff5ad" d="M222 252Q245 257 265 215L269 246 287 231Q291 261 261 283Z"/>
+     </g>
+     ${turning ? `<path stroke="#594037" fill="#602d1e" d="M38 173H164V241H38Z"/>
+       <path class="feed" stroke="#f4c28b" stroke-dasharray="14 16" stroke-width="19" d="M38 220H164"/>` : ''}
     </g>
    </g>
-   ${repeat(8,i => pellet(i,213+(i%4)*19,274+Math.floor(i/4)*18))}
+   ${turning ? '' : repeat(8,i => pellet(i,213+(i%4)*19,274+Math.floor(i/4)*18))}
    <g transform="translate(85 378) rotate(-7)">
     <rect width="302" height="44" rx="22" fill="#34313d" stroke="#332536" stroke-width="5"/>
     ${repeat(8,i=>`<g transform="translate(${22+37*i} 21)"><circle r="17" fill="url(#steel)"/><circle r="10" fill="#564450"/><use href="#bolt"/></g>`)}
     <rect x="8" y="34" width="289" height="11" rx="5" fill="url(#brass)" stroke="#683a23" stroke-width="2"/>
     <path d="M10 1H289" stroke="#fff2d2" stroke-width="5"/>
-    ${repeat(13,i=>pellet(i,26+i*21,-11))}
-    ${repeat(5,i=>pellet(i,140+i*21,-28))}
+    ${turning ? '' : repeat(13,i=>pellet(i,26+i*21,-11))}
+    ${turning ? '' : repeat(5,i=>pellet(i,140+i*21,-28))}
    </g>
-   ${hot ? `<g>${repeat(4,i=>`<g class="fall" style="animation-delay:-${i*.19}s;--x:${-14*i}px;--y:${-4*i*i}px"><use href="#pellet" x="${258+14*i}" y="${285+4*i*i}"/></g>`)}</g>
+   ${turning ? plate(['Nhiệt thấp','≈ 1.450 °C','Quá nóng'][power],219,39,201) : hot ? `<g>${repeat(4,i=>`<g class="fall" style="animation-delay:-${i*.19}s;--x:${-14*i}px;--y:${-4*i*i}px"><use href="#pellet" x="${258+14*i}" y="${285+4*i*i}"/></g>`)}</g>
    ${plate('≈ 1.450 °C',219,39,201)}` : `
     <g transform="translate(36 287)" fill="none" stroke-linecap="round">
      <path d="M-18 13H30L66 21V59L30 68H-18Z" fill="url(#steel)" stroke="#373143" stroke-width="4"/>
@@ -189,7 +194,8 @@ function finishing(step) {
     ${plate(fine?'Xi măng':'Máy nghiền',200,292,199)}`;
 }
 
-export function factory(step) {
+export function factory(step,power) {
+  if (step==='rotary') return materials + kiln(false,power);
   if (['ratio','crushed','mixed'].includes(step)) return materials + yard(step);
   if (['clinker','cooled'].includes(step)) return materials + kiln(step==='clinker');
   return materials + finishing(step);

@@ -92,6 +92,7 @@ get('#confirm').onclose = () => {
       Object.assign(shop.student, shop.blank(), {sound:shop.student.sound});
       delete shop.student.kiln;
       delete shop.student.thermal;
+      delete shop.student.power;
       try { localStorage.setItem(shop.key, JSON.stringify(shop.student)); }
       catch { warn('Thay đổi chỉ còn trong tab này.'); }
     }

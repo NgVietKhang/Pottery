@@ -1,10 +1,11 @@
 export const steps = {
-  ratio: ['Phối nguyên liệu', 'Chỉnh về khoảng 80% đá vôi và 20% đất sét.', 'Nghiền nhỏ'],
-  crushed: ['Nghiền nhỏ', 'Đá vôi và đất sét đã được nghiền nhỏ.', 'Phối trộn'],
-  mixed: ['Phối liệu', 'Hai loại bột đã trộn đều. Đưa phối liệu vào lò quay.', 'Nung trong lò quay'],
-  clinker: ['Tạo clinker', 'Lò quay tạo clinker ở khoảng 1.450 °C. Đóng bao được chưa?', 'Bật khí làm nguội'],
-  cooled: ['Làm nguội clinker', 'Chưa thể đóng bao. Sau khi làm nguội bằng khí nén, cần nghiền clinker với thạch cao.', 'Thêm thạch cao'],
-  gypsum: ['Thêm thạch cao', 'Nghiền clinker cùng thạch cao để tạo xi măng.', 'Nghiền mịn'],
+  ratio: ['Định lượng nguyên liệu', 'Chỉnh về khoảng 80% đá vôi và 20% đất sét.', 'Nghiền nhỏ'],
+  crushed: ['Nghiền nhỏ', 'Đá vôi và đất sét đã nhỏ hơn. Trộn đều hai loại bột.', 'Phối trộn'],
+  mixed: ['Phối liệu', 'Phối liệu đã trộn đều. Khởi động trống quay để nung.', 'Khởi động lò quay'],
+  rotary: ['Lò quay công nghiệp', 'Tăng công suất để nung ở khoảng 1.450 °C.', 'Nung tạo clinker'],
+  clinker: ['Tạo clinker ở ≈ 1.450 °C', 'Hạt clinker vừa ra lò còn nóng. Đóng bao được chưa?', 'Bật khí làm nguội'],
+  cooled: ['Làm nguội clinker', 'Khí nén làm nguội clinker. Cần thêm thạch cao trước khi nghiền.', 'Thêm thạch cao'],
+  gypsum: ['Thêm thạch cao', 'Nghiền mịn clinker và thạch cao để tạo xi măng.', 'Nghiền mịn'],
   powder: ['Bột xi măng', 'Đây mới là xi măng. Đưa bột mịn vào silo để bảo quản.', 'Chuyển vào silo'],
   silo: ['Silo xi măng', 'Xi măng được giữ trong silo trước khi đóng bao.', 'Đóng bao'],
   bag: ['Đóng bao', 'Xi măng đã đóng bao. Mang một bao sang bàn trộn để đúc bệ.', 'Sử dụng xi măng'],
@@ -28,14 +29,21 @@ export function load(report) {
     const raw = localStorage.getItem(key);
     if (raw === null) return empty;
     const data = JSON.parse(raw);
-    const {step, limestone, product, retry} = data;
-    if (data.version === 1 && order.includes(step) && typeof data.sound === 'boolean'
-        && typeof retry === 'boolean' && (!retry || step === 'mortar')
-        && Number.isInteger(limestone) && limestone >= 0 && limestone <= 100
-        && (step === 'ratio' || inRange(limestone))
-        && (product === null || (product.cast === true && product.pattern === 1))
-        && (step !== 'saved' || product)) return data;
-    report('Nháp bệ bị lỗi. Hãy chọn lại tỉ lệ.');
+    if (data?.version !== 1) throw new Error();
+    const {step, limestone, sound, product, retry, power} = data;
+    const validProduct = product?.cast === true && product.pattern === 1;
+    if (validProduct) empty.product = {cast:true, pattern:1};
+    if (typeof sound === 'boolean') empty.sound = sound;
+    if (!order.includes(step) || !Number.isInteger(limestone) || limestone < 0 || limestone > 100
+        || (step !== 'ratio' && !inRange(limestone)) || (step === 'saved' && !validProduct)) {
+      report('Nháp bệ bị lỗi. Hãy chọn lại tỉ lệ.');
+      return empty;
+    }
+    Object.assign(empty,{step,limestone,retry:step === 'mortar' && retry === true});
+    if (step === 'rotary') empty.power = [0,1,2].includes(power) ? power : 0;
+    if (product !== null && !validProduct || typeof sound !== 'boolean'
+        || typeof retry !== 'boolean' || retry !== empty.retry || power !== empty.power)
+      report('Đã khôi phục phần hợp lệ của nháp bệ.');
   } catch {
     report('Không mở được nháp bệ trên máy này.');
   }

@@ -1,0 +1,305 @@
+"""Dây chuyền từ hai phễu đến lúc bàn trộn nhận bao xi măng."""
+import argparse
+from functools import partial
+from http.server import ThreadingHTTPServer
+from threading import Thread
+
+from playwright.sync_api import sync_playwright
+
+from cement import KEY, OLD, RANGE, check_old, draft, step
+from lesson import layout, stored
+from play import BUILD, Handler
+
+FINISH = ['cooled','gypsum','powder','silo','bag','use']
+
+
+def canvas(p):
+    p.wait_for_selector('#factoryCanvas')
+    p.wait_for_function('()=>factoryCanvas.width>1 && factoryCanvas.height>1')
+    assert p.is_hidden('#plant > svg') and p.is_hidden('#factoryMode')
+
+
+def click(p, name):
+    p.click('#process')
+    step(p,name)
+
+
+def reload(p, name):
+    p.reload()
+    step(p,name)
+    canvas(p)
+    check_old(p)
+
+
+def fire(p):
+    p.click('#preset')
+    for name in ('crushed','mixed','rotary'):
+        click(p,name)
+    assert p.is_disabled('#process')
+
+
+def boundaries(p):
+    p.evaluate('old=>Object.assign(localStorage,old)',OLD)
+    reload(p,'ratio')
+    for n in [76,77,80,83,84]:
+        p.evaluate("""n=>{
+          const range=document.querySelector('#ratio input');
+          range.value=n;
+          range.dispatchEvent(new Event('input'));
+          range.dispatchEvent(new Event('change'));
+        }""",n)
+        assert p.is_enabled('#process')==(77<=n<=83)
+        assert p.locator('#ratio span').all_text_contents()==[f'{n}%',f'{100-n}%']
+    p.evaluate('process.click()')
+    step(p,'ratio')
+    p.click('#addClay')
+    assert draft(p)['limestone']==79
+    p.press('#addLime','Space')
+    assert draft(p)['limestone']==84
+    fire(p)
+    for level,button in [(0,None),(1,'#kilnUp'),(2,'#kilnUp'),(1,'#kilnDown')]:
+        if button:
+            p.press(button,'Enter')
+        assert draft(p)['power']==level
+        reload(p,'rotary')
+        if level!=1:
+            assert p.is_disabled('#process')
+            p.evaluate('process.click()')
+            step(p,'rotary')
+        else:
+            assert p.is_enabled('#process') and '1.450 °C' in p.inner_text('#kilnPower')
+    click(p,'clinker')
+    assert 'power' not in draft(p)
+    for name,target in zip(['clinker']+FINISH,FINISH):
+        reload(p,name)
+        if name in ('clinker','gypsum','bag'):
+            before = p.evaluate('factoryCanvas.toDataURL()')
+            p.press('#turnFactory','Enter')
+            p.wait_for_function('s=>factoryCanvas.toDataURL()!==s',arg=before)
+        if name=='clinker':
+            assert 'Đóng bao được chưa?' in p.inner_text('#explanation')
+            assert p.is_hidden('#gravel') and p.is_hidden('#toGarden')
+            p.evaluate('gravel.click(); toGarden.click(); kilnUp.click()')
+            step(p,'clinker')
+        click(p,target)
+    assert p.is_visible('#plant > svg') and not p.locator('#factoryCanvas').count()
+    p.click('#cementBack')
+    step(p,'bag')
+    canvas(p)
+    check_old(p)
+    print('Biên 77–83, ba mức công suất, tải lại từng bước, góc nhìn, đủ khâu đến bàn trộn đạt')
+
+
+def touch(p):
+    canvas(p)
+    box = p.locator('#factoryCanvas').bounding_box()
+    x,y = box['width']*.29, box['y']+box['height']*.43
+    right = box['width']*.71
+    p.touchscreen.tap(x,y)
+    assert draft(p)['limestone']==60
+    p.touchscreen.tap(right,y)
+    assert draft(p)['limestone']==55
+    cdp = p.context.new_cdp_session(p)
+    def send(kind, *points):
+        cdp.send('Input.dispatchTouchEvent',dict(type='touch'+kind,
+                 touchPoints=[dict(x=a,y=b,id=i+1) for i,(a,b) in enumerate(points)]))
+    send('Start',(x,y))
+    send('Start',(x,y),(right,y))
+    send('Move',(x,y-45),(right,y-30))
+    assert int(p.input_value(RANGE))>70 and draft(p)['limestone']==55
+    send('Cancel')
+    assert p.input_value(RANGE)=='55'
+    for cancel in ['dispatchEvent(new Event("blur"))','plant.releasePointerCapture(window.pointer)']:
+        p.mouse.move(x,y)
+        p.mouse.down()
+        p.mouse.move(x,y-40)
+        p.evaluate(cancel)
+        p.mouse.move(3,3)
+        p.mouse.up()
+        assert p.input_value(RANGE)=='55'
+    p.mouse.move(right,y)
+    p.mouse.down()
+    p.mouse.move(right,5)
+    p.mouse.up()
+    assert draft(p)['limestone']==0
+    p.tap('#preset')
+    p.set_viewport_size(dict(width=844,height=390))
+    assert p.input_value(RANGE)=='80'
+    p.reload()
+    canvas(p)
+    assert p.input_value(RANGE)=='80'
+    print('DPR 3, chạm hai phễu, hai ngón, hủy, mất focus, thả ngoài và xoay ngang đạt')
+
+
+def sizes(p):
+    for w,h in [(320,568),(360,800),(390,844),(430,932),(568,320),(844,390),(1366,768),(1920,1080)]:
+        p.set_viewport_size(dict(width=w,height=h))
+        canvas(p)
+        error = p.evaluate("""()=>{
+          for(const size of [100,125,150,200]){
+            document.documentElement.style.fontSize=size+'%';
+            preset.click();
+            for(let i=0;i<10;i++){
+              const name=cement.dataset.step;
+              if(document.documentElement.scrollWidth>innerWidth) return [size,name,'tràn ngang'];
+              for(const b of cement.querySelectorAll('button,input,h1,.tray,canvas,output')){
+                const r=b.getBoundingClientRect();
+                if(!r.width) continue;
+                if(r.left<-.1 || r.right>innerWidth+.1 || b.scrollWidth>b.clientWidth+1 ||
+                    (b.matches('button,input') && (r.width<48 || r.height<48)) ||
+                    (size===100 && (r.top<-.1 || r.bottom>innerHeight+.1)))
+                  return [size,name,b.id,r.toJSON(),b.scrollWidth];
+              }
+              if(name==='rotary') kilnUp.click();
+              if(name!=='bag') process.click();
+            }
+            if(cement.dataset.step!=='bag') return [size,cement.dataset.step];
+            for(let i=0;i<9;i++) cementBack.click();
+          }
+          document.documentElement.style.fontSize='';
+        }""")
+        assert not error,(w,h,error)
+    print('Nhà máy không tràn ngang ở 8 kích thước và cỡ chữ 100–200%')
+
+
+def recover(p):
+    p.set_viewport_size(dict(width=390,height=844))
+    p.emulate_media(reduced_motion='reduce')
+    product = dict(cast=True,pattern=1)
+    old = dict(version=1,step='clinker',limestone=80,sound=False,retry=False,product=product)
+    def install(changes,expect):
+        p.evaluate('([k,v])=>localStorage.setItem(k,JSON.stringify(v))',[KEY,old|changes])
+        reload(p,expect)
+    install({},'clinker')
+    click(p,'cooled')
+    assert draft(p)['product']==product
+    install(dict(step='rotary',power=4),'rotary')
+    assert p.is_disabled('#process')
+    p.click('#kilnUp')
+    assert draft(p)['power']==1 and draft(p)['product']==product
+    install(dict(step='bag',limestone=10),'ratio')
+    p.click('#preset')
+    assert draft(p)['product']==product
+    original = stored(p)
+    p.evaluate("""()=>{Storage.prototype.setItem=function(){throw new DOMException('full','QuotaExceededError')}}""")
+    fire(p)
+    p.click('#kilnUp')
+    click(p,'clinker')
+    assert 'tab' in p.inner_text('#cementNotice') and stored(p)==original
+    print('Nháp v1, hỏng từng phần, giữ bệ cũ và chơi khi hết dung lượng đạt')
+
+
+def present(p):
+    p.set_viewport_size(dict(width=1366,height=768))
+    original = stored(p)
+    p.click('#cement .route')
+    p.click('#presentHere')
+    p.select_option('#jump','ratio')
+    canvas(p)
+    p.press(RANGE,'ArrowRight')
+    assert p.input_value(RANGE)=='56' and p.input_value('#jump')=='ratio'
+    p.emulate_media(reduced_motion='no-preference')
+    fire(p)
+    assert p.input_value('#jump')=='clinker'
+    layout(p)
+    p.press('#kilnUp','Enter')
+    p.click('#showTop .book')
+    assert p.input_value('#pageList')=='kiln'
+    def still():
+        before = p.evaluate('factoryCanvas.toDataURL()')
+        p.wait_for_timeout(330)
+        assert p.evaluate('factoryCanvas.toDataURL()')==before
+        return before
+    still()
+    p.keyboard.press('Escape')
+    p.wait_for_selector('#handbook',state='hidden')
+    p.evaluate("""()=>{
+      kilnUp.click();
+      Object.defineProperty(document,'hidden',{configurable:true,value:true});
+      document.dispatchEvent(new Event('visibilitychange'));
+    }""")
+    still()
+    p.evaluate("delete document.hidden; document.dispatchEvent(new Event('visibilitychange'))")
+    p.evaluate('kilnDown.click(); process.click(); pauseShow.click()')
+    p.wait_for_selector('#cement[inert][data-step=clinker]')
+    before = still()
+    p.click('#pauseShow')
+    p.wait_for_function('s=>factoryCanvas.toDataURL()!==s',arg=before)
+    p.select_option('#jump','powder')
+    step(p,'powder')
+    p.select_option('#jump','clinker')
+    step(p,'clinker')
+    click(p,'cooled')
+    p.click('#exitShow')
+    step(p,'bag')
+    assert stored(p)==original
+    print('Thanh trượt, mốc trình chiếu, sổ, ẩn tab, dừng lò và thoát không ghi bài mẫu đạt')
+
+
+def fallback(p,mode):
+    if mode=='loss':
+        canvas(p)
+        fire(p)
+        p.click('#kilnUp')
+        p.evaluate("factoryCanvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
+    p.wait_for_selector('#factoryMode')
+    assert not p.locator('#factoryCanvas').count() and p.is_hidden('#turnFactory')
+    if mode!='loss':
+        fire(p)
+        p.click('#kilnUp')
+    assert p.is_enabled('#process')
+    assert p.is_hidden('#plant .fall')
+    click(p,'clinker')
+    assert p.is_visible('#plant .fall')
+    for name in FINISH:
+        click(p,name)
+        if name=='bag':
+            assert 'XI MĂNG' in p.text_content('#plant')
+    assert p.is_hidden('#factoryMode') and p.is_visible('#plant > svg')
+    print(mode,'· dự phòng SVG vẫn cần điều chỉnh lò, làm nguội và nghiền với thạch cao')
+
+
+def run(browser,url):
+    for mode in ['3d','touch','loss','no-gl','no-module']:
+        mobile = mode=='touch'
+        p = browser.new_page(viewport=dict(width=390,height=844),reduced_motion='reduce',
+                             device_scale_factor=3 if mobile else 1,has_touch=mobile,is_mobile=mobile)
+        p.set_default_timeout(15000)
+        errors = []
+        p.on('pageerror',lambda e: errors.append(str(e)))
+        p.on('response',lambda r: errors.append(r.url) if r.status>=400 else None)
+        p.on('request',lambda r: errors.append(r.url) if not r.url.startswith(url) else None)
+        p.add_init_script("addEventListener('pointerdown',e=>window.pointer=e.pointerId)")
+        if mode=='no-gl':
+            p.add_init_script("""const get=HTMLCanvasElement.prototype.getContext;
+              HTMLCanvasElement.prototype.getContext=function(name,...args){
+                return name==='webgl2' ? null : get.call(this,name,...args);
+              }""")
+        if mode=='no-module':
+            p.route('**/factory-scene.js',lambda route:route.abort())
+        p.goto(url+'#xi-mang')
+        step(p,'ratio')
+        if mode=='3d':
+            boundaries(p)
+            present(p)
+            recover(p)
+        elif mobile:
+            touch(p)
+            sizes(p)
+        else:
+            fallback(p,mode)
+        assert not errors,errors
+        p.close()
+
+
+if __name__=='__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--chromium')
+    opts = parser.parse_args()
+    with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=BUILD)) as server:
+        Thread(target=server.serve_forever,daemon=True).start()
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=opts.chromium)
+            run(browser,f'http://127.0.0.1:{server.server_port}/Pottery/')
+            browser.close()
+        server.shutdown()

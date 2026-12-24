@@ -35,7 +35,7 @@ def build(target, verified=None):
     assets = """
         index.html style.css glass.css cement.css garden.css lesson.css
         art.js batch.js casting.js cement.js clay.js clay-scene.js draft.js drawing.js entry.js
-        factory.js garden.js gestures.js glass.js handbook.js lens.js main.js
+        factory.js factory-scene.js garden.js gestures.js glass.js handbook.js lens.js main.js
         paint-scene.js painting.js patterns.js pot.js show.js sound.js timer.js vase.js
         desk.svg glass-room.svg grain.svg hall.svg kiln.svg mixing-room.svg
         room.svg swipe.svg window.svg works.svg worktop.svg

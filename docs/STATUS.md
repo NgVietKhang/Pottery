@@ -2,7 +2,50 @@
 
 ## Lộ trình 3D
 
-**Đã triển khai Phase 5 · Vẽ, phủ và soi men.** [MEGAPLAN 3D](MEGAPLAN-3D.md) · [Prompt Phase 6](PROMPTS-3D.md#phase-6--sản-xuất-xi-măng) · [Cách thử nhanh](../README.md#thử-nhanh-vẽ-và-soi-men). Tiếp theo là dây chuyền sản xuất xi măng ở xưởng 03, mục 6A–6C.
+**Đã triển khai Phase 6 · Dây chuyền sản xuất xi măng.** [MEGAPLAN 3D](MEGAPLAN-3D.md) · [Prompt Phase 7](PROMPTS-3D.md#phase-7--đúc-bệ) · [Cách thử nhanh](../README.md#03--xi-măng). Tiếp theo là bàn trộn và đúc bệ ở xưởng 03, mục 7A–7C.
+
+### Phase 6 · Dây chuyền sản xuất xi măng
+
+Bắt đầu từ `8612e7a` trên `origin/main`. Đã dựng bản Phase 5, xem hai tranh tham khảo và đối chiếu [phần xi măng của Bài 5](reference/Bai-5.txt). Để thử mà không đổi nháp, chọn **Trình chiếu → 3:40 · Phối nguyên liệu**. Mốc **3:55 · Tạo clinker** cho người trình bày mở ngay câu hỏi về hạt nóng trên bài mẫu.
+
+- **6A.** Chạm hai phễu hoặc kéo lên xuống trên cảnh 3D. Có thể dùng nút tên nguyên liệu, thanh trượt, phím mũi tên và **Mốc 80/20**. Đá vôi và đất sét luôn cộng lại thành 100%. Khoảng 77–83% đá vôi là dung sai thao tác cũ quanh tỉ lệ gần đúng trong bài. Hai trục nghiền quay ngược chiều, bột xuống hai khay riêng rồi mới trộn.
+- **6B.** Sau **Khởi động lò quay**, tăng công suất một nấc. Chỉ mức khoảng 1.450 °C mở nút **Nung tạo clinker**. Tăng quá thì phải giảm lại. Qua mặt cắt có thể thấy phối liệu đi dọc trống, hạt nóng rơi xuống băng chuyền. Lượt học sinh dừng ở **Đóng bao được chưa?**
+- **6C.** Bật khí nén để làm nguội, thêm thạch cao, nghiền mịn, chuyển vào silo và đóng bao theo đúng thứ tự. Clinker đổi từ đỏ cam sang xám sẫm, thạch cao là hạt sáng, bột xi măng nằm trong khay. **Sử dụng xi măng** chuyển sang bàn trộn 2D hiện có. Vẫn thử thêm nước hoặc sỏi, đổ khuôn, tua nhanh, tháo khuôn và lưu bệ như trước.
+- `app/factory-scene.js` dùng lại bộ kết xuất Three.js cục bộ. Cụm máy được dựng khi đến bước tương ứng. Vòng vẽ dừng khi hoạt cảnh kết thúc, mở sổ, ẩn tab hoặc dừng trình chiếu. Hỗ trợ giảm chuyển động. Khi rời nhà máy, kể cả sang bàn trộn, cảnh trả tài nguyên. Thiếu mô-đun, thiếu WebGL2 hoặc mất ngữ cảnh thì dùng SVG với cùng điều kiện qua bước.
+- Giữ `silicate.cement` v1. Chỉ bước `rotary` lưu thêm `power` (0, 1 hoặc 2). Lỗi mức công suất đưa lò về mức thấp, lỗi tỉ lệ đưa về hai phễu. Giữ bệ hợp lệ của mẻ trước. Không lưu góc nhìn hay tiến độ hoạt cảnh. Tải lại vẫn ở công đoạn đã chọn. Bài mẫu tách khỏi nháp học sinh.
+- Giao riêng `Phase-6.zip`, giải nén rồi mở `index.html`. Có 44 cặp ảnh trước và sau ở 320 × 568, 390 × 844, 568 × 320 và 1366 × 768. Thêm 12 ảnh chỉnh lò, 10 ảnh góc nghiêng, 5 ảnh trình chiếu và 5 ảnh dự phòng 2D. Đã xem ảnh trước, sau và kiểm tra trực tiếp ở 320 px. Ảnh nằm ngoài Git và gói phát hành.
+
+#### Kiểm thử Phase 6
+
+Chạy `python3 build.py`, `python3 -m http.server 4173 --bind 127.0.0.1 --directory dist`, mở `http://127.0.0.1:4173/Pottery/#xi-mang`. Kiểm tra bằng Playwright 1.62.0 trên Linux Cloud, Chromium 156 headless. Lệnh bên dưới chạy từ gốc repo với `--chromium /usr/bin/chromium` trừ khi có ghi riêng.
+
+| Lệnh | Kết quả |
+|---|---|
+| `python3 -u tests/cement3d.py` | Đạt kiểm tra 76/77/83/84%, ba mức công suất, tải lại từng bước, thứ tự từ clinker đến nhận bao, đổi góc, sổ tay ở mục Sản xuất xi măng, dừng và thoát mẫu. Thử phễu bằng hai ngón, hủy con trỏ, mất focus, thả ngoài và xoay ở DPR 3. 8 kích thước theo mục 7, tăng chữ 125–200%. Thử nháp v1 hỏng từng phần, giữ bệ đã có, hết dung lượng và dự phòng. |
+| `python3 -u tests/kiln.py`, `tests/sill.py`, `tests/glass3d.py`, `tests/clay3d.py`, `tests/paint3d.py` | Đạt các bộ riêng cho lò gốm, bậu, thổi lọ, bàn xoay, vẽ, men và soi. |
+| `python3 -u tests/release.py`, `python3 tests/qr.py` | 62 tệp trong ZIP trùng bản dựng, 1.120.555 byte chưa nén. Đạt hành trình khi chặn mạng ngoài, mở lại nháp, thay riêng chậu, ôn và xuất PNG. QR trên miền giả lập giải mã đúng đường dẫn học sinh, ẩn ở bản cục bộ. |
+| `python3 -u tests/release.py --minutes 6` và `--minutes 3` | Đủ 16 mốc ở 1920 × 1080 sau 360,01 giây và 6 mốc ở 1366 × 768 sau 180,23 giây. Bài dài vào 03 ở giây 220,11, mở lò ở 236,29, chỉnh công suất rồi nung, bật khí, thêm thạch cao, đến bột ở 255,44. Bài ngắn đi thẳng đến chọn vật liệu cho vữa. Cả hai thoát không ghi bài mẫu. |
+| `python3 -u tests/play.py` | Chromium 3D theo từng nhóm. Đã kiểm tra chuột, phím, cảm ứng, kéo tỉ lệ, chạm đúp, nháp hỏng và khóa lưu trữ. Đối chiếu nguyên từng chuỗi lưu lọ và chậu từ `tests/phase3.json` khi làm, tải lại và đúc lại bệ. Kiểm tra cả nhánh thêm nước, chọn sỏi, dừng, tua nhanh và lưu. |
+| WebKit và dự phòng | Đạt toàn bộ `tests/play.py` trên Chromium khởi chạy với `--disable-webgl`. Đạt phần WebKit của `tests/play.py --webkit` khi chạy riêng `play.run` với WebKit 26.5 và thư viện bổ sung của phiên, đặt `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1`. |
+
+Lượt đầu còn phép thử tìm nhãn 2D đang ẩn, phân biệt chữ hoa ở “Khí nén” và chụp sau khi hạt đã dừng rơi. Đã chờ đúng cảnh và so hai khung WebGL ngay khi bấm nung. Khi chạy nhiều bộ cùng lúc có lượt tải lại lò quá 4 giây. Chạy lại bộ riêng ở kích thước điện thoại đã đạt với cùng ngưỡng. Máy chủ tạm của lượt ZIP ghi nhận kết nối bị ngắt. Lượt chơi vẫn hoàn tất, không có lỗi HTTP hay console phía trình duyệt.
+
+#### Đo Phase 6
+
+Chạy `python3 -u tests/measure.py --chromium /usr/bin/chromium`. Tải mở đầu gồm 28 tệp, 891.234 byte, khoảng 243.871 byte nếu gzip từng tệp. Vào 03 sau 02 nạp thêm 5 tệp, 55.560 byte, khoảng 21.145 byte gzip. Mô-đun nhà máy chưa được tải ở 01 hay 02.
+
+Một vòng làm nóng rồi 10 vòng từ phễu qua đóng bao đến bàn trộn. Bộ đếm theo dõi hình học và texture thật sự được vẽ. Sau mỗi lần chuyển sang bàn trộn, số tài nguyên 3D theo dõi còn lại của nhà máy đều về 0. Trên trang còn 3 canvas và 83 bộ lắng nghe ở các mốc 0, 5 và 10. Heap JavaScript sau thu gom lần lượt là 5.147.096, 5.469.788 và 5.568.724 byte. Mẫu đo ngắn chưa đủ kết luận về bộ nhớ khi chơi lâu.
+
+Khi chạy chung với các bộ thử khác, trung vị chuyển mốc là 126,4 ms, p95 là 1.405,1 ms. Ở 390 × 844 và 1366 × 768, nhịp `requestAnimationFrame` lúc chỉnh lò quay lần lượt là 11,2 và 6,1 lượt/giây trên ANGLE Vulkan SwiftShader.
+
+Đo lại riêng phần chỉnh lò của `measure_factory`, không chạy đồng thời các bộ khác. Đổi công suất 8 lần, cách nhau khoảng 400 ms, DPR 1. Đây là nhịp gọi lại của trình duyệt khi lò chạy. Kết xuất phần mềm chưa đạt mục tiêu 30 khung/giây.
+
+| Màn hình | Lượt rAF/giây | p95 giữa hai khung | Xử lý nút đồng bộ tối đa |
+|---|---:|---:|---:|
+| 390 × 844 | 16,5 | 83,3 ms | 0,5 ms |
+| 1366 × 768 | 15,1 | 83,4 ms | 0,3 ms |
+
+Chưa đo độ trễ từ chạm đến điểm ảnh trên máy thật. Chưa thử điện thoại, GPU hay máy chiếu của lớp. Số học sinh dùng thử là 0. Bàn trộn, góc xanh và ảnh PNG vẫn là bản 2D.
 
 ### Phase 5 · Vẽ, phủ và soi men
 

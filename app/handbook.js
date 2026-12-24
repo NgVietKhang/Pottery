@@ -73,7 +73,7 @@ function context(path, step) {
     return ['select','grind'].includes(step) ? 'soda' : 'blow';
   }
   if (path === 'gom') return ['water','knead','clean','smooth','shape','dry','draw'].includes(step) ? 'clay' : 'glaze';
-  if (path === 'xi-mang') return ['ratio','crushed','mixed','clinker','cooled','gypsum','powder','silo','bag'].includes(step) ? 'kiln' : 'mortar';
+  if (path === 'xi-mang') return ['ratio','crushed','mixed','rotary','clinker','cooled','gypsum','powder','silo','bag'].includes(step) ? 'kiln' : 'mortar';
   return path === 'goc-xanh' ? 'craft' : 'soda';
 }
 

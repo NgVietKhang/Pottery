@@ -5,7 +5,7 @@ from pathlib import Path
 RANGE = '#ratio input'
 KEY = 'silicate.cement'
 OLD = json.loads(Path(__file__).with_name('phase3.json').read_text())
-FACTORY = ['crushed','mixed','clinker','cooled','gypsum','powder','silo','bag','use','mortar']
+FACTORY = ['crushed','mixed','rotary','clinker','cooled','gypsum','powder','silo','bag','use','mortar']
 
 
 def draft(p):
@@ -27,9 +27,9 @@ def layout(p):
         issue = p.evaluate("""() => {
           const $ = s => document.querySelector(s);
           let missed = false;
-          for (let i=0; i<20; i++) {
+          for (let i=0; i<22; i++) {
             const step = $('#cement').dataset.step;
-            for (const b of document.querySelectorAll('#cement :is(button,input,h1,.tray), #plant > svg')) {
+            for (const b of document.querySelectorAll('#cement :is(button,input,h1,.tray), #plant > svg, #factoryCanvas')) {
               const r = b.getBoundingClientRect();
               if (r.width && ((b.matches('button,input') && (r.width<48 || r.height<48)) ||
                   r.left<-.1 || r.right>innerWidth+.1 || r.top<-.1 || r.bottom>innerHeight+.1 ||
@@ -40,6 +40,7 @@ def layout(p):
               return [step,root.scrollWidth,root.scrollHeight];
             if (step==='saved') return null;
             if (step==='ratio') $('#preset').click();
+            if (step==='rotary') $('#kilnUp').click();
             if (step==='mortar') {
               $(missed ? '#gravel' : '#moreWater').click();
               missed = true;
@@ -86,7 +87,22 @@ def mouse(p):
     assert p.locator('#ratio span').all_text_contents() == ['77%', '23%']
     p.emulate_media(reduced_motion='no-preference')
     for name in FACTORY:
-        if name=='crushed':
+        if name=='clinker':
+            p.click('#kilnUp')
+            # Đọc hai khung ngay trong trang từ lúc nút nung được bấm.
+            # Sau khi tải lại, hoạt cảnh có thể đã kết thúc trước lúc chụp.
+            assert p.evaluate("""async ()=>{
+              const canvas=document.querySelector('#factoryCanvas');
+              document.querySelector('#process').click();
+              if(!canvas) return true;
+              const frame=()=>new Promise(requestAnimationFrame);
+              await frame();
+              const first=canvas.toDataURL();
+              await frame();
+              await frame();
+              return first!==canvas.toDataURL();
+            }""")
+        elif name=='crushed':
             p.dblclick('#process')
         else:
             p.click('#process')
@@ -95,19 +111,23 @@ def mouse(p):
             p.reload()
             step(p,name)
         if name=='clinker':
-            assert '≈ 1.450 °C' in p.text_content('#plant')
+            assert '≈ 1.450 °C' in p.inner_text('#cement h1')
             assert 'Đóng bao được chưa?' in p.inner_text('#explanation')
             assert 'nguội' in p.inner_text('#process')
-            first = p.locator('.fall').first
-            box = first.bounding_box()
-            p.wait_for_timeout(180)
-            assert box != first.bounding_box()
+            p.wait_for_selector('#factoryCanvas, #factoryMode:visible')
+            if p.is_visible('#factoryMode'):
+                assert '≈ 1.450 °C' in p.text_content('#plant')
+                first = p.locator('.fall').first
+                box = first.bounding_box()
+                p.wait_for_timeout(180)
+                assert box != first.bounding_box()
             step(p,'clinker')
         if name=='cooled':
-            assert 'khí nén' in p.inner_text('#explanation')
+            assert 'khí nén' in p.inner_text('#explanation').lower()
             assert 'thạch cao' in p.inner_text('#process')
         if name=='bag':
-            assert 'XI MĂNG' in p.text_content('#plant')
+            p.wait_for_selector('#factoryCanvas, #factoryMode:visible')
+            assert p.is_visible('#factoryCanvas') or 'XI MĂNG' in p.text_content('#plant')
         if name=='use':
             assert p.get_attribute('#cement','data-place') == 'site'
         check_old(p)
@@ -160,6 +180,8 @@ def mouse(p):
     p.emulate_media(reduced_motion='reduce')
     p.click('#preset')
     for name in FACTORY + ['concrete','poured','hard','base']:
+        if name=='clinker':
+            p.click('#kilnUp')
         p.click('#gravel' if name=='concrete' else '#process')
         step(p,name)
         check_old(p)
@@ -177,6 +199,9 @@ def mouse(p):
     p.press('#preset','Space')
     p.focus('#process')
     for name in FACTORY:
+        if name=='clinker':
+            p.keyboard.press('Enter')
+            p.keyboard.press('Tab')
         p.keyboard.press('Enter')
         step(p,name)
     p.keyboard.press('Tab')

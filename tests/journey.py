@@ -152,6 +152,8 @@ def mouse(p):
     cement.step(p,'ratio')
     p.click('#preset')
     for step in cement.FACTORY + ['concrete','poured','hard','base','saved']:
+        if step=='clinker':
+            p.click('#kilnUp')
         p.click('#gravel' if step=='concrete' else '#process')
         cement.step(p,step)
         if step == 'mortar':

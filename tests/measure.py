@@ -58,7 +58,7 @@ def measure_sill(browser, url):
     p.evaluate("document.fonts.ready")
     print('Chromium',browser.version)
     initial = resources(p,url)
-    assert not initial.intersection({'glass.js','main.js','cement.js','kiln-scene.js','clay-scene.js','art.js'})
+    assert not initial.intersection({'glass.js','main.js','cement.js','kiln-scene.js','clay-scene.js','factory-scene.js','art.js'})
     assert size('Mở bài 3D', initial) <= 1_500_000
     p.click('#start')
     p.wait_for_selector('#glassCanvas')
@@ -81,12 +81,18 @@ def measure_sill(browser, url):
         p.evaluate("location.hash='gom'")
         p.wait_for_selector('#clayCanvas')
         if i == 0:
-            size('Vào xưởng 02 sau xưởng 01', resources(p,url)-batch)
+            clay_files = resources(p,url)
+            assert 'factory-scene.js' not in clay_files
+            size('Vào xưởng 02 sau xưởng 01', clay_files-batch)
         earth = p.evaluate('live')
         assert min(earth.values())>0 and not p.locator('#glassCanvas').count()
         p.evaluate("location.hash='xi-mang'")
         p.wait_for_selector('#cement[data-step=ratio]')
-        assert not p.locator('#clayCanvas').count() and not any(p.evaluate('live').values())
+        p.wait_for_selector('#factoryCanvas')
+        p.wait_for_function('()=>window.byCanvas.factoryCanvas?.geometry>0')
+        if i == 0:
+            size('Vào xưởng 03 sau xưởng 02', resources(p,url)-clay_files)
+        assert not p.locator('#clayCanvas').count() and not any(p.evaluate('byCanvas.clayCanvas').values())
         if i in (0,5,10):
             cdp.send('HeapProfiler.collectGarbage')
             print('Bậu · vòng',i,count,'khay',glass,'đất',earth,'còn lại',p.evaluate('live'),
@@ -94,6 +100,7 @@ def measure_sill(browser, url):
                   cdp.send('Memory.getDOMCounters'))
         p.evaluate("location.hash='thuy-tinh'")
         p.wait_for_selector('#glassCanvas')
+        assert not p.locator('#factoryCanvas').count() and not any(p.evaluate('byCanvas.factoryCanvas').values())
     p.close()
 
 
@@ -335,6 +342,64 @@ def measure_kiln(browser, url):
     p.close()
 
 
+def measure_factory(browser, url):
+    p = browser.new_page(viewport=dict(width=390,height=844))
+    p.goto(url+'#xi-mang')
+    p.wait_for_selector('#factoryCanvas')
+    watch_resources(p)
+    p.click('#preset')
+    for _ in range(3):
+        p.click('#process')
+    p.wait_for_selector('#cement[data-step=rotary]')
+    for w,h in [(390,844),(1366,768)]:
+        p.set_viewport_size(dict(width=w,height=h))
+        p.wait_for_timeout(650)
+        frames, response = p.evaluate("""async ()=>{
+          const tick=()=>new Promise(requestAnimationFrame);
+          const base=await tick(), frames=[], response=[];
+          let last=base;
+          for(let i=0; i<8; i++){
+            const t=performance.now();
+            document.querySelector(i%2 ? '#kilnDown' : '#kilnUp').click();
+            response.push(performance.now()-t);
+            do {
+              const now=await tick();
+              frames.push(now-last);
+              last=now;
+            } while(last-base<(i+1)*400);
+          }
+          return [frames,response];
+        }""")
+        print(f'{w} × {h} · lò quay {1000/stats.mean(frames):.1f} lượt rAF/s, '
+              f"p95 {stats.quantiles(frames,n=100,method='inclusive')[94]:.1f} ms, "
+              f'xử lý đồng bộ tối đa {max(response):.1f} ms')
+    p.set_viewport_size(dict(width=390,height=844))
+    p.emulate_media(reduced_motion='reduce')
+    cdp = p.context.new_cdp_session(p)
+    for i in range(11):
+        if i:
+            p.evaluate("""()=>{for (let i=0;i<10;i++) document.querySelector('#cementBack').click()}""")
+            p.wait_for_selector('#factoryCanvas')
+            p.wait_for_function('()=>byCanvas.factoryCanvas.geometry>0')
+            for _ in range(3):
+                p.click('#process')
+        p.click('#kilnUp')
+        for _ in range(6):
+            p.click('#process')
+        p.wait_for_selector('#cement[data-step=bag]')
+        count = p.evaluate('byCanvas.factoryCanvas')
+        assert min(count.values())>0
+        p.click('#process')
+        p.wait_for_selector('#cement[data-step=use]')
+        assert not p.locator('#factoryCanvas').count() and not any(p.evaluate('live').values())
+        if i in (0,5,10):
+            cdp.send('HeapProfiler.collectGarbage')
+            print('Nhà máy · vòng',i, count, 'sang bàn trộn', p.evaluate('live'),
+                  'canvas',p.locator('canvas').count(), 'heap',cdp.send('Runtime.getHeapUsage')['usedSize'],
+                  cdp.send('Memory.getDOMCounters'))
+    p.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chromium")
@@ -348,5 +413,6 @@ if __name__ == "__main__":
             measure(browser, f"http://127.0.0.1:{server.server_port}/Pottery/")
             measure_clay(browser, f"http://127.0.0.1:{server.server_port}/Pottery/")
             measure_kiln(browser, f"http://127.0.0.1:{server.server_port}/Pottery/")
+            measure_factory(browser, f"http://127.0.0.1:{server.server_port}/Pottery/")
             browser.close()
         server.shutdown()

@@ -198,13 +198,22 @@
       <div class="desk" aria-hidden="true"></div>
       <div class="paper" aria-hidden="true"></div>
       <svg viewBox="0 0 400 430" aria-hidden="true"></svg>
+      <span id="factoryMode" hidden>Chế độ 2D</span>
+      <button id="turnFactory" aria-label="Đổi góc nhìn nhà máy" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5m-9 5v10"/></svg>
+      </button>
     </section>
     <footer>
       <p id="explanation" class="tray" aria-live="polite"></p>
       <div id="ratio" class="tray">
-        <span></span>
+        <button id="addLime" aria-label="Thêm đá vôi">Đá vôi<span></span></button>
         <input type="range" min="0" max="100" aria-label="Tỉ lệ đá vôi" aria-describedby="explanation">
-        <span></span>
+        <button id="addClay" aria-label="Thêm đất sét">Đất sét<span></span></button>
+      </div>
+      <div id="kilnPower" role="group" aria-label="Công suất lò quay" hidden>
+        <button id="kilnDown" aria-label="Giảm công suất lò quay">−</button>
+        <output></output>
+        <button id="kilnUp" aria-label="Tăng công suất lò quay">+</button>
       </div>
       <div id="cementActions">
         <button class="round" id="preset">Mốc 80/20</button>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ffd19b">
+  <meta name="theme-color" content="#f7f6f1">
   <title>Góc xanh lớp mình · Xưởng Silicate</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./style.css">
@@ -11,19 +11,17 @@
   <link rel="stylesheet" href="./cement.css">
   <link rel="stylesheet" href="./garden.css">
   <link rel="stylesheet" href="./lesson.css">
+  <link rel="stylesheet" href="./shell.css">
   <link rel="stylesheet" href="./kiln.css">
   <script type="module" src="./entry.js"></script>
 </head>
 <body>
-  <main id="pottery" hidden>
-    <div class="room" aria-hidden="true"></div>
-    <div class="desk" aria-hidden="true"></div>
-    <div class="paper" aria-hidden="true"></div>
+  <main id="pottery" class="workshop" hidden>
     <header>
       <button id="back" class="round" aria-label="Quay lại">
         <svg viewBox="0 0 32 32"><path d="M13 7 4 16l9 9M6 16h21" stroke-width="6"/></svg>
       </button>
-      <button class="route round" aria-label="Xưởng 2 trên 3 · Chọn xưởng" aria-haspopup="dialog">02 / 03</button>
+      <button class="route round" aria-label="02 Gốm · Chọn xưởng" aria-haspopup="dialog">02 Gốm</button>
       <button id="sound" class="round" aria-label="Âm thanh" aria-pressed="false">
         <svg viewBox="0 0 32 32"><path fill="currentColor" stroke-width="2" d="M4 11h5l7-6v22l-7-6H4Z"/>
           <path class="on" d="M21 10q5 6 0 12M25 5q9 11 0 22"/>
@@ -33,6 +31,9 @@
     </header>
     <h1 aria-live="polite">Nhào đất sét</h1>
     <section id="stage" aria-label="Bàn xoay">
+      <div class="room" aria-hidden="true"></div>
+      <div class="desk" aria-hidden="true"></div>
+      <div class="paper" aria-hidden="true"></div>
       <div id="pot">
         <svg id="clay" viewBox="0 0 400 400" aria-hidden="true"></svg>
         <svg id="earthwork" viewBox="0 0 400 400" aria-hidden="true"></svg>
@@ -111,15 +112,12 @@
     </footer>
     <p id="notice" role="status"></p>
   </main>
-  <main id="glassworks" hidden>
-    <div class="room" aria-hidden="true"></div>
-    <div class="desk" aria-hidden="true"></div>
-    <div class="paper" aria-hidden="true"></div>
+  <main id="glassworks" class="workshop" hidden>
     <header>
       <button id="glassBack" class="round" aria-label="Quay lại">
         <svg viewBox="0 0 32 32"><path d="M13 7 4 16l9 9M6 16h21" stroke-width="6"/></svg>
       </button>
-      <button class="route round" aria-label="Xưởng 1 trên 3 · Chọn xưởng" aria-haspopup="dialog">01 / 03</button>
+      <button class="route round" aria-label="01 Thủy tinh · Chọn xưởng" aria-haspopup="dialog">01 Thủy tinh</button>
       <button id="glassSound" class="round" aria-label="Âm thanh" aria-pressed="false">
         <svg viewBox="0 0 32 32"><path fill="currentColor" stroke-width="2" d="M4 11h5l7-6v22l-7-6H4Z"/>
           <path class="on" d="M21 10q5 6 0 12M25 5q9 11 0 22"/>
@@ -129,6 +127,9 @@
     </header>
     <h1 aria-live="polite"></h1>
     <section id="bench" aria-label="Bàn làm thủy tinh">
+      <div class="room" aria-hidden="true"></div>
+      <div class="desk" aria-hidden="true"></div>
+      <div class="paper" aria-hidden="true"></div>
       <div id="scene"></div>
       <div id="materials" role="group" aria-label="Nguyên liệu"></div>
     </section>
@@ -151,15 +152,12 @@
     </footer>
     <p id="glassNotice" role="status"></p>
   </main>
-  <main id="cement" hidden>
-    <div class="room" aria-hidden="true"></div>
-    <div class="desk" aria-hidden="true"></div>
-    <div class="paper" aria-hidden="true"></div>
+  <main id="cement" class="workshop" hidden>
     <header>
       <button id="cementBack" class="round" aria-label="Quay lại">
         <svg viewBox="0 0 32 32"><path d="M13 7 4 16l9 9M6 16h21" stroke-width="6"/></svg>
       </button>
-      <button class="route round" aria-label="Xưởng 3 trên 3 · Chọn xưởng" aria-haspopup="dialog">03 / 03</button>
+      <button class="route round" aria-label="03 Xi măng · Chọn xưởng" aria-haspopup="dialog">03 Xi măng</button>
       <button id="cementSound" class="round" aria-label="Âm thanh" aria-pressed="false">
         <svg viewBox="0 0 32 32"><path fill="currentColor" stroke-width="2" d="M4 11h5l7-6v22l-7-6H4Z"/>
           <path class="on" d="M21 10q5 6 0 12M25 5q9 11 0 22"/>
@@ -169,6 +167,9 @@
     </header>
     <h1 aria-live="polite"></h1>
     <section id="plant" aria-label="Xưởng xi măng">
+      <div class="room" aria-hidden="true"></div>
+      <div class="desk" aria-hidden="true"></div>
+      <div class="paper" aria-hidden="true"></div>
       <svg viewBox="0 0 400 430" aria-hidden="true"></svg>
     </section>
     <footer>
@@ -213,23 +214,28 @@
     </header>
     <div id="intro">
       <h1></h1>
-      <p id="opening">Lọ hoa làm bằng thủy tinh. Trên chậu gốm bên cạnh cũng có thủy tinh. Theo các bạn, nó nằm ở đâu?</p>
+      <p id="opening">Lớp mình cần một lọ hoa, một chậu cây và một chiếc bệ bên cửa sổ.</p>
     </div>
     <section id="sunlight" aria-label="Bậu cửa sổ">
-      <div id="stillLife">
-        <img id="window" src="./window.svg" alt="">
+      <div id="stillLife" hidden>
+        <img id="window" alt="">
         <canvas id="art" width="1080" height="910" role="img"></canvas>
         <i></i><i></i><i></i>
       </div>
+      <span id="sillMode" role="status" hidden></span>
+      <button id="turnSill" aria-label="Đổi góc nhìn" title="Đổi góc nhìn" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 7 4-7 4-7-4zM5 6v7l7 4 7-4V6m-7 4v7M3 12c-5 6 4 9 9 9 6 0 13-3 9-9M5 12H2V9"/></svg>
+      </button>
     </section>
     <footer>
+      <p id="riddle">Trên chậu gốm, thủy tinh nằm ở đâu?</p>
       <p id="progress"></p>
       <div id="review" role="group" aria-label="Chạm từng món để ôn bài">
         <button class="round">Lọ</button>
         <button class="round">Chậu</button>
         <button class="round">Bệ</button>
       </div>
-      <button class="action" id="start"></button>
+      <button class="action" id="start" aria-describedby="progress"></button>
       <button class="action" id="postcard">Lưu ảnh</button>
       <div id="options">
         <button class="round route" aria-haspopup="dialog">Chọn xưởng</button>
@@ -240,7 +246,7 @@
   </main>
   <dialog id="routes" aria-labelledby="routesTitle">
     <h2 id="routesTitle">Chọn xưởng</h2>
-    <p>Nháp từng xưởng được giữ riêng.</p>
+    <p>Mỗi xưởng giữ nháp riêng. Bậu cửa sổ trưng món đã lưu hoặc món mẫu.</p>
     <div id="destinations"></div>
     <button class="round" data-route="goc-xanh">Xem góc xanh</button>
     <button class="round" data-route="">Về trang đầu</button>

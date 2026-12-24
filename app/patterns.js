@@ -52,3 +52,11 @@ export function icon(tool, color) {
   };
   return `<svg viewBox="-18 -18 36 36" aria-hidden="true" style="fill:${color};stroke:none">${art[tool]}</svg>`;
 }
+
+export const example = {
+  shape:'tapered',
+  actions:[
+    ['lotus',200,176], ['wave',125,72], ['wave',275,72],
+    ['wave',200,284], ['leaf',133,222], ['leaf',272,212]
+  ].map(([tool,x,y]) => ({tool, color:0, paths:[[x*10,y*10]]}))
+};

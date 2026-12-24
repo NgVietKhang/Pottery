@@ -1,0 +1,181 @@
+"""Kiểm tra bậu cửa sổ, chọn xưởng và khôi phục trên bản dựng dưới /Pottery/."""
+import argparse
+import json
+from functools import partial
+from http.server import ThreadingHTTPServer
+from threading import Thread
+
+from playwright.sync_api import sync_playwright
+
+from play import BUILD, ROOT, Handler
+from journey import stored, jump
+
+paths = ('thuy-tinh','gom','xi-mang')
+roots = ('#glassworks','#pottery','#cement')
+
+
+def home(p, flat=False):
+    p.wait_for_selector('#start')
+    if flat:
+        p.wait_for_selector('#sillMode:text("2D")')
+        p.wait_for_function("art.getContext('2d').getImageData(500,793,1,1).data[3]")
+    else:
+        p.wait_for_function("""()=>{
+          const c=document.querySelector('#sillCanvas');
+          return c && c.width>300 && c.getContext('webgl2');
+        }""")
+
+
+def states(p):
+    p.press('.route:visible','Enter')
+    buttons = p.locator('#destinations button')
+    assert buttons.evaluate_all('b=>b.map(i=>i.dataset.route)') == list(paths)
+    labels = buttons.locator('small').all_text_contents()
+    p.keyboard.press('Escape')
+    return labels
+
+
+def navigate(p, url, flat):
+    p.goto(url)
+    home(p,flat)
+    assert states(p) == ['Mẫu']*3 and p.inner_text('#start') == 'Vào xưởng'
+    assert not p.evaluate('localStorage.length')
+    if not flat:
+        names = p.evaluate("performance.getEntriesByType('resource').map(r=>r.name.split('/').pop())")
+        assert not set(names).intersection(['glass.js','cement.js','main.js','kiln-scene.js','factory.js','art.js'])
+        before = p.locator('#sillCanvas').screenshot()
+        p.press('#turnSill','Enter')
+        assert before != p.locator('#sillCanvas').screenshot()
+        p.press('#turnSill','Space')
+    for i,(x,y) in enumerate([(.29,.59),(.67,.59),(.50,.80)]):
+        if flat:
+            x,y = [(.26,.52),(.70,.50),(.50,.86)][i]
+        box = p.locator('#art' if flat else '#sillCanvas').bounding_box()
+        p.touchscreen.tap(box['x']+x*box['width'],box['y']+y*box['height'])
+        p.wait_for_selector(roots[i])
+        assert p.url == url+'#'+paths[i]
+        assert not p.locator('#sillCanvas').count()
+        p.go_back()
+        home(p,flat)
+    for i,path in enumerate(paths):
+        p.press('.route:visible','Space')
+        for _ in range(i):
+            p.keyboard.press('Tab')
+        assert p.evaluate('document.activeElement.dataset.route') == path
+        p.keyboard.press('Enter')
+        p.wait_for_selector(roots[i])
+        assert p.url == url+'#'+path
+    p.press('.route:visible','Enter')
+    p.press('[data-route=goc-xanh]','Enter')
+    p.wait_for_selector('#postcard:enabled:visible')
+    assert p.inner_text('#review').count('Mẫu') == 3
+    p.press('#home','Enter')
+    home(p,flat)
+    print('Chạm, lùi, phím, bốn hash và ba mẫu đạt', '2D' if flat else '3D')
+
+
+def recover(p, url):
+    p.evaluate("""items=>{localStorage.clear(); Object.assign(localStorage,items)}""",
+               json.loads((ROOT/'tests/phase3.json').read_text()))
+    p.reload()
+    home(p)
+    assert states(p) == ['Đã lưu','Đã lưu','Mẫu']
+    before = p.locator('#sillCanvas').screenshot()
+    jump(p,'thuy-tinh')
+    p.click('#again')
+    p.click('[data-air="22"]')
+    jump(p,'')
+    home(p)
+    assert states(p)[0] == 'Đang làm · Giữ món cũ'
+    assert stored(p,'glass')['product']['air'] == 92
+    assert p.locator('#sillCanvas').screenshot() == before
+    p.click('#start')
+    p.wait_for_selector('#glassworks[data-step=review]')
+    p.click('#continue')
+    jump(p,'')
+    home(p)
+    assert states(p)[0] == 'Đã lưu' and stored(p,'glass')['product']['air'] == 22
+    assert p.locator('#sillCanvas').screenshot() != before
+    old = json.loads((ROOT/'tests/phase2.json').read_text())
+    p.evaluate("""pot=>{
+      localStorage.clear(); localStorage.setItem('silicate.pottery',JSON.stringify(pot));
+      localStorage.setItem('silicate.cement','{');
+    }""",old)
+    p.reload()
+    home(p)
+    assert states(p) == ['Mẫu','Đang làm · Giữ món cũ','Mẫu']
+    p.press('#start','Enter')
+    p.wait_for_selector('#pottery[data-step=draw]')
+    assert stored(p,'pottery') == old
+    p.reload()
+    p.wait_for_selector('#pottery[data-step=draw]')
+    assert stored(p,'pottery') == old
+    jump(p,'')
+    home(p)
+    p.evaluate("sillCanvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
+    home(p,True)
+    assert not p.locator('#sillCanvas').count()
+    p.click('#start')
+    p.wait_for_selector('#pottery[data-step=draw]')
+    assert stored(p,'pottery') == old
+    print('Lọ thon và tròn, giữ món cũ, nháp v2, dữ liệu hỏng và mất WebGL2 đạt')
+
+
+def large_type(p, url):
+    # Cho phép cuộn dọc. Nút không bị cắt ở mép cột hoặc khuất dưới cảnh.
+    for path, selector in zip(('', *paths), ('#start', *roots)):
+        p.goto(url+'#'+path)
+        p.wait_for_selector(selector)
+        for w,h in [(320,568),(390,844),(568,320),(844,390),(1366,768)]:
+            p.set_viewport_size(dict(width=w,height=h))
+            for percent in (125,150,200):
+                issue = p.evaluate("""size=>{
+                  const root = document.documentElement;
+                  root.style.fontSize = size+'%';
+                  const m = document.querySelector('main:not([hidden])');
+                  for (const el of m.querySelectorAll('button,h1,p,input')) {
+                    const r = el.getBoundingClientRect();
+                    if (!r.width) continue;
+                    if (r.x<-.1 || r.right>innerWidth+.1 || el.scrollWidth>el.clientWidth+2 ||
+                        (getComputedStyle(m).overflow==='clip' && r.bottom>m.getBoundingClientRect().bottom+.5))
+                      return el.id || el.outerHTML;
+                  }
+                  if (root.scrollWidth>innerWidth) return root.scrollWidth;
+                }""", percent)
+                assert not issue,(path,w,h,percent,issue)
+        p.evaluate("document.documentElement.style.fontSize=''")
+    print('Chữ 125–200% ở năm kích thước đạt')
+
+
+def run(browser, url):
+    for mode in ('3d','no-gl','no-module'):
+        p = browser.new_page(viewport=dict(width=390,height=844), device_scale_factor=2,
+                             has_touch=True, is_mobile=True, reduced_motion='reduce')
+        errors = []
+        p.on('pageerror',lambda e: errors.append(str(e)))
+        p.set_default_timeout(12000)
+        if mode == 'no-gl':
+            p.add_init_script("""const get=HTMLCanvasElement.prototype.getContext;
+              HTMLCanvasElement.prototype.getContext=function(name,...args) {
+                return name==='webgl2' ? null : get.call(this,name,...args);
+              }""")
+        if mode == 'no-module':
+            p.route('**/three.module.min.js',lambda route: route.abort())
+        navigate(p,url,mode!='3d')
+        if mode == '3d':
+            recover(p,url)
+            large_type(p,url)
+        p.close()
+        assert not errors, errors
+
+
+if __name__ == '__main__':
+    args = argparse.ArgumentParser(description=__doc__)
+    args.add_argument('--chromium')
+    with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=BUILD)) as server:
+        Thread(target=server.serve_forever,daemon=True).start()
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=args.parse_args().chromium)
+            run(browser,f'http://127.0.0.1:{server.server_port}/Pottery/')
+            browser.close()
+        server.shutdown()

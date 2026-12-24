@@ -1,4 +1,4 @@
-import { reactions } from './glass.js';
+import { reactions } from './glass-draft.js';
 
 // Mỗi trang có một hình nhỏ, một ý chính và phần đọc thêm tự mở.
 const pages = {
@@ -102,7 +102,7 @@ menu.onchange = () => read(menu.selectedIndex);
 export function addBooks(open, close) {
   for (const header of document.querySelectorAll('header, #showTop')) {
     const button = get('#bookButton').content.firstElementChild.cloneNode(true);
-    header.append(button);
+    header.insertBefore(button, header.querySelector('#sound, [id$=Sound]'));
     button.onclick = () => {
       const {path, step} = open();
       menu.value = context(path,step);

@@ -1,7 +1,8 @@
+import { pottery as workshop } from './workshops.js';
 import { cold } from './kiln.js';
 import { fire } from './firing.js';
 import { colors, names, labels, icon } from './patterns.js';
-import { blank, load, save } from './draft.js';
+import { blank, save } from './draft.js';
 import { timer as createTimer } from './timer.js';
 import { chime, silence } from './sound.js';
 import { mountPot } from './pot.js';
@@ -24,12 +25,12 @@ function report(message) {
   clearTimeout(timer);
   timer = setTimeout(() => get('#notice').textContent = '', 3600);
 }
-const student = load(report);
+const student = workshop.student;
 export let data = student;
 export function useSample(enabled) {
   leave();
   if (enabled) studentBrush = brush;
-  data = enabled ? blank() : student;
+  data = workshop.data;
   pad.use(data);
   brush = enabled ? 'fine' : studentBrush;
   pot.style.removeProperty('--remaining');
@@ -104,7 +105,6 @@ function render() {
   next.hidden = drawing || firing;
   get('#kilnControls').hidden = !firing;
   get('#stage').setAttribute('aria-label', firing ? 'Lò nung gốm' : 'Bàn xoay');
-  get('.route').textContent = firing ? '02 Gốm' : '02 / 03';
   next.textContent = label;
   if (step === 'knead') next.textContent += ' · ' + (kneads+1) + '/3';
   if (step === 'clean') next.textContent += ' · ' + stones.length;
@@ -380,6 +380,10 @@ export function unpause() {
   kiln?.resume();
 }
 export function resume() {
+  if (data === student && workshop.warning) {
+    report(workshop.warning);
+    workshop.warning = null;
+  }
   render();
   pad.resize(true);
   if (!lens.hidden) {

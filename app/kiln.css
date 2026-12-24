@@ -16,20 +16,6 @@
 #pottery[data-step=firing] h1 {
   position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); padding:0
 }
-#pottery[data-step=firing] header {
-  grid-area:1/1/2/-1; width:100%; padding:clamp(2px,1dvh,12px) clamp(6px,2vw,32px);
-  gap:4px; flex-wrap:wrap; border-bottom:1px solid #e4dfd5;
-}
-#pottery[data-step=firing] header button {
-  background:none; border:none; box-shadow:none; aspect-ratio:auto; padding:0; width:48px;
-  border-radius:10px; font-size:1rem; font-weight:600;
-}
-#pottery[data-step=firing] header :is(.route,.book) { width:auto; padding-inline:.4em }
-#pottery[data-step=firing] header .route { margin:0 auto 0 0; gap:.5em }
-#pottery[data-step=firing] button svg { width:24px; stroke-width:2.2 }
-#pottery[data-step=firing] #back path { stroke-width:3 }
-#pottery[data-step=firing] button:active { transform:none }
-#pottery[data-step=firing] button:focus-visible { outline:3px solid #1270ab; outline-offset:1px }
 #pottery[data-step=firing] #stage {
   grid-area:2/1; place-items:center; background:#efe4d5; position:relative; overflow:hidden;
 }

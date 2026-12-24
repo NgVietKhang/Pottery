@@ -1,3 +1,5 @@
+import { glass as workshop } from './workshops.js';
+import { steps, order, key, blank } from './glass-draft.js';
 import { bins, mortar, furnace } from './batch.js';
 import { mountVase } from './vase.js';
 import { chime, silence } from './sound.js';
@@ -6,21 +8,6 @@ const root = document.querySelector('#glassworks');
 const get = s => root.querySelector(s);
 const scene = get('#scene'), materials = get('#materials'), next = get('#continue');
 const blow = get('#blow'), meter = get('meter'), again = get('#again');
-export const reactions = 'CaCO₃ + SiO₂ → CaSiO₃ + CO₂↑\nNa₂CO₃ + SiO₂ → Na₂SiO₃ + CO₂↑';
-const steps = {
-  select: ['Chọn nguyên liệu', 'Chạm vào cả ba khay để lấy nguyên liệu.', 'Nghiền riêng'],
-  grind: ['Nghiền riêng', 'Ba loại bột đã nghiền mịn. Trộn đều để có phối liệu đồng nhất.', 'Phối trộn'],
-  mix: ['Phối liệu', 'Đưa hỗn hợp đã trộn đều vào lò gạch.', 'Nung phối liệu'],
-  heat: ['Nấu thủy tinh', 'Chạm vào bọt CO₂ để xem khí sinh ra từ đâu.', 'Xem phản ứng'],
-  gas: ['Bọt khí CO₂', reactions, 'Hạ nhiệt'],
-  cool: ['Hạ nhiệt', 'Hạ nhiệt để thủy tinh có độ nhớt thích hợp cho việc tạo hình.', 'Vì sao thổi được?'],
-  soft: ['Thủy tinh mềm dần', 'Thủy tinh là chất rắn vô định hình, không có nhiệt độ nóng chảy xác định.', 'Bắt đầu thổi'],
-  blow: ['Thổi thủy tinh'],
-  review: ['Thử dáng lọ', 'Cắt và mài bóng miệng lọ khi đã ưng dáng.', 'Hoàn thiện lọ'],
-  saved: ['Lọ của bạn', 'Đã lưu lọ cho góc xanh. Trên chậu gốm, thủy tinh nằm ở đâu?', 'Sang xưởng gốm']
-};
-const order = Object.keys(steps);
-const key = 'silicate.glass';
 let message, temporary = false;
 function report(text) {
   get('#glassNotice').textContent = text;
@@ -28,37 +15,15 @@ function report(text) {
   message = setTimeout(() => get('#glassNotice').textContent = '', 3500);
 }
 
-const validAir = n => Number.isInteger(n) && n >= 1 && n <= 100;
-const blank = () => ({version:1, step:'select', items:[], air:0, product:null, sound:false});
 export function reset() {
   Object.assign(data, blank(), {sound:data.sound});
   save();
 }
 
-function load() {
-  const empty = blank();
-  try {
-    const raw = localStorage.getItem(key);
-    if (raw === null) return empty;
-    const data = JSON.parse(raw);
-    const {step, items, product, air} = data;
-    if (data.version===1 && order.includes(step) && typeof data.sound==='boolean'
-        && Array.isArray(items) && items.every(i => [0,1,2].includes(i))
-        && new Set(items).size===items.length && (step==='select' || items.length===3)
-        && (['review','saved'].includes(step) ? validAir(air) : air===0)
-        && (product===null || (product.finished===true && validAir(product.air)))
-        && (step!=='saved' || air===product?.air)) return data;
-    report('Nháp lọ bị lỗi. Hãy chọn lại nguyên liệu.');
-  } catch {
-    report('Không mở được nháp lọ trên máy này.');
-  }
-  return empty;
-}
-
-const student = load();
+const student = workshop.student;
 export let data = student;
-export function useSample(enabled) {
-  data = enabled ? blank() : student;
+export function useSample() {
+  data = workshop.data;
 }
 function save() {
   if (data !== student) return;
@@ -241,5 +206,9 @@ export function pause() {
   silence();
 }
 export function resume() {
+  if (data === student && workshop.warning) {
+    report(workshop.warning);
+    workshop.warning = null;
+  }
   render();
 }

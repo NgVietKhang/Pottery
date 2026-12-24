@@ -2,7 +2,44 @@
 
 ## Lộ trình 3D
 
-**Đã triển khai Phase 1 · Lò gốm 3D.** [MEGAPLAN 3D](MEGAPLAN-3D.md) · [Prompt Phase 2](PROMPTS-3D.md#phase-2--trang-đầu-và-chọn-xưởng) · [Cách thử nhanh](../README.md#thử-nhanh-lò-gốm). Bước tiếp theo là trang đầu và chọn xưởng. Giữ thứ tự học 01 → 02 → 03 → Góc xanh.
+**Đã triển khai Phase 2 · Trang đầu và chọn xưởng.** [MEGAPLAN 3D](MEGAPLAN-3D.md) · [Prompt Phase 3](PROMPTS-3D.md#phase-3--thủy-tinh) · [Cách thử nhanh](../README.md#thử-nhanh-bậu-cửa-sổ). Bước tiếp theo là xưởng thủy tinh, mục 3A–3C.
+
+### Phase 2 · Trang đầu và chọn xưởng
+
+Bắt đầu từ `f3c4f78` trên `origin/main`. Đã dựng bản cũ, mở nháp gốm v2, thêm củi, chỉnh gió, giữ nhiệt và đến bước soi. Đã đối chiếu hai tranh tham khảo, Bài 5 và ảnh trước/sau ở 320 × 568, 390 × 844, 1366 × 768. Bàn giao ảnh riêng, gồm cả nháp, danh sách, góc nhìn thứ hai, dự phòng và trình chiếu.
+
+- **2A** · `app/shell.css` thống nhất thanh trên, tên xưởng, nút sổ, khay và thao tác chính theo lò Phase 1. Đã sửa tràn ở màn ngang 568 × 320, cho cuộn dọc khi phóng chữ và giữ cả nút thay cử chỉ ở cảnh cũ. Giữ thứ tự 01 Thủy tinh → 02 Gốm → 03 Xi măng → Góc xanh.
+- **2B** · `app/sill.js` dựng bậu cửa sổ 3D với hai góc nhìn. Dùng chậu và nét vẽ từ `vessel.js`, ánh sáng, bóng tiếp xúc và bộ kết xuất dùng chung với lò từ `scene.js`. `models.js` chỉ thêm lọ theo `air` và bệ theo `pattern`. Cảnh vẽ lại khi đổi góc hoặc kích thước. Khi mất WebGL2 hay thiếu mô-đun, vẫn chọn được ba món trên hình 2D. Giữ nguyên các bước chế tác, ôn bài và xuất PNG.
+- **2C** · Chạm vật hoặc dùng **Chọn xưởng** bằng phím. **Vào xưởng** đi thẳng tới 01. **Chơi tiếp** theo lần ghé gần nhất, ưu tiên nháp khi dữ liệu cũ chưa có hành trình. Mẫu không tính là thành phẩm. Khi làm lại, danh sách ghi **Đang làm · Giữ món cũ** và bậu giữ đúng món đã lưu tới lần chốt mới. Xóa cả hành trình cần xác nhận riêng.
+- `workshops.js` đọc bốn khóa cũ cùng `entry.js`, giữ bài mẫu riêng và chỉ nạp mã từng xưởng khi vào. Giữ `#thuy-tinh`, `#gom`, `#xi-mang`, `#goc-xanh`. Đã thử giữ yêu cầu tải `glass.js` tới sau khi chuyển sang Gốm, kiểm tra màn đang mở và khóa hành trình vẫn ở Gốm rồi quay lại Thủy tinh.
+
+#### Kiểm thử Phase 2
+
+Dựng bằng `python3 build.py`, chạy `python3 -m http.server 4173 --bind 127.0.0.1 --directory dist` và mở `/Pottery/`. Các lệnh dưới dùng thêm `--chromium /usr/bin/chromium` trên Linux Cloud, Chromium 156 headless.
+
+| Lệnh | Kết quả |
+|---|---|
+| `python3 tests/sill.py` | Đạt chạm ba món, đổi góc, bàn phím, lùi, bốn hash, mở nháp cũ, dữ liệu hỏng, đổi lọ tròn sang thon và so ảnh trước/sau khi lưu. Thử mất ngữ cảnh, chặn WebGL2 và chặn Three.js. Tăng chữ 125–200% ở năm kích thước. |
+| `python3 -u tests/play.py` | Đạt tám cỡ dọc, ngang và màn chiếu, chuột, phím, cảm ứng mô phỏng, hai ngón, ngắt chạm, đổi hướng, nháp v1/v2, bộ nhớ bị khóa, làm lại chậu, sổ tay, bài mẫu và xuất PNG. Cũng chạy đạt phần WebKit Linux của bộ này trước lần chỉnh cuối về chữ và điều hướng. |
+| `python3 tests/kiln.py` | Đạt WebGL2, hai góc, khóa giữ nhiệt, khôi phục, tạm dừng, thiếu mô-đun và đường 2D. Một lượt chạy đồng thời nhiều bộ bị quá hạn khi kiểm tra giữ nhiệt sau khi mở danh sách xưởng. Chạy riêng lại đạt cả ba trường hợp, giữ nguyên bài thử. |
+| `python3 -u tests/release.py` | ZIP dựng lại trùng từng byte, 320.470 byte, 56 tệp giải nén tổng 1.035.732 byte. Chặn mạng ngoài, chạy trọn bài dưới thư mục con, thử hết dung lượng, ẩn tab và bắt đầu lại. |
+| Cùng lệnh với `--minutes 3` và `--minutes 6` | Đã diễn tập thời gian thực trong 179,92 và 359,90 giây. Bản dài qua nung và tới soi ở giây 195. Chỉ dùng tài nguyên cục bộ, không lỗi console. |
+| `python3 tests/qr.py` | Giải mã QR đúng đường dẫn con trên tên miền mô phỏng. Bản cục bộ mặc định ẩn QR. |
+
+#### Dung lượng và giới hạn Phase 2
+
+`python3 tests/measure.py --chromium /usr/bin/chromium` đo các tệp được yêu cầu trong trình duyệt mới. Cột gzip là tổng ước tính nén từng tệp cục bộ, không tính tiêu đề HTTP hoặc thời gian mạng.
+
+| Lượt tải | Tệp | Byte thô | Byte gzip |
+|---|---:|---:|---:|
+| Trang đầu trước khi sửa | 34 | 237.982 | 104.210 |
+| Trang đầu 3D | 27 | 880.818 | 240.072 |
+| Phần tải thêm khi vào 01 lần đầu từ bậu | 7 | 29.347 | 11.196 |
+| Phần 3D tải thêm khi đi thẳng từ `#gom` tới lò | 5 | 737.725 | 187.069 |
+
+Trang đầu dưới mức 1,5 MB sau nén. Chưa tải `glass.js`, `main.js`, `cement.js`, `kiln-scene.js` hoặc `art.js` ở bậu 3D. Sau vòng làm nóng và 10 lượt rời bậu, cả 75 hình học và 6 texture đã vẽ đều nhận lệnh giải phóng. Còn 3 canvas và 83 bộ lắng nghe. Lò cũng giải phóng 13 hình học và 6 texture. Chưa đo toàn bộ bộ nhớ GPU.
+
+Kéo cọ đạt 58,8 lượt rAF/giây, p95 16,8 ms. Đổi mốc trình chiếu có trung vị 33,7 ms, p95 154,0 ms. Đo riêng lò bằng ANGLE Vulkan SwiftShader khi không chạy bộ khác, đổi gió đạt 26,9 lượt rAF/giây ở 390 × 844 và 17,7 ở 1366 × 768. Khoảng khung p95 tương ứng 116,7 và 166,6 ms. Xử lý đồng bộ tối đa 11,8 ms. Khi cùng chạy diễn tập, nhịp giảm còn 6,2 và 10,9 lượt/giây. Máy dựng bằng phần mềm chưa đạt mục tiêu 30 khung/giây ở lò. Số đo rAF không phải thời gian từ chạm đến hiển thị. Chưa thử trên điện thoại hay máy chiếu thật. Số học sinh dùng thử là 0.
 
 ### Phase 1 · Lò gốm
 

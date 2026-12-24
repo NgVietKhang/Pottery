@@ -1,4 +1,4 @@
-import { example } from './art.js';
+import { example } from './patterns.js';
 
 const get = s => document.querySelector(s);
 const panel = get('#presenter'), jump = get('#jump'), pause = get('#pauseShow');
@@ -63,7 +63,7 @@ function sequence(route, cue) {
 
 // Dựng trạng thái đầu mỗi mốc, giữ dáng lọ và các nét đã làm trong lượt mẫu.
 function prepare(shops, cue, quick) {
-  const [vase,pot,base] = shops.map(s => s.module.data);
+  const [vase,pot,base] = shops.map(s => s.data);
   const step = cue.steps[0];
   if (cue.path === 'thuy-tinh') {
     Object.assign(vase, {step, items:step === 'select' ? [] : [0,1,2]});
@@ -100,13 +100,13 @@ export function presentation(shops, display, exit) {
     elapsed += performance.now()-start;
     clearInterval(interval);
     interval = null;
-    current()?.module.pause();
+    current()?.module?.pause();
     get('main:not([hidden])').inert = true;
   }
   function resume() {
     if (paused || interval || !active()) return;
     get('main:not([hidden])').inert = false;
-    current()?.module.unpause?.();
+    current()?.module?.unpause?.();
     start = performance.now();
     tick();
     interval = setInterval(tick, 250);
@@ -146,14 +146,14 @@ export function presentation(shops, display, exit) {
   }
   function visit(i) {
     if (paused || !route[i]) return;
-    current()?.module.pause();
+    current()?.module?.pause();
     prepare(shops,route[i],route === short);
     label(i);
     display(route[i].path);
     (forward.disabled ? back : forward).focus({preventScroll:true});
   }
   function change(routeList, path = '', step = '') {
-    if (interval) current()?.module.pause();
+    if (interval) current()?.module?.pause();
     route = routeList;
     index = 0;
     jump.replaceChildren();
@@ -179,12 +179,13 @@ export function presentation(shops, display, exit) {
   const observer = new MutationObserver(() => {
     const shop = current();
     if (!shop) return;
-    const i = route.findIndex(c => c.path === shop.path && c.steps.includes(shop.module.data.step));
+    const i = route.findIndex(c => c.path === shop.path && c.steps.includes(shop.data.step));
     if (i >= 0 && i !== index) label(i);
   });
   function begin(path, step) {
     for (const shop of shops) {
-      shop.module.useSample(true);
+      shop.sample = shop.blank();
+      shop.module?.useSample(true);
       observer.observe(get(shop.root), {attributes:true, attributeFilter:['data-step']});
     }
     document.body.classList.add('presenting');
@@ -204,7 +205,10 @@ export function presentation(shops, display, exit) {
     get('main:not([hidden])').inert = false;
     panel.hidden = true;
     document.body.classList.remove('presenting');
-    for (const shop of shops) shop.module.useSample(false);
+    for (const shop of shops) {
+      shop.sample = null;
+      shop.module?.useSample(false);
+    }
   }
   for (const b of modes) b.onclick = () => {
     if (b.getAttribute('aria-pressed') !== 'true') change(+b.dataset.minutes === 3 ? short : full);
@@ -223,6 +227,6 @@ export function presentation(shops, display, exit) {
       if (!e.repeat) visit(index + (e.key === 'ArrowRight' ? 1 : -1));
     }
   });
-  return {active, begin, end, suspend, resume, path:() => route[index].path,
+  return {active, begin, end, suspend, resume, paused:() => active() && paused, path:() => route[index].path,
     nextShop:() => visit(route.findIndex((c,i) => i > index && c.path !== route[index].path))};
 }

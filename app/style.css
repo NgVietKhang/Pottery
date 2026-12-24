@@ -208,38 +208,7 @@ footer {
 #tools button { font-size: .81rem; border-radius: 16px; padding: 3px 0 }
 #tools [aria-pressed=true], #more[aria-expanded=true] { background: #ffdb87 }
 #tools svg { width: 28px }
-.action {
-  position: relative;
-  background: linear-gradient(#ff8050 0%,#eb5129 27%,#ce381d 72%,#ff6935);
-  border: 2.5px solid #742515;
-  color: white;
-  font-size: clamp(1.7rem, min(9vw, 4.6dvh), 2.75rem);
-  letter-spacing: -.025em;
-  text-shadow: 0 3px 3px #782711, 0 0 6px #942410;
-  min-height: clamp(54px, 9.5dvh, 88px);
-  box-shadow: inset 0 2px 0 1px #ffebaa, inset 0 -4px 0 #ff9251, 0 5px #9e331d, 0 7px #642419, 0 10px 8px #6424194a;
-  -webkit-text-stroke: .015em;
-}
-.action::before {
-  content: "";
-  position: absolute;
-  inset: 7px 8px;
-  border-radius: 4em;
-  border-top: 2px solid #fff3c977;
-  background: radial-gradient(ellipse 12% 7% at 23% 1%, #ffffd6, transparent);
-}
-.action::after {
-  content: "";
-  position: absolute;
-  left: 5%;
-  top: 16%;
-  width: .63em;
-  height: .24em;
-  background: #fff3c9;
-  transform: rotate(-32deg);
-  border-radius: 100%;
-  box-shadow: -.42em .19em 0 -.04em #fff3c9bb;
-}
+.action { position:relative; color:white; background:#16584b; min-height:54px }
 :is(#notice,#glassNotice,#cementNotice) {
   position: absolute;
   top: 17%;
@@ -274,7 +243,6 @@ dialog .action { font-size: 1.4rem; min-height: 54px }
   }
   header,h1,footer { grid-column: 2 }
   h1 { align-self: center }
-  #stage { grid-column: 1; grid-row: 1/4 }
   #tools { bottom: 100% }
   .tray { padding-inline: 0 }
   footer { margin-right: 8px }

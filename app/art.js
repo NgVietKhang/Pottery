@@ -1,15 +1,8 @@
+import { example } from './patterns.js';
 import { mountVase } from './vase.js';
 import { potLayers } from './pot.js';
 import { replay } from './drawing.js';
 import { pedestal } from './casting.js';
-
-export const example = {
-  shape:'tapered',
-  actions:[
-    ['lotus',200,176], ['wave',125,72], ['wave',275,72],
-    ['wave',200,284], ['leaf',133,222], ['leaf',272,212]
-  ].map(([tool,x,y]) => ({tool, color:0, paths:[[x*10,y*10]]}))
-};
 
 // Tâm miệng chậu trên bậu cửa nằm ở (746, 281).
 function foliage(round) {

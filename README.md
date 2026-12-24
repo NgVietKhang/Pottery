@@ -27,9 +27,16 @@ Máy chủ chỉ nghe trên máy chiếu. Điện thoại học sinh không truy
 
 ## Điều hướng cho học sinh
 
-Trang đầu mở ở bậu cửa sổ. Bấm **Vào xưởng** để lần lượt thổi lọ, làm chậu và đúc bệ. Khi đã có nháp, bấm **Chơi tiếp** để trở lại nơi vừa chơi. Tải lại ngay trong xưởng sẽ mở bước đã lưu. **Bắt đầu lại** ở trang đầu cần xác nhận và xóa cả hành trình.
+Trang đầu là bậu cửa sổ 3D. Bấm **Vào xưởng** một lần để bắt đầu từ **01 Thủy tinh**. Đi lần lượt qua **02 Gốm**, **03 Xi măng** rồi **Góc xanh**. Nút hình khối đổi góc nhìn. Khi thiếu WebGL2, mất ngữ cảnh hoặc không nạp được cảnh 3D, trang dùng hình 2D và vẫn cho chọn món.
 
-Bấm **Chọn xưởng** hoặc nút tiến độ như **01 / 03** để đi thẳng đến một xưởng, xem góc xanh hoặc về trang đầu. Có thể thêm `#thuy-tinh`, `#gom`, `#xi-mang` hoặc `#goc-xanh` vào cuối địa chỉ. Mỗi xưởng có nháp riêng. Để thay một món, vào xưởng của món đó rồi chọn **Thổi lại**, **Làm chậu mới** hoặc **Đúc bệ mới**.
+- Chạm lọ, chậu hoặc bệ để vào thẳng xưởng tương ứng. Hoặc dùng **Chọn xưởng** rồi Tab và Enter. Trong xưởng, bấm tên trên thanh trên để mở cùng danh sách. Escape đóng danh sách và trả bạn về bước đang làm.
+- **Mẫu** là món minh họa. **Đang làm** cho biết có nháp. **Đã lưu** là món đã chốt. Bậu trưng món đã lưu hoặc mẫu khi chưa có thành phẩm. Nháp mới kèm dòng **Giữ món cũ** sẽ chỉ thay món đang trưng khi bạn lưu lại.
+- **Chơi tiếp** mở lại nơi vừa chơi. Đường dẫn trực tiếp `#thuy-tinh`, `#gom`, `#xi-mang` và `#goc-xanh` vẫn dùng được. Tải lại trong xưởng sẽ trở về bước đã lưu. Dùng nút lùi của trình duyệt để trở về nơi vừa chọn.
+- Để thay một món, vào xưởng của món đó rồi chọn **Thổi lại**, **Làm chậu mới** hoặc **Đúc bệ mới**. **Bắt đầu lại** ở trang đầu sẽ xóa cả hành trình sau khi bạn xác nhận riêng.
+
+### Thử nhanh bậu cửa sổ
+
+Chạm lọ, lấy cát rồi bấm **01 Thủy tinh → Về trang đầu**. Mở **Chọn xưởng** để xem nháp lọ và hai món mẫu. Đóng danh sách, chọn **Chơi tiếp** và kiểm tra cát vẫn được chọn. Thử lại sau khi tải lại trang. Bậu và lò nung dùng 3D, các bước chế tác khác và bưu thiếp vẫn dùng hình 2D.
 
 ### Thử nhanh lò gốm
 
@@ -157,6 +164,7 @@ python3 tests/release.py
 python3 -u tests/release.py --minutes 6
 python3 -u tests/release.py --minutes 3
 python3 tests/kiln.py
+python3 tests/sill.py
 python3 tests/measure.py
 ```
 
@@ -164,12 +172,14 @@ Ba lệnh đầu so từng tệp ZIP với bản build, giải nén vào thư m�
 
 Bài thử riêng `tests/kiln.py` cần Chromium có WebGL2. Bài thử kiểm tra hai góc nhìn, chạm củi, đổi gió vượt mức, khóa nút, tải lại, đổi bài mẫu, mất ngữ cảnh và hai đường dự phòng khi thiếu WebGL2 hoặc mô-đun Three.js.
 
-Lệnh cuối dùng Chromium đo tần suất `requestAnimationFrame` khi kéo cọ, thời gian chuyển cảnh, dung lượng mở bài và bộ nhớ JavaScript sau khi thu gom. Phần đo lò kiểm tra dung lượng nạp thêm, nhịp khung khi đổi gió và tài nguyên sau 10 lượt. Số đo phụ thuộc máy và tải lúc chạy. Xem [kết quả và giới hạn](docs/STATUS.md#lộ-trình-3d) trước khi dùng ở lớp.
+`tests/sill.py` cần Chromium có WebGL2. Thử chạm lọ, chậu, bệ, đổi góc, đi bằng phím, tăng chữ, quay lại, giữ thành phẩm khi làm nháp mới và khôi phục khi mất WebGL2. Chặn riêng WebGL2 và mô-đun Three.js để thử lại đường 2D.
+
+Lệnh cuối dùng Chromium đo tần suất `requestAnimationFrame` khi kéo cọ, thời gian chuyển cảnh, dung lượng mở bài và bộ nhớ JavaScript sau khi thu gom. Đo riêng phần nạp thêm khi vào xưởng 01 lần đầu và khi mở lò từ `#gom`. Theo dõi nhịp khung khi đổi gió và tài nguyên sau 10 lượt vào ra ở cả bậu và lò. Số đo phụ thuộc máy và tải lúc chạy. Xem [kết quả và giới hạn](docs/STATUS.md#lộ-trình-3d) trước khi dùng ở lớp.
 
 ## Tài nguyên
 
-Lò nung dùng [Three.js 0.180.0](https://www.npmjs.com/package/three/v/0.180.0), gồm hai mô-đun ES thu gọn và [giấy phép MIT](app/vendor/three/LICENSE). `build.py` chép nguyên các tệp cục bộ. Chỉ tải cảnh khi xem men hoặc mở nháp đang nung. Không cần npm hay CDN để chạy hoặc build.
+Bậu cửa sổ và lò nung dùng [Three.js 0.180.0](https://www.npmjs.com/package/three/v/0.180.0), gồm hai mô-đun ES thu gọn và [giấy phép MIT](app/vendor/three/LICENSE). `build.py` chép nguyên các tệp cục bộ. Trang đầu tải cảnh bậu. Mã dựng từng xưởng chỉ tải khi vào xưởng đó. Nếu vào thẳng `#gom`, cảnh lò tải khi xem men hoặc mở nháp đang nung. Không cần npm hay CDN để chạy hoặc build.
 
-Hình học lò và chậu dựng bằng mã. `app/vessel.js` dùng `replay` từ `app/drawing.js` để vẽ lại màu trên thân chậu. Phần còn lại và lò dự phòng dùng SVG, CSS và Canvas 2D. Các ảnh trong `docs/reference/` chỉ để đối chiếu mỹ thuật. Phông Nunito 900 gồm phần Latin và tiếng Việt từ `@fontsource/nunito` 5.3.1, kèm [giấy phép SIL OFL 1.1](app/fonts/LICENSE).
+Hình học dựng bằng mã. `app/scene.js` dùng chung ánh sáng, bóng tiếp xúc và một bộ kết xuất. `app/models.js` dựng lọ theo lượng hơi và bệ theo vân sỏi. `app/vessel.js` dùng `replay` từ `app/drawing.js` để vẽ lại màu trên thân chậu. Các cảnh còn lại và hai đường dự phòng dùng SVG, CSS và Canvas 2D. Các ảnh trong `docs/reference/` chỉ để đối chiếu mỹ thuật. Phông Nunito 900 gồm phần Latin và tiếng Việt từ `@fontsource/nunito` 5.3.1, kèm [giấy phép SIL OFL 1.1](app/fonts/LICENSE).
 
 Nội dung theo [Bài 5](docs/reference/Bai-5.txt). Hình ảnh và thời gian trong trò chơi chỉ có tính minh họa. Khoảng 1.200 °C trong sổ tay chỉ áp dụng cho ví dụ sứ Bát Tràng. Thời gian đông kết và đóng rắn đã được tua nhanh.

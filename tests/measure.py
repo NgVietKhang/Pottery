@@ -13,30 +13,78 @@ from playwright.sync_api import sync_playwright
 from play import Handler, ROOT, BUILD
 
 
+def watch_resources(p):
+    # Chỉ đếm tài nguyên Three thực sự đã vẽ, không giữ tham chiếu tới cảnh.
+    p.evaluate("""async ()=>{
+      const {Mesh}=await import('./vendor/three/three.module.min.js');
+      const seen=new WeakSet();
+      window.live={geometry:0,texture:0};
+      function count(key,obj){
+        if(!obj || seen.has(obj)) return;
+        seen.add(obj);
+        live[key]++;
+        obj.addEventListener('dispose',()=>live[key]--);
+      }
+      const render=Mesh.prototype.onBeforeRender;
+      Mesh.prototype.onBeforeRender=function(...args){
+        count('geometry',this.geometry);
+        count('texture',args[4].map);
+        render.apply(this,args);
+      };
+    }""")
+
+
+def resources(p, url):
+    files = p.evaluate('performance.getEntriesByType("resource").map(r=>r.name)')
+    return {"index.html"} | {s[len(url):] for s in files if s.startswith(url)}
+
+
+def size(label, names):
+    sizes = [(BUILD / "Pottery" / s).read_bytes() for s in names]
+    compressed = sum(len(gzip.compress(f)) for f in sizes)
+    print(label, len(names), "tệp,", sum(map(len, sizes)), "byte, ước tính gzip từng tệp", compressed, "byte")
+    return compressed
+
+
+def measure_sill(browser, url):
+    p = browser.new_page(viewport=dict(width=390,height=844), device_scale_factor=3,
+                         has_touch=True, is_mobile=True)
+    p.goto(url)
+    p.wait_for_selector('#sillCanvas')
+    p.evaluate("document.fonts.ready")
+    print('Chromium',browser.version)
+    initial = resources(p,url)
+    assert not initial.intersection({'glass.js','main.js','cement.js','kiln-scene.js','art.js'})
+    assert size('Mở bài 3D', initial) <= 1_500_000
+    p.click('#start')
+    p.wait_for_selector('#glassworks[data-step=select]')
+    size('Vào xưởng 01 lần đầu', resources(p,url)-initial)
+    watch_resources(p)
+    cdp = p.context.new_cdp_session(p)
+    for i in range(11):
+        p.click('#glassBack')
+        p.wait_for_selector('#sillCanvas')
+        p.click('#turnSill')
+        count = p.evaluate('live')
+        assert min(count.values()) > 0
+        p.click('#start')
+        p.wait_for_selector('#glassworks[data-step=select]')
+        assert not p.locator('#sillCanvas').count() and not any(p.evaluate('live').values())
+        if i in (0,5,10):
+            cdp.send('HeapProfiler.collectGarbage')
+            print('Bậu · vòng',i,count,'còn lại',p.evaluate('live'),
+                  'canvas',p.locator('canvas').count(), 'heap',cdp.send('Runtime.getHeapUsage')['usedSize'],
+                  cdp.send('Memory.getDOMCounters'))
+    p.close()
+
+
 def measure(browser, url):
     p = browser.new_page(
         viewport=dict(width=390, height=844), device_scale_factor=3, has_touch=True, is_mobile=True
     )
-    p.goto(url)
-    p.wait_for_selector("#postcard:enabled", state="attached")
-    p.evaluate("document.fonts.ready")
-    files = p.evaluate('performance.getEntriesByType("resource").map(r=>r.name)')
-    names = {"index.html"} | {s[len(url) :] for s in files if s.startswith(url)}
-    sizes = [(BUILD / "Pottery" / s).read_bytes() for s in names]
-    print(
-        "Chromium",
-        browser.version,
-        "· Mở bài",
-        len(names),
-        "tệp,",
-        sum(map(len, sizes)),
-        "byte, ước tính gzip từng tệp",
-        sum(len(gzip.compress(f)) for f in sizes),
-        "byte",
-    )
+    p.goto(url+'#gom')
     p.evaluate('d=>localStorage.setItem("silicate.pottery",d)', (ROOT / "tests/phase2.json").read_text())
     p.reload()
-    p.click("#start")
     p.wait_for_selector("#pottery[data-step=draw]")
     p.wait_for_timeout(500)
     canvas = p.locator("#paint")
@@ -102,22 +150,21 @@ def measure(browser, url):
 
 def measure_kiln(browser, url):
     p = browser.new_page(viewport=dict(width=390, height=844))
-    p.goto(url)
-    p.wait_for_selector('#start')
+    p.goto(url+'#gom')
+    p.wait_for_selector('#pottery[data-step=water]')
     assert not p.evaluate("performance.getEntriesByType('resource').some(r=>r.name.includes('/three/'))")
     p.evaluate('d=>localStorage.setItem("silicate.pottery",d)', (ROOT / "tests/phase2.json").read_text())
     p.reload()
-    p.click('#start')
     p.wait_for_selector('#pottery[data-step=draw]')
     p.click('#glaze')
     p.click('#next')
     p.click('#next')
     p.wait_for_selector('#kilnCanvas')
     paths = p.evaluate(r"""()=>performance.getEntriesByType('resource')
-        .map(r=>r.name).filter(s=>/\/(three\.[^/]+|kiln-scene|vessel)\.js$/.test(s))""")
+        .map(r=>r.name).filter(s=>/\/(three\.[^/]+|kiln-scene|scene|vessel)\.js$/.test(s))""")
     sizes = [(BUILD/'Pottery'/s[len(url):]).read_bytes() for s in set(paths)]
-    assert len(sizes) == 4, paths
-    print('Nạp thêm 3D',sum(map(len,sizes)), 'byte, gzip', sum(len(gzip.compress(f)) for f in sizes))
+    assert len(sizes) == 5, paths
+    print('3D khi vào thẳng #gom, chưa qua trang đầu',sum(map(len,sizes)), 'byte, gzip', sum(len(gzip.compress(f)) for f in sizes))
     print(p.evaluate("""()=>{
         const gl=document.querySelector('#kilnCanvas').getContext('webgl2');
         const info=gl.getExtension('WEBGL_debug_renderer_info');
@@ -149,24 +196,7 @@ def measure_kiln(browser, url):
     p.click('#back')
     p.set_viewport_size(dict(width=390,height=844))
     cdp = p.context.new_cdp_session(p)
-    # Chỉ đếm tài nguyên Three thực sự đã vẽ, không giữ tham chiếu tới cảnh.
-    p.evaluate("""async ()=>{
-      const {Mesh}=await import('./vendor/three/three.module.min.js');
-      const seen=new WeakSet();
-      window.live={geometry:0,texture:0};
-      function count(key,obj){
-        if(!obj || seen.has(obj)) return;
-        seen.add(obj);
-        live[key]++;
-        obj.addEventListener('dispose',()=>live[key]--);
-      }
-      const render=Mesh.prototype.onBeforeRender;
-      Mesh.prototype.onBeforeRender=function(...args){
-        count('geometry',this.geometry);
-        count('texture',args[4].map);
-        render.apply(this,args);
-      };
-    }""")
+    watch_resources(p)
     for i in range(11):
         p.click('#next')
         p.wait_for_selector('#kilnCanvas')
@@ -191,6 +221,7 @@ if __name__ == "__main__":
         Thread(target=server.serve_forever, daemon=True).start()
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=args.chromium)
+            measure_sill(browser, f"http://127.0.0.1:{server.server_port}/Pottery/")
             measure(browser, f"http://127.0.0.1:{server.server_port}/Pottery/")
             measure_kiln(browser, f"http://127.0.0.1:{server.server_port}/Pottery/")
             browser.close()

@@ -1,5 +1,4 @@
 #glassworks {
-  background: #8bb193;
   overflow: clip;
   --table: calc(var(--panel) + 11dvh + env(safe-area-inset-bottom));
 }
@@ -16,7 +15,6 @@
   background:url(./kiln.svg) center/contain no-repeat;
 }
 #glassworks:is([data-step=heat],[data-step=gas],[data-step=cool]) .room::after { display:none }
-#glassworks h1 { font-size: clamp(1.65rem,min(8.6vw,5.3dvh),3.5rem); padding-inline:.68em }
 #bench {
   width:100%;
   container-type:size;
@@ -35,17 +33,8 @@
 #lesson { min-height:clamp(54px,8dvh,80px) }
 #glassworks[data-step=gas] #lesson { white-space:pre-line; font-size:clamp(.95rem,min(4.8vw,2.36dvh),1.31rem); padding-inline:.18em; border-radius:24px }
 #glassActions { display:flex; gap:10px }
-#glassworks .action {
-  flex:1;
-  font-size:clamp(1.35rem,min(7.1vw,4dvh),2.45rem);
-  background:linear-gradient(#09b999,#008575 34%,#00665e 74%,#00ab95);
-  border-color:#063d48;
-  text-shadow:0 3px 3px #063443,0 0 6px #00443e;
-  box-shadow:inset 0 2px 0 1px #e2ffa7,inset 0 -4px #3dcfb6,0 5px #005b61,0 7px #07324b,0 10px 8px #6424194a;
-}
-#glassworks[data-step=saved] .action { font-size:clamp(1.22rem,min(6.35vw,3.63dvh),2.2rem) }
-#glassworks .action:disabled { opacity:1; filter:saturate(.25) }
-#glassworks #blow { touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; font-size:clamp(1.8rem,min(9vw,5dvh),3rem) }
+#glassworks .action { flex:1 }
+#glassworks #blow { touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
 #blow.holding { transform:translateY(3px) scale(.97) }
 #again,#auto button { width:auto; aspect-ratio:auto; padding:0 .65em }
 #again { font-size:clamp(1rem,2.4dvh,1.4rem) }
@@ -139,11 +128,9 @@ meter::-moz-meter-bar { background:transparent }
   #materials [aria-pressed=true] svg { animation:reveal .18s ease-out }
 }
 @media (orientation:landscape) and (max-height:530px) {
-  #bench { grid-column:1; grid-row:1/4 }
   #glassworks { --table:27% }
   #glassworks[data-step=select], #glassworks[data-step=grind] { --table:49% }
   #materials { width:95% }
-  #glassworks h1 { font-size:1.55rem }
   #glassworks #lesson { padding:.35em .8em }
   #glassworks #lesson,#glassworks #auto { font-size:.91rem }
   #materials button { font-size:.87rem }

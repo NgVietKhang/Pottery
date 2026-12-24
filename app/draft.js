@@ -1,7 +1,7 @@
 import { readKiln } from './kiln.js';
 import { colors, labels, stamps } from './patterns.js';
 
-const key = 'silicate.pottery';
+export const key = 'silicate.pottery';
 export const blank = () => ({
   version: 2, workshop: 'pottery', step: 'water', shape: 'tapered',
   kneads: 0, stones: [0, 1, 2], product: null,

@@ -1,4 +1,4 @@
-import { artwork, postcard } from './art.js';
+import { shops } from './workshops.js';
 
 const get = s => document.querySelector(s);
 const garden = get('#garden'), art = get('#art'), quiz = get('#quiz');
@@ -70,44 +70,78 @@ function ask(i) {
   quiz.showModal();
 }
 
+function pick(i) {
+  if (garden.dataset.page === 'result') ask(i);
+  else if (!document.body.classList.contains('presenting')) location.hash = shops[i].path;
+}
+
 art.onclick = event => {
-  if (garden.dataset.page !== 'result' || quiz.open) return;
+  if (quiz.open) return;
   const {left,top,width} = art.getBoundingClientRect();
   const x = (event.clientX-left)*1080/width, y = (event.clientY-top)*1080/width;
   if (y > 866 || x < 49 || x > 1031) return;
   if (!art.getContext('2d').getImageData(x,y,1,1).data[3]) return;
-  if (y > 669 || (y > 580 && (x < 109 || x > 915 || (x > 430 && x < 574)))) ask(2);
-  else if (x < 493 && y > 43) ask(0);
-  else if (x >= 493) ask(1);
+  if (y > 669 || (y > 580 && (x < 109 || x > 915 || (x > 430 && x < 574)))) pick(2);
+  else if (x < 493 && y > 43) pick(0);
+  else if (x >= 493) pick(1);
 };
 
-export async function showGarden(result, products, state, persist, started, demo = false) {
+let sill;
+const mode = get('#sillMode'), turn = get('#turnSill'), flat = get('#stillLife');
+turn.onclick = () => sill?.turn();
+
+export async function showGarden(result, products, state, persist, {destination, demo}) {
   journey = state;
   save = persist;
   samples = titles.filter((_,i) => demo || !products[i]);
   const version = ++generation;
   garden.dataset.page = result ? 'result' : 'welcome';
   get('#garden h1').textContent = result ? 'Góc xanh của tớ' : 'Góc xanh lớp mình';
-  get('#start').textContent = started ? 'Chơi tiếp' : 'Vào xưởng';
-  get('#restart').hidden = !started;
-  get('#opening').hidden = result;
+  get('#start').textContent = destination ? 'Chơi tiếp' : 'Vào xưởng';
+  get('#restart').hidden = !destination;
+  get('#opening').hidden = get('#riddle').hidden = result;
   get('#brand').hidden = get('#options').hidden = get('#start').hidden = result;
   get('#home').hidden = get('#garden header .route').hidden = !result;
   get('#review').hidden = get('#postcard').hidden = !result;
   const label = samples.length === 3 ? 'Ba món mẫu' : samples.length ?
     'Món mẫu · ' + samples.join(', ') : 'Bạn đã làm đủ 3 món';
   if (result) progress();
-  else get('#progress').textContent = label;
+  else get('#progress').textContent = destination || label + ' · Chạm một món để chọn xưởng';
+  get('#sunlight').setAttribute('aria-label', 'Bậu cửa sổ. ' + label);
   art.setAttribute('aria-label', 'Lọ hoa và chậu cây trên bệ bê tông. ' + label);
   art.getContext('2d').clearRect(0,0,1080,910);
   get('#postcard').disabled = true;
-  try {
-    const canvas = await artwork(products);
+  async function drawFlat() {
     if (version !== generation) return;
-    art.getContext('2d').drawImage(canvas,0,0);
-    get('#postcard').disabled = false;
+    sill?.dispose();
+    sill = null;
+    turn.hidden = true;
+    mode.hidden = result;
+    mode.textContent = 'Chế độ 2D';
+    flat.hidden = false;
+    if (!get('#window').hasAttribute('src')) get('#window').src = './window.svg';
+    try {
+      const { artwork } = await import('./art.js');
+      const canvas = await artwork(products);
+      if (version !== generation) return;
+      art.getContext('2d').drawImage(canvas,0,0);
+      get('#postcard').disabled = !result;
+    } catch {
+      if (version === generation) warn('Chưa dựng được tranh. Hãy mở lại góc xanh.');
+    }
+  }
+  if (result) return drawFlat();
+  flat.hidden = true;
+  mode.hidden = false;
+  mode.textContent = 'Đang tải bậu cửa sổ…';
+  try {
+    const { mount } = await import('./sill.js');
+    if (version !== generation) return;
+    sill = mount(get('#sunlight'), products, pick, drawFlat);
+    mode.hidden = true;
+    turn.hidden = false;
   } catch {
-    if (version === generation) warn('Chưa dựng được tranh. Hãy mở lại góc xanh.');
+    drawFlat();
   }
 }
 
@@ -129,6 +163,7 @@ function preview(saved) {
   const title = samples.length ? 'Góc xanh · Mẫu (' + samples.join(', ') + ')' : 'Góc xanh của tớ';
   timer = setTimeout(async () => {
     try {
+      const { postcard } = await import('./art.js');
       const blob = await postcard(art,journey.name.trim(),title);
       if (id !== revision) return;
       currentURL = URL.createObjectURL(blob);
@@ -158,5 +193,8 @@ signature.oninput = signature.oncompositionend = changeName;
 card.onclose = discard;
 export function leaveGarden() {
   generation++;
+  sill?.dispose();
+  sill = null;
+  mode.hidden = turn.hidden = true;
   discard();
 }

@@ -40,7 +40,8 @@ def build(target, verified=None):
         desk.svg glass-room.svg grain.svg hall.svg kiln.svg mixing-room.svg
         room.svg swipe.svg window.svg works.svg worktop.svg
         fonts/nunito-latin-900-normal.woff2 fonts/nunito-vietnamese-900-normal.woff2
-        kiln.css kiln.js firing.js kiln-scene.js vessel.js
+        kiln.css kiln.js firing.js kiln-scene.js vessel.js scene.js
+        glass-draft.js cement-draft.js workshops.js shell.css sill.js models.js
         vendor/three/three.core.min.js vendor/three/three.module.min.js vendor/three/LICENSE
         fonts/LICENSE
     """

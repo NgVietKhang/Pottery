@@ -1,6 +1,6 @@
 # Xưởng Silicate 3D · MEGAPLAN
 
-**Trạng thái** · Đã triển khai Phase 1 trong 10 phase. Xem [kết quả và giới hạn](STATUS.md#lộ-trình-3d) trước khi làm Phase 2.
+**Trạng thái** · Đã triển khai Phase 2 trong 10 phase. Xem [kết quả và giới hạn](STATUS.md#lộ-trình-3d) trước khi làm Phase 3.
 
 [Prompt phiên mới](PROMPTS-3D.md) · [Tiến độ](STATUS.md) · [Bài học](reference/Bai-5.txt) · [Bản 2D đã phát hành](../README.md)
 
@@ -216,6 +216,8 @@ python3 build.py
 python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 # Mở http://127.0.0.1:4173/Pottery/ rồi chạy kiểm thử ở terminal khác
 python3 -u tests/play.py --chromium /usr/bin/chromium
+python3 -u tests/kiln.py --chromium /usr/bin/chromium
+python3 -u tests/sill.py --chromium /usr/bin/chromium
 python3 -u tests/release.py --chromium /usr/bin/chromium
 python3 -u tests/release.py --chromium /usr/bin/chromium --minutes 6
 python3 -u tests/release.py --chromium /usr/bin/chromium --minutes 3

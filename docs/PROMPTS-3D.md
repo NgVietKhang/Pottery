@@ -5,7 +5,7 @@
 ## Phase 1 · Lò gốm 3D
 
 ```text
-Trong repo NgVietKhang/Pottery, triển khai ngay Phase 1 của MEGAPLAN 3D mới. Chỉ làm lò nung gốm, không làm lại Phase 1 vẽ chậu của bản 2D. Đọc agents.md, docs/STATUS.md, mục 1–4 và 6–7 trong docs/MEGAPLAN-3D.md, phần gốm trong docs/reference/Bai-5.txt. Kiểm tra main mới nhất, giữ thay đổi có sẵn. Chạy web và chụp màn nung trước khi sửa.
+Trong repo NgVietKhang/Pottery, triển khai ngay Phase 1 của MEGAPLAN 3D mới, chỉ làm lò nung gốm. Đọc agents.md, docs/STATUS.md, mục 1–4 và 6–7 trong docs/MEGAPLAN-3D.md cùng phần gốm trong docs/reference/Bai-5.txt. Xem docs/reference/Lo-gom-3D.webp để tham khảo hình khối và ánh sáng, không nhúng ảnh vào web. Kiểm tra main mới nhất, giữ thay đổi có sẵn. Chạy web và chụp màn nung trước khi sửa.
 
 Thay bước firing giữa preview và fired trong #gom bằng lò 3D thật, tích hợp vào hành trình hiện tại. Ưu tiên Three.js đóng gói cục bộ qua build.py. Dựng lò gạch có chiều sâu, buồng đốt, củi, cửa gió, ánh lửa hắt lên đúng chậu vừa vẽ. Giữ hai dáng, dấu, nét và tẩy bằng replay từ app/drawing.js. Không dùng ảnh AI hoặc giả 3D bằng CSS.
 

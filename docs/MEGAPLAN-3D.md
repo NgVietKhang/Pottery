@@ -22,7 +22,7 @@ Mượn cách dùng quen thuộc ở app gọi món. Nhìn thấy món sẽ làm
 
 ## 2. Những gì phải đổi trên bản hiện tại
 
-Đã đối chiếu mã tại `baaad16`, chạy bản build dưới `/Pottery/` và xem ảnh Chromium ở 390 × 844, thêm màn nung ở 1366 × 768. Hai ảnh trong [reference](reference/) chỉ gợi ý vật liệu và không khí.
+Đã đối chiếu mã tại `baaad16`, chạy bản build dưới `/Pottery/` và xem ảnh Chromium ở 390 × 844, thêm màn nung ở 1366 × 768. Hai ảnh PNG gốc trong [reference](reference/) chỉ gợi ý vật liệu và không khí.
 
 | Điều thấy trên bản chạy | Quyết định cho bản 3D | Phép thử |
 |---|---|---|
@@ -57,6 +57,10 @@ Mượn cách dùng quen thuộc ở app gọi món. Nhìn thấy món sẽ làm
 ## 4. Phase 1 · Lò nung gốm có thể điều khiển
 
 **Phạm vi** · Trong xưởng 02 hiện hữu, giữ `preview → firing → fired → inspect → done`. Chỉ thay trải nghiệm ở `firing` và các nối tiếp tối thiểu. Đi từ chậu vừa vẽ qua lò về đúng kính lúp và luồng lưu cũ. Không viết lại cả app, không mở một trò chơi song song. Cách thử nhanh trên dữ liệu mẫu là **Trình chiếu → 2:50 · Tráng men và nung → Phủ tự động → Nung chậu**.
+
+![Gợi ý hình khối lò vòm ở mức gió vừa, chậu ở tầng trên, buồng đốt và cửa gió bên dưới](reference/Lo-gom-3D.webp)
+
+*Ảnh định hướng dựng bằng Blender cho kế hoạch. Xem vị trí các tầng, độ dày gạch, ánh lửa, tay gạt và khoảng trống quanh chậu. Mẫu hoa xanh chỉ minh họa bề mặt cong. Trong web phải dựng hình học thời gian thực và lấy nét vẽ của học sinh. Không đưa ảnh này vào ứng dụng, texture hoặc gói phát hành.*
 
 ### 1A · Đo và giữ bản đang chạy
 

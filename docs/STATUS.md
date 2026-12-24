@@ -1,5 +1,16 @@
 # Tiến độ Xưởng Silicate
 
+## Lộ trình 3D
+
+**Đã lập kế hoạch. Phase 1 chưa triển khai.** [MEGAPLAN 3D](MEGAPLAN-3D.md) · [Prompt Phase 1 và các phiên tiếp theo](PROMPTS-3D.md). Bắt đầu ở bước nung trong xưởng 02, giữ thứ tự học 01 → 02 → 03 → Góc xanh.
+
+- Chuẩn đối chiếu tại `baaad16` trên main. Đã chạy `python3 build.py` và mở bản dựng qua HTTP dưới `/Pottery/` bằng Chromium headless. Đã xem trang đầu, nguyên liệu, vẽ, xem men, nung, soi và phối liệu xi măng ở 390 × 844, thêm lò ở 1366 × 768. Đã thử từ nháp có nét và dấu qua tráng men, nung và soi. Chưa có thử nghiệm thiết bị thật cho lộ trình mới.
+- Hiện trạng của bản 2D là nút “Bỏ qua” và bộ hẹn giờ 2 giây. Các bài thử và lịch diễn tập còn phụ thuộc vào bước tự động này. Phase 1 sẽ thay bằng lò 3D có thêm củi, cửa gió, giữ nhiệt, tua nhanh nung và nguội. Chưa thay mã chạy, bài kiểm thử hay cấu hình phát hành trong phiên lập kế hoạch.
+- Đã thử đường tắt **Trình chiếu → 2:50 · Tráng men và nung → Phủ tự động → Nung chậu** ở 1366 × 768. Sau khi tự chuyển sang soi, localStorage của phiên trình duyệt sạch vẫn trống.
+- Kiểm tra nền bằng `python3 -u tests/release.py --chromium /usr/bin/chromium` trên Chromium 156 headless. 41 tệp ZIP trùng build. Hai lượt nguyên bản dừng ở `conditions()` dòng 159 vì `JSON.parse` nhận `undefined` trước khi khóa hành trình xuất hiện. Chạy chẩn đoán bằng cách chỉ thay điều kiện chờ trong bộ nhớ thành `JSON.parse(localStorage.getItem('silicate.journey'))?.path===s` thì lượt học sinh, khôi phục và PNG đi hết, không có lỗi console. Chưa sửa test trong Git. Đưa việc này vào Phase 1.
+
+## Bản 2D đã phát hành
+
 **Đã hoàn tất 7 phase.** [Hướng dẫn chạy và đứng lớp](../README.md) · [Kết quả cuối](#phase-7). [Bản học sinh trên GitHub Pages](https://ngvietkhang.github.io/Pottery/) đã hoạt động. Màn mở bài trình chiếu có QR. Giữ ZIP để chạy cục bộ khi mất mạng.
 
 | Phase | Phạm vi | Trạng thái |

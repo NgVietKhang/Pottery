@@ -1,5 +1,7 @@
 # Xưởng Silicate · Góc xanh lớp mình
 
+> Tài liệu lưu của bản 2D đã hoàn tất. Với lộ trình mới, xem [MEGAPLAN 3D](MEGAPLAN-3D.md) và [prompt 3D](PROMPTS-3D.md).
+
 Kế hoạch triển khai trong 7 phiên độc lập. Đọc cùng [hướng dẫn](../agents.md), [tiến độ](STATUS.md), [prompt bàn giao](PROMPTS.md) và [nội dung bài học](reference/Bai-5.txt).
 
 ## 1. Đích đến

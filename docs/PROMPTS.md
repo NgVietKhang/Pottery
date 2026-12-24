@@ -1,5 +1,7 @@
 # Prompt cho từng phiên
 
+> Các prompt dưới đây thuộc bản 2D đã hoàn tất. Để làm lò nung gốm, bắt đầu tại [Phase 1 của bản 3D](PROMPTS-3D.md).
+
 Mỗi khối dưới đây dùng ở một phiên mới trong repo Pottery. Trước khi gửi prompt tiếp, đối chiếu [tiến độ](STATUS.md) với mã đã chạy. Nếu phase chưa xong, ghi phần đã đạt và việc cần tiếp tục của cùng phase. Nếu công việc thay đổi, sửa prompt tương ứng.
 
 ## Phase 1

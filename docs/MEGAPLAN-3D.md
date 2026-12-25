@@ -1,5 +1,7 @@
 # Xưởng Silicate 3D · MEGAPLAN
 
+> **Vòng nâng cấp V01–V24** · Xem [megaplan thế hệ 2](MEGAPLAN-3D-V2.md), [ba mẫu duyệt](mau-3d/Bo-cuc.webp) và [prompt mới](PROMPTS-3D-V2.md). Phần dưới lưu lại 10 phase đời đầu.
+
 **Trạng thái** · Đã hoàn tất cả 10 phase. Xem [kết quả và giới hạn](STATUS.md#lộ-trình-3d), [cách chơi và đứng lớp](../README.md).
 
 [Prompt phiên mới](PROMPTS-3D.md) · [Tiến độ](STATUS.md) · [Bài học](reference/Bai-5.txt) · [Bản 2D đã phát hành](../README.md)

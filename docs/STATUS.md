@@ -1,5 +1,18 @@
 # Tiến độ Xưởng Silicate
 
+## Thế hệ 2 · Chờ duyệt mỹ thuật
+
+**Chưa chọn A, B hay C. Chưa bắt đầu V01.** Chủ web muốn xem mô hình trước, sau đó mỗi phiên mới thực hiện một phase nhỏ. [Megaplan V01–V24](MEGAPLAN-3D-V2.md) · [Prompt từng phiên](PROMPTS-3D-V2.md) · [Ba bố cục mở bài](mau-3d/Bo-cuc.webp) · [Mẫu A](mau-3d/A.webp) · [Mẫu B](mau-3d/B.webp) · [Mẫu C](mau-3d/C.webp).
+
+**Quyết định của chủ web** · Chờ phản hồi. Khi có lời duyệt, thay dòng này bằng mẫu chính, chi tiết giữ hoặc bỏ, hướng chữ và nút, ngoại lệ theo xưởng. Ghi đúng ý chủ web. A kết hợp góc nhìn cao của B ở xưởng 03 là đề xuất để cân nhắc. Đừng triển khai theo đề xuất khi chưa duyệt.
+
+**Bàn giao** · Đọc `agents.md` và giữ quy tắc bảo toàn bài học, dữ liệu, kiểm thử và Git. Với yêu cầu V01–V24, dùng hai tài liệu thế hệ 2 nêu trên thay cho prompt 10 phase cũ. Phiên kế tiếp sau duyệt dùng [V01](PROMPTS-3D-V2.md#v01). Nếu chủ web muốn xem thêm, tiếp tục chỉnh mẫu ngoài `app/`.
+
+- Mã web làm mốc là `49808f1` trên main. Phiên lập kế hoạch chỉ thêm tài liệu, mã xem mẫu và ảnh so sánh trong docs. Không thay web, build hoặc quy trình phát hành. Ba mẫu dùng Three.js cục bộ, không dùng tranh tham khảo làm giao diện. Hình mẫu cố định và độc lập với nháp.
+- Từ gốc repo, chạy `python3 docs/mau-3d/dong-goi.py ../Xuong-Silicate-3D.html` để lấy bản duyệt một tệp. Có thể xem qua máy chủ cục bộ theo mục 1 của megaplan. Thử So sánh, 1/2/3, Lọ, Chậu, Bệ, Lưới, kéo và phím điều hướng. Khi thiếu WebGL2, bản duyệt chỉ hiện ảnh. Trong web hiện hành vẫn chơi được bằng 2D.
+- Kiểm tra trên Chromium headless qua HTTP cục bộ, cả nguồn và bản một tệp. Đã xem ảnh, đổi mẫu, góc gần, lưới, kéo, phím và dự phòng khi chặn WebGL. Đã kiểm tra tràn ngang ở 320, 390, 844, 1024 và 1366 px. Trình duyệt quản lý ở Cloud chặn mở URL `file://`. Chưa kiểm tra mở trực tiếp từ ổ đĩa, điện thoại hay máy chiếu thật.
+- Đã chạy `python3 build.py`, `python3 -u tests/final.py --chromium /usr/bin/chromium --photos ../scratch/now` và `python3 -u tests/final.py --chromium /usr/bin/chromium --flat` trên bản web hiện hành. ZIP 64 tệp trùng bản build. Đạt 11 mốc ở 8 cỡ mỗi chế độ, kiểm tra phục hồi sau lỗi vẽ ở lọ, lò và bậu trên đường 3D. Không đánh đồng với kiểm thử hiệu năng bản V2 hoặc diễn tập lại cả bài.
+
 ## Lộ trình 3D
 
 **Đã hoàn tất Phase 10 · Diễn tập và bàn giao.** [Chơi trên GitHub Pages](https://ngvietkhang.github.io/Pottery/) · [Cách dùng ZIP khi mất Internet](../README.md#dùng-zip-trên-máy-chiếu-kể-cả-khi-mất-internet) · [Lời dẫn 6 và 3 phút](../README.md#lời-dẫn-diễn-tập). Đây là phase cuối của [lộ trình 3D](MEGAPLAN-3D.md).

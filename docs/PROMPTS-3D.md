@@ -1,5 +1,7 @@
 # Prompt bàn giao Xưởng Silicate 3D
 
+> **Vòng nâng cấp V01–V24** · Xem [megaplan thế hệ 2](MEGAPLAN-3D-V2.md), [ba mẫu duyệt](mau-3d/Bo-cuc.webp) và [prompt mới](PROMPTS-3D-V2.md). Phần dưới lưu lại 10 phase đời đầu.
+
 Đây là lộ trình 3D mới. Số phase bắt đầu lại từ 1. [MEGAPLAN](MEGAPLAN-3D.md) nêu phạm vi, tiêu chí và ma trận kiểm thử. Trước khi in prompt, đối chiếu [tiến độ](STATUS.md) và mã đã chạy. Nếu phase dở dang, viết lại prompt để tiếp tục từ kết quả thật. Mỗi phiên chỉ triển khai một phase.
 
 Phase 10 kết thúc lộ trình. Các prompt dưới đây được giữ để tra cứu. Dùng [README](../README.md) khi đứng lớp và [STATUS](STATUS.md#lộ-trình-3d) khi kiểm tra bản phát hành.

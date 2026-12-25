@@ -8,7 +8,7 @@ from threading import Thread
 from playwright.sync_api import sync_playwright
 
 from play import BUILD, ROOT, Handler
-from journey import stored, jump
+from journey import stored, jump, turn_sill
 
 paths = ('thuy-tinh','gom','xi-mang')
 roots = ('#glassworks','#pottery','#cement')
@@ -40,23 +40,36 @@ def navigate(p, url, flat):
     home(p,flat)
     assert states(p) == ['Mẫu']*3 and p.inner_text('#start') == 'Vào xưởng'
     assert not p.evaluate('localStorage.length')
-    if not flat:
+    if flat:
+        box = p.locator('#art').bounding_box()
+        points = [(box['x']+x*box['width'],box['y']+y*box['height'])
+                  for x,y in [(.26,.52),(.70,.50),(.50,.86)]]
+        views = [(False,points)]
+    else:
         names = p.evaluate("performance.getEntriesByType('resource').map(r=>r.name.split('/').pop())")
         assert not set(names).intersection(['glass.js','cement.js','main.js','kiln-scene.js','factory.js','art.js'])
-        before = p.locator('#sillCanvas').screenshot()
-        p.press('#turnSill','Enter')
-        assert before != p.locator('#sillCanvas').screenshot()
-        p.press('#turnSill','Space')
-    for i,(x,y) in enumerate([(.29,.59),(.67,.59),(.50,.80)]):
-        if flat:
-            x,y = [(.26,.52),(.70,.50),(.50,.86)][i]
-        box = p.locator('#art' if flat else '#sillCanvas').bounding_box()
-        p.touchscreen.tap(box['x']+x*box['width'],box['y']+y*box['height'])
-        p.wait_for_selector(roots[i])
-        assert p.url == url+'#'+paths[i]
-        assert not p.locator('#sillCanvas').count()
-        p.go_back()
-        home(p,flat)
+        # Chỉ so ảnh trong canvas, bỏ qua viền focus của nút đổi góc ở trên.
+        before = p.evaluate('sillCanvas.toDataURL()')
+        other = turn_sill(p,'Enter')
+        assert before != p.evaluate('sillCanvas.toDataURL()')
+        front = turn_sill(p,'Space')
+        assert before == p.evaluate('sillCanvas.toDataURL()')
+        frame = "async()=> (await import('./scene.js')).getRenderer('sillCanvas').info.render.frame"
+        count = p.evaluate(frame)
+        p.wait_for_timeout(950)
+        assert p.evaluate(frame) == count
+        # Thân lọ, thân chậu, cạnh bệ rồi hoa, lá và mặt bệ ở cả hai góc.
+        views = [(False,front['bodies']),(False,front['details']),(True,other['details'])]
+    for tilted,points in views:
+        for i,(x,y) in enumerate(points):
+            if tilted:
+                p.tap('#turnSill')
+            p.touchscreen.tap(x,y)
+            p.wait_for_selector(roots[i])
+            assert p.url == url+'#'+paths[i]
+            assert not p.locator('#sillCanvas').count()
+            p.go_back()
+            home(p,flat)
     for i,path in enumerate(paths):
         p.press('.route:visible','Space')
         for _ in range(i):

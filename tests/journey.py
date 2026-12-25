@@ -262,6 +262,31 @@ def mouse(p):
     print('Hành trình lỗi, hết dung lượng, ghép mẫu với chậu trong tab và xuất ảnh đạt')
 
 
+def turn_sill(p, key):
+    # Lấy tọa độ CSS qua camera thật, độc lập với phép dò tia trong sill.js.
+    p.evaluate("""async()=>{
+      const {getRenderer}=await import('./scene.js');
+      const {Vector3}=await import('./vendor/three/three.module.min.js');
+      const renderer=getRenderer('sillCanvas'), render=renderer.render;
+      window.sillTargets=null;
+      renderer.render=function(scene,camera) {
+        renderer.render=render;
+        render.call(this,scene,camera);
+        const box=this.domElement.getBoundingClientRect();
+        function project(x,y,z) {
+          const v=new Vector3(x,y,z).project(camera);
+          return [box.x+(1+v.x)*box.width/2,box.y+(1-v.y)*box.height/2];
+        }
+        window.sillTargets={
+          bodies:[project(-1.4,1.65,.08),project(1.18,1.65,-.07),project(0,.36,1.47)],
+          details:[project(-1.22,4.74,-.04),project(1.06,4.675,-.79),project(0,.72,.97)]
+        };
+      };
+    }""")
+    p.press('#turnSill',key)
+    return p.evaluate('sillTargets')
+
+
 def touch(p):
     p.add_init_script("Object.defineProperty(window,'localStorage',{get(){throw Error('locked')}})")
     p.reload()
@@ -269,16 +294,15 @@ def touch(p):
     p.tap('[data-route="goc-xanh"]')
     ready(p)
     assert p.inner_text('#review').count('Mẫu') == 3
-    for i,(x,y) in enumerate([(280,493),(721,410),(500,793)]):
-        if p.is_visible('#sillCanvas'):
-            box = p.locator('#sillCanvas').bounding_box()
-            scale = min(box['width']/6.91,box['height']/6.02)
-            x = box['width']/2 + [-1.4,1.18,0][i]*scale
-            y = box['height']/2 + [.6,.6,2.35][i]*scale
-        else:
-            box = p.locator('#art').bounding_box()
-            x,y = x*box['width']/1080,y*box['width']/1080
-        p.touchscreen.tap(box['x']+x,box['y']+y)
+    if p.is_visible('#sillCanvas'):
+        turn_sill(p,'Enter')
+        points = turn_sill(p,'Space')['bodies']
+    else:
+        box = p.locator('#art').bounding_box()
+        points = [(box['x']+x*box['width']/1080,box['y']+y*box['width']/1080)
+                  for x,y in [(280,493),(721,410),(500,793)]]
+    for i,(x,y) in enumerate(points):
+        p.touchscreen.tap(x,y)
         p.wait_for_selector(f'#quiz[open] #topic:text("{i+1}/3")', timeout=5000)
         p.tap('#quiz form button')
     p.tap('#postcard')

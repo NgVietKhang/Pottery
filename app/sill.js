@@ -1,5 +1,5 @@
 import * as T from './vendor/three/three.module.min.js';
-import { mesh, daylight, shadows, getRenderer, release } from './scene.js';
+import { mesh, texture, getRenderer, release } from './scene.js';
 import { bottle, slab } from './models.js';
 import { vessel } from './vessel.js';
 import { example } from './patterns.js';
@@ -25,17 +25,74 @@ function plant(pot, round) {
   }
 }
 
+// Giữ khoảng cách tới bàn khi đổi tỉ lệ để phối cảnh không đổi theo màn hình.
+function frameSill(camera, aspect, front) {
+  const target = point(.04,2.25,0);
+  const offset = front ? point(-2.35,2.95,12) : point(3.45,3.15,12.3);
+  // Chừa chỗ cho hoa ở màn rộng và hai góc gần của bệ ở màn hẹp.
+  const height = Math.max(front ? 6.62 : 6.8,7.35/aspect);
+  camera.aspect = aspect;
+  camera.fov = T.MathUtils.radToDeg(2*Math.atan(height/(2*offset.length())));
+  camera.position.copy(target).add(offset);
+  camera.lookAt(target);
+  camera.updateProjectionMatrix();
+}
+
+function lightSill(scene, vase, pot, radius) {
+  const sun = new T.DirectionalLight(0xffe6bc,2.8);
+  sun.position.set(-6,7,3.8);
+  const fill = new T.DirectionalLight(0xe6f4ff,.85);
+  fill.position.set(4,3,-4);
+  scene.add(sun,fill,new T.HemisphereLight(0xe6f4ff,0xffcca1,1.44));
+
+  // Một lớp bóng tĩnh trên mỗi mặt đỡ. Trục dọc của ảnh đi theo +z của bàn.
+  function shadow(y,w,d,paint) {
+    const map = texture(256,(ctx,n) => {
+      ctx.translate(n/2,n/2);
+      ctx.scale(n/w,n/d);
+      ctx.fillStyle = '#311b14';
+      paint(ctx);
+    });
+    const mat = new T.MeshBasicMaterial({map,transparent:true,depthWrite:false});
+    const plane = mesh(scene,new T.PlaneGeometry(w,d).rotateX(-Math.PI/2),mat,0,y,0);
+    plane.renderOrder = .5; // Sau vệt nắng trên gỗ, trước nước và kính.
+  }
+  const dx = -sun.position.x/sun.position.y, dz = -sun.position.z/sun.position.y;
+  shadow(.005,8,5,ctx => {
+    ctx.filter = 'blur(6px)';
+    ctx.globalAlpha = .58;
+    ctx.fillRect(-2.95+.5*dx,-1.48+.5*dz,5.9,2.96);
+    ctx.filter = 'blur(3px)';
+    ctx.globalAlpha = .86;
+    ctx.fillRect(-2.94,-1.54,5.88,3.08);
+  });
+  // Giới hạn bóng trong mặt phẳng phía trên mép vát của bệ.
+  shadow(vase.position.y+.003,5.72,2.77,ctx => {
+    function foot({x,z},r,opacity) {
+      ctx.filter = 'blur(10px)';
+      ctx.globalAlpha = opacity;
+      ctx.beginPath();
+      ctx.ellipse(x+.48*dx,z+.48*dz,r+.53,r+.26,Math.atan2(dz,dx),0,2*Math.PI);
+      ctx.fill();
+      ctx.filter = 'blur(5px)';
+      ctx.globalAlpha = .8;
+      ctx.beginPath();
+      ctx.arc(x,z,r+.11,0,2*Math.PI);
+      ctx.fill();
+    }
+    foot(vase.position,radius*.48,.51);
+    foot(pot.position,.71,.55);
+  });
+}
+
 export function mount(stage, products, choose, lost) {
   const renderer = getRenderer('sillCanvas'), canvas = renderer.domElement;
   const scene = new T.Scene();
-  const camera = new T.OrthographicCamera(-4,4,3,-3,.1,60);
-  const target = point(0,2.44,0);
-  daylight(scene);
-  const fill = new T.DirectionalLight(0xe7faff,.86);
-  fill.position.set(4,1,5);
-  scene.add(fill);
+  const camera = new T.PerspectiveCamera();
   windowFrame(scene);
   const vase = bottle(products[0]?.air ?? 92);
+  // Đo bề ngang của lọ trước khi gắn hoa để bóng thu theo dáng đã thổi.
+  const radius = new T.Box3().setFromObject(vase).getSize(point()).x/2;
   bouquet(vase);
   const pot = vessel(products[1] ?? example);
   plant(pot,products[1]?.shape === 'round');
@@ -44,21 +101,14 @@ export function mount(stage, products, choose, lost) {
   pot.position.set(1.18,.72,-.07);
   const objects = [vase,pot,base];
   scene.add(...objects);
-  const contact = shadows(scene);
-  contact(.18,.007,.06,9.6,5.1,.59);
-  contact(.04,.012,1.36,8.3,.84,.83);
-  contact(-1.28,.723,.1,2.64,1.97,.63);
-  contact(-1.4,.727,.08,1.6,1.43,.77);
-  contact(1.39,.723,.02,3.03,2.27,.77);
-  contact(1.18,.727,-.07,2.08,1.96,.87);
+  lightSill(scene,vase,pot,radius);
 
-  let side = 1;
+  let front = true;
   // Góc chụp cố định, độc lập với tỉ lệ màn hình và góc đang xem.
   function photograph() {
     const w = 1080, h = 1350;
-    const photo = new T.OrthographicCamera(-3.46,3.46,4.325,-4.325,.1,60);
-    photo.position.copy(target).add(point(2,4,17));
-    photo.lookAt(target);
+    const photo = new T.PerspectiveCamera();
+    frameSill(photo,w/h,true);
     const frame = new T.WebGLRenderTarget(w,h,{colorSpace:T.SRGBColorSpace, samples:2});
     const previous = renderer.getRenderTarget();
     try {
@@ -89,14 +139,7 @@ export function mount(stage, products, choose, lost) {
     const ratio = Math.min(devicePixelRatio,2,Math.sqrt(1250000/(w*h)));
     const cw = Math.round(w*ratio), ch = Math.round(h*ratio);
     if (canvas.width!==cw || canvas.height!==ch) renderer.setSize(cw,ch,false);
-    const span = Math.max(6.02,6.91*h/w)/2;
-    camera.top = span;
-    camera.bottom = -span;
-    camera.right = span*w/h;
-    camera.left = -camera.right;
-    camera.position.copy(target).add(point(side*2,4,17));
-    camera.lookAt(target);
-    camera.updateProjectionMatrix();
+    frameSill(camera,w/h,front);
     renderer.render(scene,camera);
   }
   // Điểm chạm theo đúng mặt gần nhất, kể cả hoa và lá, ở cả hai góc nhìn.
@@ -122,7 +165,7 @@ export function mount(stage, products, choose, lost) {
   resize.observe(stage);
   return {
     photograph,
-    turn() { side *= -1; refresh(); return side === 1; },
+    turn() { front = !front; refresh(); return front; },
     dispose() {
       resize.disconnect();
       canvas.removeEventListener('webglcontextlost',lost);

@@ -79,13 +79,35 @@ def check(browser, url):
     plain = card(p,'net')
     actions.append(dict(tool='erase',color=0,paths=[[2000,2690]]))
     load()
+    def products():
+        return [journey.stored(p,key) for key in ('glass','pottery','cement')]
+    saved = products()
+    canvas = p.locator('#sillCanvas')
+    front = canvas.screenshot()
+    erased = card(p,'tay')
+    assert canvas.screenshot() == front
     p.tap('#turnSill')
     assert p.get_attribute('#turnSill','aria-label') == 'Về góc chụp'
-    erased = card(p,'tay')
+    side = canvas.screenshot()
+    assert side != front
+    tilted = card(p,'tay-nghieng')
+    assert compare(erased,tilted) is None
+    assert canvas.screenshot() == side and products() == saved
     region = compare(plain,erased)
     print('Vùng tẩy',region)
     x,y,u,v = region
-    assert 640<x<u<790 and 810<y<v<955 and 10<u-x<50
+    assert 10<u-x<50 and 10<v-y<50
+    # Tìm nét trên thân chậu. Giữa vết tẩy lộ men ngà, hai bên vẫn có mực.
+    left,top,right,bottom = 540,630,900,990
+    assert left<x<u<right and top<y<v<bottom
+    cx,cy = (x+u)//2,(y+v)//2
+    for img,col in [(plain,cx),(erased,cx-(u-x)),(erased,cx+(u-x))]:
+        r,g,b = img.getpixel((col,cy))
+        assert r>g+70 and g>b
+    r,g,b = erased.getpixel((cx,cy))
+    assert r>g>b and g>110 and r-g<65
+    red,_,blue = erased.crop((left,top,right,y)).split()
+    assert sum(ImageChops.subtract(blue,red).histogram()[36:]) > 300
     p.press('#turnSill','Enter')
     name = 'Vườn nhỏ của Nguyễn Thị Ánh Tuyết – <&> "nắng"'
     named = card(p,'ten',name)

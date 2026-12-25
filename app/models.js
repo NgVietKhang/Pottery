@@ -1,5 +1,5 @@
 import * as T from './vendor/three/three.module.min.js';
-import { block, mesh, texture } from './scene.js';
+import { mesh, texture, contactShadow } from './scene.js';
 
 const point = (r,y) => new T.Vector2(r,y);
 
@@ -135,33 +135,104 @@ export function bottle(air, blowing=false) {
   return group;
 }
 
+// Một kích thước cho lòng khuôn, mặt kê và bóng chân ở bậu.
+export const slabSize = Object.freeze({
+  width:5.9, depth:2.95, height:.72, bevel:.047, foot:.089, inset:.135
+});
+
+export function slabShadow(parent,y,dx,dz) {
+  const {width,depth,inset} = slabSize;
+  return contactShadow(parent,y,8,5,ctx => {
+    ctx.filter = 'blur(6px)';
+    ctx.globalAlpha = .58;
+    ctx.fillRect(-width/2+.5*dx,-depth/2+.5*dz,width,depth);
+    ctx.filter = 'blur(3px)';
+    ctx.globalAlpha = .86;
+    ctx.fillRect(-width/2+inset,-depth/2+inset,width-2*inset,depth-2*inset);
+  });
+}
+
+function slabGeometry() {
+  const {width,depth,height,bevel,foot,inset} = slabSize;
+  const positions = [], colors = [], uv = [], indices = [];
+  // Mỗi vòng đi quanh bệ theo cùng thứ tự, bắt đầu ở cạnh trước.
+  function ring(y,margin) {
+    const x = width/2-margin, z = depth/2-margin, cut = .062;
+    return [[-x+cut,z],[x-cut,z],[x,z-cut],[x,-z+cut],
+      [x-cut,-z],[-x+cut,-z],[-x,-z+cut],[-x,z-cut]].map(([a,b])=>new T.Vector3(a,y,b));
+  }
+  const rings = [ring(height,bevel),ring(height-bevel,0),
+    ring(foot+bevel,0),ring(foot,bevel),ring(foot,inset),ring(0,inset)];
+  function vertex(p,u,v,tone) {
+    positions.push(p.x,p.y,p.z);
+    colors.push(tone,tone,tone);
+    uv.push(u/3.35,v/3.35);
+  }
+  function cap(points) {
+    const start = positions.length/3;
+    for (const p of points) vertex(p,p.x,p.z,1);
+    for (let j=1; j<points.length-1; j++) indices.push(start,start+j,start+j+1);
+  }
+  cap(rings[0]);
+  cap([...rings.at(-1)].reverse());
+
+  // Trải từng dải từ mặt trên qua mép vát xuống chân. Khoảng cách vuông góc
+  // với cạnh tính cả độ dốc, kể cả trên bốn góc cắt chéo.
+  const tones = [1,.95,.76,.37,.29];
+  for (let i=0; i<rings[0].length; i++) {
+    const j = (i+1)%rings[0].length;
+    const edge = rings[0][j].clone().sub(rings[0][i]).normalize();
+    const outward = new T.Vector3(-edge.z,0,edge.x);
+    let distance = rings[0][i].dot(outward);
+    for (let k=1; k<rings.length; k++) {
+      const upper = rings[k-1], lower = rings[k];
+      const delta = lower[i].clone().sub(upper[i]);
+      const next = distance + Math.hypot(delta.y,delta.dot(outward));
+      const start = positions.length/3;
+      for (const [line,d] of [[upper,distance],[lower,next]]) {
+        for (const p of [line[i],line[j]]) {
+          const q = p.clone().addScaledVector(outward,d-p.dot(outward));
+          vertex(p,q.x,q.z,tones[k-1]);
+        }
+      }
+      indices.push(start,start+2,start+1,start+1,start+2,start+3);
+      distance = next;
+    }
+  }
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
 export function slab(pattern) {
-  // Dữ liệu khuôn 2D hiện chỉ có vân sỏi số 1.
   if (pattern !== 1) throw new Error('Không có mẫu bệ này.');
   const chips = texture(512,(ctx,n) => {
     let seed = pattern;
     const random = () => (seed = seed*16807%2147483647)/2147483647;
-    ctx.fillStyle = '#d3bdae';
+    ctx.fillStyle = '#c7b7a2';
     ctx.fillRect(0,0,n,n);
-    for (let i=0; i<5200; i++) {
-      const x = n*random(), y = n*random(), r = (i<450 ? 8 : 2)*random();
-      ctx.fillStyle = ['#806b60','#fff2d9','#ae826a','#9c897b','#f3ddc8'][i%5];
+    const stone = ['#69534a','#fff0d6','#986850','#877366','#ead9c1','#f8e5c5'];
+    for (let i=0; i<1850; i++) {
+      const x = n*random(), y = n*random(), r = 1.1+3.3*random();
+      ctx.fillStyle = stone[i%stone.length];
       ctx.beginPath();
       for (let k=0; k<5; k++) {
-        const a = k*1.257+i, size = r*(.5+random());
+        const a = k*1.257+i, size = r*(.5+.7*random());
         ctx.lineTo(x+size*Math.cos(a),y+size*Math.sin(a));
       }
       ctx.fill();
     }
+    for (let i=0; i<12500; i++) {
+      ctx.fillStyle = i%2 ? '#563f3166' : '#fff6e575';
+      const size = .5+random();
+      ctx.fillRect(n*random(),n*random(),size,size);
+    }
   });
   chips.wrapS = chips.wrapT = T.RepeatWrapping;
-  const geo = block(5.9,.72,2.95,.09);
-  const {position:p,normal,uv} = geo.attributes;
-  for (let i=0; i<p.count; i++) {
-    const u = Math.abs(normal.getX(i))>.8 ? p.getZ(i) : p.getX(i);
-    const v = Math.abs(normal.getY(i))>.8 ? p.getZ(i) : p.getY(i);
-    uv.setXY(i,u*.32,v*.32);
-  }
-  geo.translate(0,.36,0);
-  return new T.Mesh(geo,new T.MeshLambertMaterial({map:chips}));
+  chips.anisotropy = 4;
+  return new T.Mesh(slabGeometry(),new T.MeshLambertMaterial({map:chips,vertexColors:true}));
 }

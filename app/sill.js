@@ -1,6 +1,6 @@
 import * as T from './vendor/three/three.module.min.js';
-import { mesh, texture, getRenderer, release } from './scene.js';
-import { bottle, slab } from './models.js';
+import { mesh, contactShadow, getRenderer, release } from './scene.js';
+import { bottle, slab, slabSize, slabShadow } from './models.js';
 import { vessel } from './vessel.js';
 
 import { point, matte, leaf, stem, bouquet, windowFrame } from './studio.js';
@@ -44,29 +44,11 @@ function lightSill(scene, vase, pot, radius) {
   fill.position.set(4,3,-4);
   scene.add(sun,fill,new T.HemisphereLight(0xe6f4ff,0xffcca1,1.44));
 
-  // Một lớp bóng tĩnh trên mỗi mặt đỡ. Trục dọc của ảnh đi theo +z của bàn.
-  function shadow(y,w,d,paint) {
-    const map = texture(256,(ctx,n) => {
-      ctx.translate(n/2,n/2);
-      ctx.scale(n/w,n/d);
-      ctx.fillStyle = '#311b14';
-      paint(ctx);
-    });
-    const mat = new T.MeshBasicMaterial({map,transparent:true,depthWrite:false});
-    const plane = mesh(scene,new T.PlaneGeometry(w,d).rotateX(-Math.PI/2),mat,0,y,0);
-    plane.renderOrder = .5; // Sau vệt nắng trên gỗ, trước nước và kính.
-  }
   const dx = -sun.position.x/sun.position.y, dz = -sun.position.z/sun.position.y;
-  shadow(.005,8,5,ctx => {
-    ctx.filter = 'blur(6px)';
-    ctx.globalAlpha = .58;
-    ctx.fillRect(-2.95+.5*dx,-1.48+.5*dz,5.9,2.96);
-    ctx.filter = 'blur(3px)';
-    ctx.globalAlpha = .86;
-    ctx.fillRect(-2.94,-1.54,5.88,3.08);
-  });
+  slabShadow(scene,.005,dx,dz);
+  const {width,depth,bevel} = slabSize;
   // Giới hạn bóng trong mặt phẳng phía trên mép vát của bệ.
-  shadow(vase.position.y+.003,5.72,2.77,ctx => {
+  contactShadow(scene,vase.position.y+.003,width-2*bevel,depth-2*bevel,ctx => {
     function foot({x,z},r,opacity) {
       ctx.filter = 'blur(10px)';
       ctx.globalAlpha = opacity;
@@ -96,8 +78,8 @@ export function mount(stage, products, choose, lost) {
   const pot = vessel(products[1]);
   plant(pot,products[1]?.shape === 'round');
   const base = slab(products[2]?.pattern ?? 1);
-  vase.position.set(-1.4,.72,.08);
-  pot.position.set(1.18,.72,-.07);
+  vase.position.set(-1.4,slabSize.height,.08);
+  pot.position.set(1.18,slabSize.height,-.07);
   const objects = [vase,pot,base];
   scene.add(...objects);
   lightSill(scene,vase,pot,radius);

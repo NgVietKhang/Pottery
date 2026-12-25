@@ -35,6 +35,54 @@ def states(p):
     return labels
 
 
+def slab_contact(p):
+    # Dò thẳng xuống cảnh đã dựng. Bỏ qua bóng và nắng trong suốt trên mặt bàn.
+    result = p.evaluate("""async()=>{
+      const {Box3, Raycaster, Vector2, Vector3} = await import('./vendor/three/three.module.min.js');
+      const {getRenderer} = await import('./scene.js');
+      const renderer = getRenderer('sillCanvas'), render = renderer.render;
+      let scene;
+      renderer.render = function(s,c) {
+        renderer.render = render;
+        render.call(this,s,c);
+        scene = s;
+      };
+      turnSill.click();
+      turnSill.click();
+      const bounds = obj => new Box3().setFromObject(obj,true);
+      function below(x,y) {
+        const ray = new Raycaster(new Vector3(x,y,0),new Vector3(0,-1,0));
+        const hit = ray.intersectObjects(scene.children).find(h=>h.object.geometry.type!=='PlaneGeometry');
+        let obj = hit.object;
+        while (obj.parent!==scene) obj = obj.parent;
+        return obj;
+      }
+      const base = below(0,1), table = below(0,.02), box = bounds(base);
+      const gaps = [box.min.y-bounds(table).max.y];
+      for (const x of [-1.4,1.18]) gaps.push(bounds(below(x,3)).min.y-box.max.y);
+
+      const {attributes:{position,uv},index} = base.geometry;
+      const vertices = Array.from({length:position.count},(_,i)=>new Vector3().fromBufferAttribute(position,i));
+      const coords = vertices.map((_,i)=>new Vector2().fromBufferAttribute(uv,i));
+      const extent = y => new Box3().setFromPoints(vertices.filter(v=>v.y===y)).max;
+      const bottom = extent(box.min.y), top = extent(box.max.y);
+      // Ba cạnh của từng tam giác phải có cùng tỉ lệ UV / độ dài thật,
+      // kể cả ở chỗ chuyển tiếp mặt trên → cạnh vát → thành → chân.
+      const ratios = [];
+      for (let i=0; i<index.count; i+=3) {
+        for (let j=0; j<3; j++) {
+          const a = index.getX(i+j), b = index.getX(i+(j+1)%3);
+          ratios.push(coords[a].distanceTo(coords[b])/vertices[a].distanceTo(vertices[b]));
+        }
+      }
+      return {gaps, triangles:index.count/3, min:Math.min(...ratios), max:Math.max(...ratios),
+              inset:['x','z'].every(k=>bottom[k]>0 && bottom[k]<top[k] && top[k]<box.max[k])};
+    }""")
+    assert result['inset'] and max(map(abs,result['gaps'])) < 1e-6, result
+    assert 0 < result['min'] <= result['max'] < result['min']*1.0001, result
+    print('Tiếp xúc bàn, lọ, chậu, chân lùi và tỉ lệ vân bệ đạt',result)
+
+
 def navigate(p, url, flat):
     p.goto(url)
     home(p,flat)
@@ -48,6 +96,7 @@ def navigate(p, url, flat):
     else:
         names = p.evaluate("performance.getEntriesByType('resource').map(r=>r.name.split('/').pop())")
         assert not set(names).intersection(['glass.js','cement.js','main.js','kiln-scene.js','factory.js','art.js'])
+        slab_contact(p)
         # Chỉ so ảnh trong canvas, bỏ qua viền focus của nút đổi góc ở trên.
         before = p.evaluate('sillCanvas.toDataURL()')
         other = turn_sill(p,'Enter')

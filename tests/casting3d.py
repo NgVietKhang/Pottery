@@ -260,6 +260,18 @@ def present(p):
 
 
 def fallback(p,mode):
+    if mode=='frame':
+        canvas(p)
+        p.click('[data-mix=water]')
+        p.evaluate("""async()=>{
+          const {getRenderer} = await import('./scene.js');
+          const renderer = getRenderer('castingCanvas'), render = renderer.render;
+          renderer.render = function() {
+            renderer.render = render;
+            throw new Error('Thử lỗi khi vẽ bàn đúc');
+          };
+          turnFactory.click();
+        }""")
     if mode=='loss':
         canvas(p)
         p.click('[data-mix=water]')
@@ -267,7 +279,7 @@ def fallback(p,mode):
     p.wait_for_selector('#factoryMode')
     assert p.is_hidden('#turnFactory') and p.is_visible('#plant > svg')
     assert not p.locator('#castingCanvas').count()
-    if mode=='loss':
+    if mode in ('loss','frame'):
         assert p.get_attribute('[data-mix=water]','aria-pressed')=='true'
         p.click('[data-mix=water]')
     ingredients(p)
@@ -283,7 +295,7 @@ def fallback(p,mode):
 
 
 def run(browser,url):
-    for mode in ('touch','3d','sizes','loss','no-module','no-gl'):
+    for mode in ('touch','3d','sizes','loss','frame','no-module','no-gl'):
         mobile = mode=='touch'
         p = browser.new_page(viewport=dict(width=390,height=844),reduced_motion='reduce',
                              device_scale_factor=3 if mobile else 1,has_touch=mobile,is_mobile=mobile)

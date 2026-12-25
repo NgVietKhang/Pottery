@@ -87,6 +87,20 @@ export function daylight(scene) {
   scene.add(sun,new T.HemisphereLight(0xfff9f4,0xf6b48b,1.72));
 }
 
+// Một lớp bóng tĩnh trên mỗi mặt đỡ. Trục dọc của ảnh đi theo +z của bàn.
+export function contactShadow(scene,y,w,d,paint) {
+  const map = texture(256,(ctx,n) => {
+    ctx.translate(n/2,n/2);
+    ctx.scale(n/w,n/d);
+    ctx.fillStyle = '#311b14';
+    paint(ctx);
+  });
+  const mat = new T.MeshBasicMaterial({map,transparent:true,depthWrite:false});
+  const plane = mesh(scene,new T.PlaneGeometry(w,d).rotateX(-Math.PI/2),mat,0,y,0);
+  plane.renderOrder = .5; // Sau vệt nắng trên gỗ, trước nước và kính.
+  return plane;
+}
+
 export function shadows(scene) {
   const shadow = texture(128,(ctx,n) => {
     const gradient = ctx.createRadialGradient(64,64,0,64,64,64);

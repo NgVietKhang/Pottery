@@ -3,7 +3,7 @@ import { daylight, motionBudget, getRenderer, mesh, release, shadows, texture } 
 import { matte, point, stem, windowFrame } from './studio.js';
 import { group, box, drum, steel, grains, sack } from './cement-models.js';
 import { ready, curingTime } from './cement-draft.js';
-import { slab } from './models.js';
+import { slab, slabSize, slabShadow } from './models.js';
 
 const { PI, sin, cos, sqrt } = Math;
 const clamp = t => Math.min(1,Math.max(0,t));
@@ -212,7 +212,8 @@ function mixer(scene,m) {
 }
 
 function mold(scene,m) {
-  const bed = group(scene), frame = group(bed);
+  const {width,depth,height,foot,inset,bevel} = slabSize;
+  const bed = group(scene,0,.003,0), frame = group(bed);
   const grain = texture(256,(c,n)=>{
     c.fillStyle = '#b96532';
     c.fillRect(0,0,n,n);
@@ -222,29 +223,34 @@ function mold(scene,m) {
     }
   });
   const wood = new T.MeshLambertMaterial({map:grain});
-  for (const s of sides) {
-    box(frame,wood,0,.408,s*1.58,6.39,.816,.19,.032);
-    box(frame,wood,s*3.082,.408,0,.2,.816,2.982,.032);
+  const panels = [];
+  const wall = .2, rimHeight = height+.096;
+  for (const sign of sides) {
+    const long = group(frame), end = group(frame);
+    panels.push({long,end,sign});
+    box(long,wood,0,rimHeight/2,sign*(depth+wall)/2,width+2*wall,rimHeight,wall,.032);
+    box(end,wood,sign*(width+wall)/2,rimHeight/2,0,wall,rimHeight,depth,.032);
+    // Nẹp ở đáy khuôn tạo phần chân lùi, rút theo từng tấm khi tháo.
+    box(long,wood,0,foot/2,sign*(depth-inset)/2,width,foot,inset,.012);
+    box(end,wood,sign*(width-inset)/2,foot/2,0,inset,foot,depth-2*inset,.012);
     for (const x of [-2.82,2.82]) {
-      box(frame,m.gold,x,.41,s*1.68,.27,.81,.06,.027);
+      box(long,m.gold,x,.41,sign*(depth/2+wall),.27,.81,.06,.027);
       for (const y of [.17,.64]) {
-        drum(frame,m.trim,x,y,s*1.73,.068,.058).rotation.x = PI/2;
+        drum(long,m.trim,x,y,sign*(depth/2+wall+.05),.068,.058).rotation.x = PI/2;
       }
     }
   }
   const trim = group(bed);
   const shade = shadows(trim);
-  const under = group(bed);
-  const ground = shadows(under);
-  for (const x of [-1.82,0,1.82]) ground(x+.13,.009,.21,4.7,4.79,.67);
   for (const s of sides) {
     shade(0,.007,s*1.53,8.84,.94,.43);
     shade(s*3.06,.007,0,.83,4.82,.44);
   }
+  const under = slabShadow(bed,.006,4/7,-5/7);
   const base = slab(1);
   bed.add(base);
   const wet = group(bed);
-  box(wet,m.wet.clone(),0,0,0,5.88,.08,2.93,.036);
+  box(wet,m.wet.clone(),0,0,0,width-2*bevel,.08,depth-2*bevel,.036);
   stones(wet,25,i=>[(i%15-7)*.378+.068*sin(i),.021+.043*sin(i*13),
     (Math.floor(i/15)-2)*.54+.16*cos(i),.09+.082*cos(i*6)**2]);
   wet.traverse(object=>{
@@ -278,8 +284,12 @@ function mold(scene,m) {
     bed.position.z = step==='concrete' ? 1.56 : pouring ? 1.56*(1-smooth((t-.82)/.18)) : 0;
     frame.visible = lifting || !['base','saved'].includes(step);
     trim.visible = frame.visible && !lifting;
-    frame.position.y = lifting ? smooth(t)*4.6 : 0;
-    frame.position.z = lifting ? -smooth(t)*4.8 : 0;
+    const open = lifting ? smooth(t/.2)*(inset+.04) : 0;
+    for (const {long,end,sign} of panels) {
+      long.position.z = end.position.x = sign*open;
+    }
+    frame.position.y = lifting ? smooth((t-.2)/.8)*4.6 : 0;
+    frame.position.z = lifting ? -smooth((t-.45)/.55)*4.8 : 0;
     // Giữ đáy bệ tại y = 0 khi mực bê tông dâng.
     under.visible = base.visible = fill>0;
     base.scale.y = fill;
@@ -287,16 +297,16 @@ function mold(scene,m) {
     wet.traverse(object=>{
       if (object.isMesh) object.material.opacity = 1-set;
     });
-    wet.position.y = .72*fill;
+    wet.position.y = height*fill;
     wet.scale.y = (1-.8*set)*Math.min(1,fill*8);
     stream.visible = falling.visible = pouring && t>.25 && fill<1;
     if (stream.visible) {
-      const h = 1.78-.72*fill;
-      const width = 1.45-1.02*fill;
-      stream.scale.set(width,h,1);
-      stream.position.set(0,.72*fill,-.45);
-      falling.scale.set(width,h,.9);
-      falling.position.set(0,.72*fill-(t*8%1)*.15,.16);
+      const h = 1.78-height*fill;
+      const spread = 1.45-1.02*fill;
+      stream.scale.set(spread,h,1);
+      stream.position.set(0,height*fill,-.45);
+      falling.scale.set(spread,h,.9);
+      falling.position.set(0,height*fill-(t*8%1)*.15,.16);
     }
   }};
 }

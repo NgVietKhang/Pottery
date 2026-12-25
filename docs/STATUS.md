@@ -2,7 +2,7 @@
 
 ## Thế hệ 2 · Đã duyệt phương án D
 
-**Đã hoàn thành [V01 · Góc máy và ánh sáng ở bậu](MEGAPLAN-3D-V2.md#v01). Tiếp theo là [V02 · Lọ thủy tinh theo góc nhìn](PROMPTS-3D-V2.md#v02).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
+**Đã hoàn thành [V02 · Lọ thủy tinh theo góc nhìn](MEGAPLAN-3D-V2.md#v02). Tiếp theo là [V03 · Chậu gốm và lớp mực dùng chung](PROMPTS-3D-V2.md#v03).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
 
 **Quyết định của chủ web** · “phối cả 3 đi”. Dùng một hướng mỹ thuật thống nhất như phương án D đã trình bày.
 
@@ -13,6 +13,47 @@
 **Bàn giao** · Quyết định đã có hiệu lực cho toàn bộ 24 phiên. V01 chỉ chỉnh cách nhìn và ánh sáng trên bậu dùng chung. V02 mới sửa chất liệu lọ. Lò gốm từng là Phase 1 của lộ trình cũ, nay được nâng cấp ở V14. Giữ các quy định bài học, dữ liệu, kiểm thử và Git trong `agents.md`.
 
 **Kiểm tra sau khi chốt D** · Đã đối chiếu 24 prompt trong bản đọc HTML với Markdown, kiểm tra liên kết và thứ tự bàn giao V01–V24. Thử chọn phiên, sao chép V01 và xem bố cục ở 320 × 568, 390 × 844, 1366 × 768 trên Chromium headless qua HTTP cục bộ. Phiên chốt chỉ sửa tài liệu.
+
+### V02 · Lọ thủy tinh theo góc nhìn · Đạt
+
+**Mô hình và phương án D** · Từ `fc55f91` trên `origin/main`, giữ đường sinh Bézier theo `air` và màu kính xanh rêu `#258974` của [A](mau-3d/A.webp). Trong `models.js`, vành bo nối vỏ với lòng lọ, đáy trong cao hơn mặt kê 0,14 đơn vị mô hình. Mặt nước ở cao độ 1,305, có mép cong và đường nước tính từ giao điểm với thành trong. `studio.js` giới hạn độ xòe của đầu cành theo bán kính phần đáy phẳng. Xưởng, mở bài, Góc xanh và PNG dùng chung lọ. Giữ nháp `{air, finished}`, bước xác nhận, cách thổi, nội dung Bài 5 và đường SVG/Canvas 2D.
+
+**Vệt cửa** · Lấy độ mảnh và chuyển động của [C](mau-3d/C.webp). Tính hướng phản xạ trong phòng từ pháp tuyến và hướng nhìn, phân biệt camera trực giao ở xưởng với camera phối cảnh ở bậu và ảnh. Trên ống, nội suy cả vị trí và pháp tuyến theo lượng hơi. Đã sửa nét đứt khi nghiêng bằng cách chiếu hướng phản xạ lên trục ngang của cửa. Đây là phản xạ gần đúng, không mô phỏng khúc xạ qua nhiều lớp hoặc nước sóng sánh.
+
+**Ảnh và nháp** · Gói riêng `V02.zip` có trang so sánh `V02/index.html`, ảnh gốc, hai nháp và nhật ký. Đã xem cùng dữ liệu trước/sau trên Chromium 156.0.8078.79 headless, ANGLE Vulkan SwiftShader, giảm chuyển động. Có 36 cặp ảnh trên ống, ở xưởng sau tải lại và ở Góc xanh sau tải lại, với hơi 22 và 92, hai góc, 320 × 568 và 390 × 844 ở DPR 2, 1366 × 768 ở DPR 1. Bốn cặp còn lại là PNG tải từ hai góc. Ở từng bản, hai PNG 1080 × 1350 của cùng một nháp trùng từng byte. Vành, viền đáy và vệt trên vai thay đổi khi nghiêng. Giữa hai góc ở 390 × 844, vệt cửa trái dịch vào giữa khoảng 12% bề ngang phần kính đo được ở lọ hẹp và 11% ở lọ rộng. Vẫn thấy cành và mực nước. Khi chụp có một lần máy chủ HTTP cục bộ ghi `BrokenPipeError` lúc tải lại, cả 40 cặp đều mở và giải mã được.
+
+**Kiểm thử trên bản dựng** · Chạy từ gốc repo dưới đường dẫn con `/Pottery/`.
+
+```sh
+python3 build.py
+python3 -u tests/glass3d.py --chromium /usr/bin/chromium
+python3 -u tests/sill.py --chromium /usr/bin/chromium
+python3 -u tests/garden3d.py --chromium /usr/bin/chromium --photos ../V02/kiem-thu/anh
+```
+
+- `glass3d` thử thêm 100 mức hơi từ 1 đến 100. Kiểm tra vị trí đỉnh vành sau biến dạng với vòng đầu ống, chỗ nối vành với lòng, các đỉnh cành, nước và đường nước so với đáy và tiết diện trong. Với hai nháp thủy tinh v1 từ `phase3.json`, đo lại vệt cửa bằng điểm ảnh ở hai góc, quay về góc đầu và đối chiếu nháp. Đã thử chạm, kéo, bàn phím, đổi công suất, mất focus, mở sổ và ẩn tab.
+- `sill` và `garden3d` qua chọn ba món, chạm hoa và lá, làm lại lọ, nháp v2, thay từng sản phẩm, chữ 125–200%, nét lam, nét san hô, vùng tẩy và xuất PNG. Chặn WebGL2, thiếu mô-đun, mất ngữ cảnh, nháp lỗi và hết dung lượng đều có đường tiếp tục. Gây lỗi vẽ sau khung đầu bằng `final.fail_frame` ở lọ và bậu, kiểm tra thổi lại, xác nhận lọ hẹp và tải ảnh 2D.
+- `lesson.isolation` ở 1366 × 768 với WebGL2 kiểm tra dừng khi thổi, phím P/C, sổ, hai ảnh và thoát mẫu. Bốn khóa lưu của học sinh giữ nguyên. Chạy thêm `python3 -u tests/play.py --chromium "$flat"` với `$flat` trỏ tới tệp shell tạm có quyền thực thi gọi `/usr/bin/chromium --disable-webgl "$@"`. Đạt đường 2D qua 16 và 6 mốc trình chiếu ở 1366 × 768 và 1920 × 1080, hai nháp gốm cũ ở `phase1.json` và `phase2.json`, hồi quy chuột, phím, chạm mô phỏng, mất capture, xoay máy và chuyển tab.
+
+**Tải và vòng đời** · ZIP 64 tệp trùng với bản dựng, chỉ đổi `models.js` và `studio.js`. Đo qua HTTP cục bộ ở 390 × 844, mở bài DPR 3, gzip từng tài nguyên. Các lần vào xưởng 01 / 02 / 03 lần đầu vẫn tải thêm lần lượt 15.176 / 23.337 / 22.930 byte gzip.
+
+| Chỉ số | Trước | V02 |
+|---|---:|---:|
+| Mở bài, 28 tệp (byte) | 903.202 | 906.050 |
+| Mở bài, gzip (byte), ngân sách 1.500.000 | 248.014 | 249.253 |
+| ZIP web cục bộ (byte) | 366.124 | 367.365 |
+| Lệnh vẽ / tam giác, lọ đã lưu ở xưởng | 83 / 50.656 | 82 / 33.728 |
+| Xử lý JS đồng bộ khi đổi góc, trung vị / p95 (ms) | 8,9 / 22,6 | 3,6 / 14,4 |
+| Tới lần gọi rAF kế, trung vị / p95 (ms) | 906,5 / 1.319,9 | 314,1 / 715,6 |
+| Khung vẽ thêm khi đứng yên / mô phỏng ẩn tab (mỗi lần 1 giây) | 0 / 0 | 0 / 0 |
+
+**Giới hạn đo** · Đổi góc lọ 92 ở 390 × 844, DPR 1, giảm chuyển động, lấy 20 lần sau làm nóng. Thời gian tới callback gồm cả lúc chờ trình duyệt. Thời gian mở bài tới canvas và phông ở lượt đo dung lượng là 8.478,8 / 6.980,9 ms trước/sau. Máy ảo còn chạy kiểm thử khác, tải thay đổi giữa các lượt. Không dùng chênh lệch này để kết luận tăng tốc. Chưa xác minh phản hồi trong 100 ms, 30/60 khung mỗi giây, điện thoại hay máy chiếu thật. Lệnh đo thêm `tests/measure.py` trên bản gốc dừng chủ động sau phần bậu, thổi, vẽ và đất. Bảng trên dùng phép đo riêng cùng kịch bản cho cả hai bản.
+
+**Theo dõi bộ nhớ** · Sau làm nóng, lặp Thổi lại → Tròn → Hoàn thiện lọ. Tại lượt 0/5/10/30 trên V02, số geometry là 37/36/36/36 và bộ đệm WebGL là 153/149/149/149. Bản gốc nhiều hơn một bộ đệm ở từng mốc. Hai bản đều giữ 4 texture, 4 canvas trong DOM và 83 bộ lắng nghe. Theo dõi bằng `WeakRef` sau thu gom chỉ thấy một cảnh còn sống. Heap JS trước là 4.947.332 / 5.180.128 / 5.323.900 / 5.714.940 byte, sau là 4.903.176 / 5.174.104 / 5.328.416 / 5.714.532 byte. Chưa xác định hết phần tăng khoảng 0,81 MB ở bản mới, tiếp tục theo dõi ở V23.
+
+**Lưu ý kiểm thử** · Trong ba lượt bổ sung khi máy bận, gửi lệnh chuột tuần tự không đạt tỉ lệ bề ngang 1,45. Hai lần có đo dấu thời gian ghi nhận 1.238,3 và 1.151,0 ms giữa hai sự kiện cho nhịp dự kiến 180 ms. Khi hẹn gửi lệnh nhả độc lập với thời gian chờ lệnh nhấn, Chromium ghi nhận 189,9 và 2.418,1 ms, lưu hơi 21 và 87 theo đúng công thức cũ. Sau tải lại và xác nhận, phần kính rộng 109 và 225 px. Giữ nguyên ngưỡng so và cách thổi. Chạy lại riêng phép thử tuần tự đạt 157 và 233 px với khoảng thực tế 761,0 và 2.873,1 ms, mở sổ khi giữ không tự lưu. Lượt `play.py` 2D chạy đồng thời hết 4 giây chờ bước `hard` khi thử lại đóng rắn. Chạy lại toàn bộ đạt với cùng giới hạn.
+
+**Git và cách thử** · Mã web và bài thử ở [a293dda](https://github.com/NgVietKhang/Pottery/commit/a293ddadba17928a6bb911524111a8a4414f17c8). Đã xác minh trên `origin/main`. Workflow phát hành thành công. [GitHub Pages](https://ngvietkhang.github.io/Pottery/) trả HTTP 200, cả hai mô-đun trùng từng byte với bản đã thử. Đã mở WebGL2, nghiêng lọ 92 ở xưởng, làm lại lọ 22, tải lại, đổi góc bậu và tải PNG 1080 × 1350 trên Pages. Thử bằng **Thon** hoặc **Tròn** → **Hoàn thiện lọ** → đổi góc → tải lại, sau đó vào Góc xanh và **Lưu ảnh**. Phiên tiếp theo là [V03](PROMPTS-3D-V2.md#v03).
 
 ### V01 · Góc máy và ánh sáng ở bậu · Đạt
 

@@ -1,12 +1,20 @@
 # Tiến độ Xưởng Silicate
 
-## Thế hệ 2 · Chờ duyệt mỹ thuật
+## Thế hệ 2 · Đã duyệt phương án D
 
-**Chưa chọn A, B hay C. Chưa bắt đầu V01.** Chủ web muốn xem mô hình trước, sau đó mỗi phiên mới thực hiện một phase nhỏ. [Megaplan V01–V24](MEGAPLAN-3D-V2.md) · [Prompt từng phiên](PROMPTS-3D-V2.md) · [Ba bố cục mở bài](mau-3d/Bo-cuc.webp) · [Mẫu A](mau-3d/A.webp) · [Mẫu B](mau-3d/B.webp) · [Mẫu C](mau-3d/C.webp).
+**Tiếp theo là [V01 · Góc máy và ánh sáng ở bậu](PROMPTS-3D-V2.md#v01).** Đã chốt kế hoạch. Chưa triển khai V01 và chưa thay đổi web đang chạy. Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
 
-**Quyết định của chủ web** · Chờ phản hồi. Khi có lời duyệt, thay dòng này bằng mẫu chính, chi tiết giữ hoặc bỏ, hướng chữ và nút, ngoại lệ theo xưởng. Ghi đúng ý chủ web. A kết hợp góc nhìn cao của B ở xưởng 03 là đề xuất để cân nhắc. Đừng triển khai theo đề xuất khi chưa duyệt.
+**Quyết định của chủ web** · “phối cả 3 đi”. Dùng một hướng mỹ thuật thống nhất như phương án D đã trình bày.
 
-**Bàn giao** · Đọc `agents.md` và giữ quy tắc bảo toàn bài học, dữ liệu, kiểm thử và Git. Với yêu cầu V01–V24, dùng hai tài liệu thế hệ 2 nêu trên thay cho prompt 10 phase cũ. Phiên kế tiếp sau duyệt dùng [V01](PROMPTS-3D-V2.md#v01). Nếu chủ web muốn xem thêm, tiếp tục chỉnh mẫu ngoài `app/`.
+- [A · Nắng qua chớp](mau-3d/A.webp) cho trang chủ, xưởng gốm, Góc xanh, ánh sáng phòng và toàn bộ chữ, màu, nút theo [bố cục A](mau-3d/Bo-cuc.webp).
+- [B · Xưởng mái ngói](mau-3d/B.webp) cho góc nhìn cao theo đường vật liệu tại xưởng xi măng. Giữ vật liệu công nghiệp và giao diện A.
+- [C · Phòng mẫu](mau-3d/C.webp) cho cách bắt sáng trên thủy tinh. Giữ màu kính xanh rêu và không gian sáng của A, không chuyển cả trang sang nền tối.
+
+**Bàn giao** · Quyết định đã có hiệu lực cho toàn bộ 24 phiên. V01 chỉ chỉnh cách nhìn và ánh sáng trên bậu dùng chung. V02 mới sửa chất liệu lọ. Lò gốm từng là Phase 1 của lộ trình cũ, nay được nâng cấp ở V14. Giữ các quy định bài học, dữ liệu, kiểm thử và Git trong `agents.md`.
+
+**Kiểm tra sau khi chốt D** · Đã đối chiếu 24 prompt trong bản đọc HTML với Markdown, kiểm tra liên kết và thứ tự bàn giao V01–V24. Thử chọn phiên, sao chép V01 và xem bố cục ở 320 × 568, 390 × 844, 1366 × 768 trên Chromium headless qua HTTP cục bộ. Phiên chốt chỉ sửa tài liệu. Các kết quả web dưới đây thuộc phiên lập kế hoạch trước.
+
+### Kết quả phiên lập kế hoạch và dựng ba mẫu tham khảo
 
 - Mã web làm mốc là `49808f1` trên main. Phiên lập kế hoạch chỉ thêm tài liệu, mã xem mẫu và ảnh so sánh trong docs. Không thay web, build hoặc quy trình phát hành. Ba mẫu dùng Three.js cục bộ, không dùng tranh tham khảo làm giao diện. Hình mẫu cố định và độc lập với nháp.
 - Từ gốc repo, chạy `python3 docs/mau-3d/dong-goi.py ../Xuong-Silicate-3D.html` để lấy bản duyệt một tệp. Có thể xem qua máy chủ cục bộ theo mục 1 của megaplan. Thử So sánh, 1/2/3, Lọ, Chậu, Bệ, Lưới, kéo và phím điều hướng. Khi thiếu WebGL2, bản duyệt chỉ hiện ảnh. Trong web hiện hành vẫn chơi được bằng 2D.

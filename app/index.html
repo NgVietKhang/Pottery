@@ -307,13 +307,14 @@
     <h2 id="prompt"></h2>
     <p id="feedback" role="status"></p>
     <div id="answers"><button class="round"></button><button class="round"></button></div>
+    <button id="visit" class="round"></button>
     <form method="dialog"><button>Về góc xanh</button></form>
   </dialog>
   <dialog id="card" aria-labelledby="cardTitle">
     <h2 id="cardTitle" tabindex="-1" autofocus>Bưu thiếp của bạn</h2>
     <label for="signature">Tên tùy chọn · Tối đa 40 ký tự</label>
     <input id="signature" type="text" autocomplete="off" spellcheck="false" placeholder="Nắng sân trường">
-    <div id="print"><img id="picture" alt="Bưu thiếp góc xanh" hidden></div>
+    <div id="print"><a id="openPhoto" target="_blank" rel="noopener"><img id="picture" alt="Mở bưu thiếp trong thẻ mới" hidden></a></div>
     <p id="saveHint" role="status"></p>
     <a class="action" id="download" download="goc-xanh.png">Tải PNG</a>
     <form method="dialog"><button>Đóng</button></form>

@@ -2,7 +2,33 @@
 
 ## Lộ trình 3D
 
-**Đã triển khai Phase 7 · Từ vữa đến bệ bê tông.** [MEGAPLAN 3D](MEGAPLAN-3D.md) · [Prompt Phase 8](PROMPTS-3D.md#phase-8--góc-xanh-và-xuất-ảnh) · [Cách thử nhanh](../README.md#thử-bàn-trộn-và-đúc-bệ). Tiếp theo là góc xanh và bưu thiếp ở mục 8A–8C.
+**Đã triển khai Phase 8 · Góc xanh và bưu thiếp.** [MEGAPLAN 3D](MEGAPLAN-3D.md) · [Prompt Phase 9](PROMPTS-3D.md#phase-9--đứng-lớp) · [Cách thử nhanh](../README.md#góc-xanh-và-bưu-thiếp). Tiếp theo là mục 9A–9C.
+
+### Phase 8 · Góc xanh và bưu thiếp
+
+Bắt đầu từ `d83adf4` trên `origin/main`. Đã dựng và chụp bản Phase 7, xem hai tranh tham khảo và đối chiếu [Bài 5](reference/Bai-5.txt). Mở **Chọn xưởng → Góc xanh**, chạm vào lọ, chậu hoặc bệ. Có thể thử ngay với ba mẫu. Để xem ảnh của mình, chốt sản phẩm trong xưởng rồi quay lại.
+
+- **8A.** Trang đầu và góc xanh cùng gắn cảnh trong `sill.js`, dùng `bottle(air)`, `vessel(product)` và `slab(pattern)`. Chân lọ và chậu nằm ở y = 0,72 trên mặt bệ, đáy bệ ở y = 0. Bấm nút hình khối để nhìn từ bên kia, bấm lại để về góc chụp. Mỗi lần chỉ có một cảnh. Không ghi thêm trường nháp.
+- **8B.** Chọn vật theo mặt 3D gần nhất hoặc dùng ba nút có nhãn **Mẫu** hay **Bạn làm**. Câu hỏi giữ đúng thứ tự lọ, chậu, bệ. Có gợi ý khi sai và giải thích khi đúng. Từ câu hỏi có thể tới đúng xưởng, kể cả khi chưa trả lời. Trong trình chiếu, nút đó được ẩn và mọi món đều ghi là mẫu.
+- **8C.** Bấm **Lưu ảnh** để chụp cảnh ở góc ban đầu vào đích riêng 1080 × 1350. Trả đích sau khi đọc điểm ảnh, giữ khung hình trong lúc gõ, đợi phông Nunito cục bộ rồi ghép chữ. Tên tùy chọn chuẩn hóa NFC, tối đa 40 ký tự Unicode. Khi đổi tên hoặc đóng hộp thoại, thu hồi URL ảnh cũ. Có thể tải PNG, mở ảnh ở thẻ mới hoặc nhấn giữ. Khi thiếu WebGL2, mất ngữ cảnh hay thiếu mô-đun cảnh, dùng bản 2D từ cùng dữ liệu. Nếu không đọc được đích 3D, dựng lại bằng `artwork`.
+
+#### Kiểm thử Phase 8
+
+Từ gốc kho chạy `python3 build.py`, `python3 -m http.server 4173 --bind 127.0.0.1 --directory dist`. Mở `http://127.0.0.1:4173/Pottery/#goc-xanh`. Các lệnh kiểm thử bên dưới dùng thêm `--chromium /usr/bin/chromium` trên Linux Cloud, Chromium 156 headless.
+
+- `python3 -u tests/garden3d.py --photos ../Phase-8` đạt 8 kích thước mục 7, chữ 100–200%, DPR 3, mở lại ba xưởng, ảnh mẫu, tên trống, tên dài có dấu và ký tự đặc biệt. Giải mã PNG tải thật bằng Pillow. Sau tẩy chỉ vùng x = 692–725, y = 882–906 trên nét san hô dưới sen thay đổi đáng kể. Đổi dáng chậu rồi thay lọ riêng, kiểm tra vùng thay đổi trong từng ảnh. Đã chặn thao tác tải bằng `preventDefault`, mở ảnh ở thẻ mới và đọc kích thước. Đã xuất ảnh sau khi mất WebGL và chặn `sill.js`.
+- `python3 -u tests/sill.py` đạt chọn và trở về, giữ món cũ, nháp hỏng, phím, thiếu WebGL2 và thiếu Three.js. `python3 tests/qr.py` giải mã đúng đường dẫn học sinh giả lập.
+- `python3 -u tests/release.py` đạt hành trình từ ZIP dưới `/Pottery/` khi chặn mạng ngoài, không lỗi console. Đã thử ẩn tab, âm thanh, ba câu sai rồi đúng, tên sau tải lại, làm chậu tròn thay chậu cũ, giữ lọ và bệ, hết dung lượng và chậu riêng cùng hai mẫu. Lượt này chạy trước khi khóa nút lưu trong lúc chuyển sang 2D và chỉnh cách nạp nền dự phòng.
+- `python3 -u tests/play.py` với WebGL đã đi 16 và 6 mốc bằng phím ở cả hai cỡ máy chiếu, mở sổ, nhảy mốc, nhập tên mẫu, dùng phím mũi tên trong ô tên và trở về nháp. Chạy riêng `journey.touch` ở DPR 3 sau khi chỉnh tọa độ chạm theo chiều cao cảnh, đạt chạm ba vật, khóa lưu trữ và xoay máy trong lúc xem ảnh.
+- Đã chạy riêng phần bài giảng của `tests/play.py` trên WebGL tới hết tạm dừng rồi ngắt lượt để chạy diễn tập riêng. Chạy lại trọn `play.run` với Chromium `--disable-webgl` đạt chuột, cảm ứng, phím, các xưởng, nháp cũ, nháp hỏng, vẽ, tẩy, hoàn tác, tải lại, ôn bài, PNG, mở sổ khi nung và dừng lúc đóng rắn. Thử thêm trên góc xanh 3D với hai ngón, hủy chạm, mất focus mô phỏng, thả ngoài và bấm đúp. Khi mô phỏng `readRenderTargetPixels` ném lỗi, vẫn mở được ảnh dự phòng 1080 × 1350 trong khi cảnh 3D còn hiển thị.
+- `python3 -u tests/release.py --minutes 3` đạt 6 mốc ở 1366 × 768 sau 180,16 giây. Đã chạy lại riêng vì một số mốc vượt dung sai 3 giây khi chạy đồng thời nhiều bộ WebGL. Bản ZIP cuối gồm 64 tệp, 1.146.974 byte trước khi nén. Lần đầu chạy riêng bài dài, phép kiểm tra màu tại một điểm cố định trên vật thể không đạt. Đổi kiểm thử thành đếm điểm ảnh trong ba vùng để chấp nhận họa tiết nằm ngay vị trí lấy mẫu. Giữ nguyên mã xuất ảnh.
+- Chạy lại `python3 -u tests/release.py --minutes 6` qua trình bao giữ tệp do `journey.png` trả về. Đạt 16 mốc ở 1920 × 1080 sau 360,01 giây. Đã xem PNG có sen, sóng và tên “Góc nắng · Lớp 12”. Điểm (360, 359) ở bản thu nhỏ 540 × 675 trùng nét sóng lam. Cả hai bài chạy riêng từ ZIP, chỉ tải nội bộ, không lỗi console và không ghi mẫu vào nháp học sinh.
+
+#### Ảnh và giới hạn Phase 8
+
+- Giao riêng `Phase-8.zip` ngoài Git và gói web. Đã giải nén và mở đủ 24 ảnh từ `index.html` qua máy chủ cục bộ. Có 4 cặp màn hình trước và sau ở 320 × 568, 390 × 844, 568 × 320 và 1366 × 768, một cặp PNG trước và sau, 8 tệp tải thử và 6 ảnh thao tác. Kiểm tra bằng mắt thấy chân bệ, hai dáng chậu, lọ thon, sen, nét và vết tẩy. Ảnh không lẫn nút hay hộp thoại.
+- Dùng `watch_resources`, `resources` và `size` của `tests/measure.py` trong phiên. Mở đầu 28 tệp, 895.495 byte, khoảng 245.331 byte gzip từng tệp. Vào góc xanh và mở ảnh lần đầu nạp thêm 7 tệp, 59.962 byte, khoảng 37.289 byte gzip. Ở 390 × 844, sau một lượt khởi động rồi 10 lượt mở ảnh, đóng và về xưởng gốm, hình học và texture được theo dõi của bậu đều về 0. Ở xưởng gốm tại lượt 0, 5, 10 có 4 canvas, 53 hình học, 9 texture và 130 bộ lắng nghe. Heap sau thu gom lần lượt 6.183.892, 6.712.348 và 7.024.936 byte, cần theo dõi thêm khi chơi lâu.
+- Với 20 lần bấm đổi góc liên tiếp trong lúc bộ thử khác cũng dựng 3D, xử lý đồng bộ tối đa 44,7 ms, p95 từ ngay trước khi bấm đến khung tiếp theo 1.130,2 ms. Máy ảo chưa đạt mục tiêu 30 khung/giây trong điều kiện này. Cảnh đứng yên không chạy vòng vẽ. Chưa đo trên GPU thật, chưa thử WebKit, điện thoại thật, menu lưu của hệ điều hành hoặc máy chiếu lớp học. Số học sinh dùng thử trong phiên là 0.
 
 ### Phase 7 · Từ vữa đến bệ bê tông
 

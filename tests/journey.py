@@ -107,6 +107,29 @@ def png(p, name):
         p.click('#download')
     data = download.value.path().read_bytes()
     assert data[:8] == b'\x89PNG\r\n\x1a\n' and struct.unpack('>II', data[16:24]) == (1080,1350)
+    if p.is_visible('#sillCanvas'):
+        # Kiểm tra màu thân lọ, nền sứ và chân bệ trên tệp giải mã, độc lập DPR.
+        assert p.evaluate("""async src=>{
+          const img=new Image();
+          img.src='data:image/png;base64,'+src;
+          await img.decode();
+          const c=document.createElement('canvas');
+          c.width=540; c.height=675;
+          const ctx=c.getContext('2d');
+          ctx.drawImage(img,0,0,540,675);
+          // Dấu sen, sóng và nét tự do có thể phủ đúng một điểm lấy mẫu.
+          function count(x,y,w,h,test){
+            const data=ctx.getImageData(x,y,w,h).data;
+            let n=0;
+            for(let i=0;i<data.length;i+=4) if(test(data[i],data[i+1],data[i+2])) n++;
+            return n;
+          }
+          const glass=count(110,370,100,80,(r,g,b)=>g>r+15 && b>r+15);
+          const clay=count(315,350,95,110,(r,g,b)=>r>b+15 && r>150);
+          const stone=count(85,510,350,25,(r,g,b)=>r>b && r<245 && r-b<100);
+          return glass>1800 && clay>3000 && stone>6000;
+        }""", base64.b64encode(data).decode())
+        return data
     # Giải mã tệp vừa tải, đối chiếu mọi điểm đục của tranh với ảnh tại vị trí ghép.
     diff = p.evaluate("""async src=>{
       const img=new Image();
@@ -169,7 +192,7 @@ def mouse(p):
     assert p.inner_text('#review').count('Bạn làm') == 3
     original = stored(p,'pottery')['product']
     others = [stored(p,k) for k in ('glass','cement')]
-    before = p.evaluate('document.querySelector("#art").toDataURL()')
+    before = p.locator('#sillCanvas, #art:visible').screenshot()
     for i, answer in enumerate(['Không','Lớp men','Sỏi hoặc đá nhỏ']):
         p.locator('#review button').nth(i).press('Enter')
         choices = p.locator('#answers button')
@@ -196,7 +219,7 @@ def mouse(p):
     draw(p,True)
     jump(p,'goc-xanh')
     ready(p)
-    assert p.evaluate('document.querySelector("#art").toDataURL()') == before
+    assert p.locator('#sillCanvas, #art:visible').screenshot() == before
     jump(p,'gom')
     assert stored(p,'pottery')['product'] == original
     fire(p)
@@ -206,7 +229,7 @@ def mouse(p):
     ready(p)
     assert [stored(p,k) for k in ('glass','cement')] == others
     assert stored(p,'pottery')['product']['shape'] == 'round'
-    assert p.evaluate('document.querySelector("#art").toDataURL()') != before
+    assert p.locator('#sillCanvas, #art:visible').screenshot() != before
     p.click('#postcard')
     assert png(p,name) != named
     p.keyboard.press('Escape')
@@ -247,9 +270,16 @@ def touch(p):
     ready(p)
     assert p.inner_text('#review').count('Mẫu') == 3
     for i,(x,y) in enumerate([(280,493),(721,410),(500,793)]):
-        box = p.locator('#art').bounding_box()
-        p.touchscreen.tap(box['x']+x*box['width']/1080,box['y']+y*box['width']/1080)
-        assert str(i+1)+'/3' in p.inner_text('#topic')
+        if p.is_visible('#sillCanvas'):
+            box = p.locator('#sillCanvas').bounding_box()
+            scale = min(box['width']/6.91,box['height']/6.02)
+            x = box['width']/2 + [-1.4,1.18,0][i]*scale
+            y = box['height']/2 + [.6,.6,2.35][i]*scale
+        else:
+            box = p.locator('#art').bounding_box()
+            x,y = x*box['width']/1080,y*box['width']/1080
+        p.touchscreen.tap(box['x']+x,box['y']+y)
+        p.wait_for_selector(f'#quiz[open] #topic:text("{i+1}/3")', timeout=5000)
         p.tap('#quiz form button')
     p.tap('#postcard')
     p.fill('#signature','Trên điện thoại')

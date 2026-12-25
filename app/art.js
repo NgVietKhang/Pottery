@@ -83,17 +83,19 @@ export async function artwork([vase, pot, base]) {
 }
 
 export async function postcard(art, name, title) {
-  const room = document.querySelector('#window');
+  // Làm nền riêng cho lớp SVG trong suốt. Ảnh 3D đã có cả khung cửa.
+  const room = art.height === 1350 ? null : new Image();
+  if (room) room.src = './window.svg';
   const brush = new Image();
   brush.src = './swipe.svg';
-  await Promise.all([room.decode(), brush.decode(), document.fonts.load('900 84px Nunito', title+name)]);
+  await Promise.all([room?.decode(), brush.decode(), document.fonts.load('900 84px Nunito', title+name)]);
   await document.fonts.ready;
   const card = document.createElement('canvas');
   card.width = 1080;
   card.height = 1350;
   const ctx = card.getContext('2d');
-  ctx.drawImage(room, -1260,-360);
-  ctx.drawImage(art,0,240);
+  if (room) ctx.drawImage(room,-1260,-360);
+  ctx.drawImage(art,0,room ? 240 : 0);
   ctx.fillStyle = '#171e42';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';

@@ -67,6 +67,13 @@ function ask(i) {
       get('#quiz form button').focus();
     };
   }
+  const visit = get('#visit');
+  visit.hidden = document.body.classList.contains('presenting');
+  visit.textContent = 'Đến xưởng ' + shops[i].title.toLowerCase();
+  visit.onclick = () => {
+    quiz.close();
+    location.hash = shops[i].path;
+  };
   quiz.showModal();
 }
 
@@ -86,11 +93,16 @@ art.onclick = event => {
   else if (x >= 493) pick(1);
 };
 
-let sill;
+let sill, pieces, photo;
 const mode = get('#sillMode'), turn = get('#turnSill'), flat = get('#stillLife');
-turn.onclick = () => sill?.turn();
+function turnLabel(front) {
+  turn.title = front ? 'Đổi góc nhìn' : 'Về góc chụp';
+  turn.setAttribute('aria-label',turn.title);
+}
+turn.onclick = () => turnLabel(sill.turn());
 
 export async function showGarden(result, products, state, persist, {destination, demo}) {
+  pieces = products;
   journey = state;
   save = persist;
   samples = titles.filter((_,i) => demo || !products[i]);
@@ -116,7 +128,8 @@ export async function showGarden(result, products, state, persist, {destination,
     sill?.dispose();
     sill = null;
     turn.hidden = true;
-    mode.hidden = result;
+    get('#postcard').disabled = true;
+    mode.hidden = false;
     mode.textContent = 'Chế độ 2D';
     flat.hidden = false;
     if (!get('#window').hasAttribute('src')) get('#window').src = './window.svg';
@@ -130,7 +143,6 @@ export async function showGarden(result, products, state, persist, {destination,
       if (version === generation) warn('Chưa dựng được tranh. Hãy mở lại góc xanh.');
     }
   }
-  if (result) return drawFlat();
   flat.hidden = true;
   mode.hidden = false;
   mode.textContent = 'Đang tải bậu cửa sổ…';
@@ -139,7 +151,9 @@ export async function showGarden(result, products, state, persist, {destination,
     if (version !== generation) return;
     sill = mount(get('#sunlight'), products, pick, drawFlat);
     mode.hidden = true;
+    turnLabel(true);
     turn.hidden = false;
+    get('#postcard').disabled = !result;
   } catch {
     drawFlat();
   }
@@ -152,6 +166,7 @@ function discard() {
   get('#picture').hidden = link.hidden = true;
   get('#picture').removeAttribute('src');
   link.removeAttribute('href');
+  get('#openPhoto').removeAttribute('href');
   if (currentURL) URL.revokeObjectURL(currentURL);
   currentURL = null;
 }
@@ -163,14 +178,22 @@ function preview(saved) {
   const title = samples.length ? 'Góc xanh · Mẫu (' + samples.join(', ') + ')' : 'Góc xanh của tớ';
   timer = setTimeout(async () => {
     try {
-      const { postcard } = await import('./art.js');
-      const blob = await postcard(art,journey.name.trim(),title);
+      const { postcard, artwork } = await import('./art.js');
+      if (id !== revision) return;
+      if (!photo) {
+        try {
+          photo = sill ? sill.photograph() : art;
+        } catch {
+          photo = artwork(pieces);
+        }
+      }
+      const blob = await postcard(await photo,journey.name.trim(),title);
       if (id !== revision) return;
       currentURL = URL.createObjectURL(blob);
-      get('#picture').src = link.href = currentURL;
+      get('#picture').src = get('#openPhoto').href = link.href = currentURL;
       get('#picture').hidden = link.hidden = false;
       hint.textContent = (saved ? '' : 'Tên chỉ còn trong tab này. ') +
-        'Nếu không tải được, nhấn giữ ảnh để lưu.';
+        'Nếu không tải được, chạm để mở ảnh hoặc nhấn giữ để lưu.';
     } catch {
       if (id === revision) hint.textContent = 'Chưa tạo được ảnh. Đóng rồi thử lại nhé.';
     }
@@ -190,9 +213,10 @@ function changeName(event) {
   preview(save());
 }
 signature.oninput = signature.oncompositionend = changeName;
-card.onclose = discard;
+card.onclose = () => { photo = null; discard(); };
 export function leaveGarden() {
   generation++;
+  photo = pieces = null;
   sill?.dispose();
   sill = null;
   mode.hidden = turn.hidden = true;

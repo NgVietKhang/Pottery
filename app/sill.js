@@ -53,6 +53,36 @@ export function mount(stage, products, choose, lost) {
   contact(1.18,.727,-.07,2.08,1.96,.87);
 
   let side = 1;
+  // Góc chụp cố định, độc lập với tỉ lệ màn hình và góc đang xem.
+  function photograph() {
+    const w = 1080, h = 1350;
+    const photo = new T.OrthographicCamera(-3.46,3.46,4.325,-4.325,.1,60);
+    photo.position.copy(target).add(point(2,4,17));
+    photo.lookAt(target);
+    const frame = new T.WebGLRenderTarget(w,h,{colorSpace:T.SRGBColorSpace, samples:2});
+    const previous = renderer.getRenderTarget();
+    try {
+      renderer.setRenderTarget(frame);
+      renderer.render(scene,photo);
+      const pixels = new Uint8Array(w*h*4);
+      renderer.readRenderTargetPixels(frame,0,0,w,h,pixels);
+      if (renderer.getContext().isContextLost() || !pixels[3]) throw new Error('Không đọc được cảnh');
+      const image = document.createElement('canvas');
+      image.width = w;
+      image.height = h;
+      const ctx = image.getContext('2d');
+      const data = ctx.createImageData(w,h);
+      // WebGL đọc từ dưới lên, Canvas đọc từ trên xuống.
+      for (let y=0; y<h; y++) {
+        data.data.set(pixels.subarray(y*w*4,(y+1)*w*4),(h-y-1)*w*4);
+      }
+      ctx.putImageData(data,0,0);
+      return image;
+    } finally {
+      renderer.setRenderTarget(previous);
+      frame.dispose();
+    }
+  }
   function draw() {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
@@ -86,7 +116,8 @@ export function mount(stage, products, choose, lost) {
   const resize = new ResizeObserver(draw);
   resize.observe(stage);
   return {
-    turn() { side *= -1; draw(); },
+    photograph,
+    turn() { side *= -1; draw(); return side === 1; },
     dispose() {
       resize.disconnect();
       canvas.removeEventListener('webglcontextlost',lost);

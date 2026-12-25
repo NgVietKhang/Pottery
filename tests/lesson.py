@@ -51,10 +51,14 @@ def routes(p):
         for minutes, steps in [(6,full), (3,short)]:
             if minutes == 3:
                 p.press('[data-minutes="3"]','Enter')
+            times = ([0,30,50,70,85,110,130,150,170,195,220,235,255,275,290,310,360]
+                     if minutes == 6 else [0,15,50,75,105,140,180])
             for i, step in enumerate(steps.split()):
                 if i:
                     p.keyboard.press('ArrowRight')
                 assert p.input_value('#jump') == step, (width,minutes,step)
+                window = '–'.join(f'{t//60}:{t%60:02d}' for t in times[i:i+2])
+                assert p.inner_text('#windowTime') == window
                 assert p.is_hidden('#keyPoint')
                 p.press('#reveal','Enter')
                 assert p.is_visible('#keyPoint') and p.inner_text('#keyPoint')
@@ -88,14 +92,15 @@ def notebook(p):
     formulas = [s[2:] for s in source.splitlines() if s.endswith('CO₂↑')]
     assert len(formulas) == 3 and p.inner_text('#lesson') == '\n'.join(formulas[:2])
     book(p,'#glassworks .book','heat')
+    assert 'bọt' in p.inner_text('.observation') and p.is_visible('.equations')
     assert p.inner_text('.equations') == '\n'.join(formulas[:2])
     assert formulas[2] not in p.inner_text('#page')
-    p.press('summary','Enter')
+    p.locator('#page summary').last.press('Enter')
     assert formulas[2] in p.inner_text('#page')
     texts = []
     for i in range(10):
         p.select_option('#pageList',index=i)
-        p.press('summary','Enter')
+        p.locator('#page summary').last.press('Enter')
         texts.append(p.inner_text('#page'))
         assert p.is_visible('#page svg')
         assert p.eval_on_selector('#page', 'e=>e.scrollWidth<=e.clientWidth')
@@ -129,6 +134,9 @@ def sample(p):
     p.click('#continue')
     assert p.input_value('#jump') == 'draw'
     assert 'Hoa sen' in p.get_attribute('#more','aria-label')
+    p.press('#more','Enter')
+    p.keyboard.press('Escape')
+    assert p.is_hidden('#tools') and p.is_visible('#presenter')
     p.press('#paint','ArrowRight')
     p.keyboard.press('Enter')
     assert p.input_value('#jump') == 'draw' and p.is_enabled('#undo')
@@ -188,9 +196,83 @@ def pause(p):
     print('Tạm dừng khi đóng rắn và mở sổ giữa lúc nung, tiếp tục đúng bước đạt')
 
 
+def isolation(p):
+    # Giữ cả sản phẩm cũ lẫn nháp khác với mẫu được tạo cho lớp.
+    state = {
+        'glass': dict(version=1, step='blow', items=[0,1,2], air=0, sound=False,
+                      product=dict(air=38, finished=True)),
+        'pottery': json.loads((ROOT/'tests/phase2.json').read_text()),
+        'cement': dict(version=1, step='use', limestone=80, mix=['sand'], retry=False,
+                       product=dict(cast=True, pattern=1), sound=False),
+        'journey': dict(version=1, path='goc-xanh', name='Nhóm Đất', answers=[True,False,True])
+    }
+    p.evaluate("""s=>{for(const [k,v] of Object.entries(s))
+      localStorage.setItem('silicate.'+k, JSON.stringify(v))}""",state)
+    p.evaluate("history.replaceState(null,'','#goc-xanh')")
+    p.reload()
+    journey.ready(p)
+    original = stored(p)
+    assert len(original) == 4
+    p.evaluate("""()=>{
+      window.writes=[];
+      const save=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(k,v){writes.push(k);save.call(this,k,v)};
+    }""")
+    p.click('#garden .route')
+    p.click('#presentHere')
+    assert p.input_value('#jump') == 'goc-xanh'
+    p.select_option('#jump','blow')
+    p.wait_for_selector('#glassworks[data-step=blow]:not([inert]) #blow')
+    p.focus('#blow')
+    p.keyboard.down('Space')
+    p.wait_for_selector('#blow.holding')
+    p.keyboard.press('p')
+    p.keyboard.up('Space')
+    assert p.is_visible('#glassworks[inert][data-step=blow] #blow:not(.holding)')
+    assert p.is_disabled('#jump')
+    p.keyboard.press('c')
+    assert p.is_visible('#keyPoint')
+    book(p,'#showTop .book','blow')
+    close(p,'#showTop .book')
+    p.keyboard.press('p')
+    p.click('[data-air="22"]')
+    p.click('#continue')
+    p.select_option('#jump','goc-xanh')
+    journey.ready(p)
+    assert '0/3' in p.inner_text('#progress')
+    p.locator('#review button').first.click()
+    p.get_by_role('button',name='Không',exact=True).click()
+    p.keyboard.press('Escape')
+    p.click('#postcard')
+    assert p.input_value('#signature') == ''
+    sample_png = journey.png(p,'Lớp 12 · Mẫu')
+    p.keyboard.press('Escape')
+    p.click('#exitShow')
+    journey.ready(p)
+    assert not p.evaluate('writes') and stored(p) == original
+    assert p.inner_text('#review').count('Bạn làm') == 3 and '2/3' in p.inner_text('#progress')
+    p.click('#postcard')
+    assert p.input_value('#signature') == state['journey']['name']
+    assert journey.png(p,state['journey']['name']) != sample_png
+    p.keyboard.press('Escape')
+    assert stored(p) == original
+    journey.jump(p,'xi-mang')
+    p.wait_for_selector('[data-mix=sand][aria-pressed=true]')
+    p.click('#cement .route')
+    p.click('#presentHere')
+    assert p.is_visible('#cement[data-step=use]')
+    assert not p.locator('[data-mix][aria-pressed=true]').count()
+    p.click('[data-mix=water]')
+    p.click('#exitShow')
+    assert p.is_visible('[data-mix=sand][aria-pressed=true]')
+    assert p.is_visible('[data-mix=water][aria-pressed=false]')
+    print('Ngắt khi thổi, phím P/C, bốn khóa, tên, câu ôn, hai PNG và nháp trộn vữa đạt')
+
+
 def run(p):
     p.evaluate('document.fonts.ready')
     routes(p)
     notebook(p)
     sample(p)
     pause(p)
+    isolation(p)

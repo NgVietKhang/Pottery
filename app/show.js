@@ -1,3 +1,4 @@
+import { cold } from './kiln.js';
 import { example } from './patterns.js';
 
 const get = s => document.querySelector(s);
@@ -8,29 +9,30 @@ const line = get('#keyPoint'), invite = get('#invite');
 const qr = invite.querySelector('img');
 const here = new URL(location.href);
 here.search = here.hash = '';
-if (invite.dataset.student === here.href) {
-  qr.addEventListener('error', () => { invite.hidden = true; });
-  qr.addEventListener('load', () => {
-    if (!panel.hidden && jump.selectedIndex === 0 && line.hidden) invite.hidden = false;
-  });
-  qr.src = './student.svg';
+function updateInvite() {
+  const opening = !panel.hidden && jump.value === 'intro' && line.hidden;
+  if (opening && invite.dataset.student === here.href && !qr.hasAttribute('src'))
+    qr.src = './student.svg';
+  invite.hidden = !opening || !qr.naturalWidth;
 }
+qr.addEventListener('load', updateInvite);
+qr.addEventListener('error', updateInvite);
 const clock = seconds => Math.floor(seconds/60) + ':' + String(seconds%60).padStart(2,'0');
 
 // Mốc nói (giây), xưởng, các bước cùng một ý, tiêu đề, câu hỏi, câu chốt.
 const full = [
   [0, '', '', 'Mở bài', 'Trên chậu gốm, thủy tinh nằm ở đâu?', 'Hãy giữ dự đoán đến khi soi chậu sau nung.'],
   [30, 'thuy-tinh', 'select grind mix', 'Chuẩn bị mẻ', 'Cần lấy những gì để nấu lọ hoa?', 'Nghiền riêng cát trắng, soda và đá vôi rồi trộn đều.'],
-  [50, 'thuy-tinh', 'heat gas', 'Nung phối liệu', 'Vì sao trong lò có bọt khí?', 'Khi nung phối liệu ở 1.500–1.800 °C, các phản ứng tạo khí CO₂.'],
-  [70, 'thuy-tinh', 'cool soft', 'Hạ nhiệt', 'Vì sao cần hạ nhiệt trước khi thổi?', 'Hạ xuống khoảng 700–1.200 °C để thủy tinh có độ nhớt thích hợp.'],
+  [50, 'thuy-tinh', 'heat gas', 'Nung phối liệu', 'Vì sao trong lò có bọt khí?', 'Nung phối liệu ở 1.500–1.800 °C tạo khí CO₂ trong mẻ này.'],
+  [70, 'thuy-tinh', 'cool soft', 'Hạ nhiệt', 'Vì sao cần hạ nhiệt trước khi thổi?', 'Hạ xuống khoảng 700–1.200 °C để thủy tinh có độ nhớt thích hợp.'],
   [85, 'thuy-tinh', 'blow review saved', 'Thổi lọ', 'Vì sao có thể thổi thủy tinh thành lọ?', 'Thủy tinh vô định hình, mềm dần khi đun nóng và không có nhiệt độ nóng chảy xác định.'],
   [110, 'gom', 'water knead clean smooth', 'Chuẩn bị đất', 'Làm thế nào để đất dẻo và sạch sạn?', 'Trộn đất sét với nước, nhào kĩ rồi loại tạp chất.'],
   [130, 'gom', 'shape dry', 'Tạo dáng', 'Ngoài bàn xoay, còn cách nào tạo hình?', 'Có thể nặn tay hoặc dùng khuôn. Làm khô thân chậu trước khi vẽ.'],
-  [150, 'gom', 'draw', 'Đóng dấu hoa sen', 'Dành 20 giây để in sen hoặc vẽ lên chậu nhé!', 'Trong xưởng này, ta vẽ trên thân đã khô rồi mới tráng men.'],
+  [150, 'gom', 'draw', 'Đóng dấu hoa sen', 'In sen lên chậu. Ta vẽ trước hay sau khi tráng men?', 'Trong xưởng này, ta vẽ trên thân đã khô rồi mới tráng men.'],
   [170, 'gom', 'glaze preview firing', 'Tráng men và nung', 'Sau khi phủ men, chậu còn cần qua bước nào?', 'Nung chậu ở nhiệt độ cao. Hoa văn nằm dưới lớp men.'],
   [195, 'gom', 'fired inspect done', 'Soi lớp men', 'Kéo kính qua hoa văn. Lớp nào là thủy tinh?', 'Men gốm là lớp thủy tinh mỏng phủ trên thân gốm.'],
   [220, 'xi-mang', 'ratio crushed mixed', 'Phối nguyên liệu', 'Đá vôi hay đất sét chiếm phần lớn?', 'Nguyên liệu thô gồm khoảng 80% đá vôi và 20% đất sét.'],
-  [235, 'xi-mang', 'clinker rotary cooled gypsum', 'Tạo clinker', 'Hạt vừa ra khỏi lò quay đã đóng bao được chưa?', 'Nung ở khoảng 1.450 °C tạo clinker. Cần làm nguội rồi nghiền với thạch cao.'],
+  [235, 'xi-mang', 'clinker rotary cooled gypsum', 'Tạo clinker', 'Hạt vừa ra khỏi lò quay đã đóng bao được chưa?', 'Nung ở khoảng 1.450 °C tạo clinker, sau đó làm nguội và nghiền với thạch cao.'],
   [255, 'xi-mang', 'powder silo bag use', 'Từ bột đến vữa', 'Từ bao xi măng, làm thế nào để có vữa?', 'Trộn xi măng với nước và cát để tạo vữa.'],
   [275, 'xi-mang', 'mortar concrete', 'Vữa hay bê tông?', 'Muốn đúc bệ bê tông, vữa còn thiếu gì?', 'Thêm sỏi hoặc đá nhỏ để bổ sung cốt liệu thô.'],
   [290, 'xi-mang', 'poured curing hard base saved', 'Đúc bệ', 'Khi nào có thể nhấc khuôn?', 'Bê tông đông kết rồi cứng dần. Xưởng tua nhanh quá trình này.'],
@@ -62,29 +64,38 @@ function sequence(route, cue) {
 }
 
 // Dựng trạng thái đầu mỗi mốc, giữ dáng lọ và các nét đã làm trong lượt mẫu.
-function prepare(shops, cue, quick) {
+function prepare(shops, cue, quick, step = cue.steps[0]) {
   const [vase,pot,base] = shops.map(s => s.data);
-  const step = cue.steps[0];
+
   if (cue.path === 'thuy-tinh') {
     Object.assign(vase, {step, items:step === 'select' ? [] : [0,1,2]});
     delete vase.thermal;
     if (vase.air) vase.product = {air:vase.air,finished:true};
-    vase.air = 0;
+    vase.air = ['review','saved'].includes(step) ? 92 : 0;
+    if (step === 'saved') vase.product = {air:vase.air, finished:true};
   }
   if (cue.path === 'gom') {
     delete pot.spot;
-    Object.assign(pot, {step, kneads:step === 'water' ? 0 : 3, stones:step === 'water' ? [0,1,2] : []});
+    delete pot.kiln;
+    if (step === 'firing') pot.kiln = cold();
+    const kneads = ['water','knead'].includes(step) ? 0 : 3;
+    Object.assign(pot, {step, kneads, stones:!kneads || step === 'clean' ? [0,1,2] : []});
     if (step === 'draw' && quick) pot.tool = 'lotus';
-    if (['glaze','fired'].includes(step) && !pot.actions.length) pot.actions = structuredClone(example.actions);
+    if (['glaze','fired'].includes(cueId(cue)) && !pot.actions.length) pot.actions = structuredClone(example.actions);
   }
   if (cue.path === 'xi-mang') {
     delete base.power;
     delete base.mix;
+    if (step === 'rotary') base.power = 0;
+    if (step === 'use') base.mix = [];
+    if (step === 'saved') base.product = {cast:true, pattern:1};
     Object.assign(base, {step, limestone:step === 'ratio' ? 55 : 80, retry:false});
+  }
+  if (step === 'done' || cue.path === 'goc-xanh') {
+    pot.product = {shape:pot.shape, actions:structuredClone(pot.actions.length ? pot.actions : example.actions), glazed:true, fired:true};
   }
   if (cue.path === 'goc-xanh') {
     vase.product = {air:vase.air || vase.product?.air || 92, finished:true};
-    pot.product = {shape:pot.shape, actions:structuredClone(pot.actions.length ? pot.actions : example.actions), glazed:true, fired:true};
     base.product = {cast:true, pattern:1};
   }
 }
@@ -108,7 +119,7 @@ export function presentation(shops, display, exit) {
     get('main:not([hidden])').inert = true;
   }
   function resume() {
-    if (paused || interval || !active()) return;
+    if (paused || interval || !active() || document.hidden || get('#handbook[open]')) return;
     get('main:not([hidden])').inert = false;
     current()?.module?.unpause?.();
     start = performance.now();
@@ -132,14 +143,16 @@ export function presentation(shops, display, exit) {
     line.hidden = !show;
     reveal.textContent = show ? 'Ẩn câu chốt' : 'Hiện câu chốt';
     reveal.setAttribute('aria-expanded', show);
-    invite.hidden = index !== 0 || show || !qr.naturalWidth;
+    updateInvite();
   }
   reveal.onclick = () => showLine(line.hidden);
   function label(i) {
     index = i;
     const cue = route[i];
     const n = shops.indexOf(current());
-    get('#chapter').textContent = (n < 0 ? 'Góc xanh' : '0'+(n+1)+' · '+shops[n].title)+' · Bài mẫu';
+    const until = route[i+1]?.time ?? (route === short ? 180 : 360);
+    get('#windowTime').textContent = clock(cue.time)+'–'+clock(until);
+    get('#chapter').textContent = (n < 0 ? cue.title : '0'+(n+1)+' · '+shops[n].title)+' · Bài mẫu';
     jump.selectedIndex = i;
     sequence(route,cue);
     get('#position').textContent = (i+1)+' / '+route.length;
@@ -148,10 +161,10 @@ export function presentation(shops, display, exit) {
     showLine(false);
     bounds();
   }
-  function visit(i) {
+  function visit(i, step) {
     if (paused || !route[i]) return;
     current()?.module?.pause();
-    prepare(shops,route[i],route === short);
+    prepare(shops,route[i],route === short,step);
     label(i);
     display(route[i].path);
     (forward.disabled ? back : forward).focus({preventScroll:true});
@@ -174,7 +187,7 @@ export function presentation(shops, display, exit) {
       (shop ? group : jump).append(option);
     }
     const i = route.findIndex(c => c.path === path && c.steps.includes(step));
-    visit(i < 0 ? 0 : i);
+    visit(i < 0 ? 0 : i, i < 0 ? undefined : step);
     elapsed = 0;
     start = performance.now();
     tick();
@@ -208,6 +221,7 @@ export function presentation(shops, display, exit) {
     observer.disconnect();
     get('main:not([hidden])').inert = false;
     panel.hidden = true;
+    updateInvite();
     document.body.classList.remove('presenting');
     for (const shop of shops) {
       shop.sample = null;
@@ -222,15 +236,19 @@ export function presentation(shops, display, exit) {
   back.onclick = e => { if (e.detail < 2) visit(index-1); };
   forward.onclick = e => { if (e.detail < 2) visit(index+1); };
   get('#exitShow').onclick = exit;
-  document.addEventListener('keydown', e => {
+  // Để khay bút và các công cụ trong cảnh xử lý phím trước.
+  window.addEventListener('keydown', e => {
     if (!active() || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey ||
         get('dialog[open]') || e.target.matches('input, textarea, select, [contenteditable]')) return;
     if (e.key === 'Escape') exit();
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    else if (['p','c'].includes(e.key.toLowerCase())) {
+      e.preventDefault();
+      if (!e.repeat) (e.key.toLowerCase() === 'p' ? pause : reveal).click();
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
       if (!e.repeat) visit(index + (e.key === 'ArrowRight' ? 1 : -1));
     }
   });
-  return {active, begin, end, suspend, resume, paused:() => active() && paused, path:() => route[index].path,
+  return {active, begin, end, suspend, resume, paused:() => active() && paused, context:() => ({path:route[index].path, step:current()?.data.step}),
     nextShop:() => visit(route.findIndex((c,i) => i > index && c.path !== route[index].path))};
 }

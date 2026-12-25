@@ -74,8 +74,8 @@ def interaction(p):
     p.click('#pottery .route')
     p.click('#presentHere')
     assert p.input_value('#jump') == 'glaze'
-    pottery_button(p,'Phủ tự động').click()
-    pottery_button(p,'Nung chậu').click()
+    assert p.is_visible('#pottery[data-step=firing]')
+    assert p.inner_text('#heatLabel') == 'Chưa nhóm lửa'
     p.click('#kilnAction')
     p.click('#pauseShow')
     visible(p,False)

@@ -11,11 +11,11 @@ const pages = {
     ]],
   heat: ['Nấu thủy tinh',
     '<path fill="#e37948" d="M17 82V51a43 43 0 0 1 86 0v31Z"/><path fill="#713633" d="M31 82V52a29 29 0 0 1 58 0v30Z"/><path fill="#ffb135" d="M45 82Q28 66 57 46l3 14 12-23Q93 80 72 82"/><path d="M17 51h14m58 0h14M60 8v15M29 20l10 12m52-12L81 32"/>',
-    'Nung phối liệu ở 1.500–1.800 °C. Trong mẻ có đá vôi và soda, hai phản ứng giải phóng CO₂.',
+    'Khi nung phối liệu ở 1.500–1.800 °C, đá vôi và soda phản ứng với SiO₂, giải phóng CO₂.',
     'Nếu mẻ có K₂CO₃', ['Chỉ khi dùng potassium carbonate (K₂CO₃) mới xét thêm phản ứng này.', 'K₂CO₃ + SiO₂ → K₂SiO₃ + CO₂↑'], reactions],
   blow: ['Thổi lọ',
     '<path stroke-width="8" d="M9 15 67 56"/><path fill="#58c9b7" d="M52 51q10-5 9-14c13 12 23-4 39 8a23 23 0 0 1-31 34C58 70 65 63 52 51Z"/><path stroke="#fff" fill="none" stroke-width="5" d="M74 51q14-5 22 2"/>',
-    'Thủy tinh là chất rắn vô định hình, không có nhiệt độ nóng chảy xác định.',
+    'Thủy tinh là chất rắn vô định hình, mềm dần khi nóng và không có nhiệt độ nóng chảy xác định.',
     'Vì sao có thể thổi tạo hình?', [
       'Khi đun nóng, thủy tinh mềm dần rồi thành chất lỏng nhớt. Trong xưởng, sau khi nấu, ta hạ nhiệt xuống khoảng 700–1.200 °C để có độ nhớt thích hợp.',
       'Có thể thổi, kéo, cán hoặc ép rồi cắt và mài bóng để hoàn thiện.'
@@ -77,18 +77,74 @@ function context(path, step) {
   return path === 'goc-xanh' ? 'craft' : 'soda';
 }
 
+// Chỉ gắn quan sát vào trang của thao tác đang dở, không mang sang mục khác.
+const observations = {
+  select:'Trong khay có cát trắng, soda và đá vôi.',
+  grind:'Mỗi nguyên liệu được nghiền trong một cối riêng.',
+  mix:'Ba loại bột đã được trộn đều.',
+  heat:'Hãy quan sát bọt khí khi tăng công suất lò.',
+  gas:'Những bọt nổi lên trong lò chứa khí CO₂.',
+  cool:'Trước khi thổi, cần hạ nhiệt để thủy tinh có độ nhớt thích hợp.',
+  soft:'Ở khoảng 700–1.200 °C, thủy tinh trong xưởng đã có thể tạo hình.',
+  blow:'Khi thổi, bầu thủy tinh nở theo lượng hơi.',
+  review:'Lượng hơi làm thay đổi dáng lọ.',
+  water:'Thêm nước để nhào đất sét.',
+  knead:'Khối đất dẻo dần khi nhào.',
+  clean:'Nhặt sạn để loại tạp chất trong đất.',
+  smooth:'Đất đã sạch sạn và sẵn sàng để tạo hình.',
+  shape:'Trên bàn xoay, cùng một khối đất có thể tạo hai dáng chậu.',
+  dry:'Thân chậu cần khô trước khi vẽ.',
+  draw:'Nét vẽ nằm trên thân chậu khô, trước khi phủ men.',
+  glaze:'Khi vuốt, lớp men phủ dần lên hình vẽ.',
+  preview:'Chậu đã phủ men còn cần nung ở nhiệt độ cao.',
+  firing:'Củi và gió làm thay đổi ngọn lửa trong mô phỏng.',
+  fired:'Soi mặt chậu để tìm lớp phủ bên ngoài hoa văn.',
+  inspect:'Từ ngoài vào trong: men → hoa văn → thân gốm.',
+  ratio:'Khoảng 80% đá vôi và 20% đất sét là tỉ lệ nguyên liệu thô.',
+  crushed:'Đá vôi và đất sét được nghiền nhỏ trước khi trộn.',
+  mixed:'Phối liệu đã sẵn sàng vào lò quay.',
+  rotary:'Lò quay nung phối liệu để tạo clinker.',
+  clinker:'Hạt nóng vừa ra lò là clinker, chưa thể đóng bao xi măng.',
+  cooled:'Khí nén làm nguội clinker trước khi nghiền.',
+  gypsum:'Thạch cao được đưa vào cùng clinker đã nguội.',
+  powder:'Sau khi nghiền mịn với thạch cao, ta thu được bột xi măng.',
+  silo:'Bột xi măng được bảo quản trong silo.',
+  bag:'Bao vừa đóng chứa xi măng, chưa có nước và cát.',
+  use:'Để có vữa, cần đủ xi măng, nước và cát.',
+  mortar:'Thêm nước vào vữa vẫn còn thiếu cốt liệu thô.',
+  concrete:'Sỏi trong khay là cốt liệu thô của bê tông.',
+  poured:'Bê tông vừa đổ cần thời gian để cứng lại.',
+  curing:'Xưởng đang tua nhanh quá trình đông kết và đóng rắn.',
+  hard:'Bệ đã đủ cứng để tháo khuôn.',
+  base:'Xi măng kết dính các hạt cát và sỏi trong bệ.'
+};
+const diagrams = {
+  glaze:'Thân khô → Vẽ → Tráng men → Nung',
+  kiln:'Phối liệu → Nung → Clinker → Làm nguội → Nghiền với thạch cao → Xi măng',
+  mortar:'Xi măng + nước + cát → Vữa\nVữa + sỏi → Bê tông'
+};
+
 const get = s => document.querySelector(s);
 const book = get('#handbook'), menu = get('#pageList'), page = get('#page');
 for (const [id,[title]] of Object.entries(pages)) menu.add(new Option(title,id));
 const previous = get('#prevPage'), next = get('#nextPage');
+let origin, step;
 function read(i) {
   menu.selectedIndex = i;
   const [, sketch, idea, heading, notes, equations] = pages[menu.value];
+  const here = menu.value === origin;
+  const observation = here && observations[step];
+  const diagram = diagrams[menu.value];
   page.innerHTML = `
+    ${observation ? '<p class="observation">'+observation+'</p>' : ''}
     <svg viewBox="0 0 120 94" aria-hidden="true" stroke="#17274a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
       <ellipse fill="#b1744244" stroke="none" cx="61" cy="83" rx="54" ry="8"/>${sketch}
     </svg>
-    <p>${idea}</p>${equations ? '<p class="equations">'+equations+'</p>' : ''}
+    <p>${idea}</p>
+    ${diagram ? '<p class="diagram">'+diagram+'</p>' : ''}
+    ${equations ? `<details ${here && step === 'gas' ? 'open' : ''}>
+      <summary>Phản ứng trong mẻ đang xét</summary>
+      <p class="equations">${equations}</p></details>` : ''}
     <details><summary>${heading}</summary>${notes.map(text => '<p>'+text+'</p>').join('')}</details>`;
   page.scrollTop = 0;
   get('#folio').textContent = (i+1)+' / '+menu.length;
@@ -104,8 +160,10 @@ export function addBooks(open, close) {
     const button = get('#bookButton').content.firstElementChild.cloneNode(true);
     header.insertBefore(button, header.querySelector('#sound, [id$=Sound]'));
     button.onclick = () => {
-      const {path, step} = open();
-      menu.value = context(path,step);
+      const current = open();
+      step = current.step;
+      origin = context(current.path,step);
+      menu.value = origin;
       read(menu.selectedIndex);
       button.focus({preventScroll:true});
       book.showModal();

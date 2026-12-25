@@ -128,9 +128,12 @@ for (const [i,shop] of shops.entries()) {
 }
 
 addBooks(() => {
-  if (show.active()) show.suspend();
-  else pause();
-  return {path:show.active() ? show.path() : location.hash.slice(1), step:current?.data.step};
+  if (show.active()) {
+    show.suspend();
+    return show.context();
+  }
+  pause();
+  return {path:location.hash.slice(1), step:current?.data.step};
 }, () => {
   if (document.hidden) return;
   if (show.active()) show.resume();

@@ -41,13 +41,21 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     page.goto(raw)
     page.click('#pottery .route')
     page.click('#presentHere')
+    assert not page.get_attribute('#invite img','src')
     page.select_option('#jump','intro')
     pixels = page.locator('#invite img').screenshot()
     assert page.eval_on_selector('#cue','e=>e.scrollHeight<=e.clientHeight+1')
     result = zxingcpp.read_barcode(Image.open(io.BytesIO(pixels)))
     assert result.text == url
+    page.keyboard.press('c')
+    assert page.is_hidden('#invite')
+    page.keyboard.press('c')
+    page.set_viewport_size(dict(width=1920,height=1080))
+    pixels = page.locator('#invite img').screenshot()
+    assert zxingcpp.read_barcode(Image.open(io.BytesIO(pixels))).text == url
     page.goto(result.text)
     assert page.is_visible('#start') and page.is_hidden('#presenter')
+    assert not page.get_attribute('#invite img','src')
     page.click('#present')
     page.wait_for_selector('#invite')
     page.keyboard.press('ArrowRight')
@@ -56,6 +64,11 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     page.route('http://localhost/Pottery/**', lambda route: route.fulfill(
         path=site/(route.request.url.split('/Pottery/')[1] or 'index.html')))
     page.goto('http://localhost/Pottery/')
+    page.click('#present')
+    assert page.is_hidden('#invite') and not page.get_attribute('#invite img','src')
+    page.route('https://demo.test/khac/**', lambda route: route.fulfill(
+        path=site/(route.request.url.split('/khac/')[1] or 'index.html')))
+    page.goto('https://demo.test/khac/')
     page.click('#present')
     assert page.is_hidden('#invite') and not page.get_attribute('#invite img','src')
     page.route(url+'student.svg',lambda route: route.abort())

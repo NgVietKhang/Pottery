@@ -347,14 +347,14 @@
         <button data-minutes="6">6 phút</button><button data-minutes="3">3 phút</button>
       </div>
       <time id="elapsed" aria-label="Thời gian đã nói"></time>
-      <button class="round" id="pauseShow"></button>
+      <button class="round" id="pauseShow" aria-keyshortcuts="P" title="Phím P"></button>
     </div>
     <div id="cue" aria-live="polite">
-      <p id="chapter"></p>
+      <div id="cueHeading"><p id="chapter"></p><span id="windowTime" aria-label="Khoảng nói gợi ý"></span></div>
       <select id="jump" aria-label="Chọn xưởng và bước trình chiếu"></select>
       <div id="sequence" aria-label="Quy trình"></div>
       <p id="questionLine"></p>
-      <button class="round" id="reveal" aria-controls="keyPoint"></button>
+      <button class="round" id="reveal" aria-keyshortcuts="C" title="Phím C" aria-controls="keyPoint"></button>
       <p id="keyPoint" hidden></p>
       <figure id="invite" hidden>
         <img alt="Mã QR vào bản học sinh">

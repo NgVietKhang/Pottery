@@ -34,8 +34,11 @@ export function leaf(parent, origin, delta, arch, width, color) {
 export function bouquet(vase) {
   const green = matte(0x507934), gold = matte(0xffb51b), yellow = matte(0xffdc50);
   const petal = new T.SphereGeometry(1,12,8);
+  const {radius,y:floor} = vase.userData.floor;
+  // Chừa chỗ cho cả tiết diện ống cành ở mép đáy của lọ hẹp.
   for (const [i,[x,y,z]] of [[-.63,3.59,.11],[.18,4.02,-.12],[.66,3.41,.25],[-.16,3.26,.32]].entries()) {
-    stem(vase,[point(-x*.46,.12,-z*.5),point(0,2.52,0),point(x*.46,y-.24,z*.68),point(x,y,z)],.024,green);
+    const spread = Math.min(.46,(radius-.035)/Math.hypot(x,z));
+    stem(vase,[point(-x*spread,floor+.025,-z*spread),point(0,2.52,0),point(x*.46,y-.24,z*.68),point(x,y,z)],.024,green);
     const head = new T.Group();
     head.position.set(x,y,z);
     head.rotation.set(-.34,x*.65,i);

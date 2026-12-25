@@ -7,7 +7,7 @@ from threading import Thread
 
 from playwright.sync_api import sync_playwright
 
-from glass import glass, prepare, step
+from glass import glass, glass_width, prepare, step
 from lesson import stored
 from play import BUILD, ROOT, Handler
 
@@ -133,6 +133,89 @@ def operate(p):
     print('Chạm khay, bỏ chọn, kéo cối, hai dải nhiệt, dừng, tải lại, xoay và chữ lớn đạt')
 
 
+def bottles(p):
+    # Đối chiếu với biên dạng lưới thật, kể cả hai đầu dải hơi hợp lệ.
+    error = p.evaluate("""async ()=>{
+      const {bottle}=await import('./models.js');
+      const {bouquet}=await import('./studio.js');
+      const pipe=bottle(0,true), skin=pipe.children[0];
+      const lip=skin.geometry.parameters.points.length-1;
+      const tip=pipe.position.clone();
+      for(let air=1;air<=100;air++){
+        pipe.userData.inflate(air);
+        // Đỉnh trong cùng của vành phải nằm trong vòng đầu ống (R=.159, r=.068).
+        skin.getVertexPosition(lip,tip);
+        skin.localToWorld(tip);
+        if(Math.hypot(Math.hypot(tip.x,tip.z)-.159,tip.y)>.068) return [air,'cổ rời ống'];
+        const vase=bottle(air);
+        bouquet(vase);
+        const [inside,water,line,outside]=vase.children;
+        const wall=inside.geometry.parameters.points.slice().reverse();
+        const floor=wall[0].y;
+        if(floor<=0 || outside.geometry.parameters.points.at(-1).distanceTo(wall.at(-1))>1e-6)
+          return [air,'đáy hoặc vành hở'];
+        const stems=vase.children.filter(m=>m.geometry?.type==='TubeGeometry');
+        if(!stems.length) return [air,'thiếu cành'];
+        // Dùng bán kính nội tiếp tại cao độ của từng đỉnh để tính cả khe giữa các lát.
+        const inset=Math.cos(Math.PI/inside.geometry.parameters.segments);
+        for(const m of [water,line,...stems]){
+          const pos=m.geometry.attributes.position;
+          for(let i=0;i<pos.count;i++){
+            const y=pos.getY(i)+m.position.y;
+            if(y>wall.at(-1).y && stems.includes(m)) continue;
+            if(y<floor || y>wall.at(-1).y) return [air,m.geometry.type,'cao độ',y];
+            const j=wall.findIndex((p,i)=>i>1 && p.y>=y);
+            const a=wall[j-1], b=wall[j];
+            const limit=a.x+(b.x-a.x)*(y-a.y)/(b.y-a.y);
+            if(Math.hypot(pos.getX(i)+m.position.x,pos.getZ(i)+m.position.z)>limit*inset)
+              return [air,m.geometry.type,'xuyên thành',y];
+          }
+        }
+      }
+    }""")
+    assert not error,error
+
+    def glint(width):
+        # Chỉ lấy vệt cửa sáng ở nửa trái thân, tránh so cả nền khi máy quay đổi góc.
+        return p.evaluate("""width=>{
+          const c=glassCanvas, gl=c.getContext('webgl2');
+          const w=Math.floor(width*.4), h=Math.floor(c.height*.06);
+          const pixels=new Uint8Array(w*h*4);
+          gl.readPixels(Math.floor(c.width/2)-w,Math.floor(c.height*.33),
+                        w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+          let count=0, sum=0;
+          for(let i=0;i<w*h;i++){
+            if(pixels[i*4]>225 && pixels[i*4+1]>225 && pixels[i*4+2]>210){
+              count++;
+              sum+=i%w;
+            }
+          }
+          return count ? (w-sum/count)/width : null;
+        }""",width)
+
+    p.set_viewport_size(dict(width=390,height=844))
+    draft = json.loads((ROOT/'tests/phase3.json').read_text())
+    saved = json.loads(draft['silicate.glass'])
+    widths = []
+    for air in (22,92):
+        saved['air'] = saved['product']['air'] = air
+        p.evaluate("d=>localStorage.setItem('silicate.glass',JSON.stringify(d))",saved)
+        p.reload()
+        canvas(p)
+        step(p,'saved')
+        assert glass(p)==saved
+        width = glass_width(p)
+        widths.append(width)
+        front = glint(width)
+        p.press('#turnGlass','Enter')
+        side = glint(width)
+        assert front and side and .04 < front-side < .2, (air,width,front,side)
+        p.press('#turnGlass','Space')
+        assert abs(glint(width)-front)<.005 and glass(p)==saved
+        print('Hơi, bề ngang, vị trí tương đối của vệt cửa ở hai góc',air,width,front,side)
+    assert widths[1]>widths[0]*1.45,widths
+
+
 def recover(p):
     saved = json.loads((ROOT/'tests/phase3.json').read_text())
     old = json.loads(saved['silicate.glass'])
@@ -212,6 +295,7 @@ def check(browser,url):
         p.goto(url+'#thuy-tinh')
         if mode=='3d':
             operate(p)
+            bottles(p)
             recover(p)
         else:
             p.wait_for_selector('#glassMode:text("2D")')

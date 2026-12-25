@@ -1,11 +1,9 @@
 /* Giữ nguyên bàn vẽ và kính lúp cho các bước hai bên. */
 #hearth { display:none }
 #pottery[data-step=firing] {
-  --ink:#202b29;
-  --accent:#16584b;
   color:var(--ink);
   font:500 1rem/1.35 system-ui,sans-serif;
-  background:#f8f7f2;
+  background:var(--sheet);
   padding-block:env(safe-area-inset-top) env(safe-area-inset-bottom);
   height:auto;
   grid-template: auto minmax(245px,1fr) auto / minmax(0,1fr);
@@ -57,16 +55,16 @@
 #vent { flex-wrap:wrap; gap:2px; font-weight:600 }
 #vent span { margin-right:auto }
 #vent button {
-  border:1px solid #baccc3; border-radius:12px; width:48px;
+  border:1px solid var(--edge); border-radius:5px; width:48px;
   background:#fff; color:var(--accent); font:500 1.6rem/1 system-ui;
 }
 #vent output { min-width:3.6em; text-align:center }
 #vent button:disabled { background:transparent }
 [data-heat=weak] #moreAir, [data-heat=strong] #lessAir {
-  background:#d4ede2; border-color:var(--accent);
+  background:var(--selected); border-color:var(--accent);
 }
 #kilnAction {
-  background:var(--accent); color:white; border-radius:12px; min-height:54px;
+  background:var(--accent); color:white; border-radius:5px; min-height:54px;
   font-weight:600; font-size:1.0625rem; padding:.5em;
 }
 #kilnAction:disabled { opacity:1; color:#525d58; background:#e3e6df }

@@ -1,31 +1,38 @@
 /* Màu, kiểu chữ và vùng thao tác chung của lò và ba xưởng. */
-body { --accent:#16584b; --sheet:#f7f6f1; --muted:#475953; --line:#ced8cf }
+body {
+  --sheet:#faf6ed; --ink:#222e34; --accent:#214370; --muted:#625c50;
+  --line:#d4cdbc; --edge:#758297; --selected:#e2eaf5;
+  --serif:Georgia,"Times New Roman",serif;
+  background:var(--sheet);
+}
 .workshop, #garden[data-page], #handbook, #quiz, #card, #routes, #confirm, #newPot {
-  --ink:#202b29;
   font:500 1rem/1.35 system-ui,sans-serif;
   color:var(--ink);
   background:var(--sheet);
 }
 :is(.workshop, #garden[data-page], #routes, #quiz, #card, #confirm, #newPot, #handbook) button {
-  border-radius:12px; text-shadow:none; box-shadow:none; border:0;
+  border-radius:5px; text-shadow:none; box-shadow:none; border:0;
   font-weight:600; letter-spacing:0; -webkit-text-stroke:0;
 }
-button:focus-visible, select:focus-visible { outline:3px solid #1270ab; outline-offset:1px }
+button:focus-visible, select:focus-visible, a:focus-visible {
+  outline:3px solid #115da1; outline-offset:2px;
+}
 button:active:enabled { transform:none; filter:brightness(.94) }
 .workshop header, #garden[data-page] header {
   grid-area:1/1/2/-1; width:100%; max-width:none;
-  padding:clamp(2px,1dvh,12px) clamp(6px,2vw,32px);
-  background:var(--sheet); border-bottom:1px solid #e4dfd5;
+  padding:7.5px clamp(6px,2vw,32px);
+  background:var(--sheet); border-bottom:1px solid var(--line);
   display:flex; gap:4px; flex-wrap:wrap; justify-content:flex-start;
 }
 :is(.workshop,#garden[data-page]) header button {
-  background:none; aspect-ratio:auto; padding:0; width:48px; font-size:1rem;
+  background:none; aspect-ratio:auto; padding:0; width:48px; color:var(--ink); font-size:1rem;
 }
 :is(.workshop,#garden[data-page]) header :is(.route,.book,#present) { width:auto; padding-inline:.4em }
 .workshop header .route.round { margin:0 auto 0 0; gap:.5em }
 :is(.workshop,#garden[data-page]) header button svg { width:24px; stroke-width:2.2 }
 .workshop header button:first-child path { stroke-width:3 }
-:is(.workshop,#garden[data-page]) header button:hover { background:#e4eee7 }
+:is(.workshop,#garden[data-page]) header .book svg { color:var(--accent); stroke-width:1.65 }
+:is(.workshop,#garden[data-page]) header button:hover { background:var(--selected) }
 .presenting :is(.workshop,#garden[data-page]) header { display:none }
 
 .workshop:not([data-step=firing]), #garden[data-page] {
@@ -54,32 +61,32 @@ button:active:enabled { transform:none; filter:brightness(.94) }
   padding:12px 18px clamp(12px,2.7dvh,28px); gap:clamp(12px,2dvh,20px);
 }
 .workshop footer .tray {
-  background:none; box-shadow:none; border:0; border-radius:12px; padding:0;
+  background:none; box-shadow:none; border:0; border-radius:5px; padding:0;
 }
 .workshop footer :is(#lesson,#hint,#explanation), #glassworks[data-step] footer #lesson {
   justify-content:flex-start; font:400 1rem/1.4 system-ui,sans-serif;
   text-align:left; color:var(--muted); text-wrap:pretty; min-height:0; margin:0; padding:0;
 }
-.workshop footer button.round, :is(#garden[data-page] #options, #review, #quiz, #routes, #handbook) button.round {
-  color:var(--accent); border:1px solid #baccc3; background:#fff;
+.workshop footer button.round, :is(#review, #quiz, #routes, #handbook) button.round {
+  color:var(--accent); border:1px solid var(--edge); background:#fff;
   font-size:1rem; padding:.44em .7em;
 }
 .workshop footer :is(.action,#next,#toCement,#process,#blow), #garden[data-page] :is(#start,#postcard), #card #download, dialog .action {
   font:600 1.0625rem/1.3 system-ui,sans-serif; min-height:54px; padding:.55em .7em;
-  background:var(--accent); color:white; border:none; box-shadow:none; border-radius:12px;
+  background:var(--accent); color:white; border:none; box-shadow:none; border-radius:5px;
 }
-.workshop footer :is(#next,#process).round, #garden[data-page] #restart {
-  font-size:1rem; color:var(--accent); border:1px solid #baccc3; background:transparent;
+.workshop footer :is(#next,#process).round {
+  font-size:1rem; color:var(--accent); border:1px solid var(--edge); background:transparent;
 }
 .workshop footer .action:disabled, #glassworks footer .action:disabled, #cement footer .action:disabled {
   background:#e3e6df; color:#525d58; opacity:1; filter:none;
 }
-#cement :is(#moreWater,#gravel) { background:white; border:1px solid #baccc3; color:var(--accent) }
+#cement :is(#moreWater,#gravel) { background:white; border:1px solid var(--edge); color:var(--accent) }
 #cement footer #ratio { padding:0; font-size:1.05rem }
 #ratio input { background-size:100% 12px }
 #ratio input::-webkit-slider-runnable-track { height:16px; border:1px solid #826448 }
 #ratio input::-webkit-slider-thumb { background:var(--accent); border:2px solid white; box-shadow:none; margin-top:-11px }
-#glassworks #materials button { font-size:1rem; font-weight:600; border-radius:12px }
+#glassworks #materials button { font-size:1rem; font-weight:600; border-radius:5px }
 #glassworks #auto { font-size:.94rem; margin:0 }
 #auto #blowHint { background:none }
 #auto button.round { padding-inline:.23em; font-size:.94rem }
@@ -88,9 +95,9 @@ button:active:enabled { transform:none; filter:brightness(.94) }
 #pottery #more, #pottery #undo, #pottery #shapes button { background:white; border:1px solid var(--line); box-shadow:none }
 #pottery #shapes button { font-size:1rem }
 #pottery #shapes [aria-pressed=true] { background:var(--accent) }
-#pottery #tools { z-index:2; background:white; border:1px solid #baccc3; padding:5px 0 }
+#pottery #tools { z-index:2; background:white; border:1px solid var(--edge); padding:5px 0 }
 #pottery:has(#tools:not([hidden])) h1 { opacity:0 }
-#pottery #tools [aria-pressed=true], #pottery #more[aria-expanded=true] { background:#d4ede2 }
+#pottery #tools [aria-pressed=true], #pottery #more[aria-expanded=true] { background:var(--selected) }
 #palette .swatch::before { background:var(--paint); box-shadow:none; border:1px solid #61322e55 }
 #pottery #tools button, #pottery #palette button { aspect-ratio:auto; min-height:50px }
 #pottery #tools svg { width:26px }
@@ -99,48 +106,77 @@ button:active:enabled { transform:none; filter:brightness(.94) }
 
 /* Bậu cửa sổ dùng chung cho trang đầu và góc xanh. */
 #garden[data-page] {
+  --gutter:20px; overflow-wrap:anywhere;
   text-align:left; grid-template-rows:auto auto minmax(215px,1fr) auto; padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);
 }
+#garden[data-page] header { padding-inline:var(--gutter) 8px }
 #garden[data-page] #brand {
-  background:none; box-shadow:none; color:var(--accent); font-size:1rem;
-  border:0; margin-right:auto; letter-spacing:-.02em; padding-inline:6px 0;
+  display:flex; gap:9px; align-items:center; margin-right:auto; padding:0; color:var(--ink);
+  background:none; box-shadow:none; border:0; letter-spacing:-.02em; font:700 1.125rem/1.3 var(--serif);
 }
-#garden[data-page] #present { color:var(--accent) }
+#brand svg {
+  display:block; width:22px; flex:none; fill:none; stroke:var(--accent); stroke-width:1.3; stroke-linejoin:round;
+}
+#garden[data-page] #present { padding-inline:2px; font-size:.94rem }
 #garden[data-page] #intro {
-  grid-area:2/1; justify-self:center; padding:clamp(12px,2.3dvh,26px) 18px; width:min(100%,490px);
+  grid-area:2/1; justify-self:center; padding:17px var(--gutter); width:min(100%,490px);
 }
+#garden[data-page=welcome] h1 { font:400 2.18rem/1.2 var(--serif) }
 #garden[data-page] #opening {
-  width:100%; max-width:none; background:none; padding:0; margin:.45em 0 0;
-  box-shadow:none; text-wrap:pretty; font:400 1rem/1.42 system-ui,sans-serif; color:var(--muted);
+  margin:6px 0 0; font:400 1rem/1.44 system-ui,sans-serif; color:var(--muted);
 }
 #garden[data-page] #sunlight { grid-row:3; background:#e9dcc5 }
 #sillCanvas { position:absolute; inset:0; width:100%; height:100%; touch-action:manipulation }
-#turnSill { position:absolute; top:8px; right:8px; background:#fffcf3e6; border-radius:50% }
+#sillBar {
+  display:flex; align-items:center; justify-content:space-between; gap:6px; min-height:49px;
+  margin-inline:calc(-1 * var(--gutter)); padding-inline:var(--gutter) 6px; border-bottom:1px solid var(--line);
+}
+#turnSill { flex:none }
+#turnSill:hover { background:var(--selected) }
 #turnSill svg { width:24px; stroke-width:1.5 }
-#sillMode { pointer-events:none; position:absolute; top:10px; left:10px; background:var(--sheet); border-radius:10px; font-size:.875rem; padding:.4em .7em }
+#sillMode { pointer-events:none; position:absolute; top:10px; left:10px; background:var(--sheet); border-radius:5px; font-size:.875rem; padding:.4em .7em }
 #garden[data-page] #stillLife { width:min(100cqw,112cqh,860px); translate:none }
 #garden[data-page] #art { cursor:pointer; touch-action:manipulation; animation:none }
 #garden[data-page] #stillLife i { display:none }
-#garden[data-page] footer { gap:10px; align-self:auto; padding-block:clamp(14px,2.6dvh,28px) 12px }
-#riddle { margin:0; font-weight:600; font-size:1.0625rem }
-#garden[data-page] #progress {
-  margin:0; background:none; box-shadow:none; font-size:.9rem;
-  color:var(--muted); padding:0 0 4px; align-self:start; border-radius:0;
+#garden[data-page] footer { gap:16px; padding:0 var(--gutter) 28px }
+#riddle { margin:0; font-weight:700; font-size:1.0625rem }
+#progress { margin:0; font:400 .875rem/1.35 system-ui,sans-serif; color:var(--muted) }
+#progress span { display:block; color:var(--ink); font-weight:600 }
+#garden[data-page] #start {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  font-size:1.125rem; padding-inline:18px; text-align:left;
 }
-#garden[data-page] #options { margin:0 }
-#garden[data-page] #options button { flex:1; justify-content:center; padding-inline:.32em }
-#garden[data-page] #restart { border-color:transparent; color:var(--muted) }
-#routes, #quiz, #card, #confirm, #newPot, #handbook[open] { border:1px solid var(--line); border-radius:16px; box-shadow:0 12px 54px #17282236 }
-#routes h2, #confirm h2, #newPot h2 { font-size:1.36rem }
-#routes p, #confirm p, #newPot p { color:var(--muted); font-weight:400; margin:.65em 0 }
+#start svg { width:24px; flex:none; stroke-width:1.6 }
+#options { margin-top:10px }
+#garden[data-page] #options button {
+  flex:1; justify-content:center; padding:.4em 0; border:0; background:none;
+  color:var(--accent); font-size:1rem;
+}
+#garden[data-page] #options #restart { color:var(--muted) }
+#garden #options .route::after { border-width:0 1.6px 1.6px 0; width:.48em; height:.48em }
+#routes, #quiz, #card, #confirm, #newPot, #handbook[open] {
+  border:1px solid var(--line); border-radius:8px; box-shadow:0 12px 54px #17282236;
+  overflow-wrap:anywhere; overscroll-behavior:contain;
+}
+#routes, #confirm, #newPot { text-align:left; padding:clamp(12px,4vw,22px); width:min(94%,410px) }
+#routes h2, #confirm h2, #newPot h2 { font-size:1.4rem }
+#routes p, #confirm p, #newPot p { color:var(--muted); font-weight:400; line-height:1.45; margin:.65em 0 }
 #routes button { margin-top:6px }
-#routes #destinations button { gap:8px; flex-wrap:wrap; text-align:left }
-#destinations small { margin-left:auto; font-size:.88rem; font-weight:500 }
-#routes #destinations [aria-current] { background:#e4efe6; border-color:var(--accent) }
-#routes [data-route=goc-xanh] { color:white; background:var(--accent) }
+#routes #destinations button {
+  gap:4px 12px; flex-wrap:wrap; text-align:left; margin:0; padding:.76em .32em;
+  color:var(--ink); border:none; border-bottom:1px solid var(--line); border-radius:0; background:none;
+}
+#destinations small { margin-left:auto; color:var(--accent); font-size:.875rem; font-weight:500 }
+#routes #destinations [aria-current] { background:var(--selected); box-shadow:inset 3px 0 var(--accent) }
+#routes #destinations [aria-current] span { text-decoration:underline; text-underline-offset:.2em }
+#routes #destinations button:focus-visible { outline-offset:-3px }
+#routes button[data-route=goc-xanh] { margin-top:16px; color:white; background:var(--accent) }
 #routes #presentHere, #routes [data-route=""] { background:none; border-color:transparent }
-#routes form button { border-top:1px solid var(--line); border-radius:0 }
-#handbook #pageList { background-color:var(--accent); border:0; border-radius:10px }
+#routes form button { margin-bottom:0; border-top:1px solid var(--line); border-radius:0 }
+#confirm button, #newPot button { margin-top:8px }
+#confirm [value=reset] { color:#913821 }
+#garden[data-page] #options button:hover, #routes #destinations button:hover { background:var(--selected) }
+#handbook #pageList { background-color:var(--accent); border:0; border-radius:5px }
 #handbook #page { font-weight:400 }
 #page summary { font:600 1rem/1.35 system-ui,sans-serif; color:var(--accent); border-top:1px solid var(--line) }
 
@@ -158,9 +194,13 @@ button:active:enabled { transform:none; filter:brightness(.94) }
   body:not(.presenting) .workshop:not([data-step=firing]) footer, body:not(.presenting) #garden[data-page] footer {
     grid-area:3/2; padding-inline:24px; gap:20px;
   }
+  #garden[data-page] { --gutter:24px }
   body:not(.presenting) #garden[data-page] #intro { padding-bottom:0 }
+  body:not(.presenting) #garden[data-page] footer { padding-top:14px }
+  #sillBar { margin:0; padding:0; border-block:1px solid var(--line) }
+  #options { margin-top:0 }
   #pottery #tools { inset-inline:6px }
-  #garden[data-page] h1 { font-size:1.7rem }
+  #garden[data-page=welcome] h1 { font-size:2rem }
   #glassworks #materials button { font-size:1.1rem }
 }
 @media (max-height:650px), (max-width:359px) {
@@ -173,9 +213,15 @@ button:active:enabled { transform:none; filter:brightness(.94) }
     padding:9px 12px 0; font-size:1.31rem;
   }
   body:not(.presenting) #garden[data-page] #intro { padding-bottom:8px }
-  #garden[data-page] h1 { font-size:1.31rem }
+  #garden[data-page] { --gutter:12px }
+  #garden[data-page] h1 { font-size:1.62rem }
+  #garden[data-page] #brand { font-size:1rem; gap:5px }
+  #garden #brand svg { display:block; width:19px }
+  #garden[data-page] #present { font-size:.875rem }
+  #options { margin-top:0 }
   #garden[data-page] #opening { font-size:.94rem; margin-top:.3em }
   #garden[data-page] #riddle { font-size:.98rem }
+  body:not(.presenting) #garden[data-page] footer { padding-top:0 }
   #garden[data-page] #progress { font-size:.86rem; padding:0 }
   #garden[data-page] #start, .workshop:not([data-step=firing]) footer button { min-height:48px; font-size:1rem }
   #glassworks #materials button { font-size:.87rem }
@@ -186,10 +232,10 @@ button:active:enabled { transform:none; filter:brightness(.94) }
     grid-row:1/5;
   }
   body:not(.presenting) .workshop header, body:not(.presenting) #garden[data-page] header { grid-column:2 }
-  #garden[data-page] #intro { padding-block:3px }
   #garden[data-page] #opening { line-height:1.25 }
-  #garden[data-page] #brand { display:flex; font-size:.91rem }
-  #brand svg { display:none }
+  body:not(.presenting) #garden[data-page] #intro { padding-block:3px }
+  body:not(.presenting) #garden[data-page] footer { padding-block:0 6px; gap:4px }
+  #garden[data-page] h1 { font-size:1.44rem }
   #garden[data-page] #riddle { font-size:.9rem }
   #glassworks #materials button { font-size:.81rem }
   #pottery #tools { bottom:100% }
@@ -219,6 +265,7 @@ button:active:enabled { transform:none; filter:brightness(.94) }
   .workshop footer, #garden[data-page] footer { overflow-wrap:anywhere }
   #garden[data-page] #brand { white-space:normal }
   #garden[data-page] #options { flex-wrap:wrap }
+  #garden[data-page] #options button { flex-basis:8em }
   #glassworks #materials { flex-wrap:wrap }
   #glassworks #materials button { font-size:.8rem }
   #pottery #tools { inset-inline:0 }
@@ -229,6 +276,12 @@ button:active:enabled { transform:none; filter:brightness(.94) }
 .presenting #garden[data-page=welcome] h1 { text-align:center }
 .presenting #garden[data-page=welcome] #sunlight { grid-area:2/1 }
 .presenting .workshop:not([data-step=firing]) { grid-template-rows:0 minmax(244px,1fr) auto auto }
+.presenting #garden[data-page=welcome] footer { display:contents }
+.presenting #garden[data-page=welcome] #sillBar {
+  position:absolute; top:8px; right:8px; margin:0; padding:0; border:0; background:var(--sheet);
+}
+.presenting #garden[data-page=welcome] #sillBar:has(#turnSill[hidden]),
+.presenting #garden[data-page=welcome] #progress { display:none }
 .presenting #garden[data-page=welcome] #art { cursor:default }
 @media (max-width:959px), (max-height:530px) {
   .presenting .workshop:not([data-step=firing]), .presenting #garden[data-page=welcome] { min-height:80dvh }
@@ -242,7 +295,7 @@ body.loading::before {
 
 /* Màn vẽ, phủ và soi dùng cùng ô vuông nhận cử chỉ trên bàn xoay. */
 #paintMode {
-  position:absolute; left:8px; top:8px; padding:.35em .65em; border-radius:10px;
+  position:absolute; left:8px; top:8px; padding:.35em .65em; border-radius:5px;
   font-size:.875rem; background:var(--sheet); pointer-events:none;
 }
 #paintModes[inert] { visibility:hidden }
@@ -258,7 +311,7 @@ body.loading::before {
 .turning #pot { touch-action:none; cursor:grab }
 .turning #pot:active { cursor:grabbing }
 #paintModes, #turnControls {
-  display:flex; align-items:stretch; background:#e5eae4; border-radius:14px; padding:3px;
+  display:flex; align-items:stretch; background:#e7e4db; border-radius:14px; padding:3px;
 }
 #paintModes button, #turnControls button {
   flex:1; display:flex; align-items:center; justify-content:center;

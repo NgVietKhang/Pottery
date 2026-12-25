@@ -97,7 +97,7 @@ def navigate(p, url, flat):
         names = p.evaluate("performance.getEntriesByType('resource').map(r=>r.name.split('/').pop())")
         assert not set(names).intersection(['glass.js','cement.js','main.js','kiln-scene.js','factory.js','art.js'])
         slab_contact(p)
-        # Chỉ so ảnh trong canvas, bỏ qua viền focus của nút đổi góc ở trên.
+        # Chỉ so ảnh trong canvas, bỏ qua viền focus của nút đổi góc.
         before = p.evaluate('sillCanvas.toDataURL()')
         other = turn_sill(p,'Enter')
         assert before != p.evaluate('sillCanvas.toDataURL()')
@@ -186,7 +186,7 @@ def recover(p, url):
     p.click('[data-air="22"]')
     jump(p,'')
     home(p)
-    assert states(p)[0] == 'Đang làm · Giữ món cũ'
+    assert states(p)[0] == 'Nháp mới · Giữ món cũ'
     assert stored(p,'glass')['product']['air'] == 92
     assert p.locator('#sillCanvas').screenshot() == before
     p.click('#start')
@@ -208,7 +208,7 @@ def recover(p, url):
     }""",old)
     p.reload()
     home(p)
-    assert states(p) == ['Mẫu','Đang làm · Giữ món cũ','Mẫu']
+    assert states(p) == ['Mẫu','Nháp mới · Giữ món cũ','Mẫu']
     p.press('#start','Enter')
     p.wait_for_selector('#pottery[data-step=draw]')
     assert stored(p,'pottery') == old

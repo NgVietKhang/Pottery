@@ -68,6 +68,63 @@ def fail_frame(p, scene):
     print('Phục hồi sau lỗi vẽ', scene)
 
 
+def check_shell(p, photos):
+    # Cùng lúc có lọ đã lưu, nháp chậu mới trên chậu đã lưu và bệ mẫu.
+    items = seed('thuy-tinh', 'saved')
+    items['silicate.pottery'] = (ROOT/'tests/phase2.json').read_text()
+    p.evaluate("""d=>{
+        localStorage.clear();
+        Object.assign(localStorage,d);
+        history.replaceState(null,'',location.pathname);
+    }""", items)
+    p.set_viewport_size(dict(width=390,height=844))
+    p.reload()
+    p.wait_for_selector('#sillCanvas, #art:visible')
+    assert 'Nháp mới' in p.inner_text('#progress') and 'Mẫu: Bệ' in p.inner_text('#progress')
+    assert 'men' not in p.locator('#garden').aria_snapshot().lower()
+    for trigger, dialog in [(None,None), ('#options .route','#routes'), ('#restart','#confirm')]:
+        if trigger:
+            p.press(trigger,'Enter')
+            p.wait_for_selector(dialog+'[open]')
+            assert p.locator(dialog+' button:focus-visible').count() == 1
+            if dialog == '#routes':
+                assert p.locator('#destinations small').all_inner_texts() == [
+                    'Đã lưu','Nháp mới · Giữ món cũ','Mẫu']
+            else:
+                assert p.locator('#confirm .action:focus').count()
+        for w,h in SCREENS:
+            p.set_viewport_size(dict(width=w,height=h))
+            if photos and (w,h) in SCREENS[:2]:
+                p.screenshot(path=photos/f'{w}-{dialog[1:] if dialog else "resume"}.png')
+            issues = p.evaluate("""selector=>{
+                const root=document.documentElement, panel=document.querySelector(selector), issues=[];
+                for (const z of [100,125,150,200]) {
+                    root.style.fontSize=z+'%';
+                    if (root.scrollWidth>innerWidth || panel.scrollWidth>panel.clientWidth+1 ||
+                        (z===100 && root.scrollHeight>innerHeight))
+                        issues.push([z,root.scrollWidth,root.scrollHeight,panel.scrollWidth,panel.clientWidth]);
+                    for (const el of panel.querySelectorAll('button,h1,h2,p,small,#brand')) {
+                        const r=el.getBoundingClientRect();
+                        if (!r.width) continue;
+                        if (r.x<-.1 || r.right>innerWidth+.1 || el.scrollWidth>el.clientWidth+1 ||
+                            el.matches('button') && (r.width<48 || r.height<48))
+                            issues.push([z,el.id || el.textContent,r.x,r.width,r.height]);
+                    }
+                }
+                root.style.fontSize='';
+                return issues;
+            }""",dialog or '#garden')
+            assert not issues,(dialog,w,h,issues)
+        if trigger:
+            p.keyboard.press('Escape')
+            assert p.locator(trigger+':focus-visible').count()
+    assert p.evaluate('Object.fromEntries(Object.entries(localStorage))') == items
+    p.press('#start','Enter')
+    p.wait_for_selector('#pottery[data-step=draw]')
+    assert p.locator('#pottery:focus').count()
+    print('Chơi tiếp, chọn xưởng, đặt lại và trả focus · 8 cỡ × 4 mức chữ')
+
+
 def check(browser, url, photos, flat):
     p = browser.new_page(reduced_motion='reduce', service_workers='block')
     errors = []
@@ -83,16 +140,19 @@ def check(browser, url, photos, flat):
             route.abort()
 
     p.route('**/*', local)
-    p.goto(url)
     for i, (path, step, scene) in enumerate(SCENES):
         label = step or path or 'intro'
-        p.evaluate("""([d,path])=>{
-            localStorage.clear();
-            Object.assign(localStorage,d);
-            history.replaceState(null,'',location.pathname+'#'+path);
-        }""", [seed(path, step), path])
         p.set_viewport_size(dict(width=390, height=844))
-        p.reload()
+        if not path:
+            # Mở bài trên trang mới, tránh tải lại khi còn nhận mô-đun.
+            p.goto(url)
+        else:
+            p.evaluate("""([d,path])=>{
+                localStorage.clear();
+                Object.assign(localStorage,d);
+                history.replaceState(null,'',location.pathname+'#'+path);
+            }""", [seed(path, step), path])
+            p.reload()
         if step:
             p.wait_for_selector(f'main[data-step="{step}"]')
         if flat:
@@ -135,6 +195,7 @@ def check(browser, url, photos, flat):
         if not flat and label in ('saved', 'firing', 'goc-xanh'):
             fail_frame(p, scene)
         print(label, '·', '2D' if flat else '3D', len(SCREENS), 'cỡ')
+    check_shell(p, photos)
     p.close()
     assert not errors, errors
 

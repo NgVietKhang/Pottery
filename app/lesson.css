@@ -18,25 +18,20 @@ header .route { margin-inline:auto }
 #garden header { justify-content:center; gap:clamp(6px,1.2vw,18px) }
 #garden[data-page=result] header { justify-content:space-between }
 #garden[data-page=result] #present { display:none }
-#present { color:#fff; background:linear-gradient(#008981,#005955); box-shadow:inset 0 -3px #003942,0 3px #64342994 }
 #brand { white-space:nowrap }
 @media(max-width:700px), (max-height:530px) {
   header .book { padding:.22em }
   header .book span { display:none }
   #present { padding:.3em .6em }
-  #present svg { display:none }
   #brand { font-size:1rem; padding:.3em .5em }
 }
 @media(max-width:375px) {
-  #brand svg { display:none }
   #garden header { width:98%; gap:4px }
   #garden #brand, #present { font-size:.94rem }
 }
 @media (orientation:landscape) and (max-height:530px) {
   #garden[data-page=welcome] header { display:flex; grid-column:2 }
   #garden[data-page=welcome] #intro { grid-row:2 }
-  #brand { display:none }
-  #garden[data-page=welcome] #opening { font-size:.84rem; padding:.18em .45em }
 }
 #handbook[open] {
   display:grid;
@@ -104,7 +99,7 @@ body:has(#handbook[open], #routes[open]) main *::after, main[inert] *::after {
 /* Trình chiếu chỉ bật từ nút, hai cột trên máy chiếu. */
 .presenting { background:var(--sheet) }
 .presenting main header, .presenting #garden header,
-.presenting #garden[data-page=welcome] footer, .presenting #opening { display:none }
+.presenting #garden[data-page=welcome] footer > :not(#sillBar), .presenting #opening { display:none }
 .presenting main { grid-template-rows:auto 1fr auto }
 .presenting #garden {
   grid-template-columns:1fr;
@@ -132,8 +127,8 @@ body:has(#handbook[open], #routes[open]) main *::after, main[inert] *::after {
   flex-direction:column;
   padding:clamp(12px,2.4dvh,32px) clamp(12px,1.8vw,36px);
   font:600 clamp(1rem,min(1.48vw,2.5dvh),1.65rem)/1.3 system-ui,sans-serif;
-  color:#202b29;
-  background:#fffdf8;
+  color:var(--ink);
+  background:var(--sheet);
   gap:clamp(10px,2dvh,24px);
   border-left:1px solid var(--line);
   z-index:1;
@@ -141,14 +136,14 @@ body:has(#handbook[open], #routes[open]) main *::after, main[inert] *::after {
 }
 #timing, #showTop, #showNav, #cueHeading { flex-wrap:wrap }
 #timing { padding-bottom:.75em; border-bottom:1px solid var(--line) }
-#timing [role=group] { display:flex; border-radius:12px; background:#e5eee9 }
+#timing [role=group] { display:flex; border-radius:5px; background:var(--selected) }
 #presenter button {
-  font:inherit; color:var(--accent); border:1px solid #baccc3;
-  border-radius:12px; background:white; box-shadow:none; padding:.4em .65em;
+  font:inherit; color:var(--accent); border:1px solid var(--edge);
+  border-radius:5px; background:white; box-shadow:none; padding:.4em .65em;
 }
 #timing [data-minutes] { border:0; background:transparent; padding:.32em .48em }
 #timing [aria-pressed=true], #presenter #forward, #presenter #jump {
-  background-color:var(--accent); color:white; border:0; border-radius:12px;
+  background-color:var(--accent); color:white; border:0; border-radius:5px;
 }
 #presenter button:enabled:hover { filter:brightness(.93) }
 #cueHeading { display:flex; align-items:center; justify-content:space-between; gap:.3em; margin-bottom:.6em }
@@ -158,7 +153,7 @@ body:has(#handbook[open], #routes[open]) main *::after, main[inert] *::after {
 #chapter { margin:0; color:#933f23; font-size:1.05em; line-height:1.36 }
 #jump { font-size:1.1em }
 #questionLine { font-size:1.58em; line-height:1.3; margin:.45em 0; text-wrap:balance }
-#keyPoint { margin:.55em 0 0; font-size:1.22em; color:#005c56; line-height:1.35 }
+#keyPoint { margin:.55em 0 0; font-size:1.22em; color:var(--accent); line-height:1.35 }
 #showNav { border-top:1px solid var(--line); padding-top:.75em }
 #presenter #showNav button { font-size:1.1em; padding:.4em 1em }
 #invite { display:flex; align-items:center; margin:.75em 0 0; gap:1em }
@@ -224,4 +219,4 @@ body { container-type:inline-size }
 }
 
 #page .observation { color:var(--accent); font-weight:650; margin-top:0 }
-#page .diagram { white-space:pre-line; padding:.6em; background:#e4eee7; border-radius:10px; font-weight:600 }
+#page .diagram { white-space:pre-line; padding:.6em; background:var(--selected); border-radius:10px; font-weight:600 }

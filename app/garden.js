@@ -109,16 +109,25 @@ export async function showGarden(result, products, state, persist, {destination,
   const version = ++generation;
   garden.dataset.page = result ? 'result' : 'welcome';
   get('#garden h1').textContent = result ? 'Góc xanh của tớ' : 'Góc xanh lớp mình';
-  get('#start').textContent = destination ? 'Chơi tiếp' : 'Vào xưởng';
+  get('#start span').textContent = destination ? 'Chơi tiếp' : 'Vào xưởng';
   get('#restart').hidden = !destination;
   get('#opening').hidden = get('#riddle').hidden = result;
   get('#brand').hidden = get('#options').hidden = get('#start').hidden = result;
   get('#home').hidden = get('#garden header .route').hidden = !result;
   get('#review').hidden = get('#postcard').hidden = !result;
-  const label = samples.length === 3 ? 'Ba món mẫu' : samples.length ?
-    'Món mẫu · ' + samples.join(', ') : 'Bạn đã làm đủ 3 món';
+  const saved = titles.filter(title => !samples.includes(title));
+  const label = !saved.length ? 'Ba món mẫu' : !samples.length ? 'Đã lưu cả ba món' :
+    'Mẫu: ' + samples.join(', ') + ' · Đã lưu: ' + saved.join(', ');
   if (result) progress();
-  else get('#progress').textContent = destination || label + ' · Chạm một món để chọn xưởng';
+  else {
+    const caption = get('#progress');
+    caption.textContent = label;
+    if (destination) {
+      const next = document.createElement('span');
+      next.textContent = 'Tiếp theo · ' + destination;
+      caption.append(next);
+    } else caption.append(' · Chạm để chọn xưởng');
+  }
   get('#sunlight').setAttribute('aria-label', 'Bậu cửa sổ. ' + label);
   art.setAttribute('aria-label', 'Lọ hoa và chậu cây trên bệ bê tông. ' + label);
   art.getContext('2d').clearRect(0,0,1080,910);

@@ -56,11 +56,13 @@ for (const button of document.querySelectorAll('.route')) button.onclick = () =>
     const b = document.createElement('button');
     b.className = 'round';
     b.dataset.route = path;
-    b.textContent = '0' + (i+1) + ' · ' + title;
+    const name = document.createElement('span');
+    name.textContent = '0' + (i+1) + ' · ' + title;
     const label = document.createElement('small');
     label.textContent = status(shop);
+    if (working(shop) && shop.data.product) label.append(' · Giữ món cũ');
     if (path === current?.path) b.setAttribute('aria-current','page');
-    b.append(label);
+    b.append(name, label);
     return b;
   }));
   menu.dataset.from = current?.path || '';

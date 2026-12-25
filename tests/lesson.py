@@ -59,6 +59,9 @@ def routes(p):
                 assert p.input_value('#jump') == step, (width,minutes,step)
                 window = '–'.join(f'{t//60}:{t%60:02d}' for t in times[i:i+2])
                 assert p.inner_text('#windowTime') == window
+                if step == 'intro':
+                    assert p.is_hidden('#start') and p.is_hidden('#options') and p.is_hidden('#riddle')
+                    assert p.inner_text('#questionLine') == 'Trên chậu gốm, thủy tinh nằm ở đâu?'
                 assert p.is_hidden('#keyPoint')
                 p.press('#reveal','Enter')
                 assert p.is_visible('#keyPoint') and p.inner_text('#keyPoint')

@@ -31,11 +31,11 @@ Máy chủ chỉ nghe trên máy chiếu. Điện thoại học sinh không truy
 
 ## Điều hướng cho học sinh
 
-Trang đầu là bậu cửa sổ 3D. Bấm **Vào xưởng** một lần để bắt đầu từ **01 Thủy tinh**. Đi lần lượt qua **02 Gốm**, **03 Xi măng** rồi **Góc xanh**. Nút hình khối đổi góc nhìn. Khi thiếu WebGL2, mất ngữ cảnh hoặc không nạp được cảnh 3D, trang dùng hình 2D và vẫn cho chọn món.
+Trang đầu là bậu cửa sổ 3D. Bấm **Vào xưởng** một lần để bắt đầu từ **01 Thủy tinh**. Đi lần lượt qua **02 Gốm**, **03 Xi măng** rồi **Góc xanh**. Nút hình khối cạnh dòng mô tả bậu đổi góc nhìn. Khi thiếu WebGL2, mất ngữ cảnh hoặc không nạp được cảnh 3D, trang dùng hình 2D và vẫn cho chọn món.
 
 - Chạm lọ, chậu hoặc bệ để vào thẳng xưởng tương ứng. Hoặc dùng **Chọn xưởng** rồi Tab và Enter. Trong xưởng, bấm tên trên thanh trên để mở cùng danh sách. Escape đóng danh sách và trả bạn về bước đang làm.
-- **Mẫu** là món minh họa. **Đang làm** cho biết có nháp. **Đã lưu** là món đã chốt. Bậu trưng món đã lưu hoặc mẫu khi chưa có thành phẩm. Nháp mới kèm dòng **Giữ món cũ** sẽ chỉ thay món đang trưng khi bạn lưu lại.
-- **Chơi tiếp** mở lại nơi vừa chơi. Đường dẫn trực tiếp `#thuy-tinh`, `#gom`, `#xi-mang` và `#goc-xanh` vẫn dùng được. Tải lại trong xưởng sẽ trở về bước đã lưu. Dùng nút lùi của trình duyệt để trở về nơi vừa chọn.
+- **Mẫu** là món minh họa. **Bản nháp** là món bạn đang làm lần đầu. **Đã lưu** là món đã chốt. Nếu bạn làm lại, danh sách ghi **Nháp mới · Giữ món cũ**. Bậu vẫn trưng món cũ đến khi bạn lưu món mới.
+- **Chơi tiếp** mở nơi ghi ở dòng **Tiếp theo**. Nếu máy có nháp cũ chưa ghi nơi vừa chơi, trang ưu tiên xưởng đang làm dở. Đường dẫn trực tiếp `#thuy-tinh`, `#gom`, `#xi-mang` và `#goc-xanh` vẫn dùng được. Tải lại trong xưởng sẽ trở về bước đã lưu. Dùng nút lùi của trình duyệt để trở về nơi vừa chọn.
 - Để thay một món, vào xưởng của món đó rồi chọn **Thổi lại**, **Làm chậu mới** hoặc **Đúc bệ mới**. **Bắt đầu lại** ở trang đầu sẽ xóa cả hành trình sau khi bạn xác nhận riêng.
 
 ### Thử nhanh bậu cửa sổ
@@ -239,7 +239,7 @@ Bài thử riêng `tests/kiln.py` cần Chromium có WebGL2. Bài thử kiểm t
 
 `tests/casting3d.py` kiểm tra chạm từng vật liệu, khuấy, hai đáp án, nghiêng khay và đổ bằng nút, dừng và tải lại giữa lúc đúc, vân bệ, cách ly bài mẫu và các đường dự phòng. Cần Chromium có WebGL2.
 
-`tests/final.py` giải nén ZIP, chặn mạng ngoài và mở 11 cảnh bằng nháp thử ở 8 cỡ màn hình, với cỡ chữ 100, 125, 150 và 200%. Hai thư mục ảnh giữ cùng các mốc ở 390 × 844 và 1366 × 768. Chế độ mặc định kiểm tra đúng một canvas WebGL2 và giả lập lỗi vẽ khi đổi góc lọ, lò và bậu. Thêm `--flat` để chặn WebGL từ đầu. Xem riêng tệp PNG đã tải để kiểm tra tên, dấu và hoa văn.
+`tests/final.py` giải nén ZIP, chặn mạng ngoài và mở 11 cảnh bằng nháp thử ở 8 cỡ màn hình, với cỡ chữ 100, 125, 150 và 200%. Bộ thử còn mở trang có nháp cũ, danh sách xưởng và hộp xác nhận đặt lại, kiểm tra vùng chạm, tiêu điểm và dữ liệu sau khi nhấn Escape. Hai thư mục ảnh giữ cùng các mốc ở 390 × 844 và 1366 × 768. Chế độ mặc định kiểm tra đúng một canvas WebGL2 và giả lập lỗi vẽ khi đổi góc lọ, lò và bậu. Thêm `--flat` để chặn WebGL từ đầu. Xem riêng tệp PNG đã tải để kiểm tra tên, dấu và hoa văn.
 
 Lệnh cuối dùng Chromium đo tần suất `requestAnimationFrame` khi kéo cọ, thời gian chuyển cảnh, dung lượng mở bài và bộ nhớ JavaScript sau khi thu gom. Đo riêng phần nạp thêm khi vào 01, 02 rồi 03 và khi mở lò từ nháp vẽ ở `#gom`. Theo dõi nhịp khung khi thổi, kéo dáng, đổi gió, chỉnh lò quay, trộn và đúc bệ, tài nguyên sau 10 lượt vào ra ở bậu, khay nguyên liệu, bàn đất, bàn xoay, màn vẽ, lò gốm, dây chuyền xi măng và bàn đúc. Thêm `--cement` vào lệnh đo để chỉ kiểm tra nhà máy và bàn đúc bệ. Số đo phụ thuộc máy và tải lúc chạy. Xem [kết quả và giới hạn](docs/STATUS.md#lộ-trình-3d) trước khi dùng ở lớp.
 

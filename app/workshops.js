@@ -29,5 +29,5 @@ export function working({data}) {
 
 export function status(shop) {
   if (!working(shop)) return shop.data.product ? 'Đã lưu' : 'Mẫu';
-  return shop.data.product ? 'Đang làm · Giữ món cũ' : 'Đang làm';
+  return shop.data.product ? 'Nháp mới' : 'Bản nháp';
 }

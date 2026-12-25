@@ -2,7 +2,34 @@
 
 ## Lộ trình 3D
 
-**Đã triển khai Phase 8 · Góc xanh và bưu thiếp.** [MEGAPLAN 3D](MEGAPLAN-3D.md) · [Prompt Phase 9](PROMPTS-3D.md#phase-9--đứng-lớp) · [Cách thử nhanh](../README.md#góc-xanh-và-bưu-thiếp). Tiếp theo là mục 9A–9C.
+**Phase 9 · Sổ tay và đứng lớp.** [MEGAPLAN 3D](MEGAPLAN-3D.md) · [Prompt Phase 10](PROMPTS-3D.md#phase-10--diễn-tập-và-phát-hành) · [Cách thử nhanh](../README.md#sổ-tay-và-trình-chiếu).
+
+### Phase 9 · Sổ tay và đứng lớp
+
+Bắt đầu từ `f818fd0` trên `origin/main`. Đối chiếu hai tranh và [Bài 5](reference/Bai-5.txt), chụp bản cũ trước khi sửa. Chạy `python3 build.py`, rồi `python3 -m http.server 4173 --bind 127.0.0.1 --directory dist`. Tại `http://127.0.0.1:4173/Pottery/`, chọn **Trình chiếu → 0:50 · Nung phối liệu → + → CO₂ → Sổ tay**. Đóng sổ, nhấn **C**, **P**, **P** rồi chuyển mốc bằng **→**.
+
+- **9A.** Giữ 10 trang. Dòng quan sát ứng với công đoạn đang làm chỉ xuất hiện trên trang liên quan. Ba sơ đồ tóm tắt vẽ dưới men, sản xuất xi măng và trộn bê tông. Sau khi chạm bọt, sổ mở sẵn hai phương trình với CaCO₃ và Na₂CO₃. Trường hợp có K₂CO₃ luôn cần mở riêng. Giữ khoảng 1.200 °C cho ví dụ sứ Bát Tràng.
+- **9B.** Hai bài vẫn có 16 và 6 mốc. Khoảng nói lấy từ mốc hiện tại đến mốc kế hoặc cuối bài. Không tự chuyển theo đồng hồ. **Trình chiếu từ đây** lấy tên công đoạn để dựng mẫu mới, kể cả lúc đang ở lò gốm hoặc bàn trộn. Không chép nháp học sinh vào mẫu. Chọn từ danh sách vẫn đưa về đầu nhóm. Đổi thời lượng về mở bài và đặt lại đồng hồ. **P** dừng hoặc tiếp tục, **C** đổi trạng thái câu chốt. Công cụ nhận phím trước, Escape đóng khay bút hoặc hộp thoại trước khi thoát. Dừng lúc giữ để thổi hủy lượt giữ dở.
+- **9C.** Bảng lời dẫn dùng chữ hệ thống, nút phẳng và màu xanh cùng xưởng. Tăng cỡ chữ hướng dẫn, phương trình và sổ trên máy chiếu. Chỉ yêu cầu `student.svg` khi mở bài ở đúng địa chỉ đã cấu hình. Ẩn khi hiện câu chốt, đổi mốc hoặc thoát. Không đổi cấu hình Pages.
+
+#### Kiểm thử Phase 9
+
+Chromium 156 headless trên Linux Cloud. Các lệnh dưới đây chạy từ gốc kho, thêm `--chromium /usr/bin/chromium`. Môi trường khác có thể thay đường dẫn.
+
+- `python3 -u tests/play.py` đã đi 16 và 6 mốc bằng phím tại 1366 × 768 và 1920 × 1080, bật từng câu chốt, đối chiếu khoảng nói, thử thanh trượt, bút, khay và ô tên. Đối chiếu ba phương trình với nguồn. Hai lượt WebGL dừng ở ca mới kiểm tra dữ liệu. Đã sửa cách gieo nháp bằng `history.replaceState` trước tải lại để trình xử lý đổi hash không ghi đè câu ôn, rồi đợi nút thổi hiện trước khi đặt focus. Đã chạy lại riêng `lesson.isolation` và trọn `lesson.run` với WebGL, đều đạt. Dừng giữa lúc giữ phím cách, mở sổ, làm lọ, trả lời và xuất ảnh mẫu. Không gọi `setItem` trong bài mẫu. Bốn khóa `silicate.glass`, `silicate.pottery`, `silicate.cement`, `silicate.journey` khớp từng chuỗi sau thoát. Tải hai PNG 1080 × 1350, kiểm tra nhãn ba món, tên, số câu đúng và khay vữa sau khi trở về.
+- Chạy trọn `play.run` với Chromium `--disable-webgl` qua máy chủ 4173. Đạt cả chuột và cảm ứng mô phỏng, DPR 3, xoay máy, hai ngón, hủy chạm, mất capture, chuyển tab, chạm đúp, nháp cũ và hỏng, chặn lưu, hết dung lượng, sửa riêng chậu và PNG. Trong phiên còn mở hết phần đọc thêm ở 10 trang sổ trên 8 cỡ mục 7, chữ 100, 125, 150 và 200%, kiểm tra chiều rộng và kích thước nút với DPR 3.
+- `python3 tests/qr.py` với `qrcode==8.2 pillow zxing-cpp` giải mã ảnh trên hai cỡ máy chiếu. Kiểm tra vào trang học sinh, mở và ẩn câu chốt, đổi mốc, sai đường dẫn trên cùng tên miền, localhost và lỗi SVG. Thử thêm bản đóng gói tạm phục vụ qua Playwright tại URL Pages giả lập, giải mã được `https://ngvietkhang.github.io/Pottery/`.
+- `python3 -u tests/release.py --minutes 6` từ ZIP ở 1920 × 1080 đạt 16 mốc sau 360,02 giây, không lỗi console hay yêu cầu bên ngoài. Lượt này chạy trước chỉnh tải QR theo nhu cầu, ưu tiên phím của khay bút và lấy ngữ cảnh sổ khi xưởng đang tải.
+- `python3 -u tests/kiln.py` đạt lò 3D, vào đúng bước nung với lò mẫu nguội, trở về lò học sinh đủ nhiệt, mất ngữ cảnh, thiếu Three.js, ẩn tab và giảm chuyển động. Trong `lesson.run`, mở sổ giữa lúc giữ nhiệt, đợi 4,65 giây, đóng rồi chờ đến soi men. Dừng lúc đóng rắn, mở và đóng sổ rồi nhấn lùi vẫn giữ cảnh và đồng hồ.
+- `python3 -u tests/release.py` đạt ZIP mặc định 64 tệp, 1.152.196 byte trước nén, chỉ tải nội bộ và không có lỗi console. Đã thử âm thanh bị chặn, ẩn tab khi đang đúc, trả lời sai rồi đúng, PNG, hết dung lượng và thay riêng chậu.
+- `python3 -u tests/casting3d.py` đạt hai lộ trình, dừng lúc đổ, mở sổ, ẩn tab trong lúc đóng rắn, nhảy mốc, hai ngón, hủy con trỏ, thả ngoài, mất focus, khôi phục nháp và các nhánh mất WebGL, thiếu mô-đun và tắt WebGL.
+- `python3 -u tests/release.py --minutes 3` qua trình bao giữ tệp từ `journey.png`, 1366 × 768, đạt 6 mốc sau 180,12 giây. Không có lỗi console hoặc tải ngoài. Đã xem PNG ghi rõ ba món mẫu, có dấu sen và tên “Góc nắng · Lớp 12”.
+
+#### Ảnh, phát hành và giới hạn Phase 9
+
+- Giao riêng `Phase-9.zip` ngoài Git và gói web. Mở `index.html` sau giải nén để xem 8 cặp ảnh trước và sau ở 1366 × 768, 1920 × 1080, 320 × 568 và 844 × 390. Có thêm màn mở bài giả lập và Pages, thử dáng lọ, tạm dừng ở bàn đúc và PNG tải thật.
+- Mã `1ff3af3` đã lên main, [lượt phát hành](https://github.com/NgVietKhang/Pottery/actions/runs/51742760278) thành công. Trên [Pages](https://ngvietkhang.github.io/Pottery/) đã mở trang học sinh, đọc QR từ màn mở bài, kiểm tra URL đích, chuyển sang bản 3 phút, thử dáng lọ, hiện câu chốt, thêm sỏi, dừng và thoát. Bộ nhớ cục bộ vẫn trống.
+- Chưa thử máy chiếu, điện thoại hay quét mã bằng camera thật. Không có học sinh tham gia. Chưa chạy WebKit. Tiếp theo là 10A–10C, gồm đo hiệu năng và diễn tập lại cả hai bài trên cùng ZIP cuối.
 
 ### Phase 8 · Góc xanh và bưu thiếp
 

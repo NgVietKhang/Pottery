@@ -1,6 +1,6 @@
 # Xưởng Silicate 3D · MEGAPLAN
 
-**Trạng thái** · Đã triển khai Phase 7 trong 10 phase. Xem [kết quả và giới hạn](STATUS.md#lộ-trình-3d) trước khi làm Phase 8.
+**Trạng thái** · Đã triển khai Phase 9 trong 10 phase. Xem [kết quả và giới hạn](STATUS.md#lộ-trình-3d) trước khi làm Phase 10.
 
 [Prompt phiên mới](PROMPTS-3D.md) · [Tiến độ](STATUS.md) · [Bài học](reference/Bai-5.txt) · [Bản 2D đã phát hành](../README.md)
 

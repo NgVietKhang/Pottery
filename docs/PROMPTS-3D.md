@@ -80,6 +80,8 @@ Trong NgVietKhang/Pottery, chỉ triển khai Phase 9 theo agents.md, docs/STATU
 
 ## Phase 10 · Diễn tập và phát hành
 
+Sau `python3 build.py`, chạy `python3 -u tests/play.py --chromium /usr/bin/chromium` để hồi quy cả hai lộ trình, phím P/C và bốn khóa. Với QR, cài `python3 -m pip install qrcode==8.2 pillow zxing-cpp` rồi chạy `python3 tests/qr.py --chromium /usr/bin/chromium`. Thay đường dẫn Chromium theo máy.
+
 ```text
 Trong NgVietKhang/Pottery, hoàn tất Phase 10 theo agents.md, docs/STATUS.md và docs/MEGAPLAN-3D.md. Kiểm tra đủ 10A–10C, toàn bộ ma trận mục 7, nội dung Bài 5, các cảnh 3D và đường dự phòng. Đo tải, thời gian khung, bộ nhớ, đổi cảnh. Sửa lỗi rồi diễn tập đủ 6 và 3 phút trên ZIP, thử khi không Internet, kiểm tra PNG, QR, đường dẫn con, tài nguyên, giấy phép và trình duyệt. Cập nhật README, STATUS và Git theo agents.md. Xác minh bản Pages khi phát hành. Bàn giao cách chơi, gói tĩnh, cách đứng lớp, kết quả thật và điểm chưa thử. Nếu còn dở, in prompt tiếp tục Phase 10. Đây là phase cuối.
 ```

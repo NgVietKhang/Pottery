@@ -2,7 +2,7 @@
 
 ## Thế hệ 2 · Đã duyệt phương án D
 
-**Đã hoàn thành [V02 · Lọ thủy tinh theo góc nhìn](MEGAPLAN-3D-V2.md#v02). Tiếp theo là [V03 · Chậu gốm và lớp mực dùng chung](PROMPTS-3D-V2.md#v03).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
+**Đã hoàn thành [V03 · Chậu gốm và lớp mực dùng chung](MEGAPLAN-3D-V2.md#v03). Tiếp theo là [V04 · Bệ bê tông có mặt và cạnh](PROMPTS-3D-V2.md#v04).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
 
 **Quyết định của chủ web** · “phối cả 3 đi”. Dùng một hướng mỹ thuật thống nhất như phương án D đã trình bày.
 
@@ -13,6 +13,52 @@
 **Bàn giao** · Quyết định đã có hiệu lực cho toàn bộ 24 phiên. V01 chỉ chỉnh cách nhìn và ánh sáng trên bậu dùng chung. V02 mới sửa chất liệu lọ. Lò gốm từng là Phase 1 của lộ trình cũ, nay được nâng cấp ở V14. Giữ các quy định bài học, dữ liệu, kiểm thử và Git trong `agents.md`.
 
 **Kiểm tra sau khi chốt D** · Đã đối chiếu 24 prompt trong bản đọc HTML với Markdown, kiểm tra liên kết và thứ tự bàn giao V01–V24. Thử chọn phiên, sao chép V01 và xem bố cục ở 320 × 568, 390 × 844, 1366 × 768 trên Chromium headless qua HTTP cục bộ. Phiên chốt chỉ sửa tài liệu.
+
+### V03 · Chậu gốm và lớp mực dùng chung · Đạt
+
+**Phạm vi** · Đã đưa bản cục bộ lên `d60ad8f` của `origin/main` bằng fast-forward. Theo phương án D và [mẫu A](mau-3d/A.webp), `geometryFor` thêm gờ bo, rãnh dưới gờ, đáy khoét nông và vòng chân chạm mặt kê. Các lát thân Tròn và Loe cùng cao độ để đổi dáng trên bàn xoay. Vết tiện nhẹ theo chiều cao, đất mờ dần khi khô. Độ bóng và phản sáng cửa sổ phụ thuộc phần đã phủ, giảm chói ở biên để đọc được lam, ngọc, san hô và vàng trên nền ngà.
+
+**Dữ liệu** · Bàn xoay, bàn vẽ, lò và bậu dùng chung vật liệu trong `vessel.js`. Mực Canvas 800 × 800 có alpha, tách khỏi nền và men. Bàn xoay bỏ lưới màu chồng bên ngoài. Giữ `scaleAt`, `replay`, tọa độ 0–4000, nhóm tam giác phía trước và quy tắc tẩy. Bậu WebGL2 và ảnh Canvas 2D chỉ dùng cành lá lam với chỉ kép khi thiếu sản phẩm gốm. Chậu trơn hoặc tẩy hết vẫn trơn. Giữ riêng các dấu mẫu của bài trình chiếu, ví dụ trong kính soi, các chế độ cọ, xác nhận lưu và nội dung Bài 5.
+
+**Đối chiếu** · Gói riêng `V03.zip` có `V03/index.html`, nháp thử, ảnh và nhật ký ngoài Git. Đã xem 42 cặp cùng dữ liệu và góc trên Chromium headless, giảm chuyển động. Có 20 cặp ở 390 × 844 (DPR 2), 10 cặp mỗi cỡ 320 × 568 và 1366 × 768 (DPR 1), thêm hai cặp PNG 1080 × 1350 mang tên An. Trên cả hai bản, ảnh tải của cùng nháp ở hai góc trùng từng byte. Ảnh sau vẫn thấy miệng, chân, sen, sóng, nét ngọc sát mép và vết tẩy giữa nét san hô. Khi quay phải, nét gần biên đi vào giữa mặt thấy được.
+
+**Chạy từ gốc repo** · Dùng bản dựng ở đường dẫn con `/Pottery/`.
+
+```sh
+python3 build.py
+python3 -u tests/clay3d.py --chromium /usr/bin/chromium
+python3 -u tests/paint3d.py --chromium /usr/bin/chromium
+python3 -u tests/kiln.py --chromium /usr/bin/chromium
+python3 -u tests/garden3d.py --chromium /usr/bin/chromium --photos ../V03/kiem-thu/anh
+python3 -u tests/play.py --chromium "$flat"
+```
+
+- Thêm phép thử trong `paint3d`. So ảnh lớp màu bàn xoay và lò với Canvas bàn vẽ. Quay mô hình 180° trong bộ thử để kiểm tra phần ngoài khoảng xoay của giao diện. Trên khung 320 × 320, đếm điểm có tổng chênh lệch tuyệt đối ba kênh RGB trên 20 so với cùng chậu trơn. Mặt trước Tròn / Loe / mẫu khác 10.654 / 10.767 / 12.262 điểm. Cả ba mặt sau và hai chậu tẩy hết đều khác 0 điểm.
+- Lần đầu chạy `clay3d` cùng lúc chụp ảnh quá 4 giây chờ `draw` sau khi đóng sổ ở bước làm khô. Chạy riêng qua với cùng ngưỡng. Đã thử đóng sổ, ẩn tab, mất con trỏ, hỏng nháp, hết dung lượng, thiếu mô-đun, chặn WebGL2 và mất ngữ cảnh.
+- `kiln` qua WebGL2 và hai đường dự phòng sau sáu lần chạy chưa trọn. Ba lần quá hạn 4 giây chờ mở lò hoặc quay về xem men, kể cả một lần chạy riêng. Ba lần còn lại liên quan thời điểm đọc mức nhiệt và nút, làm nguội sau tải lại và mở chọn xưởng sau ẩn tab. Sửa bài thử để đọc nút cùng lúc với mức nhiệt, bắt mốc đầu tiên bằng `MutationObserver` khi tải lại và mở chọn xưởng trong cùng lượt hiện lại tab. Vẫn kiểm tra nút bị khóa khi giữ nhiệt và làm nguội, chờ 1.400 ms khi ẩn và 1.200 ms trong hộp chọn. Giữ giới hạn chờ, thời gian nung và logic lò. Máy ảo chậm vẫn có thể quá hạn.
+- `$flat` là tệp shell tạm chạy `/usr/bin/chromium --disable-webgl "$@"`. Toàn bộ `play.py` qua hồi quy 2D ở ba xưởng, hành trình, sổ tay và cả 16 / 6 mốc ở hai cỡ trình chiếu. Đã thử chuột, phím, cảm ứng mô phỏng, mất capture, thả ngoài, mất focus và đổi hướng. Kiểm tra riêng trên WebGL2 bằng `lesson.sample` và `lesson.isolation` ở 1366 × 768. Thoát mẫu giữ ảnh bàn vẽ và cả bốn khóa. Hai nháp v1 từ `phase1.json` ở bước vẽ và xem trước đều giữ nét sát biên sau đổi dáng trên cả hai đường hiển thị.
+- Kiểm tra bổ sung với hai nháp trong gói ảnh và hai bản bỏ hết nét. Trên WebGL2 và 2D, đi từ vẽ đến nung, soi, lưu, tải lại và xuất PNG. Đổi góc ở bàn và lò nếu có. Cả tám ảnh đúng 1080 × 1350. So với chậu trơn cùng dáng, mỗi ảnh có nét đều giữ bốn màu, mép ngọc và khoảng trống giữa hai đoạn san hô. Gây lỗi vẽ sau khung đầu ở bàn xoay, bàn vẽ, lò và bậu. Cả bốn về 2D, tiếp tục đổi dáng, đặt bút, giữ mức nhiệt hoặc tải PNG. Lần đầu chạy đoạn thử bổ sung nháp v1 mở nhầm trang đầu, đã chạy lại đúng `#gom`.
+- `garden3d` qua 8 kích thước và phóng chữ tới 200%, thay từng sản phẩm, tải và mở ảnh, đổi góc, mất WebGL2 và thiếu mô-đun. Vùng tẩy 31 × 24 px trên ảnh thử ở lệnh này lộ nền ngà giữa hai phần san hô. Hai PNG từ hai góc trùng từng byte.
+
+**Tải và phản hồi** · Chromium 156.0.8078.79 headless, ANGLE Vulkan SwiftShader, HTTP cục bộ ở 390 × 844. ZIP gồm 64 tệp trùng từng byte với thư mục dựng. Chỉ đổi `art.js`, `drawing.js`, `paint-scene.js`, `patterns.js`, `sill.js` và `vessel.js`. Mở bài DPR 3, gzip riêng từng tài nguyên. Các lần vào xưởng 01 / 02 / 03 đầu tiên vẫn tải thêm 15.176 / 23.337 / 22.930 byte gzip.
+
+| Chỉ số | Trước | V03 |
+|---|---:|---:|
+| Mở bài, 28 tệp (byte) | 906.050 | 909.043 |
+| Mở bài, gzip (byte), ngân sách 1.500.000 | 249.253 | 250.538 |
+| ZIP cục bộ (byte) | 367.365 | 367.976 |
+| Lệnh vẽ / tam giác của cả bàn vẽ | 72 / 37.662 | 72 / 39.582 |
+| Đổi góc, xử lý đồng bộ, trung vị / p95 (ms) | 13,9 / 44,6 | 9,4 / 26,1 |
+| Đổi góc tới rAF kế, trung vị / p95 (ms) | 321,5 / 450,6 | 218,7 / 346,7 |
+| Xử lý đồng bộ khi di bút, trung vị / p95 (ms) | 1,4 / 3,6 | 2,0 / 5,0 |
+| Khoảng giữa hai rAF khi di bút, trung vị / p95 (ms) | 16,7 / 141,6 | 16,7 / 166,7 |
+| Khung thêm khi đứng yên / mô phỏng tab ẩn, mỗi lần 1 giây | 0 / 0 | 0 / 0 |
+
+Dùng nháp Tròn bốn màu, DPR 1, giảm chuyển động. Đổi giữa Vẽ và Xoay xem 20 lần sau 4 lượt làm nóng, đo 34 sự kiện di bút, 151 / 152 khoảng giữa các lần gọi lại của trình duyệt. Một lần mở bài đến canvas và phông mất 4.240,8 / 3.071,9 ms. Độ trễ cao ở một số khung, nhất là p95 khi di bút. Đây là phép đo trên máy ảo có tải thay đổi. Chưa xác nhận phản hồi hiển thị trong 100 ms hoặc 30/60 khung mỗi giây trên thiết bị thật, chưa thử điện thoại hay máy chiếu thật.
+
+**Vòng đời** · Quay lại tạo dáng rồi làm khô và về bàn vẽ. Sau khi làm nóng, ở lượt 0/5/10/30, cả hai bản đều có 69 geometry, 13 texture, 281 bộ đệm WebGL, 4 canvas trong DOM và 116 bộ lắng nghe. Sau thu gom, theo dõi bằng `WeakRef` còn một cảnh. Heap JS trước là 5.428.528 / 5.855.060 / 6.037.668 / 6.451.904 byte, sau là 5.440.128 / 5.820.180 / 6.021.320 / 6.451.924 byte. Mức tăng khoảng 1 MB xuất hiện cả ở bản gốc. Chưa tách hết chi phí theo dõi và bộ nhớ giữ lại, cần kiểm tra tiếp ở V23.
+
+**Git và cách thử** · Đã xác minh [bf0b1c2](https://github.com/NgVietKhang/Pottery/commit/bf0b1c2b043d474de1506b2ae7ddb6f1e7fe49d0) trên `origin/main`. Workflow phát hành thành công. [GitHub Pages](https://ngvietkhang.github.io/Pottery/) trả HTTP 200, sáu mô-đun trùng bản đã thử. HTML chỉ khác thuộc tính `data-student` do workflow gắn URL học sinh. Đã mở WebGL2 trên Pages, đổi góc bậu, xoay nháp Tròn, xem trước men, kiểm tra nét và khoảng tẩy, mở sản phẩm thử và tải PNG 1080 × 1350. Để thử lại, vào xưởng gốm, chọn Tròn hoặc Loe, vẽ và tẩy một đoạn, bấm **Xoay xem** rồi **Vẽ**. Phủ men, nung, soi, lưu và vào Góc xanh. Thử thêm lượt để trơn. Tiếp theo là [V04](PROMPTS-3D-V2.md#v04).
 
 ### V02 · Lọ thủy tinh theo góc nhìn · Đạt
 

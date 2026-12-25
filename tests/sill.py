@@ -136,12 +136,50 @@ def navigate(p, url, flat):
     print('Chạm, lùi, phím, bốn hash và ba mẫu đạt', '2D' if flat else '3D')
 
 
+def saved_targets(p, url, air):
+    # Nháp cũ và lọ vừa lưu đều chọn theo vật đang thấy, không theo mẫu mặc định.
+    initial = p.url
+    assert initial in (url,url+"#")
+    other = turn_sill(p,'Enter')
+    front = turn_sill(p,'Space')
+    for tilted,view in [(False,front),(True,other)]:
+        if tilted:
+            p.tap('#turnSill')
+        for x,y in [view['shelf'],*view['tools']]:
+            assert p.evaluate("([x,y])=>document.elementFromPoint(x,y)===sillCanvas",[x,y])
+            p.mouse.move(x,y)
+            assert p.evaluate("sillCanvas.style.cursor") != 'pointer'
+            p.touchscreen.tap(x,y)
+            assert p.url == initial, (p.url,initial)
+        # Không chốt khi bắt đầu ở kệ, mất focus hoặc thả ngoài bậu.
+        flower = view['details'][0]
+        for start,end in [(view['shelf'],flower),(flower,flower),(flower,(5,5))]:
+            p.mouse.move(*start)
+            p.mouse.down()
+            if start == end:
+                p.evaluate("window.dispatchEvent(new Event('blur'))")
+            p.mouse.move(*end)
+            p.mouse.up()
+            assert p.url == initial, (p.url,initial)
+        for i,point in enumerate([*view['details'][:2],view['bodies'][2]]):
+            if tilted and i:
+                p.tap('#turnSill')
+            p.touchscreen.tap(*point)
+            p.wait_for_selector(roots[i])
+            assert p.url == url+'#'+paths[i]
+            p.go_back()
+            home(p)
+    assert stored(p,'glass')['product']['air'] == air
+    print('Hoa, lá, mép bệ, kệ, bát và cọ ở hai góc đạt, mức hơi',air)
+
+
 def recover(p, url):
     p.evaluate("""items=>{localStorage.clear(); Object.assign(localStorage,items)}""",
                json.loads((ROOT/'tests/phase3.json').read_text()))
     p.reload()
     home(p)
     assert states(p) == ['Đã lưu','Đã lưu','Mẫu']
+    saved_targets(p,url,92)
     before = p.locator('#sillCanvas').screenshot()
     jump(p,'thuy-tinh')
     p.click('#again')
@@ -158,6 +196,11 @@ def recover(p, url):
     home(p)
     assert states(p)[0] == 'Đã lưu' and stored(p,'glass')['product']['air'] == 22
     assert p.locator('#sillCanvas').screenshot() != before
+    saved_targets(p,url,22)
+    p.set_viewport_size(dict(width=320,height=568))
+    assert turn_sill(p,'Enter')['shelf'] is None
+    p.set_viewport_size(dict(width=390,height=844))
+    assert turn_sill(p,'Space')['shelf']
     old = json.loads((ROOT/'tests/phase2.json').read_text())
     p.evaluate("""pot=>{
       localStorage.clear(); localStorage.setItem('silicate.pottery',JSON.stringify(pot));

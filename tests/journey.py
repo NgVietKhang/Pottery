@@ -277,9 +277,23 @@ def turn_sill(p, key):
           const v=new Vector3(x,y,z).project(camera);
           return [box.x+(1+v.x)*box.width/2,box.y+(1-v.y)*box.height/2];
         }
+        // Chạm vào nửa phiến lá cao nhất, tránh gân có thể trùng đường biên khi nhìn ngang.
+        const mid = new Vector3(0,0,0);
+        scene.traverse(obj=>{
+          const g=obj.geometry;
+          if (g?.type!=='PlaneGeometry' || !g.attributes.color) return;
+          const positions=g.attributes.position;
+          const index=(positions.count-1)/2-Math.round(g.parameters.widthSegments*.2);
+          const v=obj.localToWorld(new Vector3().fromBufferAttribute(positions,index));
+          if (v.y>mid.y) mid.copy(v);
+        });
+        if (mid.x<0 || mid.y<4) throw Error('Thiếu lá trên chậu');
+        const shelf=scene.getObjectByName('shelf');
         window.sillTargets={
+          shelf:shelf.visible ? project(...shelf.localToWorld(new Vector3(-.66,-.08,.48))) : null,
+          tools:[project(-3.52,.56,-.14),project(3.46,.74,-.53)],
           bodies:[project(-1.4,1.65,.08),project(1.18,1.65,-.07),project(0,.36,1.47)],
-          details:[project(-1.22,4.74,-.04),project(1.06,4.675,-.79),project(0,.72,.97)]
+          details:[project(-1.22,4.74,-.04),project(...mid),project(0,.72,.97)]
         };
       };
     }""")

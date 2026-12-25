@@ -3,33 +3,34 @@ import { mesh, contactShadow, getRenderer, release } from './scene.js';
 import { bottle, slab, slabSize, slabShadow } from './models.js';
 import { vessel } from './vessel.js';
 
-import { point, matte, leaf, stem, bouquet, windowFrame } from './studio.js';
+import { sillRoom } from './sill-room.js';
+import { point, matte, leaf, stem, bouquet } from './studio.js';
 
 function plant(pot, round) {
   const radius = round ? .8 : 1.07;
   mesh(pot,new T.CylinderGeometry(radius,radius,.11,48),matte(0x513527),0,2,0);
-  const green = matte(0x638336);
+  const green = matte(0x496834);
   const leaves = [
-    [-.46,3.42,-.34,-.86,-.56,.3], [.22,3.58,-.52,.95,-.57,.56],
-    [.08,3.17,-.54,-.4,.83,-.36], [.47,2.94,-.1,1.01,-.4,-.18],
-    [-.24,3.03,.04,-1.11,-.63,.35], [.18,3.23,.2,.85,-.37,.61],
+    [-.4,3.45,-.34,-.76,-.46,.22], [.18,3.65,-.52,.97,-.34,.39],
+    [-.32,3.66,-.64,.9,.5,-.24], [.47,2.94,-.1,.88,-.26,-.18],
+    [-.24,3.03,.04,-1.11,-.63,.35], [.18,3.23,.2,.79,-.26,.61],
     [.08,2.87,.3,-.9,-.51,.64], [.31,2.69,.37,1,-.5,.55],
-    [-.12,2.71,.17,-1,-.53,.6], [0,2.83,.17,.22,-.43,1.03],
+    [-.12,2.74,.17,-.93,-.32,.6], [0,2.83,.17,.22,-.43,1.03],
     [.3,3.15,-.11,-.41,-.54,.96], [-.19,3.34,-.42,-.15,-.17,.91]
   ];
   for (const [i,[x,y,z,dx,dy,dz]] of leaves.entries()) {
     const origin = point(x,y,z);
     stem(pot,[point(x*.24,2,z*.4),point(x*.51,(y+2)/2,z*.51),origin],.025,green);
-    leaf(pot,origin,point(dx,dy,dz),.37,.41,[0x639338,0x93b62e,0x347d46,0x408334][i%4]);
+    leaf(pot,origin,point(dx,dy,dz),.24,.32,[0x507e41,0x789541,0x27604b,0x417840][i%4]);
   }
 }
 
 // Giữ khoảng cách tới bàn khi đổi tỉ lệ để phối cảnh không đổi theo màn hình.
-function frameSill(camera, aspect, front) {
+function frameSill(camera, aspect, front, width = front ? 7.85 : 8.28) {
   const target = point(.04,2.25,0);
   const offset = front ? point(-2.35,2.95,12) : point(3.45,3.15,12.3);
   // Chừa chỗ cho hoa ở màn rộng và hai góc gần của bệ ở màn hẹp.
-  const height = Math.max(front ? 6.62 : 6.8,7.35/aspect);
+  const height = Math.max(front ? 6.62 : 6.8,width/aspect);
   camera.aspect = aspect;
   camera.fov = T.MathUtils.radToDeg(2*Math.atan(height/(2*offset.length())));
   camera.position.copy(target).add(offset);
@@ -70,18 +71,18 @@ export function mount(stage, products, choose, lost) {
   const renderer = getRenderer('sillCanvas'), canvas = renderer.domElement;
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera();
-  windowFrame(scene);
+  const shelf = sillRoom(scene);
   const vase = bottle(products[0]?.air ?? 92);
   // Đo bề ngang của lọ trước khi gắn hoa để bóng thu theo dáng đã thổi.
   const radius = new T.Box3().setFromObject(vase).getSize(point()).x/2;
-  bouquet(vase);
+  bouquet(vase,0xfff4d5);
   const pot = vessel(products[1]);
   plant(pot,products[1]?.shape === 'round');
   const base = slab(products[2]?.pattern ?? 1);
   vase.position.set(-1.4,slabSize.height,.08);
   pot.position.set(1.18,slabSize.height,-.07);
-  const objects = [vase,pot,base];
-  scene.add(...objects);
+  const selectable = [vase,pot,base];
+  scene.add(...selectable);
   lightSill(scene,vase,pot,radius);
 
   let front = true;
@@ -89,9 +90,10 @@ export function mount(stage, products, choose, lost) {
   function photograph() {
     const w = 1080, h = 1350;
     const photo = new T.PerspectiveCamera();
-    frameSill(photo,w/h,true);
+    frameSill(photo,w/h,true,7.35);
     const frame = new T.WebGLRenderTarget(w,h,{colorSpace:T.SRGBColorSpace, samples:2});
-    const previous = renderer.getRenderTarget();
+    const previous = renderer.getRenderTarget(), visible = shelf.visible;
+    shelf.visible = true;
     try {
       renderer.setRenderTarget(frame);
       renderer.render(scene,photo);
@@ -110,6 +112,7 @@ export function mount(stage, products, choose, lost) {
       ctx.putImageData(data,0,0);
       return image;
     } finally {
+      shelf.visible = visible;
       renderer.setRenderTarget(previous);
       frame.dispose();
     }
@@ -120,6 +123,7 @@ export function mount(stage, products, choose, lost) {
     const ratio = Math.min(devicePixelRatio,2,Math.sqrt(1250000/(w*h)));
     const cw = Math.round(w*ratio), ch = Math.round(h*ratio);
     if (canvas.width!==cw || canvas.height!==ch) renderer.setSize(cw,ch,false);
+    shelf.visible = w >= 360 && h >= 330;
     frameSill(camera,w/h,front);
     renderer.render(scene,camera);
   }
@@ -127,13 +131,21 @@ export function mount(stage, products, choose, lost) {
   const ray = new T.Raycaster();
   function hit(e) {
     ray.setFromCamera({x:2*e.offsetX/canvas.clientWidth-1,y:1-2*e.offsetY/canvas.clientHeight},camera);
-    let object = ray.intersectObjects(objects)[0]?.object;
+    let object = ray.intersectObjects(selectable,true)[0]?.object;
     while (object && object.parent !== scene) object = object.parent;
-    return objects.indexOf(object);
+    return selectable.indexOf(object);
   }
+  // Kéo từ kệ sang một món hoặc rời tab giữa lần nhấn không phải là chọn món.
+  let pressed = -1;
+  function cancel() { pressed = -1; }
+  canvas.onpointerdown = e => { pressed = e.isPrimary && e.button===0 ? hit(e) : -1; };
+  canvas.onpointercancel = cancel;
+  window.addEventListener('blur',cancel);
+  document.addEventListener('visibilitychange',cancel);
   canvas.onclick = e => {
-    const index = hit(e);
-    if (index >= 0) choose(index);
+    const index = pressed;
+    cancel();
+    if (index >= 0 && hit(e) === index) choose(index);
   };
   canvas.onpointermove = e => { canvas.style.cursor = hit(e)<0 ? '' : 'pointer'; };
   canvas.addEventListener('webglcontextlost',lost);
@@ -150,7 +162,9 @@ export function mount(stage, products, choose, lost) {
     dispose() {
       resize.disconnect();
       canvas.removeEventListener('webglcontextlost',lost);
-      canvas.onclick = canvas.onpointermove = null;
+      window.removeEventListener('blur',cancel);
+      document.removeEventListener('visibilitychange',cancel);
+      canvas.onpointerdown = canvas.onpointercancel = canvas.onclick = canvas.onpointermove = null;
       canvas.remove();
       release(scene);
     }

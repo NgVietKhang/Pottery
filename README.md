@@ -40,6 +40,8 @@ Trang đầu là bậu cửa sổ 3D. Bấm **Vào xưởng** một lần để 
 
 ### Thử nhanh bậu cửa sổ
 
+Ở trang đầu, chạm hoa để vào xưởng thủy tinh, lá trên chậu để vào xưởng gốm hoặc mép bệ để vào xưởng xi măng. Nút hình khối đổi góc. Kệ, bát và ống cọ không mở xưởng. Trên màn nhỏ, kệ được ẩn để chừa chỗ cho ba món. Khi thiếu WebGL2, dùng **Chọn xưởng**.
+
 Chạm lọ, lấy cát rồi bấm **01 Thủy tinh → Về trang đầu**. Mở **Chọn xưởng** để xem nháp lọ và hai món mẫu. Đóng danh sách, chọn **Chơi tiếp** và kiểm tra cát vẫn được chọn. Thử lại sau khi tải lại trang. Bậu cửa sổ, ba xưởng, góc xanh cuối bài và bưu thiếp dùng chung mô hình 3D của từng món.
 
 ### Thử nhanh xưởng thủy tinh
@@ -225,7 +227,7 @@ Ba lệnh đầu so từng tệp ZIP với bản build, giải nén vào thư m�
 
 Bài thử riêng `tests/kiln.py` cần Chromium có WebGL2. Bài thử kiểm tra hai góc nhìn, chạm củi, đổi gió vượt mức, khóa nút, tải lại, đổi bài mẫu, mất ngữ cảnh và hai đường dự phòng khi thiếu WebGL2 hoặc mô-đun Three.js.
 
-`tests/sill.py` cần Chromium có WebGL2. Thử chạm lọ, chậu, bệ, đổi góc, đi bằng phím, tăng chữ, quay lại, giữ thành phẩm khi làm nháp mới và khôi phục khi mất WebGL2. Chặn riêng WebGL2 và mô-đun Three.js để thử lại đường 2D.
+`tests/sill.py` cần Chromium có WebGL2. Thử chạm hoa, lá và mép bệ ở hai góc với nháp cũ và lọ mới. Kiểm tra chạm kệ, bát và ống cọ, thả ngoài bậu, mất tiêu điểm, đi bằng phím, tăng chữ, quay lại, giữ thành phẩm khi làm nháp mới và khôi phục khi mất WebGL2. Chặn riêng WebGL2 và mô-đun Three.js để thử lại đường 2D.
 
 `tests/glass3d.py` dùng Chromium có WebGL2. Thử chạm khay, trả nguyên liệu, kéo cối, đổi công suất, giữ mốc nhiệt khi gián đoạn, xoay xem, tăng cỡ chữ, lỗi nháp, thiếu mô-đun và mất ngữ cảnh.
 

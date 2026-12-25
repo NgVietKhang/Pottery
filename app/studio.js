@@ -31,8 +31,8 @@ export function leaf(parent, origin, delta, arch, width, color) {
   mesh(parent,g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),0,0,0);
 }
 
-export function bouquet(vase) {
-  const green = matte(0x507934), gold = matte(0xffb51b), yellow = matte(0xffdc50);
+export function bouquet(vase, petalColor) {
+  const green = matte(0x507934), gold = matte(0xffb51b), petals = matte(petalColor ?? 0xffdc50);
   const petal = new T.SphereGeometry(1,12,8);
   const {radius,y:floor} = vase.userData.floor;
   // Chừa chỗ cho cả tiết diện ống cành ở mép đáy của lọ hẹp.
@@ -46,7 +46,7 @@ export function bouquet(vase) {
     vase.add(head);
     for (let k=0; k<9; k++) {
       const a = k*PI*2/9;
-      const piece = mesh(head,petal,i%2 ? gold : yellow,.21*cos(a),.21*sin(a),0);
+      const piece = mesh(head,petal,i%2 && petalColor == null ? gold : petals,.21*cos(a),.21*sin(a),0);
       piece.scale.set(.19,.098,.054);
       piece.rotation.set(0,-.23,a,'ZXY');
     }

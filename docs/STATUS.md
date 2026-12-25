@@ -2,7 +2,7 @@
 
 ## Thế hệ 2 · Đã duyệt phương án D
 
-**Đã hoàn thành [V05 · Không gian bậu và cách chọn vật](MEGAPLAN-3D-V2.md#v05). Tiếp theo là [V06 · Màn mở bài và khung thao tác](PROMPTS-3D-V2.md#v06).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
+**Đã hoàn thành [V06 · Màn mở bài và khung thao tác](MEGAPLAN-3D-V2.md#v06). Tiếp theo là [V07 · Ba khay và ba cối](PROMPTS-3D-V2.md#v07).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
 
 **Quyết định của chủ web** · “phối cả 3 đi”. Dùng một hướng mỹ thuật thống nhất như phương án D đã trình bày.
 
@@ -13,6 +13,51 @@
 **Bàn giao** · Quyết định đã có hiệu lực cho toàn bộ 24 phiên. V01 chỉ chỉnh cách nhìn và ánh sáng trên bậu dùng chung. V02 mới sửa chất liệu lọ. Lò gốm từng là Phase 1 của lộ trình cũ, nay được nâng cấp ở V14. Giữ các quy định bài học, dữ liệu, kiểm thử và Git trong `agents.md`.
 
 **Kiểm tra sau khi chốt D** · Đã đối chiếu 24 prompt trong bản đọc HTML với Markdown, kiểm tra liên kết và thứ tự bàn giao V01–V24. Thử chọn phiên, sao chép V01 và xem bố cục ở 320 × 568, 390 × 844, 1366 × 768 trên Chromium headless qua HTTP cục bộ. Phiên chốt chỉ sửa tài liệu.
+
+### V06 · Màn mở bài và khung thao tác · Đạt
+
+**Phạm vi** · Bắt đầu từ `origin/main` ở `6d0d657`, giữ nguyên nhánh `work` tại `d60ad8f`. Theo phương án D và [cột A](mau-3d/Bo-cuc.webp), thanh trên có lọ nét đơn và sổ tay. Dùng nền ngà `#FAF6ED`, mực `#222E34`, nút lam `#214370` bo 5 px. Tên xưởng ở trang đầu và tiêu đề mở bài có chân. Lời mời, câu hỏi và điều khiển dùng chữ hệ thống. Giữ cảnh V05, các bước, công thức Bài 5, lời giảng và định dạng nháp. Câu mở bài chỉ hỏi vị trí thủy tinh trên chậu.
+
+**Cách thử** · Bấm **Vào xưởng**, lấy cát, về trang đầu và tải lại. Bậu vẫn là ba món mẫu. Dòng **Tiếp theo** chỉ xưởng thủy tinh có bản nháp. **Chơi tiếp** giữ cát đã chọn. Vào **Chọn xưởng** để đổi xưởng. Tên xưởng hiện tại có gạch dưới và `aria-current`. Khi làm lại, **Nháp mới · Giữ món cũ** cho biết món đã lưu vẫn ở trên bậu. **Bắt đầu lại** đặt tiêu điểm vào **Giữ hành trình**. Escape hủy và trả tiêu điểm. Chỉ **Xóa và bắt đầu lại** mới đặt lại cả ba xưởng.
+
+**Ảnh đối chiếu** · Gói `V06.zip` ngoài Git có `V06/index.html` để chọn 48 cặp ảnh toàn màn cùng dữ liệu và góc nhìn, cùng ảnh của hai bộ `final` và trình chiếu. Tám cỡ có hai góc của mẫu. Các cỡ 320 × 568, 390 × 844, 568 × 320 và 1366 × 768 có thêm nháp `phase2.json`, danh sách, xác nhận, chữ 200%, bộ ba `phase3.json` kèm bệ vân 1 và ba trạng thái 2D. Ở 390 × 844, thanh trên 64 px, phần giới thiệu 128 px, cảnh 392 px và dòng đổi góc 49 px kể cả đường kẻ. Cột thao tác ở 1366 × 768 rộng 380 px. So với A, thêm trạng thái ngay cạnh nút đổi góc để phân biệt mẫu và bài làm.
+
+**Lỗi đã sửa khi thử** · Ở 320 × 568, dòng trạng thái của nháp làm lại từng khiến trang cao dư 7 px. Rút gọn dòng này và giữ giải thích ở danh sách. Đã tách quy tắc dàn nút khỏi phần tiêu đề sau khi phát hiện tiêu đề xuống bốn dòng. Ảnh trình chiếu cho thấy câu hỏi lặp và nút học sinh lọt vào dưới bậu khi chuyển nút đổi góc. Đã ẩn các mục đó trong bản mẫu và bổ sung kiểm thử cho cả hai thời lượng.
+
+**Lệnh** · Chạy trong repo. Biến `$flat` trỏ tới tệp thực thi tạm gồm dòng `#!/bin/sh` và `exec /usr/bin/chromium --disable-webgl "$@"`.
+
+```sh
+python3 build.py
+python3 -u tests/sill.py --chromium /usr/bin/chromium
+python3 -u tests/play.py --chromium /usr/bin/chromium
+python3 -u tests/play.py --chromium "$flat"
+python3 -u tests/final.py --chromium /usr/bin/chromium --photos ../V06/kiem-3d
+python3 -u tests/final.py --chromium /usr/bin/chromium --flat --photos ../V06/kiem-2d
+```
+
+- `sill` kiểm tra chạm và phím ở hai góc, thả ngoài, mất focus, đổi lọ 92 → 22, nháp cũ, lỗi cục bộ, mất WebGL2, chặn WebGL2 và chặn mô-đun.
+- `final` so 65 tệp ZIP với bản dựng, chặn mạng ngoài, thử 11 mốc cũ và thêm trang có nháp, chọn xưởng, xác nhận đặt lại. Thử 320 × 568, 360 × 800, 390 × 844, 430 × 932, 568 × 320, 844 × 390, 1366 × 768 và 1920 × 1080 ở 100/125/150/200% trên cả hai đường hiển thị. Trang vừa chiều cao ở mức mặc định. Khi chữ lớn, cho cuộn dọc. Nút kiểm tra đạt tối thiểu 48 × 48 px. Thử lỗi sau khung đầu ở lọ, lò và bậu, tải PNG dự phòng. Thử thêm ở 200% bằng bàn phím trên 320 × 568 và 568 × 320, có tải lại, giữ và xóa nháp.
+- Tỉ số tương phản tính từ màu CSS trên giấy ngà đạt 12,91:1 cho mực than, 6,15:1 cho lời mời, 6,27:1 cho viền focus và 3,61:1 cho viền nút phụ. Chữ trắng trên lam đạt 9,99:1. Mực than trên nền chọn đạt 11,48:1. Chữ nút vô hiệu trên nền xám đạt 5,43:1.
+- `play` chạy hành trình học sinh, sổ tay và hồi quy ba xưởng. Thử nháp cũ v1 và v2, lỗi lưu, chạm mô phỏng, chuột, phím, ngắt thao tác, xoay máy, thay một món, ôn bài, tải PNG và đặt lại. Bản trình chiếu đi bằng phím qua 16 mốc 6 phút và 6 mốc 3 phút ở 1366 × 768 và 1920 × 1080. Dừng, mở sổ, trở về và thoát mẫu giữ nguyên bốn khóa của học sinh.
+
+**Đo trên Chromium 156.0.8078.79 headless** · ANGLE Vulkan SwiftShader, 390 × 844, DPR 1, giảm chuyển động. Dùng cùng tệp nháp trống ở cả hai bản. Gzip tính riêng từng tệp theo cách đo của `tests/measure.py`. Không nạp ba xưởng ngay khi mở trang.
+
+| Phép đo | V05 | V06 |
+|---|---:|---:|
+| Mở bài, số tệp / byte | 29 / 918.323 | 29 / 917.954 |
+| Mở bài, byte gzip trên ngân sách 1.500.000 | 254.291 | 253.891 |
+| Vào 01 rồi 02 rồi 03, byte gzip thêm từng xưởng | 15.176 / 23.337 / 22.930 | 15.176 / 23.337 / 22.930 |
+| ZIP mặc định, số tệp / byte | 65 / 372.077 | 65 / 371.684 |
+| Lượt vẽ / tam giác khi đổi góc | 134 / 63.298 | 134 / 63.298 |
+| Geometry / texture / bộ đệm | 67 / 9 / 285 | 67 / 9 / 285 |
+| Canvas trong DOM / bộ lắng nghe | 4 / 169 | 4 / 169 |
+| Khung thêm trong 1 giây đứng yên / giả lập ẩn | 0 / 0 | 0 / 0 |
+| Đổi góc, JS đồng bộ, trung vị / p95 (ms) | 1,00 / 1,52 | 1,10 / 1,62 |
+| Tới lần gọi rAF kế tiếp, trung vị / p95 (ms) | 105,50 / 167,96 | 107,50 / 119,61 |
+
+**Bộ nhớ và giới hạn** · Sau làm nóng, đi bậu → 01 → bậu và đổi góc. Ở vòng 0/5/10/30, số tài nguyên trong bảng giữ nguyên. Heap JS sau thu gom ở V05 là 6.972.000 / 7.257.476 / 7.388.828 / 7.813.676 byte, ở V06 là 7.037.540 / 7.285.604 / 7.422.112 / 7.813.476 byte. Theo dõi bằng `WeakRef`, chỉ còn truy cập được 1 trong 71 cảnh ở vòng 30 trên mỗi bản. Bản thân bộ đo cũng giữ tham chiếu yếu. Chưa quy hết phần tăng 775.936 byte của V06, tiếp tục theo dõi ở V23. Đo nhịp riêng sau khi kết thúc các bộ thử, bỏ 4 lượt làm nóng, lấy 20 lượt. Thời gian tới rAF không đo độ trễ hiển thị. Chưa xác nhận mốc 100 ms, 30/60 khung hình mỗi giây, điện thoại, máy chiếu thật hoặc diễn tập theo đồng hồ.
+
+**Git và phát hành** · Đã xác minh [6660d30](https://github.com/NgVietKhang/Pottery/commit/6660d30f1429545a8e29e30e28f4981c1e7695ca) trên `origin/main`. [GitHub Actions](https://github.com/NgVietKhang/Pottery/actions/runs/51815628447) thành công. [Pages](https://ngvietkhang.github.io/Pottery/) trả HTTP 200. Bảy tệp CSS và JS thay đổi trùng từng byte với bản dựng. HTML trùng khi thêm thuộc tính đường dẫn học sinh theo workflow. Trên Pages, cả WebGL2 và 2D đều qua lấy cát, về trang đầu, tải lại, mở danh sách, hủy đặt lại, chơi tiếp, mở trình chiếu có QR rồi thoát. Chưa thử quét QR bằng điện thoại thật. Tiếp theo là [V07 · Ba khay và ba cối](PROMPTS-3D-V2.md#v07).
 
 ### V05 · Không gian bậu và cách chọn vật · Đạt
 

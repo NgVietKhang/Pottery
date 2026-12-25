@@ -2,7 +2,6 @@ import * as T from './vendor/three/three.module.min.js';
 import { mesh, texture, getRenderer, release } from './scene.js';
 import { bottle, slab } from './models.js';
 import { vessel } from './vessel.js';
-import { example } from './patterns.js';
 
 import { point, matte, leaf, stem, bouquet, windowFrame } from './studio.js';
 
@@ -94,7 +93,7 @@ export function mount(stage, products, choose, lost) {
   // Đo bề ngang của lọ trước khi gắn hoa để bóng thu theo dáng đã thổi.
   const radius = new T.Box3().setFromObject(vase).getSize(point()).x/2;
   bouquet(vase);
-  const pot = vessel(products[1] ?? example);
+  const pot = vessel(products[1]);
   plant(pot,products[1]?.shape === 'round');
   const base = slab(products[2]?.pattern ?? 1);
   vase.position.set(-1.4,.72,.08);

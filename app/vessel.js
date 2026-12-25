@@ -1,5 +1,5 @@
 import * as T from './vendor/three/three.module.min.js';
-import { replay } from './drawing.js';
+import { replayProduct } from './drawing.js';
 import { scaleAt } from './pot.js';
 
 // Biên dạng tính bằng đơn vị của bàn vẽ, đi từ chân lên miệng rồi vào lòng.
@@ -10,20 +10,34 @@ export function geometryFor(shape) {
     profile.push(new T.Vector2(radius*scale, (320-y)*scale));
     shades.push(shade);
   }
-  point(0,320,.5);
-  point(89,320,.56);
-  point(95,317,.67);
-  point(96,311,.8);
-  point(94,309,.7);
+  // Đáy khoét nông, vòng chân tiếp xúc ở y=320. Chừa một rãnh dưới vai chân.
+  point(0,314,.45);
+  point(77,314,.45);
+  point(82,320,.48);
+  point(92,320,.55);
+  const outside = profile.length;
+  point(95,318,.68);
+  point(96,315,.87);
+  point(96,310,.92);
+  point(95,308,.68);
+  point(93,307,.6);
+  point(98,305,.77);
   const body = y => (151 - 50*(y-84)/218)*scaleAt(shape,y);
   for (let i=0; i<=32; i++) {
     const y = 302-218*i/32;
-    point(body(y),y,1-.22*Math.exp((84-y)/9));
+    // Vết tiện nhẹ trên thân, cùng cao độ và tỉ lệ ở mọi cảnh.
+    const turn = Math.sin(i*2.36) + .4*Math.sin(i*1.25);
+    point(body(y),y,(1+.028*turn)*(1-.24*Math.exp((84-y)/9)));
   }
   const rim = scaleAt(shape,36);
-  for (const [r,y] of [[159,82],[162,77],[165,42],[166,37],[164,33],[159,32],[151,33]])
-    point(r*rim,y);
+  // Gờ tròn nhô khỏi cổ. Chỉ mặt ngoài nhận mực, vành trên và lòng để trơn.
+  for (const [r,y,shade] of [[158,82,.73],[161,79,.88],[162,74],[163,55],
+    [162,52,.75],[165,50,.9],[167,46],[167,41],[166,37]])
+    point(r*rim,y,shade);
   const inside = profile.length;
+  point(163*rim,33);
+  point(157*rim,32);
+  point(151*rim,33);
   point(148*rim,37,.88);
   point(145*rim,72,.65);
   for (let y=84; y<=282; y+=9) point(body(y)-12,y,.56);
@@ -39,7 +53,7 @@ export function geometryFor(shape) {
     const angle = (i/sides-.5)*Math.PI*2;
     for (const [j,p] of profile.entries()) {
       const index = i*profile.length+j, y = 320-p.y/scale;
-      if (j >= 3 && j < inside && Math.abs(angle) <= Math.PI/2) {
+      if (j >= outside && j < inside && Math.abs(angle) <= Math.PI/2) {
         const v = y+(20-12*(y-36)/279)*Math.cos(angle);
         const radius = y > 84 && y <= 302 ? body(Math.min(v,302)) : p.x/scale;
         uv.setXY(index, (200+radius*Math.sin(angle))/400, 1-v/400);
@@ -61,29 +75,62 @@ export function geometryFor(shape) {
   return geometry;
 }
 
-function decorate(canvas, shape, actions, opaque = true) {
-  canvas.width = canvas.height = 800;
+// Mực không mang màu nền. Cùng một phép trộn cho bàn xoay, bàn vẽ, lò và bậu.
+function decorate(canvas, data) {
   const ctx = canvas.getContext('2d');
-  ctx.scale(2,2);
-  replay(ctx,shape,actions);
-  if (!opaque) return;
-  // Tẩy đã xóa màu trên lớp trong suốt. Lót ngà phía sau cả những chỗ bị tẩy.
-  ctx.globalCompositeOperation = 'destination-over';
-  ctx.fillStyle = '#ffefda';
-  ctx.fillRect(0,0,400,400);
+  ctx.setTransform(2,0,0,2,0,0);
+  replayProduct(ctx,data);
 }
 
-export function vessel({shape, actions}) {
-  const geometry = geometryFor(shape);
+function inkMap(data) {
+  if (data && !data.actions.length) return null;
   const canvas = document.createElement('canvas');
-  decorate(canvas,shape,actions);
+  canvas.width = canvas.height = 800;
+  decorate(canvas,data);
   const map = new T.CanvasTexture(canvas);
   map.colorSpace = T.SRGBColorSpace;
-  const glaze = {vertexColors:true, specular:0x6f6051, shininess:44};
-  return new T.Mesh(geometry, [
-    new T.MeshPhongMaterial({...glaze, map}),
-    new T.MeshPhongMaterial({...glaze, color:0xffefda})
-  ]);
+  return map;
+}
+
+function porcelain(map, coat) {
+  const material = new T.MeshPhongMaterial({
+    map, color:0xfff0dc, vertexColors:true, specular:0x16110d, shininess:9
+  });
+  material.onBeforeCompile = shader => {
+    shader.uniforms.coat = coat;
+    shader.vertexShader = 'varying float heightOnPot;\n' + shader.vertexShader.replace(
+      '#include <begin_vertex>', '#include <begin_vertex>\n heightOnPot = position.y;');
+    shader.fragmentShader = 'varying float heightOnPot; uniform float coat;\n' +
+      shader.fragmentShader.replace('#include <map_fragment>', `
+        #ifdef USE_MAP
+          vec4 ink = texture2D(map, vMapUv);
+          diffuseColor.rgb = mix(diffuseColor.rgb, ink.rgb, ink.a);
+        #endif
+      `).replace('#include <lights_phong_fragment>', `
+        #include <lights_phong_fragment>
+        float level = 2.22 * (1.0 - coat) - 0.04;
+        float wet = smoothstep(level - .016, level + .016, heightOnPot);
+        material.specularColor = mix(specular, vec3(.075, .066, .056), wet);
+        material.specularShininess = mix(shininess, 54., wet);
+      `).replace('#include <opaque_fragment>', `
+        float edge = 1.0 - smoothstep(.0, .032, abs(heightOnPot - level));
+        float band = abs(normal.x + .48 + normal.y * .16);
+        float pane = (1.0 - smoothstep(.036, .13, band)) * smoothstep(.006, .017, band);
+        float shine = pow(1.0 - clamp(normal.z, 0., 1.), 3.0);
+        outgoingLight += wet * (.115 * pane + .13 * shine) + .42 * edge;
+        #include <opaque_fragment>
+      `);
+  };
+  return material;
+}
+
+export function ceramic(map, coat) {
+  const front = porcelain(map,coat);
+  return map ? [front,porcelain(null,coat)] : front;
+}
+
+export function vessel(data) {
+  return new T.Mesh(geometryFor(data?.shape ?? 'tapered'),ceramic(inkMap(data),{value:1}));
 }
 
 // Hai lưới có cùng số lát, thứ tự đỉnh và trục quay. Chỉ nội suy hình học.
@@ -100,30 +147,12 @@ export function wheelVessel(data) {
     const attr = geometry.attributes[name];
     geometry.setAttribute(name,attr.clone());
   }
-  const clay = new T.MeshPhongMaterial({vertexColors:true,shininess:18});
-  const pot = new T.Mesh(geometry,clay);
-  let map;
-  if (data.actions.length) {
-    const canvas = document.createElement('canvas');
-    decorate(canvas,data.shape,data.actions,false);
-    map = new T.CanvasTexture(canvas);
-    map.colorSpace = T.SRGBColorSpace;
-    // Lớp màu trong suốt chỉ phủ nhóm tam giác mặt trước. Tẩy để lộ đất bên dưới.
-    const paint = new T.MeshLambertMaterial({map,transparent:true,depthWrite:false,
-      polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
-    pot.add(new T.Mesh(geometry,[paint,new T.MeshBasicMaterial({visible:false})]));
-  }
+  const map = inkMap(data);
+  const pot = new T.Mesh(geometry,ceramic(map,{value:0}));
+  const clays = [pot.material].flat();
   const wet = new T.Color(0xd17a52), dry = new T.Color(0xfff8ec);
   const damp = new T.Color(0x78503d), chalk = new T.Color(0x100b08);
   let shape = data.shape, last;
-  // Tạo rãnh nhỏ do tay vuốt đất. Giữ bề mặt mộc mờ khi khô.
-  const tint = geometry.attributes.color;
-  const pos = geometry.attributes.position;
-  for (let i=0; i<tint.count; i++) {
-    const y = pos.getY(i);
-    const light = tint.getX(i)*(1+.029*Math.sin(y*37)+.016*Math.sin(y*71));
-    tint.setXYZ(i,light,light,light);
-  }
   function form(amount, dryness) {
     if (shape !== data.shape) {
       shape = data.shape;
@@ -131,7 +160,7 @@ export function wheelVessel(data) {
       uv.copyArray(ends[shape].uv.array);
       uv.needsUpdate = true;
       if (map) {
-        decorate(map.image,shape,data.actions,false);
+        decorate(map.image,data);
         map.needsUpdate = true;
       }
     }
@@ -144,8 +173,11 @@ export function wheelVessel(data) {
       }
       last = amount;
     }
-    clay.color.lerpColors(wet,dry,dryness);
-    clay.specular.lerpColors(damp,chalk,dryness);
+    for (const clay of clays) {
+      clay.color.lerpColors(wet,dry,dryness);
+      clay.specular.lerpColors(damp,chalk,dryness);
+      clay.shininess = 20-11*dryness;
+    }
   }
   return {pot, form};
 }

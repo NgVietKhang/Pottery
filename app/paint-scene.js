@@ -1,7 +1,7 @@
 import * as T from './vendor/three/three.module.min.js';
 import { getRenderer, release, mesh, shadows } from './scene.js';
 import { room, turntable } from './clay-scene.js';
-import { geometryFor } from './vessel.js';
+import { ceramic, geometryFor } from './vessel.js';
 import { colors } from './patterns.js';
 import { matte } from './studio.js';
 
@@ -33,37 +33,6 @@ function brushes(scene) {
   }
 }
 
-// Cùng lưới và UV với lò. Alpha của cọ chỉ trộn màu với sứ ngà.
-// Độ phủ và phản chiếu khung cửa phụ thuộc vào mặt cong, độc lập lớp vẽ.
-function porcelain(map, coat) {
-  const material = new T.MeshPhongMaterial({
-    map, color:0xffefda, vertexColors:true, specular:0x17110a, shininess:36
-  });
-  material.onBeforeCompile = shader => {
-    shader.uniforms.coat = coat;
-    shader.vertexShader = 'varying float heightOnPot;\n' + shader.vertexShader.replace(
-      '#include <begin_vertex>', '#include <begin_vertex>\n heightOnPot = position.y;');
-    shader.fragmentShader = 'varying float heightOnPot; uniform float coat;\n' +
-      shader.fragmentShader.replace('#include <map_fragment>', `
-        #ifdef USE_MAP
-          vec4 ink = texture2D(map, vMapUv);
-          diffuseColor.rgb = mix(diffuseColor.rgb, ink.rgb, ink.a);
-        #endif
-      `).replace('#include <opaque_fragment>', `
-        float level = 2.22 * (1.0 - coat) - 0.04;
-        float wet = smoothstep(level - .016, level + .016, heightOnPot);
-        float edge = 1.0 - smoothstep(.0, .032, abs(heightOnPot - level));
-        float band = abs(normal.x + .48 + normal.y * .16);
-        float pane = (1.0 - smoothstep(.036, .13, band)) * smoothstep(.006, .017, band);
-        float shine = pow(1.0 - max(0.,normal.z), 3.0);
-        outgoingLight *= mix(vec3(1.), vec3(.86,.98,1.02), wet);
-        outgoingLight += wet * (.28 * pane + .38 * shine + .034) + .52 * edge;
-        #include <opaque_fragment>
-      `);
-  };
-  return material;
-}
-
 export function mount(stage, pot, paint, shape, lost) {
   const renderer = getRenderer('paintCanvas'), canvas = renderer.domElement;
   const scene = new T.Scene();
@@ -75,8 +44,7 @@ export function mount(stage, pot, paint, shape, lost) {
   map.colorSpace = T.SRGBColorSpace;
   map.minFilter = T.LinearFilter;
   map.generateMipmaps = false;
-  const front = porcelain(map,coat), back = porcelain(null,coat);
-  const body = mesh(disk,geo,[front,back],0,.524,0);
+  const body = mesh(disk,geo,ceramic(map,coat),0,.524,0);
   const camera = new T.OrthographicCamera(-2,2,2,-2,.1,60);
   const center = .524+120*.00745;
   camera.position.set(0,center+1.23,10);

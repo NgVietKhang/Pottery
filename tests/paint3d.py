@@ -145,6 +145,69 @@ def draw(p):
     print('Đổi dáng, ngắt vuốt men, sửa, phủ tự động, lò 3D, soi, lưu và mở lại đạt')
 
 
+def layers(p):
+    # So với chính chậu trơn dưới cùng ánh sáng, kể cả phía sau ngoài góc xoay của bàn.
+    for shape, edge in [('round', 310), ('tapered', 760)]:
+        actions = [dict(tool=tool, color=color, shape=shape, paths=[path]) for tool,color,path in [
+            ('lotus',0,[2000,1650]), ('wave',1,[2000,2700]),
+            ('broad',3,[1200,740,2800,740]), ('broad',1,[edge,1870,edge+100,2200]),
+            ('broad',2,[1220,2430,2780,2430]), ('erase',0,[2000,2430])]]
+        state = load(p,shape=shape,actions=actions)
+        ready(p)
+        assert pixel(p,200,243)[3] == 0 and pixel(p,160,243)[3] == 255
+        result = p.evaluate("""async data=>{
+          const T=await import('./vendor/three/three.module.min.js');
+          const {vessel,wheelVessel}=await import('./vessel.js');
+          const {getRenderer,daylight,release}=await import('./scene.js');
+          const scene=new T.Scene(), renderer=getRenderer('paintCanvas');
+          daylight(scene);
+          const camera=new T.OrthographicCamera(-1.5,1.5,1.5,-1.5,.1,20);
+          camera.position.set(0,1.1,5);
+          const target=new T.WebGLRenderTarget(320,320);
+          const blank=vessel({...data,actions:[]}), fired=vessel(data), wheel=wheelVessel(data);
+          const erased=vessel({...data,actions:[
+            {tool:'broad',color:0,paths:[[2000,1800]]},
+            {tool:'erase',color:0,paths:[[2000,1800]]}]});
+          const sample=vessel();
+          scene.add(blank,fired,erased,sample,wheel.pot);
+          wheel.form(data.shape==='round'?0:1,1);
+          const ink=paint.toDataURL();
+          for(const pot of [wheel.pot,fired]){
+            if(pot.material[0].map.image.toDataURL()!==ink || pot.material[1].map)
+              throw Error('Sai lớp mực ở bàn xoay hoặc lò');
+          }
+          function photo(pot,angle=0){
+            for(const obj of scene.children) if(obj.isMesh) obj.visible=obj===pot;
+            pot.rotation.y=angle;
+            renderer.render(scene,camera);
+            const pixels=new Uint8Array(320*320*4);
+            renderer.readRenderTargetPixels(target,0,0,320,320,pixels);
+            return pixels;
+          }
+          function diff(pot,angle){
+            const a=photo(blank,angle), b=photo(pot,angle);
+            let count=0;
+            for(let i=0;i<a.length;i+=4)
+              if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>20) count++;
+            return count;
+          }
+          renderer.setRenderTarget(target);
+          try {
+            return [diff(fired,0),diff(fired,Math.PI),diff(erased,0),
+                    ...(data.shape==='tapered'?[diff(sample,0),diff(sample,Math.PI)]:[])];
+          } finally {
+            renderer.setRenderTarget(null);
+            target.dispose();
+            release(scene);
+          }
+        }""", state)
+        assert result[0]>1000 and result[1:3]==[0,0], (shape,result)
+        if shape=='tapered':
+            assert result[3]>1000 and result[4]==0, result
+        assert draft(p)['actions']==actions
+        print(shape, '· số điểm khác chậu trơn ở mặt trước, sau, tẩy hết và mẫu', result)
+
+
 def inspect(p):
     for shape in ('tapered','round'):
         load(p,shape=shape,tool='broad',color=2)
@@ -213,6 +276,7 @@ def run(browser,url):
         p.goto(url+'#gom')
         if mode=='draw':
             draw(p)
+            layers(p)
         elif mode=='inspect':
             inspect(p)
         else:

@@ -1,5 +1,5 @@
 import { contour, scaleAt } from './pot.js';
-import { colors, stamp, stamps } from './patterns.js';
+import { colors, sprig, stamp, stamps } from './patterns.js';
 
 const hit = document.createElement('canvas').getContext('2d');
 
@@ -59,6 +59,17 @@ export function replay(ctx, shape, actions) {
     for (const segment of action.paths) paint(ctx, mask, shape, action, segment, 0, true);
   }
   return mask;
+}
+
+// Chỉ khi chưa có sản phẩm trên bậu mới dùng cành lam trưng bày.
+// Nháp không có nét hoặc đã tẩy hết vẫn là bài thật.
+export function replayProduct(ctx, pot) {
+  if (pot) return replay(ctx,pot.shape,pot.actions);
+  const mask = replay(ctx,'tapered',[]);
+  ctx.save();
+  ctx.clip(mask);
+  sprig(ctx);
+  ctx.restore();
 }
 
 export function drawing(canvas, data, commit, onStart, surface) {

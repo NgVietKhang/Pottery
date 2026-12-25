@@ -60,3 +60,37 @@ export const example = {
     ['wave',200,284], ['leaf',133,222], ['leaf',272,212]
   ].map(([tool,x,y]) => ({tool, color:0, paths:[[x*10,y*10]]}))
 };
+
+// Một cành mực lam trên nửa trước của chậu mẫu. Chỉ kép theo độ võng của miệng.
+export function sprig(ctx) {
+  ctx.lineJoin = ctx.lineCap = 'round';
+  ctx.strokeStyle = '#193c66';
+  function line(path, width) {
+    ctx.lineWidth = width;
+    ctx.stroke(new Path2D(path));
+  }
+  line('M34 55A166 19 0 0 0 366 55 M96 279A104 10 0 0 0 304 279',3);
+  line('M34 62A166 19 0 0 0 366 62 M96 286A104 10 0 0 0 304 286',1.6);
+  line('M111 265 C163 258 162 211 213 185 Q241 171 254 133',3.8);
+  line('M172 222 Q120 221 109 162 M209 188 Q258 205 289 155 M150 245 Q218 256 236 216',2.5);
+  const wash = ctx.createLinearGradient(0,0,0,-1);
+  wash.addColorStop(0,'#102e53');
+  wash.addColorStop(1,'#40648dbb');
+  function blade(x,y,angle,length,width) {
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(angle);
+    ctx.scale(width,length);
+    ctx.fillStyle = wash;
+    ctx.fill(new Path2D('M0 0Q-1.22-.38 0-1Q1.04-.35 0 0'));
+    ctx.strokeStyle = '#fff0dca0';
+    line('M0-.09Q-.1-.35 0-.83',.046);
+    ctx.restore();
+  }
+  for (const leaf of [[147,248,-1.42,40,22],[167,225,-.33,54,22],[129,202,-1.24,47,23],
+    [119,188,.29,37,15],[191,201,-.83,56,27],[218,181,-.26,51,24],[239,159,1.18,37,17],
+    [251,185,1.94,45,22],[270,176,-.17,39,16],[173,246,2.08,39,17],[220,235,1.85,47,20]])
+    blade(...leaf);
+  for (const [x,y,size] of [[109,164,33],[236,219,40],[290,157,36]])
+    for (let k=-2; k<=2; k++) blade(x,y,k*.51,size-Math.abs(k)*5,size*.49);
+}

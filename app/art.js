@@ -1,7 +1,6 @@
-import { example } from './patterns.js';
 import { mountVase } from './vase.js';
 import { potLayers } from './pot.js';
-import { replay } from './drawing.js';
+import { replayProduct } from './drawing.js';
 import { pedestal } from './casting.js';
 
 // Tâm miệng chậu trên bậu cửa nằm ở (746, 281).
@@ -52,7 +51,7 @@ async function layer(content) {
 export async function artwork([vase, pot, base]) {
   const vessel = document.createElementNS('http://www.w3.org/2000/svg','svg');
   mountVase(vessel, true)(vase?.air ?? 92);
-  const { shape, actions } = pot ?? example;
+  const shape = pot?.shape ?? 'tapered';
   const { clay, finish } = potLayers(shape);
   const transform = 'translate(482 233) scale(1.32)';
   // Phase 4 chỉ có một kiểu vân sỏi. Mẫu cũng dùng kiểu này.
@@ -73,7 +72,7 @@ export async function artwork([vase, pot, base]) {
   ctx.save();
   ctx.translate(482,233);
   ctx.scale(1.32,1.32);
-  replay(ctx,shape,actions);
+  replayProduct(ctx,pot);
   ctx.restore();
   ctx.globalCompositeOperation = 'destination-over';
   ctx.drawImage(objects,0,0);

@@ -22,8 +22,14 @@ def load(p, **changes):
 
 
 def heat(p, level):
-    p.wait_for_selector(f'#kilnControls[data-heat="{level}"]')
-    assert p.is_enabled('#kilnAction') == (level in ('ready', 'empty'))
+    # Lò có thể chuyển từ warming sang ready giữa hai lượt gọi Playwright.
+    # Đọc mức nhiệt và trạng thái nút trong cùng một lần chạy trên trang.
+    status = p.wait_for_function("""level=>{
+        const panel=document.querySelector('#kilnControls');
+        if (panel?.dataset.heat===level && panel.getClientRects().length)
+            return {enabled:document.querySelector('#kilnAction').matches(':enabled')};
+    }""", arg=level).json_value()
+    assert status['enabled'] == (level in ('ready', 'empty')), (level,status)
 
 
 def visible(p, value):
@@ -101,15 +107,33 @@ def interaction(p):
     assert p.is_disabled('#lessAir') and p.is_disabled('#moreAir')
     visible(p,False)
     p.wait_for_timeout(1400)
-    visible(p,True)
-    heat(p,'holding')
-    p.click('#pottery .route')
+    # Mở hộp chọn xưởng ngay khi hiện lại tab. Tránh mất cả khoảng giữ
+    # nhiệt trong lúc chờ Playwright gửi cú bấm tiếp theo trên máy chậm.
+    resumed = p.evaluate("""()=>{
+        Object.defineProperty(document,'hidden',{configurable:true,value:false});
+        document.dispatchEvent(new Event('visibilitychange'));
+        const state = [kilnControls.dataset.heat, kilnAction.disabled];
+        document.querySelector('#pottery .route').click();
+        return state;
+    }""")
+    assert resumed == ['holding', True]
+    p.wait_for_selector('#routes[open]')
     p.wait_for_timeout(1200)
     heat(p,'holding')
+    # Ghi nhận mốc đầu tiên ngay khi khôi phục. Trên máy chậm, đến khi
+    # Playwright nhận được sự kiện load thì lò có thể đã nguội xong.
+    p.add_init_script("""const restored = new MutationObserver(() => {
+        const panel = document.querySelector('#kilnControls');
+        if (!panel?.dataset.heat || !panel.getClientRects().length) return;
+        window.firstHeat = [panel.dataset.heat, document.querySelector('#kilnAction').disabled];
+        restored.disconnect();
+    });
+    restored.observe(document, {subtree:true, attributes:true, attributeFilter:['data-heat']});""")
     p.keyboard.press('Escape')
     heat(p,'cooling')
     p.reload()
-    heat(p,'cooling')
+    p.wait_for_function('()=>window.firstHeat')
+    assert p.evaluate('firstHeat') == ['cooling', True]
     step(p,'fired')
     assert draft(p)['product'] == old['product'] and draft(p)['actions'] == old['actions']
     assert 'kiln' not in draft(p)

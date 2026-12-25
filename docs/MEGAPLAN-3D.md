@@ -1,6 +1,6 @@
 # Xưởng Silicate 3D · MEGAPLAN
 
-**Trạng thái** · Đã triển khai Phase 9 trong 10 phase. Xem [kết quả và giới hạn](STATUS.md#lộ-trình-3d) trước khi làm Phase 10.
+**Trạng thái** · Đã hoàn tất cả 10 phase. Xem [kết quả và giới hạn](STATUS.md#lộ-trình-3d), [cách chơi và đứng lớp](../README.md).
 
 [Prompt phiên mới](PROMPTS-3D.md) · [Tiến độ](STATUS.md) · [Bài học](reference/Bai-5.txt) · [Bản 2D đã phát hành](../README.md)
 
@@ -196,7 +196,7 @@ Mỗi phase làm trọn một việc có thể dùng và kiểm tra ngay trong h
 | Bài giảng | `show.js`, `timer.js`, `handbook.js`, mẫu ở bộ nhớ riêng | Mỗi phase giữ luồng trình chiếu còn dùng được. Không đợi đến Phase 9 mới sửa mốc đã hỏng |
 | Phát hành | Python, máy chủ tĩnh, `build.py`, GitHub Pages và ZIP | Danh sách cho phép rõ từng tệp, đường dẫn tương đối, không CDN lúc chơi. Không đưa docs, ảnh tham khảo, test, log hoặc thư mục phụ thuộc vào gói |
 
-**Ngân sách thử nghiệm** · Mục tiêu tải mở đầu ≤ 1,5 MB sau nén. Đo riêng dung lượng vào xưởng lần đầu. Mục tiêu thao tác phản hồi trong 100 ms khi cảnh đã sẵn sàng, duy trì ít nhất 30 khung/giây khi thao tác trên máy mục tiêu, hướng tới 60 khi vẽ. Đo thời gian khung p95 và cảnh chậm, mô tả máy thật hay giả lập. Đây là mục tiêu, chưa có phép đo cho 3D. Ưu tiên giới hạn DPR, hạ bóng, giảm hạt và tắt hiệu ứng đắt trước khi giảm độ rõ của vật chính. Cảnh đứng yên không cần vẽ liên tục.
+**Ngân sách thử nghiệm** · Mục tiêu tải mở đầu ≤ 1,5 MB sau nén. Đo riêng dung lượng vào xưởng lần đầu. Mục tiêu thao tác phản hồi trong 100 ms khi cảnh đã sẵn sàng, duy trì ít nhất 30 khung/giây khi thao tác trên máy mục tiêu, hướng tới 60 khi vẽ. Đo thời gian khung p95 và cảnh chậm, mô tả máy thật hay giả lập. Đây là mục tiêu. Xem số đo trong STATUS theo từng cấu hình. Ưu tiên giới hạn DPR, hạ bóng, giảm hạt và tắt hiệu ứng đắt trước khi giảm độ rõ của vật chính. Cảnh đứng yên không cần vẽ liên tục.
 
 **So sánh** · [Nhật ký bản 2D](STATUS.md#phase-7) có số đo lịch sử. Không suy ra hiệu năng 3D từ chỉ số cũ. Thử vào ra 10 lượt cùng đường đi, theo dõi số canvas, bộ lắng nghe, geometry, texture và heap sau khởi động. Rà tình trạng tăng liên tục và khôi phục khi mất WebGL.
 
@@ -223,6 +223,9 @@ python3 -u tests/clay3d.py --chromium /usr/bin/chromium
 python3 -u tests/paint3d.py --chromium /usr/bin/chromium
 python3 -u tests/cement3d.py --chromium /usr/bin/chromium
 python3 -u tests/casting3d.py --chromium /usr/bin/chromium
+python3 -u tests/garden3d.py --chromium /usr/bin/chromium
+python3 -u tests/final.py --chromium /usr/bin/chromium --photos ../anh-3d
+python3 -u tests/final.py --chromium /usr/bin/chromium --flat --photos ../anh-2d
 python3 -u tests/release.py --chromium /usr/bin/chromium
 python3 -u tests/release.py --chromium /usr/bin/chromium --minutes 6
 python3 -u tests/release.py --chromium /usr/bin/chromium --minutes 3
@@ -230,7 +233,7 @@ python3 tests/measure.py --chromium /usr/bin/chromium
 python3 tests/qr.py --chromium /usr/bin/chromium
 ```
 
-Thêm `--webkit` cho `tests/play.py` khi môi trường hỗ trợ. Kiểm tra yêu cầu thư viện cho QR riêng. Bổ sung phép đo cảnh 3D theo từng phase vì phép đo hiện tại chủ yếu theo dõi Canvas và chuyển mốc.
+Thêm `--webkit` cho `tests/play.py` khi môi trường hỗ trợ. Cần Pillow để so ảnh góc xanh. Xem [thư viện kiểm tra QR](../README.md#kiểm-thử). Chạy riêng phép đo 3D trên máy rảnh, rồi so thời gian khung, tải, đổi mốc và tài nguyên sau 10 vòng.
 
 | Nhóm | Kiểm tra bắt buộc trên phần bị ảnh hưởng |
 |---|---|

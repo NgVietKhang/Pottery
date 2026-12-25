@@ -2,7 +2,95 @@
 
 ## Lộ trình 3D
 
-**Phase 9 · Sổ tay và đứng lớp.** [MEGAPLAN 3D](MEGAPLAN-3D.md) · [Prompt Phase 10](PROMPTS-3D.md#phase-10--diễn-tập-và-phát-hành) · [Cách thử nhanh](../README.md#sổ-tay-và-trình-chiếu).
+**Đã hoàn tất Phase 10 · Diễn tập và bàn giao.** [Chơi trên GitHub Pages](https://ngvietkhang.github.io/Pottery/) · [Cách dùng ZIP khi mất Internet](../README.md#dùng-zip-trên-máy-chiếu-kể-cả-khi-mất-internet) · [Lời dẫn 6 và 3 phút](../README.md#lời-dẫn-diễn-tập). Đây là phase cuối của [lộ trình 3D](MEGAPLAN-3D.md).
+
+### Phase 10 · Diễn tập và bàn giao
+
+Đã chơi liên tục tới PNG qua cả ba xưởng 3D và trên đường dự phòng 2D, không gặp lỗi chặn bài. Mã trò chơi ở `bd18c07`. Bắt đầu từ `e947257` trên `origin/main` sau khi lấy Phase 9. Các số bên dưới là kết quả của phiên này. Để thử nhanh, vào **Trình chiếu → 3 phút**, dùng **Tiến** tới thổi lọ, đặt dấu sen, soi men, thêm sỏi rồi ôn ba câu và **Lưu ảnh**. Thoát bằng **Bản học sinh**. Muốn lưu ba món tự làm, chơi từ **Vào xưởng** và xác nhận sản phẩm trong từng xưởng.
+
+#### 10A · Hình, chữ và kiến thức
+
+- Đã xem hai tranh tham khảo và chụp trang đầu, khay phối liệu, lọ đã hoàn thiện, bàn xoay, vẽ, nung, soi mặt cắt, clinker, bàn trộn, vữa và góc xanh. Gói ảnh riêng `Phase-10.zip` có 22 bộ trước, sau và dự phòng ở 390 × 844 và 1366 × 768. Giải nén và mở `Phase-10/index.html` để xem 66 ảnh này cùng 10 ảnh đứng lớp và bưu thiếp. Trong 22 cặp 3D, chỉ hai ảnh clinker khác byte, ở cảnh đã gộp bu lông. Trên ảnh thấy chân lọ, chậu và bệ tiếp xúc mặt đỡ, nét vẽ theo thân, lửa bên dưới chậu, chữ tách khỏi vật chính. Giữ kính phóng đại, chú giải mặt cắt và nét cọ bằng Canvas/HTML trên thân 3D.
+- `tests/final.py` mở đúng một canvas WebGL2 ở mỗi mốc. Với `--flat`, cả 11 mốc hiện **Chế độ 2D**. Mỗi chế độ kiểm tra 320 × 568, 360 × 800, 390 × 844, 430 × 932, 568 × 320, 844 × 390, 1366 × 768 và 1920 × 1080, chữ gốc 100/125/150/200%. Không tràn ngang, vừa chiều cao trang ở 100%, các nút đo được từ 48 × 48 CSS px. Loại tiêu đề 1 × 1 px ẩn bằng CSS cho trình đọc màn hình ở lò khỏi phép đo chữ nhìn thấy. Tương phản tính từ màu CSS của chữ chính, chữ phụ trên nền giấy và chữ trắng trên nút xanh lần lượt 13,49 / 6,88 / 8,30 trên 1. Chưa đánh giá mọi điểm ảnh hoặc dùng trình đọc màn hình thật.
+- Đối chiếu [Bài 5](reference/Bai-5.txt) với các bước chơi, 10 trang sổ, câu chốt và ôn bài. 75% SiO₂ thuộc thành phần thủy tinh thường. 1.500–1.800 °C để nung phối liệu, 700–1.200 °C để đạt độ nhớt tạo hình. Thủy tinh vô định hình không có nhiệt độ nóng chảy xác định. Hai phản ứng của mẻ soda và đá vôi khớp nguồn, phản ứng kali chỉ mở riêng nếu có K₂CO₃. Vẽ trên thân khô trước lớp men thủy tinh. Không điền bảng nhiệt gốm, chỉ nêu khoảng 1.200 °C cho sứ Bát Tràng. Không tự đặt tên làng thổi hoặc xác định chất giữ mảnh kính. Tỉ lệ gần đúng 80/20 dành cho nguyên liệu thô. Lò quay khoảng 1.450 °C, làm nguội clinker bằng khí nén, nghiền với thạch cao. Phân biệt bột, vữa và bê tông thêm sỏi, ghi tua nhanh khi đóng rắn. Chưa có bản chụp SGK để so từng dòng.
+
+#### 10B · Hiệu năng và phục hồi
+
+- Trước đây, lỗi phát sinh khi vẽ lại lọ, lò hoặc bậu sau lúc tải xong có thể thoát khỏi phần xử lý lỗi nạp mô-đun. Nay chuyển sang đường 2D khi vẽ lỗi. Đã buộc `renderer.render` ném lỗi lúc đổi góc trên cả ba cảnh, kiểm tra lò vẫn đủ nhiệt, góc xanh vẫn tải được PNG. Đã thử riêng mất ngữ cảnh, chặn WebGL2 và chặn mô-đun.
+- Gộp 64 bu lông lò quay thành hai nhóm dùng `InstancedMesh`. Bàn đất, nhà máy và bàn trộn hạ số điểm ảnh sau ba khoảng vẽ liên tiếp trên 40 ms trong chuyển động và khôi phục ở khung tĩnh. Bậu tránh đặt lại cùng kích thước. Màn vẽ bỏ qua lần vẽ lại khi kích thước, góc, độ phủ và nét đều giữ nguyên.
+
+Trong phép thử bổ sung, đọc `renderer.info.render.frame` hai lần cách nhau 830 ms. Bậu, khay thủy tinh và bàn đất đứng yên không tăng bộ đếm. Khi mô phỏng tab ẩn giữa lúc có lửa, bọt, trống quay hoặc đang đúc, số khung cũng giữ nguyên và tăng trở lại khi hiện tab.
+
+**Đo trên cùng máy.** Chromium headless, ANGLE Vulkan SwiftShader, hạn mức CPU tương đương 4 lõi. Dùng `python3 -u tests/measure.py --chromium /usr/bin/chromium`. Giữ riêng bản dựng trước sửa để đo lại thời gian mở và chuyển mốc theo cùng điều kiện chờ canvas. Số byte sau nén là ước tính gzip từng tệp, không phải lưu lượng trên mạng trường.
+
+| Tải ở bản cuối | Tệp | Byte gốc | Byte gzip |
+|---|---:|---:|---:|
+| Mở bài 3D | 28 | 901.419 | 247.245 |
+| Vào xưởng 01 lần đầu | 5 | 40.401 | 15.176 |
+| Vào xưởng 02 sau xưởng 01 | 10 | 63.179 | 23.337 |
+| Vào xưởng 03 sau xưởng 02 | 6 | 60.023 | 22.930 |
+| Mở trực tiếp nháp vẽ 3D | 38 | 963.359 | 269.849 |
+| Thêm khi đi từ nháp vẽ đến lò | 3 | 12.815 | 5.634 |
+| Sang bàn trộn từ nhà máy | 4 | 26.085 | 10.428 |
+
+Mở đầu ở 390 × 844, DPR 3, từ lúc điều hướng đến khi có canvas bậu và phông, lần đo trước và sau là 1.096,8 và 1.341,9 ms. Gzip mở đầu trước sửa 246.926 byte, cả hai dưới 1,5 MB. Các hàng vào xưởng tính phần tăng thêm theo thứ tự 01 → 02 → 03. Mở nháp vẽ là một lượt độc lập.
+
+Mỗi ô ghi số lần `requestAnimationFrame` mỗi giây và khoảng khung p95 tính bằng ms. Khi vẽ dùng DPR 3. Các thao tác còn lại dùng DPR 1. Đây là nhịp gọi lại của trình duyệt, không đo trực tiếp số khung GPU trình ra màn hình.
+
+| Thao tác | 390 × 844 trước | Sau | 1366 × 768 trước | Sau |
+|---|---:|---:|---:|---:|
+| Thổi | 44,9 / 33,5 | 39,5 / 33,4 | 41,3 / 33,4 | 40,0 / 42,5 |
+| Vẽ | 45,5 / 33,4 | 43,6 / 33,4 | — | — |
+| Kéo dáng | 12,3 / 124,1 | 21,6 / 66,7 | 14,9 / 83,4 | 19,9 / 66,7 |
+| Chỉnh gió | 46,0 / 50,0 | 38,2 / 81,6 | 30,5 / 100,0 | 33,4 / 94,1 |
+| Lò quay | 16,8 / 72,5 | 25,5 / 50,1 | 14,9 / 83,4 | 22,8 / 66,6 |
+| Trộn và đúc | 20,3 / 66,7 | 27,7 / 50,1 | 17,4 / 100,0 | 29,2 / 50,1 |
+
+Dòng lò quay dùng kết quả đo lại riêng trên bản cũ. Lần đầu đo cùng lúc chụp ảnh chỉ đạt 9,4 và 9,3 lượt/s. Tốc độ thay đổi theo tải máy, mỗi ô là một lượt thử.
+
+Chuyển 40 mốc sau một vòng làm nóng, từ sự kiện đổi mốc đến nhịp sau khi đúng canvas đã có kích thước, ở 1366 × 768, DPR 3. Trung vị / p95 trước là 461,0 / 668,3 ms và sau là 507,4 / 725,3 ms. Trung vị theo đích ở bản cuối lần lượt là blow 433,9 ms, draw 546,8 ms, ratio 418,5 ms, goc-xanh 667,1 ms.
+Xử lý sự kiện đồng bộ chậm nhất đo được 42,8 ms. Khoảng này không bao gồm chi phí chờ khung mới, chưa thể xác nhận phản hồi nhìn thấy dưới 100 ms. Chưa duy trì 30 khung/giây ở mọi thao tác hoặc 60 khi vẽ trên máy ảo.
+
+| Điểm kiểm tra sau thu gom | Heap JS ở vòng 0 → 5 → 10, byte | Bộ lắng nghe |
+|---|---|---:|
+| Sau bậu → khay → đất → nhà máy | 6.714.340 → 7.442.204 → 7.796.420 | 164 |
+| Sau bốn mốc trình chiếu | 6.753.956 → 7.253.168 → 7.520.420 | 170 |
+| Bàn xoay → vẽ | 6.126.056 → 6.763.164 → 6.945.420 | 129 |
+| Lò gốm → xem men | 6.546.844 → 6.820.264 → 7.030.152 | 129 |
+| Nhà máy → bàn trộn | 6.771.832 → 7.478.592 → 7.840.720 | 87 |
+
+Ở các điểm lấy mẫu sau đổi cảnh có 4 canvas trong DOM, một cảnh 3D hoạt động. Bộ đo đếm geometry và texture ở `material.map` khi vẽ mesh, trừ khi nhận sự kiện `dispose`. Khi trở về vẽ hoặc xem men, số đếm của bàn xoay và lò về 0, của màn vẽ tương ứng là 69/13 và 70/13. Ở vòng 10, từ nhà máy (362/14) sang bàn trộn (111/14), số đếm bên vừa rời về 0 theo cả hai chiều. Máy chủ đo ghi hai `BrokenPipeError` khi chuyển bài thử, các phép đo vẫn chạy hết.
+
+Heap sau thu gom còn tăng ở vòng 10 nên đã thử thêm trên ZIP, Chromium 390 × 844, DPR 1, giảm chuyển động. Sau một lượt làm nóng, lặp 30 vòng thổi → vẽ → tỉ lệ → góc xanh. Dùng lại cùng renderer. Ở cuối mỗi vòng, Three.js báo 78 geometry, 6 texture, 12 chương trình shader và trang có 4 canvas. Mỗi 5 vòng đo được 168 bộ lắng nghe và 3.284 nút DOM. Heap từ 6.485.840 byte lên 7.838.492 ở vòng 25, giảm còn 7.427.484 ở vòng 30. Không thấy số đối tượng trên tăng theo vòng. Chưa đo toàn bộ bộ nhớ GPU hoặc loại trừ rò rỉ khi dùng lâu hơn.
+
+#### 10C · Bản phát hành và cách kiểm tra
+
+Từ gốc kho chạy `python3 build.py`, rồi `python3 -m http.server 4173 --bind 127.0.0.1 --directory dist`. Mở `http://127.0.0.1:4173/Pottery/`. Để dùng ZIP tại đường dẫn gốc, xem [cách đứng lớp](../README.md#dùng-zip-trên-máy-chiếu-kể-cả-khi-mất-internet). Dùng HTTP vì trình duyệt có thể chặn mô-đun khi mở tệp trực tiếp. Các lệnh Python dưới đây chạy bằng Playwright 1.62.0 trên Linux Cloud, thêm `--chromium /usr/bin/chromium` cho Chromium 156.0.8078.79 headless.
+
+| Kiểm tra | Kết quả |
+|---|---|
+| `python3 -u tests/final.py --photos ../anh-3d` và thêm `--flat` với thư mục ảnh riêng | Đạt cả hai ma trận 10A trên ZIP tại `/Pottery/`, chặn mạng ngoài. Trên ZIP giải nén phục vụ ở `/`, thử thêm hai lượt học sinh liên tục, không tải lại, tới ba món **Bạn làm**, ba câu đúng và PNG 3D/2D có sen, sóng, nét san hô, chỗ tẩy và tên “Cửa sổ lớp 12 · Ánh nắng”. Mô phỏng CPU chậm 4 lần bằng CDP ở năm cảnh sau mở bài ngắn, có tạm dừng, tiếp tục và tải ảnh. |
+| `python3 -u tests/release.py` | 64 tệp trùng từng byte, 1.153.663 byte trước nén, ZIP 365.354 byte. Lượt học sinh đạt từ trang đầu đến PNG, ẩn tab, mở sổ, âm thanh bị chặn, đáp án sai rồi đúng, thay riêng chậu, khôi phục, hết dung lượng và đặt lại. Không lỗi HTTP, JavaScript, console hoặc yêu cầu ra ngoài. |
+| `python3 -u tests/release.py --minutes 6` | 1920 × 1080, đủ 16 mốc, 360,02 giây. Mốc soi lúc 195,00 giây, tới góc xanh lúc 311,38 giây. |
+| `python3 -u tests/release.py --minutes 3` | 1366 × 768, đủ 6 mốc, 180,10 giây. Thổi lúc 15,10 giây, đặt dấu từ 50,13, soi từ 75,16, chọn sỏi ở mốc vữa 105,07, tới góc xanh 140,28. |
+| `python3 -u tests/<tên>.py` với `kiln`, `sill`, `glass3d`, `clay3d`, `paint3d`, `cement3d`, `casting3d`, `garden3d` | Đạt cả tám bộ. Có chạm mô phỏng, DPR 3, xoay máy, hủy con trỏ, thả ngoài, hai ngón, chạm đúp, mất focus, nạp lại giữa bước, mất WebGL và thiếu mô-đun. Pillow giải mã PNG 1080 × 1350, vùng thay đổi do tẩy nằm trong hộp (692, 882, 726, 907). Đã thử tên trống, dài, ký tự đặc biệt, chuẩn hóa dấu, đổi dáng, giữ món khác và mở ảnh ở thẻ mới khi chặn tải. |
+| Chromium 2D và WebKit 26.5 | Chạy riêng `play.run` trên ZIP với Chromium `--disable-webgl` và WebKit có WebGL2, đều đạt. WebKit dùng trình khởi chạy riêng để nạp các thư viện Linux bổ sung trong thư mục người dùng. Máy chủ tạm ghi một `BrokenPipeError` trong nhóm xi măng, không có lỗi HTTP hay ngoại lệ phía trang làm hỏng bộ thử. Đã thử lại bằng WebKit trên ZIP ở `/`, tải đủ 64 tài nguyên đúng kích thước và giải mã PNG, không có yêu cầu thất bại, lỗi HTTP, JavaScript hay console. |
+| `python3 -u tests/play.py` | Chromium 3D đạt toàn bộ phần chuột, phím và cảm ứng mô phỏng. Ở 1366 × 768 và 1920 × 1080 đã đi 16 và 6 mốc, hiện câu chốt, dừng, mở sổ, nhảy bước và trở về. Phím mũi tên dùng được ở thanh trượt, bút và tên. So bốn chuỗi lưu trữ trước và sau lượt mẫu. Đã thử nháp trống, v1/v2, hỏng từng phần, bị chặn lưu, tải lại, hoàn tác, làm lại một món, giữ hai món khác, giảm chuyển động và chơi im lặng. |
+| `python3 tests/qr.py` | Với `qrcode==8.2 pillow zxing-cpp` giải mã được QR ở cả hai cỡ trình chiếu trên miền giả lập. Kiểm tra mã mở bản học sinh, ẩn khi hiện câu chốt, rời mở bài, sai thư mục, localhost hoặc lỗi SVG. |
+
+Hai lượt diễn tập tự động dùng đồng hồ thật và cùng ZIP, chạy lần lượt với trình bao giữ PNG do `journey.png` trả về. Có các bộ hồi quy khác chạy đồng thời. Không tăng dung sai 3 giây, không ghi mẫu vào dữ liệu học sinh. Thử mất Internet bằng cách chỉ cho trình duyệt yêu cầu tài nguyên từ máy chủ vòng lặp và chặn service worker. Không rút cáp mạng vật lý.
+
+Đối chiếu các tệp SVG, đường dẫn tương đối và nguồn với gói tĩnh. Hai mô-đun Three.js 0.180.0 và giấy phép MIT, hai phần Nunito 900 của `@fontsource/nunito` 5.3.1 và giấy phép SIL OFL 1.1 trùng từng byte với các gói npm đã kiểm tra tính toàn vẹn. QR được tạo khi build Pages. ZIP lớp học không có `student.svg`, ảnh tham khảo, test, tài liệu hay thư viện Python. SHA-256 của ZIP đã thử là `fe43e09e83b887d697438a2ae143437820f81923798518972b63203348e8615e`.
+
+**Giới hạn.** Số học sinh dùng thử trong phiên là 0. Chưa kiểm tra với điện thoại, GPU, máy chiếu, loa, camera quét QR, giao diện lưu ảnh hệ điều hành hoặc mạng lớp học thật. WebKit trên Linux không thay thế Safari trên iOS. Chưa thử Firefox. Giữ ZIP sẵn tại lớp và kiểm tra máy trước giờ học. Xem [cách đảo commit khi cần](../README.md#kiểm-tra-và-quay-lại-bản-ổn-định).
+
+#### Phát hành Phase 10
+
+[GitHub Actions](https://github.com/NgVietKhang/Pottery/actions/runs/51746029801) đã phát hành thành công commit `bd18c07b9183109d2ac10a759371d0b3aa77bebe` từ `main`. Đã tải 65 tệp [trên Pages](https://ngvietkhang.github.io/Pottery/) qua HTTPS. 64 tệp khớp từng byte với bản dựng Pages tại chỗ. QR `student.svg` chỉ khác khoảng trắng trước dấu đóng thẻ, XML sau chuẩn hóa trùng nhau.
+
+Trên Pages, Chromium 1366 × 768 mở cảnh 3D và trình chiếu. Giải mã QR bằng ZXing được `https://ngvietkhang.github.io/Pottery/`, mở ở 390 × 844 vào đúng màn học sinh. Đã thử thổi, đặt dấu, soi men, thêm sỏi, dừng, tới góc xanh, tải và giải mã PNG “Góc nắng · Lớp 12” 1080 × 1350. Thoát mẫu không ghi vào bài học sinh. Không có yêu cầu ngoài miền hoặc lỗi console. Hai lượt đủ thời gian thực hiện trên ZIP.
+
+Nếu cần khôi phục bản trước, commit để đảo là `bd18c07`. Đã kiểm tra bản vá đảo áp dụng được, chưa thực hiện đảo. Cập nhật riêng tài liệu sau đó không kích hoạt Pages. Lộ trình 3D kết thúc tại đây.
 
 ### Phase 9 · Sổ tay và đứng lớp
 

@@ -30,6 +30,10 @@ Từ gốc kho chạy `python3 build.py`, `python3 -m http.server 4173 --bind 12
 - Dùng `watch_resources`, `resources` và `size` của `tests/measure.py` trong phiên. Mở đầu 28 tệp, 895.495 byte, khoảng 245.331 byte gzip từng tệp. Vào góc xanh và mở ảnh lần đầu nạp thêm 7 tệp, 59.962 byte, khoảng 37.289 byte gzip. Ở 390 × 844, sau một lượt khởi động rồi 10 lượt mở ảnh, đóng và về xưởng gốm, hình học và texture được theo dõi của bậu đều về 0. Ở xưởng gốm tại lượt 0, 5, 10 có 4 canvas, 53 hình học, 9 texture và 130 bộ lắng nghe. Heap sau thu gom lần lượt 6.183.892, 6.712.348 và 7.024.936 byte, cần theo dõi thêm khi chơi lâu.
 - Với 20 lần bấm đổi góc liên tiếp trong lúc bộ thử khác cũng dựng 3D, xử lý đồng bộ tối đa 44,7 ms, p95 từ ngay trước khi bấm đến khung tiếp theo 1.130,2 ms. Máy ảo chưa đạt mục tiêu 30 khung/giây trong điều kiện này. Cảnh đứng yên không chạy vòng vẽ. Chưa đo trên GPU thật, chưa thử WebKit, điện thoại thật, menu lưu của hệ điều hành hoặc máy chiếu lớp học. Số học sinh dùng thử trong phiên là 0.
 
+#### Phát hành Phase 8
+
+Đã đẩy `91295ee06be7c42b2295d8957ab9724418f101d7` và đối chiếu SHA trên `origin/main`. GitHub Actions báo thành công. Đã kiểm tra [Góc xanh trên GitHub Pages](https://ngvietkhang.github.io/Pottery/#goc-xanh) bằng Chromium 390 × 844, đối chiếu nội dung `garden.js`, thấy cảnh 3D và ba nhãn Mẫu, mở câu hỏi của lọ, thấy nút về xưởng rồi tải và giải mã PNG “Góc xanh lớp mình” 1080 × 1350. Không ghi nhận lỗi HTTP hoặc ngoại lệ JavaScript trong lượt này.
+
 ### Phase 7 · Từ vữa đến bệ bê tông
 
 Bắt đầu từ `5fb7575` trên `origin/main`. Đã dựng bản Phase 6, đối chiếu hai tranh tham khảo và [Bài 5](reference/Bai-5.txt). Thử bằng bài mẫu qua **Trình chiếu → 4:15 · Từ bột đến vữa → Chuyển vào silo → Đóng bao → Sử dụng xi măng**. Mốc **4:35** của bài dài và **1:45** của bài ngắn mở thẳng câu hỏi sau khi đã trộn vữa.

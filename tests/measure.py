@@ -54,8 +54,9 @@ def measure_sill(browser, url):
     p = browser.new_page(viewport=dict(width=390,height=844), device_scale_factor=3,
                          has_touch=True, is_mobile=True)
     p.goto(url)
-    p.wait_for_selector('#sillCanvas')
+    p.wait_for_function('()=>window.sillCanvas?.width>1')
     p.evaluate("document.fonts.ready")
+    print('Mở bài đến khi có canvas bậu và phông (ms)',round(p.evaluate('performance.now()'),1))
     print('Chromium',browser.version)
     initial = resources(p,url)
     assert not initial.intersection({'glass.js','main.js','cement.js','kiln-scene.js','clay-scene.js','factory-scene.js','casting-scene.js','cement-models.js','art.js'})
@@ -187,7 +188,9 @@ def measure(browser, url):
     p.click("#presentHere")
     cdp = p.context.new_cdp_session(p)
     timings = []
-    # Một vòng làm nóng. Chờ thêm một khung sau khi góc xanh sẵn sàng xuất.
+    by_step = {}
+    # Một vòng làm nóng. Đợi đúng canvas của mốc mới đã thay bộ đệm 1 × 1.
+    # Đây là thời gian tới rAF kế tiếp, chưa đo thời điểm màn hình vật lý hiện ảnh.
     for i in range(11):
         for step in ["blow", "draw", "ratio", "goc-xanh"]:
             ms = p.evaluate(
@@ -196,7 +199,12 @@ def measure(browser, url):
               j.value=step;
               j.dispatchEvent(new Event('change'));
               const frame=()=>new Promise(requestAnimationFrame);
-              do {await frame()} while(step==='goc-xanh' && document.querySelector('#postcard').disabled);
+              const id = {blow:'glass',draw:'paint',ratio:'factory','goc-xanh':'sill'}[step]+'Canvas';
+              do {
+                await frame();
+                if (performance.now()-start>15000) throw Error('Chưa dựng xong '+id);
+              } while (!(document.getElementById(id)?.width>1) ||
+                       step==='goc-xanh' && document.querySelector('#postcard').disabled);
               await frame();
               return performance.now()-start;
             }""",
@@ -204,6 +212,7 @@ def measure(browser, url):
             )
             if i:
                 timings.append(ms)
+                by_step.setdefault(step, []).append(ms)
         if i in [0, 5, 10]:
             cdp.send("HeapProfiler.collectGarbage")
             print(
@@ -213,6 +222,8 @@ def measure(browser, url):
                 cdp.send("Runtime.getHeapUsage")["usedSize"],
                 cdp.send("Memory.getDOMCounters"),
             )
+    for step, times in by_step.items():
+        print(f'{step} · trung vị {stats.median(times):.1f} ms, tối đa {max(times):.1f} ms')
     print(
         f"Đổi cảnh · trung vị {stats.median(timings):.1f} ms, p95 {stats.quantiles(timings,n=100)[94]:.1f} ms"
     )

@@ -87,7 +87,8 @@ export function mount(stage, products, choose, lost) {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
     const ratio = Math.min(devicePixelRatio,2,Math.sqrt(1250000/(w*h)));
-    renderer.setSize(Math.round(w*ratio),Math.round(h*ratio),false);
+    const cw = Math.round(w*ratio), ch = Math.round(h*ratio);
+    if (canvas.width!==cw || canvas.height!==ch) renderer.setSize(cw,ch,false);
     const span = Math.max(6.02,6.91*h/w)/2;
     camera.top = span;
     camera.bottom = -span;
@@ -113,11 +114,15 @@ export function mount(stage, products, choose, lost) {
   canvas.onpointermove = e => { canvas.style.cursor = hit(e)<0 ? '' : 'pointer'; };
   canvas.addEventListener('webglcontextlost',lost);
   stage.prepend(canvas);
-  const resize = new ResizeObserver(draw);
+  function refresh() {
+    try { draw(); }
+    catch { lost(); }
+  }
+  const resize = new ResizeObserver(refresh);
   resize.observe(stage);
   return {
     photograph,
-    turn() { side *= -1; draw(); return side === 1; },
+    turn() { side *= -1; refresh(); return side === 1; },
     dispose() {
       resize.disconnect();
       canvas.removeEventListener('webglcontextlost',lost);

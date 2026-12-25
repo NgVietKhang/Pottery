@@ -82,7 +82,7 @@ export function mount(stage, pot, paint, shape, lost) {
   camera.position.set(0,center+1.23,10);
   camera.lookAt(0,center,0);
   const ray = new T.Raycaster();
-  let w, h, size;
+  let w, h, size, previousAngle;
   // Giữ nền trong bộ đệm. Khi vẽ chỉ cần kết xuất lại chính thân chậu.
   body.layers.enable(1);
   scene.traverse(obj => { if (obj.isLight) obj.layers.enable(1); });
@@ -102,6 +102,8 @@ export function mount(stage, pot, paint, shape, lost) {
       camera.bottom = -camera.top;
       camera.updateProjectionMatrix();
     }
+    if (!full && !dirty && angle===previousAngle && coverage===coat.value) return;
+    previousAngle = angle;
     if (dirty) map.needsUpdate = true;
     disk.rotation.y = angle;
     coat.value = coverage;

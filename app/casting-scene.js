@@ -1,5 +1,5 @@
 import * as T from './vendor/three/three.module.min.js';
-import { daylight, getRenderer, mesh, release, shadows, texture } from './scene.js';
+import { daylight, motionBudget, getRenderer, mesh, release, shadows, texture } from './scene.js';
 import { matte, point, stem, windowFrame } from './studio.js';
 import { group, box, drum, steel, grains, sack } from './cement-models.js';
 import { ready, curingTime } from './cement-draft.js';
@@ -309,6 +309,7 @@ function motion(from,step) {
 }
 
 export function mount(plant,lost) {
+  const pixelsFor = motionBudget(840000,195000,105000);
   const renderer = getRenderer('castingCanvas'), canvas = renderer.domElement;
   const scene = new T.Scene(), camera = new T.OrthographicCamera(-3,3,3,-3,.1,70);
   daylight(scene);
@@ -377,7 +378,7 @@ export function mount(plant,lost) {
       camera.position.set(turned ? -5.2 : 1.3+near*1.2,y+(turned ? 11 : 8.9)-near*2.4,12);
       camera.lookAt(0,y,0);
       camera.updateProjectionMatrix();
-      const ratio = Math.min(devicePixelRatio,2,Math.sqrt((t<1 || preview.stir || preview.pour ? 195000 : 840000)/(w*h)));
+      const ratio = Math.min(devicePixelRatio,2,Math.sqrt(pixelsFor(t<1 || preview.stir || preview.pour)/(w*h)));
       const cw = Math.round(w*ratio), ch = Math.round(h*ratio);
       if (canvas.width!==cw || canvas.height!==ch) renderer.setSize(cw,ch,false);
       stock.draw(step,mix,retry);

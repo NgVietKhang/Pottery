@@ -1,0 +1,158 @@
+"""Đối chiếu các cảnh ở mục 10A từ ZIP, kể cả khi tắt WebGL."""
+import argparse
+import json
+from functools import partial
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Thread
+
+from playwright.sync_api import sync_playwright
+
+import journey
+from play import Handler, ROOT
+from release import unpack
+
+SCREENS = [(390,844), (1366,768), (320,568), (360,800), (430,932),
+           (568,320), (844,390), (1920,1080)]
+# Nháp đã kiểm tra riêng trong các bộ thử từng xưởng. Chụp ở mốc đứng yên.
+SCENES = [
+    ('', '', 'sill'), ('thuy-tinh', 'select', 'glass'), ('thuy-tinh', 'saved', 'glass'),
+    ('gom', 'shape', 'clay'), ('gom', 'draw', 'paint'), ('gom', 'firing', 'kiln'),
+    ('gom', 'inspect', 'paint'), ('xi-mang', 'clinker', 'factory'),
+    ('xi-mang', 'use', 'casting'), ('xi-mang', 'mortar', 'casting'), ('goc-xanh', '', 'sill')
+]
+
+
+def seed(path, step):
+    if not path:
+        return {}
+    data = json.loads((ROOT/'tests/phase3.json').read_text())
+    if step == 'select':
+        return {}
+    if path == 'gom':
+        pot = json.loads(data['silicate.pottery'])
+        pot.update(step=step, kiln=dict(phase='ready', air=1))
+        data['silicate.pottery'] = json.dumps(pot)
+    if path in ('xi-mang', 'goc-xanh'):
+        base = dict(version=1, step=step or 'saved', limestone=80, retry=False, sound=False,
+                    product=None if step else dict(cast=True, pattern=1))
+        if step == 'use':
+            base['mix'] = ['cement', 'sand']
+        data['silicate.cement'] = json.dumps(base)
+    return data
+
+
+def fail_frame(p, scene):
+    # Mô-đun và khung đầu đã sẵn sàng. Lỗi ở lần vẽ sau không phát webglcontextlost.
+    p.evaluate("""async scene=>{
+        const {getRenderer} = await import('./scene.js');
+        const renderer = getRenderer(scene+'Canvas');
+        const render = renderer.render;
+        renderer.render = function() {
+            renderer.render = render;
+            throw new Error('Thử lỗi khi vẽ');
+        };
+        document.querySelector(scene==='kiln' ? '#viewAngle' :
+            scene==='glass' ? '#turnGlass' : '#turnSill').click();
+    }""", scene)
+    p.wait_for_selector(f'#{scene}Mode:visible:text("2D")')
+    assert not p.locator('canvas[id$=Canvas]').count()
+    if scene == 'kiln':
+        assert p.is_enabled('#kilnAction') and p.inner_text('#heatLabel') == 'Đủ nhiệt'
+    if scene == 'sill':
+        journey.ready(p)
+        p.click('#postcard')
+        journey.png(p, 'Bệ đá ở Huế')
+        p.keyboard.press('Escape')
+    print('Phục hồi sau lỗi vẽ', scene)
+
+
+def check(browser, url, photos, flat):
+    p = browser.new_page(reduced_motion='reduce', service_workers='block')
+    errors = []
+    p.on('pageerror', lambda e: errors.append(str(e)))
+    p.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
+    p.on('response', lambda r: errors.append(r.url) if r.status >= 400 else None)
+
+    def local(route):
+        if route.request.url.startswith(url):
+            route.continue_()
+        else:
+            errors.append(route.request.url)
+            route.abort()
+
+    p.route('**/*', local)
+    p.goto(url)
+    for i, (path, step, scene) in enumerate(SCENES):
+        label = step or path or 'intro'
+        p.evaluate("""([d,path])=>{
+            localStorage.clear();
+            Object.assign(localStorage,d);
+            history.replaceState(null,'',location.pathname+'#'+path);
+        }""", [seed(path, step), path])
+        p.set_viewport_size(dict(width=390, height=844))
+        p.reload()
+        if step:
+            p.wait_for_selector(f'main[data-step="{step}"]')
+        if flat:
+            mode = 'factory' if scene == 'casting' else scene
+            p.wait_for_selector(f'#{mode}Mode:visible:text("2D")')
+            if path == 'goc-xanh':
+                p.wait_for_selector('#postcard:enabled')
+            assert not p.locator('canvas[id$=Canvas]').count()
+        else:
+            p.wait_for_function("""id => {
+                const c=document.getElementById(id);
+                return c?.width>1 && c.getContext('webgl2') && !c.getContext('webgl2').isContextLost();
+            }""", arg=scene+'Canvas')
+            assert p.locator('canvas[id$=Canvas]').count() == 1
+        p.evaluate('document.fonts.ready')
+        for w,h in SCREENS:
+            p.set_viewport_size(dict(width=w,height=h))
+            if photos and (w,h) in SCREENS[:2]:
+                p.screenshot(path=photos/f'{w}-{i:02}-{label}.png')
+            issues = p.evaluate("""()=>{
+                const doc=document.documentElement, issues=[];
+                for (const z of [100,125,150,200]) {
+                    doc.style.fontSize=z+'%';
+                    if (doc.scrollWidth>innerWidth || z===100 && doc.scrollHeight>innerHeight)
+                        issues.push([z,doc.scrollWidth,doc.scrollHeight]);
+                    for (const e of document.querySelectorAll('main:not([hidden]) :is(button,h1,p,input)')) {
+                        const r=e.getBoundingClientRect();
+                        if (!r.width || e.matches('#pottery[data-step=firing] h1')) continue;
+                        if (r.x<-.2 || r.right>innerWidth+.2 || e.scrollWidth>e.clientWidth+1 ||
+                            e.matches('button') && (r.width<48 || r.height<48))
+                            issues.push([z,e.id || e.outerHTML.slice(0,70),r.x,r.width,r.height]);
+                    }
+                }
+                doc.style.fontSize='';
+                return issues;
+            }""")
+            if issues:
+                errors.append((label,w,h,issues))
+                print(errors[-1])
+        if not flat and label in ('saved', 'firing', 'goc-xanh'):
+            fail_frame(p, scene)
+        print(label, '·', '2D' if flat else '3D', len(SCREENS), 'cỡ')
+    p.close()
+    assert not errors, errors
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--chromium')
+    parser.add_argument('--photos', type=Path)
+    parser.add_argument('--flat', action='store_true')
+    args = parser.parse_args()
+    with TemporaryDirectory() as folder, sync_playwright() as pw:
+        unpack(folder)
+        with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=folder)) as server:
+            Thread(target=server.serve_forever, daemon=True).start()
+            browser = pw.chromium.launch(executable_path=args.chromium,
+                                         args=['--disable-webgl'] if args.flat else [])
+            try:
+                check(browser, f'http://127.0.0.1:{server.server_port}/Pottery/', args.photos, args.flat)
+            finally:
+                browser.close()
+                server.shutdown()

@@ -93,7 +93,8 @@ export function fire(main, data, save, finish) {
       // Giới hạn số lần tính lại ánh sáng, thước nhiệt vẫn theo thời gian thực.
       const steps = data.kiln.phase === 'cooling' ? 10 : 4;
       const light = reading(data.kiln, Math.round(progress*steps)/steps)[0];
-      view.draw(data.kiln, light, motion.matches ? 0 : time, slide);
+      try { view.draw(data.kiln, light, motion.matches ? 0 : time, slide); }
+      catch { return fallback(); }
     } else flat(heat);
     if (duration || (view && heat && !motion.matches)) frame = requestAnimationFrame(paint);
   }

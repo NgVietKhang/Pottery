@@ -143,8 +143,10 @@ function paint() {
   }
   const {step} = data;
   const air = step==='soft' ? 8 : step==='blow' ? meter.value : data.air;
-  if (view) view.draw(data,t,reduced.matches ? 0 : time,air,turned,tilt);
-  else drawVase?.(air);
+  if (view) {
+    try { view.draw(data,t,reduced.matches ? 0 : time,air,turned,tilt); }
+    catch { return fallback(); }
+  } else drawVase?.(air);
   // Dừng bọt ở màn đọc phương trình để nhường tài nguyên cho phần trình chiếu.
   const rising = step==='heat' && ready();
   if (t<1 || (view && rising && !reduced.matches)) frame = requestAnimationFrame(paint);

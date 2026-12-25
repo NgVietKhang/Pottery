@@ -64,6 +64,23 @@ export function getRenderer(id) {
   return renderer;
 }
 
+// Chỉ giảm số điểm ảnh trong lúc chuyển động liên tục trên máy chậm.
+// Khi thả tay hoặc kết thúc hoạt cảnh, khung cuối luôn lấy lại đủ chi tiết.
+export function motionBudget(still, normal, low) {
+  let previous, slow = 0;
+  return moving => {
+    const now = performance.now();
+    if (!moving) {
+      previous = null;
+      slow = 0;
+      return still;
+    }
+    if (previous != null && slow < 3) slow = now-previous > 40 ? slow+1 : 0;
+    previous = now;
+    return slow === 3 ? low : normal;
+  };
+}
+
 export function daylight(scene) {
   const sun = new T.DirectionalLight(0xfff1de,2.05);
   sun.position.set(-4,7,5);

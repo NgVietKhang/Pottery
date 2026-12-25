@@ -1,5 +1,5 @@
 import * as T from './vendor/three/three.module.min.js';
-import { block, mesh, texture, daylight, shadows, getRenderer, release } from './scene.js';
+import { block, mesh, texture, daylight, shadows, motionBudget, getRenderer, release } from './scene.js';
 import { windowFrame, stem, point, matte, leaf } from './studio.js';
 import { wheelVessel } from './vessel.js';
 
@@ -230,12 +230,13 @@ function clayWheel(scene,data) {
 }
 
 export function mount(stage,pot,data,lost) {
+  const pixelsFor = motionBudget(740000,130000,85000);
   const renderer = getRenderer('clayCanvas'), canvas = renderer.domElement;
   const scene = new T.Scene(), camera = new T.OrthographicCamera(-2,2,2,-2,.1,60);
   room(scene);
   let prep, wheel, w, h, budget, onWheel, side;
   function layout(shaping, turned, moving) {
-    const pixels = moving ? 130000 : 740000;
+    const pixels = pixelsFor(moving);
     if (w===stage.clientWidth && h===stage.clientHeight && budget===pixels &&
         onWheel===shaping && side===turned) return;
     w = stage.clientWidth;

@@ -1,6 +1,6 @@
 import * as T from './vendor/three/three.module.min.js';
 import { group, box, drum, steel, grains, sack } from './cement-models.js';
-import { daylight, getRenderer, mesh, release, shadows, texture } from './scene.js';
+import { daylight, motionBudget, getRenderer, mesh, release, shadows, texture } from './scene.js';
 import { matte, point, stem } from './studio.js';
 
 const { PI, sin, cos, sqrt } = Math;
@@ -227,6 +227,11 @@ function rotary(parent,m) {
     }
   }
   wheel(kiln,lining,0,0,-2.24,1.08,.07);
+  // Hai lượt vẽ cho 64 bu lông cùng quay với trống.
+  const bolts = new T.InstancedMesh(new T.BoxGeometry(.04,.068,.09),m.iron,48);
+  const caps = new T.InstancedMesh(new T.CylinderGeometry(.044,.044,.036,16).rotateX(PI/2),m.iron,16);
+  turn.add(bolts,caps);
+  const transform = new T.Matrix4();
   const rings = [-2.13,-1.53,1.29,1.98];
   for (const [i,z] of rings.entries()) {
     const ring = new T.LatheGeometry([[.94,-.09],[1.16,-.09],[1.19,-.06],
@@ -234,8 +239,9 @@ function rotary(parent,m) {
     mesh(turn,ring.rotateX(PI/2),i===0 || i===2 ? m.gold : m.steel,0,0,z);
     for (let j=0; j<16; j++) {
       const a = j*PI/8;
-      if (i===3) wheel(turn,m.iron,1.06*cos(a),1.06*sin(a),z+.1,.044,.036);
-      else box(turn,m.iron,1.19*cos(a),1.19*sin(a),z,.04,.068,.09).rotation.z=a;
+      transform.makeRotationZ(a);
+      if (i===3) caps.setMatrixAt(j,transform.setPosition(1.06*cos(a),1.06*sin(a),z+.1));
+      else bolts.setMatrixAt(i*16+j,transform.setPosition(1.19*cos(a),1.19*sin(a),z));
     }
   }
   for (const z of [-1.53,1.29]) {
@@ -389,6 +395,7 @@ function packing(parent,m) {
 }
 
 export function mount(plant,lost) {
+  const pixelsFor = motionBudget(820000,210000,105000);
   const renderer = getRenderer('factoryCanvas'), canvas = renderer.domElement;
   const scene = new T.Scene(), camera = new T.OrthographicCamera(-3,3,3,-3,.1,70);
   const materials = {
@@ -434,7 +441,7 @@ export function mount(plant,lost) {
       camera.position.set(turned ? -4.7 : .75,y+slope+(turned ? 2.4 : 0),10);
       camera.lookAt(0,y,0);
       camera.updateProjectionMatrix();
-      const pixels = t<1 ? 210000 : 820000;
+      const pixels = pixelsFor(t<1);
       const ratio = Math.min(devicePixelRatio,2,Math.sqrt(pixels/(w*h)));
       const cw = Math.round(w*ratio), ch = Math.round(h*ratio);
       if (canvas.width!==cw || canvas.height!==ch) renderer.setSize(cw,ch,false);

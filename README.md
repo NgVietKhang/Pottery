@@ -2,10 +2,14 @@
 
 Trò chơi Bài 5 Công nghiệp silicate, Chuyên đề học tập Hóa học 12. Mỗi máy giữ bài riêng. [Mở trò chơi trên GitHub Pages](https://ngvietkhang.github.io/Pottery/).
 
+[Cách chơi](#cách-chơi) · [Lời dẫn 6 và 3 phút](#lời-dẫn-diễn-tập) · [Kết quả kiểm tra và giới hạn](docs/STATUS.md#lộ-trình-3d)
+
 ## Dùng trong lớp
 
 - Học sinh mở https://ngvietkhang.github.io/Pottery/ rồi bấm **Vào xưởng**. Không cần đăng nhập.
-- Trên máy chiếu, mở cùng đường dẫn và chọn **Trình chiếu**. Mã QR ở màn mở bài dẫn về trang học sinh. Nếu lớp dùng Wi-Fi yếu, cho học sinh mở trang trước giờ học và giữ sẵn bản ZIP trên máy chiếu.
+- Trên máy chiếu, mở cùng đường dẫn và chọn **Trình chiếu**. Mã QR ở màn mở bài dẫn về trang học sinh. Nếu Wi-Fi yếu, giữ sẵn bản ZIP trên máy chiếu. Trang tải từng xưởng khi cần nên chỉ mở sẵn trang đầu chưa đủ để chơi khi mất mạng.
+- Trước giờ học, thử một lần trên máy chiếu từ **Trình chiếu → 2:50 → Phủ tự động → Nung chậu → Thêm củi → + → Giữ nhiệt**. Chờ đến khi soi được men. Nhảy đến **5:10** và thử tải PNG. Thoát rồi mở lại trình chiếu để đặt đồng hồ về 0.
+- Nếu thấy **Chế độ 2D**, dùng nút có tên ngay dưới hoặc cạnh cảnh để tiếp tục. Nếu máy dựng hình chậm, bật giảm chuyển động trong hệ điều hành và dùng các nút tự thổi, phủ và soi. Khi thiếu giờ, chọn **3 phút** từ đầu buổi. Đổi thời lượng giữa bài sẽ trở về màn mở bài.
 - Khi đẩy thay đổi trong `app/`, `build.py` hoặc [quy trình phát hành](.github/workflows/pages.yml) lên `main`, GitHub Actions tự đóng gói và đăng nội dung `dist/Pottery/`. Kiểm tra [lần phát hành gần nhất](https://github.com/NgVietKhang/Pottery/actions/workflows/pages.yml). Nếu đổi tên miền hoặc đường dẫn, xác minh địa chỉ mới và cập nhật tham số `--verified-student-url` trong quy trình.
 
 ## Dùng ZIP trên máy chiếu, kể cả khi mất Internet
@@ -78,7 +82,13 @@ python3 build.py
 python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 ```
 
-Mở [http://127.0.0.1:4173/Pottery/](http://127.0.0.1:4173/Pottery/). Lệnh build tạo lại `dist/Pottery/` và `dist/Pottery.zip`. Đưa riêng nội dung `dist/Pottery/` lên thư mục đích của máy chủ tĩnh khi có phép. Gói được tạo từ danh sách tài nguyên trong `build.py`, gồm mã giao diện, hai phần phông Nunito 900 và giấy phép. Khi thêm tài nguyên, cập nhật danh sách đó rồi chạy lại kiểm thử gói. Không đưa ZIP hoặc thư mục build vào Git. Các đường dẫn đều tương đối. Không cần npm, CDN hay dịch vụ lưu dữ liệu.
+Mở [http://127.0.0.1:4173/Pottery/](http://127.0.0.1:4173/Pottery/). Lệnh build tạo lại `dist/Pottery/` và `dist/Pottery.zip`. Đưa riêng nội dung `dist/Pottery/` lên thư mục đích của máy chủ tĩnh khi có phép. Gói được tạo từ danh sách tài nguyên trong `build.py`, gồm mã giao diện, Three.js, hai phần phông Nunito 900 và các giấy phép đi kèm. Khi thêm tài nguyên, cập nhật danh sách đó rồi chạy lại kiểm thử gói. Không đưa ZIP hoặc thư mục build vào Git. Các đường dẫn đều tương đối. Không cần npm, CDN hay dịch vụ lưu dữ liệu.
+
+### Kiểm tra và quay lại bản ổn định
+
+Sau khi cập nhật web, đối chiếu SHA của lần chạy thành công trong Actions với commit thay đổi web trên `main`. Mở Pages trong cửa sổ riêng, tải lại, đọc QR từ **Trình chiếu**, kiểm tra mã dẫn về trang học sinh và thử lưu ảnh. Commit chỉ sửa tài liệu không kích hoạt phát hành.
+
+Nếu bản mới chặn tiết học, dùng ZIP đã thử. Để khôi phục Pages, lấy SHA của commit làm thay đổi web từ Actions, kiểm tra cây làm việc sạch và xem `git show SHA`. Trên `main` đã cập nhật bằng `git pull --ff-only origin main`, chạy `git revert SHA` với SHA đó. Nếu có xung đột, kiểm tra các thay đổi mới hơn trước khi tiếp tục. Dựng lại, thử hành trình và hai bài mẫu theo mục [Kiểm thử](#kiểm-thử) trước khi đẩy `git push origin main`. Xác minh lại Actions và Pages. Cách này giữ lịch sử và không đổi cài đặt hosting.
 
 ## Cách chơi
 
@@ -204,6 +214,8 @@ python3 tests/clay3d.py
 python3 tests/paint3d.py
 python3 tests/cement3d.py
 python3 tests/casting3d.py
+python3 tests/final.py --photos ../anh-3d
+python3 tests/final.py --flat --photos ../anh-2d
 python3 tests/measure.py
 ```
 
@@ -225,12 +237,14 @@ Bài thử riêng `tests/kiln.py` cần Chromium có WebGL2. Bài thử kiểm t
 
 `tests/casting3d.py` kiểm tra chạm từng vật liệu, khuấy, hai đáp án, nghiêng khay và đổ bằng nút, dừng và tải lại giữa lúc đúc, vân bệ, cách ly bài mẫu và các đường dự phòng. Cần Chromium có WebGL2.
 
+`tests/final.py` giải nén ZIP, chặn mạng ngoài và mở 11 cảnh bằng nháp thử ở 8 cỡ màn hình, với cỡ chữ 100, 125, 150 và 200%. Hai thư mục ảnh giữ cùng các mốc ở 390 × 844 và 1366 × 768. Chế độ mặc định kiểm tra đúng một canvas WebGL2 và giả lập lỗi vẽ khi đổi góc lọ, lò và bậu. Thêm `--flat` để chặn WebGL từ đầu. Xem riêng tệp PNG đã tải để kiểm tra tên, dấu và hoa văn.
+
 Lệnh cuối dùng Chromium đo tần suất `requestAnimationFrame` khi kéo cọ, thời gian chuyển cảnh, dung lượng mở bài và bộ nhớ JavaScript sau khi thu gom. Đo riêng phần nạp thêm khi vào 01, 02 rồi 03 và khi mở lò từ nháp vẽ ở `#gom`. Theo dõi nhịp khung khi thổi, kéo dáng, đổi gió, chỉnh lò quay, trộn và đúc bệ, tài nguyên sau 10 lượt vào ra ở bậu, khay nguyên liệu, bàn đất, bàn xoay, màn vẽ, lò gốm, dây chuyền xi măng và bàn đúc. Thêm `--cement` vào lệnh đo để chỉ kiểm tra nhà máy và bàn đúc bệ. Số đo phụ thuộc máy và tải lúc chạy. Xem [kết quả và giới hạn](docs/STATUS.md#lộ-trình-3d) trước khi dùng ở lớp.
 
 ## Tài nguyên
 
 Bậu cửa sổ và cả ba xưởng dùng [Three.js 0.180.0](https://www.npmjs.com/package/three/v/0.180.0), gồm hai mô-đun ES thu gọn và [giấy phép MIT](app/vendor/three/LICENSE). `build.py` chép nguyên các tệp cục bộ. Trang đầu tải cảnh bậu. Mã dựng từng xưởng chỉ tải khi vào xưởng đó. Mở nháp vẽ ở `#gom` sẽ tải cảnh vẽ cùng bàn xoay, tới bước xem thử men mới nạp sẵn cảnh lò. Không cần npm hay CDN để chạy hoặc build.
 
-Hình học dựng bằng mã. `app/scene.js` dùng chung ánh sáng, bóng tiếp xúc và một bộ kết xuất. `app/models.js` dựng lọ theo lượng hơi và bệ theo vân sỏi. `app/vessel.js` dùng `replay` từ `app/drawing.js` để vẽ lại màu trên thân chậu. `app/clay-scene.js` dựng bàn nhào và bàn xoay, dùng cùng biên dạng chậu với lò. `app/paint-scene.js` chiếu tia tới lưới để đổi điểm chạm thành tọa độ tranh. Canvas 800 × 800 giữ lớp màu trong suốt, dùng chung với kính và đường 2D. Trong nháp gốm v2, `spot` tùy chọn giữ điểm đã soi ở bước `inspect` theo cùng hệ 0–4000 như nét vẽ. Góc xem và vị trí đang vuốt chỉ ở trong bộ nhớ. `app/studio.js` dùng chung cửa sổ giữa bậu, xưởng 01 và bàn đất. `app/factory-scene.js` dựng từng cụm máy khi đến công đoạn đó và giải phóng tài nguyên khi sang bàn trộn. `app/casting-scene.js` dùng bao của nhà máy trong `cement-models.js` và cùng `slab(1)` với bậu. Đáy bệ nằm ở mặt bàn. Nháp `silicate.cement` v1 có `power` ở bước `rotary`, còn bước `use` giữ danh sách vật liệu `mix`. Các cảnh còn lại và các đường dự phòng dùng SVG, CSS và Canvas 2D. Các ảnh trong `docs/reference/` chỉ để đối chiếu mỹ thuật. Phông Nunito 900 gồm phần Latin và tiếng Việt từ `@fontsource/nunito` 5.3.1, kèm [giấy phép SIL OFL 1.1](app/fonts/LICENSE).
+Hình học dựng bằng mã. `app/scene.js` dùng chung ánh sáng, bóng tiếp xúc và một bộ kết xuất. `app/models.js` dựng lọ theo lượng hơi và bệ theo vân sỏi. `app/vessel.js` dùng `replay` từ `app/drawing.js` để vẽ lại màu trên thân chậu. `app/clay-scene.js` dựng bàn nhào và bàn xoay, dùng cùng biên dạng chậu với lò. `app/paint-scene.js` chiếu tia tới lưới để đổi điểm chạm thành tọa độ tranh. Canvas 800 × 800 giữ lớp màu trong suốt, dùng chung với kính và đường 2D. Trong nháp gốm v2, `spot` tùy chọn giữ điểm đã soi ở bước `inspect` theo cùng hệ 0–4000 như nét vẽ. Góc xem và vị trí đang vuốt chỉ ở trong bộ nhớ. `app/studio.js` dùng chung cửa sổ giữa bậu, xưởng 01 và bàn đất. `app/factory-scene.js` dựng từng cụm máy khi đến công đoạn đó và giải phóng tài nguyên khi sang bàn trộn. `app/casting-scene.js` dùng bao của nhà máy trong `cement-models.js` và cùng `slab(1)` với bậu. Đáy bệ nằm ở mặt bàn. Nháp `silicate.cement` v1 có `power` ở bước `rotary`, còn bước `use` giữ danh sách vật liệu `mix`. Khi ba khung liên tiếp cách nhau trên 40 ms ở bàn đất, nhà máy hoặc bàn đúc, ứng dụng hạ độ phân giải trong lúc chuyển động rồi vẽ lại khung tĩnh đầy đủ. Lớp nét vẽ và kích thước PNG không thay đổi. Các đường dự phòng dùng SVG, CSS và Canvas 2D. Các ảnh trong `docs/reference/` chỉ để đối chiếu mỹ thuật. Phông Nunito 900 gồm phần Latin và tiếng Việt từ `@fontsource/nunito` 5.3.1, kèm [giấy phép SIL OFL 1.1](app/fonts/LICENSE).
 
 Nội dung theo [Bài 5](docs/reference/Bai-5.txt). Hình ảnh và thời gian trong trò chơi chỉ có tính minh họa. Khoảng 1.200 °C trong sổ tay chỉ áp dụng cho ví dụ sứ Bát Tràng. Thời gian đông kết và đóng rắn đã được tua nhanh.

@@ -2,7 +2,7 @@
 
 ## Thế hệ 2 · Đã duyệt phương án D
 
-**Đã hoàn thành [V03 · Chậu gốm và lớp mực dùng chung](MEGAPLAN-3D-V2.md#v03). Tiếp theo là [V04 · Bệ bê tông có mặt và cạnh](PROMPTS-3D-V2.md#v04).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
+**Đã hoàn thành [V04 · Bệ bê tông có mặt và cạnh](MEGAPLAN-3D-V2.md#v04). Tiếp theo là [V05 · Không gian bậu và cách chọn vật](PROMPTS-3D-V2.md#v05).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
 
 **Quyết định của chủ web** · “phối cả 3 đi”. Dùng một hướng mỹ thuật thống nhất như phương án D đã trình bày.
 
@@ -13,6 +13,52 @@
 **Bàn giao** · Quyết định đã có hiệu lực cho toàn bộ 24 phiên. V01 chỉ chỉnh cách nhìn và ánh sáng trên bậu dùng chung. V02 mới sửa chất liệu lọ. Lò gốm từng là Phase 1 của lộ trình cũ, nay được nâng cấp ở V14. Giữ các quy định bài học, dữ liệu, kiểm thử và Git trong `agents.md`.
 
 **Kiểm tra sau khi chốt D** · Đã đối chiếu 24 prompt trong bản đọc HTML với Markdown, kiểm tra liên kết và thứ tự bàn giao V01–V24. Thử chọn phiên, sao chép V01 và xem bố cục ở 320 × 568, 390 × 844, 1366 × 768 trên Chromium headless qua HTTP cục bộ. Phiên chốt chỉ sửa tài liệu.
+
+### V04 · Bệ bê tông có mặt và cạnh · Đạt
+
+**Mô hình** · Bắt đầu từ `1e92ab2` trên `origin/main`, giữ nhánh `work` tại `d60ad8f`. Theo phương án D và [mẫu A](mau-3d/A.webp), `slab(1)` dùng nền bê tông ấm và hạt đá nhỏ phân bố theo cùng một mẫu. Bệ rộng 5,9, sâu 2,95, cao 0,72 đơn vị mô hình. Mép vát 0,047, chân cao 0,089 và lùi 0,135 mỗi phía. Các dải vân từ mặt trên xuống chân tính theo chiều dài thật dọc mặt nghiêng. Chỗ nối giữa các dải ở góc có thể cắt ngang một hạt. Hạt trên bệ cứng là vân bề mặt. Hạt sỏi khi trộn và đổ vẫn có khối.
+
+**Từ khuôn đến bậu** · `models.js` cung cấp kích thước chung cho lòng khuôn, nẹp tạo chân, mặt kê và bóng. `casting-scene.js` rút từng tấm cùng nẹp ra ngoài trước khi nhấc. Bệ đặt tại cao độ mặt gỗ trong xưởng. `scene.js` và `sill.js` dùng chung cách vẽ bóng tiếp xúc trên mặt phẳng. Lọ và chậu lấy cao độ từ cùng bệ ở trang đầu, Góc xanh và PNG. Giữ `{cast:true, pattern:1}`, công đoạn trộn, nhãn tua nhanh, bước xác nhận, Bài 5 và cách vẽ SVG/Canvas dự phòng.
+
+**Ảnh** · Gói riêng `V04.zip` ngoài Git có `V04/index.html`, hai nháp, 24 cặp ảnh và nhật ký. Xem bằng mắt với cùng dữ liệu từ `tests/phase3.json` và nháp xi măng v1. Có sáu cặp ở mỗi cỡ 320 × 568 và 1366 × 768 (DPR 1), 390 × 844 (DPR 2), từ lúc còn khuôn đến bệ rỗng, sau tải lại, Góc xanh ở hai góc và mở bài. Thêm hai cặp cận cảnh góc thấp và cạnh bên bằng camera của bài thử, hai cặp PNG tên An và hai cặp dự phòng 2D. Không thêm góc máy trong giao diện. Ở từng bản, PNG WebGL2 1080 × 1350 tải từ hai góc trùng từng byte. Nạp nguyên nháp đã lưu bằng V03 vào V04 giữ cả ba món, PNG khớp với lần lưu từ V04. PNG 2D trước và sau trùng từng byte.
+
+**Kiểm thử** · Từ gốc repo, các bộ thử tự mở máy chủ cục bộ dưới `/Pottery/`. `$flat` là tệp shell tạm chạy `exec /usr/bin/chromium --disable-webgl "$@"`.
+
+```sh
+python3 build.py
+python3 -u tests/casting3d.py --chromium /usr/bin/chromium
+python3 -u tests/sill.py --chromium /usr/bin/chromium
+python3 -u tests/garden3d.py --chromium /usr/bin/chromium --photos ../V04/kiem-thu/anh
+python3 -u tests/play.py --chromium "$flat"
+python3 -u tests/cement3d.py --chromium /usr/bin/chromium
+```
+
+- `casting3d` qua hai nhánh nước và sỏi, chạm, chuột, phím, kéo, thả ngoài, hủy, mất focus, tải lại lúc đổ và đóng rắn, làm lại, nháp hỏng từng phần và hết dung lượng. Dừng, mở sổ, ẩn tab và thoát trình chiếu 3/6 phút giữ bài học sinh. Thêm ca gây lỗi vẽ sau khung đầu, kiểm tra vẫn giữ nước đã chọn và lưu được bệ qua 2D. Cũng qua chặn WebGL2, thiếu mô-đun và mất ngữ cảnh.
+- `sill` đo ngay trên cảnh. Khoảng cách chân bệ đến bàn bằng 0. Sai số đáy lọ và chân chậu so với mặt kê đều dưới 0,000001 đơn vị. Trên cả 92 tam giác, tỉ lệ chiều dài cạnh trong UV so với mô hình nằm trong khoảng 0,2985069–0,2985083. Đạt chọn vật ở hai góc, quay lại, thử nháp cũ, mất WebGL2 và chọn bằng danh sách.
+- `garden3d` qua đổi góc, thay sản phẩm, giữ nét và vùng tẩy, mở và tải ảnh, thiếu mô-đun và mất ngữ cảnh. Thử riêng `final.fail_frame` sau khung đầu của bậu, tải được PNG 2D. Đã thử tám cỡ và chữ tới 200% ở bàn đúc và Góc xanh.
+- `cement3d` qua toàn bộ dây chuyền đến bàn trộn. `play` qua hồi quy 2D cả ba xưởng, hai nháp gốm v1, chuột, cảm ứng mô phỏng, phím, sổ tay, 16 và 6 mốc ở hai cỡ trình chiếu, ôn bài và xuất ảnh.
+- Khi bật chuyển động, đã đo khoảng cách tại khuôn trước và trong lúc tháo. Phép thử riêng ban đầu lấy khung đầu sau khi bấm, lúc tấm gỗ đã dịch 0,0032. Đo lại từ khung đứng yên trước khi bấm cho sai số giữa lòng khuôn và bệ dưới 0,000001. Nẹp cách thân bệ 0,04 khi nhấc qua thành. Chân chạm bàn xuyên suốt 20 khung đã ghi. PNG sau khi lưu và tải lại vẫn trùng bản giảm chuyển động.
+
+**Dung lượng và phản hồi** · Chromium 156.0.8078.79 headless, ANGLE Vulkan SwiftShader. ZIP có 64 tệp trùng bản dựng. Ở 390 × 844, DPR 1, giảm chuyển động, gzip riêng từng tài nguyên. Vào xưởng 01 / 02 / 03 lần đầu tải thêm lần lượt 15.176 / 23.337 / 22.930 byte gzip ở cả hai bản.
+
+| Chỉ số | Trước | V04 |
+|---|---:|---:|
+| Mở bài, 28 tệp (byte) | 909.043 | 911.811 |
+| Mở bài, gzip (byte), ngân sách 1.500.000 | 250.538 | 251.434 |
+| Bàn đúc sau nhà máy, gzip (byte) | 8.332 | 8.580 |
+| ZIP web mặc định (byte) | 367.976 | 369.120 |
+| Lệnh vẽ / tam giác ở bước đã lưu bệ | 46 / 8.882 | 44 / 8.862 |
+| Đổi góc bệ, xử lý JS đồng bộ, trung vị / p95 (ms) | 0,15 / 0,30 | 0,15 / 0,40 |
+| Đến lần gọi rAF kế, trung vị / p95 (ms) | 67,30 / 87,17 | 63,55 / 77,78 |
+| Khung thêm khi đứng yên / mô phỏng ẩn tab, mỗi lần 1 giây | 0 / 0 | 0 / 0 |
+
+Đo 20 lần đổi góc sau 4 lượt làm nóng, có bộ thử khác chạy cùng máy. Thời gian đến lần gọi lại không đo độ trễ hiển thị. Chưa xác minh phản hồi trong 100 ms hoặc 30/60 khung mỗi giây trên thiết bị thật, chưa thử điện thoại hay máy chiếu thật.
+
+**Vòng đời** · Sau làm nóng, qua lại Góc xanh → bệ đã lưu. Tại lượt 0/5/10/30, V04 giữ 40 geometry, 7 texture, 176 bộ đệm WebGL, 4 canvas trong DOM và 90 bộ lắng nghe. Bản gốc có 42 geometry và 183 bộ đệm. Heap JS sau thu gom trước là 6.351.480 / 6.798.800 / 7.007.848 / 7.465.912 byte, sau là 6.390.120 / 6.916.588 / 7.099.592 / 7.619.284 byte. Cả hai bản đều tăng. Chưa tách hết phần tăng khoảng 1,23 MB ở V04, cần theo dõi thêm ở V23.
+
+**Thử lại** · Trong xưởng 03, từ bước vữa chọn **Thêm sỏi → Đổ khuôn → Tua nhanh đóng rắn → Tháo khuôn**. Đổi góc, chọn **Lưu cho góc xanh**, tải lại, mở **Góc xanh** và **Lưu ảnh** ở cả hai góc.
+
+**Git và phát hành** · Đã xác minh [135fc56](https://github.com/NgVietKhang/Pottery/commit/135fc566c3d0ef54b3536324f67f79ca762f5f02) trên `origin/main`. [Quy trình phát hành](https://github.com/NgVietKhang/Pottery/actions/runs/51807246073) thành công. [GitHub Pages](https://ngvietkhang.github.io/Pottery/) trả HTTP 200, bốn mô-đun đã sửa trùng từng byte với bản thử. Trên Pages đã đổi góc trong xưởng, tháo khuôn, lưu, tải lại, kiểm tra tiếp xúc và tải PNG trùng bản cục bộ. Tiếp theo là [V05](PROMPTS-3D-V2.md#v05).
 
 ### V03 · Chậu gốm và lớp mực dùng chung · Đạt
 

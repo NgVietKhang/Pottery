@@ -106,18 +106,75 @@ export function mountBatch(svg,step,items) {
   };
 }
 
-export function furnace(hot, bubbles) {
-  return `
-  <g transform="translate(0 39)">
+// Cả hai đường vẽ dùng cùng nhịp mô phỏng. Không quy đổi màu thành nhiệt độ.
+export function furnaceMotion({step,thermal},t) {
+  const progress = thermal ? ease(t) : 0;
+  const heat = step==='heat' ? progress : step==='cool' ? 1-.78*progress : step==='soft' ? .22 : 1;
+  return {
+    heat,
+    powder:step==='heat' ? 1-ease(heat/.85) : 0,
+    gas:step==='gas' ? 1 : step==='heat' ? ease((heat-.53)/.37) : 0
+  };
+}
+
+// Bọt bắt đầu dưới mặt mẻ, lớn dần khi nổi lên rồi vỡ. Đặt lệch pha
+// để vẫn thấy cả bọt vừa nhú và bọt đã nổi khi tắt chuyển động.
+export const bubbleCount = 14;
+export function bubbles(clock,amount,place) {
+  for (let i=0; i<bubbleCount; i++) {
+    const a = i*2.4, r = .32+.94*Math.sqrt(i/bubbleCount);
+    const u = (.49+i*.37+clock/(2180+137*(i%4)))%1;
+    const size = (.104+.037*(i%4))*ease(u/.33)*ease((1-u)/.16)*amount;
+    place(i,r*Math.cos(a),-.38+1.64*u,r*Math.sin(a),size);
+  }
+}
+
+export function mountFurnace(svg) {
+  svg.innerHTML = `
+  <defs>
+    <linearGradient id="potWall">
+      <stop stop-color="#492924"/><stop offset=".32" stop-color="#995437"/>
+      <stop offset=".78" stop-color="#64372e"/><stop offset="1" stop-color="#361f20"/>
+    </linearGradient>
+    <radialGradient id="melt">
+      <stop stop-color="#fff6a6"/><stop offset=".72" stop-color="#ffb22e"/><stop offset="1" stop-color="#e75214"/>
+    </radialGradient>
+    <radialGradient id="film" cx=".4" cy=".37" r=".6">
+      <stop stop-color="#ffffda" stop-opacity=".2"/><stop offset=".77" stop-color="#ffb544" stop-opacity=".65"/>
+      <stop offset=".9" stop-color="#ffdc79"/><stop offset="1" stop-color="#fffce2"/>
+    </radialGradient>
+  </defs>
+  <g transform="translate(21 32)">
     <image href="./kiln.svg" width="400" height="400"/>
-    <path d="M56 221Q65 333 200 320T344 221" fill="#6d3232" stroke="#462334" stroke-width="5"/>
-    <ellipse cx="200" cy="221" rx="145" ry="42" fill="${hot?'#ff8a13':'#ffa640'}" stroke="#763932" stroke-width="10"/>
-    <path d="M69 220Q113 195 194 215T331 219Q301 248 190 245T69 220" fill="#fff476"/>
-    <path d="M68 247Q207 308 332 247" stroke="#ffcc68" stroke-width="7" fill="none"/>
-    ${bubbles ? [92,136,168,241,296,268,109,222].map((x,i)=>`
-      <g class="gas" style="animation-delay:-${i*.43}s">
-        <circle cx="${x}" cy="${220-i%3*26}" r="${7+i%4*3}" fill="#fff2a6" stroke="#df5813" stroke-width="3"/>
-        <circle cx="${x-3}" cy="${217-i%3*26}" r="4" fill="white"/>
-      </g>`).join('') : ''}
+    <ellipse class="fire" cx="179" cy="204" rx="116" ry="96" fill="url(#melt)"/>
+    <path d="M39 226Q49 307 87 318Q179 350 271 318Q309 307 319 226" fill="url(#potWall)"/>
+    <path d="M52 277Q179 342 306 277" stroke="#c48554" stroke-width="5" fill="none"/>
+    <ellipse cx="179" cy="226" rx="140" ry="51" fill="#522820" stroke="#ad6a43" stroke-width="9"/>
+    <ellipse cx="179" cy="230" rx="128" ry="40" fill="#b35126"/>
+    <g class="pool">
+      <ellipse cx="179" cy="230" rx="128" ry="40" fill="url(#melt)"/>
+      <path d="M72 216Q155 181 265 206M127 257Q235 271 293 237" stroke="#fffaaf" stroke-width="4" fill="none"/>
+    </g>
+    <g class="batch">
+      <ellipse cx="179" cy="230" rx="128" ry="40" fill="#e8c28e"/>
+      <path d="M55 231Q176 121 303 231Q179 282 55 231" fill="#ffe4b7"/>
+      ${Array.from({length:75},(_,i)=>`<circle cx="${179+99*Math.cos(i*2.4)*Math.sqrt(i/75)}" cy="${204+i*.39+17*Math.sin(i*2.4)}" r="1.9" fill="${i%2?'#ca9c6b':'#fff5d9'}"/>`).join('')}
+    </g>
+    ${Array.from({length:bubbleCount},()=>`<g class="gas">
+      <circle r="1" fill="url(#film)" stroke="#9e4219" stroke-width=".09"/>
+      <ellipse cx="-.32" cy="-.48" rx=".24" ry=".15" fill="white"/></g>`).join('')}
   </g>`;
+  const powder = svg.querySelector('.batch'), fire = svg.querySelector('.fire');
+  const pool = svg.querySelector('.pool'), film = svg.querySelectorAll('.gas');
+  const place = (i,x,y,z,size) => {
+    film[i].style.display = y<0 || size<.02 ? 'none' : '';
+    film[i].setAttribute('transform',`translate(${179+79*x} ${230+23*z-83*y}) scale(${80*size})`);
+  };
+  return (data,t,clock) => {
+    const {heat,powder:level,gas} = furnaceMotion(data,t);
+    powder.setAttribute('transform',`translate(179 230) scale(${level}) translate(-179 -230)`);
+    fire.style.opacity = heat*.48;
+    pool.style.opacity = heat;
+    bubbles(clock,gas,place);
+  };
 }

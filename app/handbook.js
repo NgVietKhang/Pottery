@@ -128,10 +128,12 @@ const get = s => document.querySelector(s);
 const book = get('#handbook'), menu = get('#pageList'), page = get('#page');
 for (const [id,[title]] of Object.entries(pages)) menu.add(new Option(title,id));
 const previous = get('#prevPage'), next = get('#nextPage');
-let origin, step;
+let origin, step, inGlass;
 function read(i) {
   menu.selectedIndex = i;
   const [, sketch, idea, heading, notes, equations] = pages[menu.value];
+  // Trong xưởng 01, kể cả khi lật trang, chỉ đưa phản ứng của mẻ đã chọn.
+  const batch = inGlass && menu.value==='heat';
   const here = menu.value === origin;
   const observation = here && observations[step];
   const diagram = diagrams[menu.value];
@@ -145,7 +147,8 @@ function read(i) {
     ${equations ? `<details ${here && step === 'gas' ? 'open' : ''}>
       <summary>Phản ứng trong mẻ đang xét</summary>
       <p class="equations">${equations}</p></details>` : ''}
-    <details><summary>${heading}</summary>${notes.map(text => '<p>'+text+'</p>').join('')}</details>`;
+    ${batch ? '<details><summary>Vì sao có bọt khí?</summary><p>Cả hai phản ứng đều sinh ra CO₂. Khí thoát ra tạo thành bọt trong mẻ.</p></details>'
+      : `<details><summary>${heading}</summary>${notes.map(text => '<p>'+text+'</p>').join('')}</details>`}`;
   page.scrollTop = 0;
   get('#folio').textContent = (i+1)+' / '+menu.length;
   previous.disabled = i === 0;
@@ -162,6 +165,7 @@ export function addBooks(open, close) {
     button.onclick = () => {
       const current = open();
       step = current.step;
+      inGlass = current.path === 'thuy-tinh';
       origin = context(current.path,step);
       menu.value = origin;
       read(menu.selectedIndex);

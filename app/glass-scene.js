@@ -1,7 +1,7 @@
 import * as T from './vendor/three/three.module.min.js';
 import { block, mesh, texture, daylight, shadows, getRenderer, release } from './scene.js';
 import { point, matte, bouquet, windowFrame } from './studio.js';
-import { batchMotion } from './batch.js';
+import { batchMotion, furnaceMotion, bubbles, bubbleCount } from './batch.js';
 import { roomLight, sillRoom } from './sill-room.js';
 import { bottle } from './models.js';
 
@@ -211,8 +211,8 @@ function furnaceBatch(parent) {
   const temp = new T.Object3D();
   for (let i=0; i<grains.count; i++) {
     const a = i*2.4, r = Math.sqrt(i/grains.count)*.68;
-    const s = (.78+sin(13*i)*.23)*.022;
-    temp.position.set(cos(a)*r,height*(1-Math.max(0,r-.15)/.56),sin(a)*r);
+    const s = (.85+sin(13*i)*.23)*.028;
+    temp.position.set(cos(a)*r,height*(r<.18 ? 1-.02*r/.18 : r<.5 ? .98-.45*(r-.18)/.32 : .53*(.71-r)/.21),sin(a)*r);
     temp.rotation.set(i,a,i*.23);
     temp.scale.set(s,s*.94,s*.82);
     temp.updateMatrix();
@@ -223,80 +223,147 @@ function furnaceBatch(parent) {
   return obj;
 }
 
+// Mặt mẻ khép tới thành đứng ở bán kính 1,58. Giữ mép cao hơn tâm,
+// giảm cả biên độ lẫn độ dốc của gợn khi thủy tinh được ủ.
+function melt(pot) {
+  const geometry = new T.RingGeometry(0,1.58,48,18).rotateX(-PI/2);
+  const pos = geometry.attributes.position;
+  const wall = new T.Color(0xb2330e), core = new T.Color(0xffc549);
+  const tint = new T.BufferAttribute(new Float32Array(pos.count*3),3);
+  const falloff = new Float32Array(pos.count);
+  for (let i=0; i<pos.count; i++) {
+    const r = Math.hypot(pos.getX(i),pos.getZ(i))/1.58;
+    falloff[i] = 1-r**6;
+    const c = core.clone().lerp(wall,r**3);
+    tint.setXYZ(i,c.r,c.g,c.b);
+  }
+  geometry.setAttribute('color',tint);
+  const surface = new T.MeshPhongMaterial({vertexColors:true,shininess:86,specular:0xdab496});
+  const pool = mesh(pot,geometry,surface,0,0,0);
+  const edge = new T.MeshBasicMaterial({color:0xffe9a3});
+  const line = ring(pot,edge,1.56,0,.014);
+  function draw(heat,clock,level) {
+    pool.visible = line.visible = heat>0;
+    if (!pool.visible) return;
+    pool.position.y = level;
+    line.position.y = level+.058;
+    edge.color.setRGB(1,.16+.68*heat,.03+.31*heat);
+    surface.color.setRGB(.5+.36*heat,.07+.6*heat,.03+.21*heat);
+    surface.emissive.setRGB(.56*heat,.12*heat**3,.006*heat);
+    const phase = clock*.003, wave = .055*heat;
+    for (let i=0; i<pos.count; i++) {
+      const x = pos.getX(i), z = pos.getZ(i), f = falloff[i];
+      const ripple = sin(6*x+phase+2*sin(3*z))*.58+cos(7*z+2*x-phase)*.42;
+      pos.setY(i,.064*(1-f)**2+wave*f*ripple);
+    }
+    pos.needsUpdate = true;
+    geometry.computeVertexNormals();
+  }
+  return {pool,draw};
+}
+
+// Pháp tuyến trong hệ máy trực giao. Mép màng bắt sáng khi nhìn lướt,
+// điểm phản chiếu từ phía cửa chớp, không gắn chấm trắng lên quả cầu.
+function foam(pot) {
+  const gas = group(pot);
+  const sphere = new T.SphereGeometry(1,24,16);
+  const skin = new T.ShaderMaterial({
+    transparent:true,depthWrite:false,
+    vertexShader:`
+      varying vec3 n;
+      void main() {
+        n = normalMatrix * normal;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
+      }`,
+    fragmentShader:`
+      varying vec3 n;
+      void main() {
+        vec3 v = normalize(n);
+        float rim = 1.-smoothstep(.3,.68,v.z);
+        vec3 h = normalize(vec3(mat3(viewMatrix)*normalize(vec3(-6.,7.,3.8)))+vec3(0.,0.,1.));
+        float windowLight = smoothstep(.958,.99,dot(v,h));
+        float light = max(windowLight,rim);
+        vec3 color = mix(vec3(.84,.29,.038),vec3(1.,.92,.56),light);
+        color = mix(color,vec3(1.),windowLight);
+        color = mix(vec3(.32,.07,.012),color,smoothstep(.08,.32,v.z));
+        gl_FragColor = vec4(color,.24+.76*light);
+        #include <colorspace_fragment>
+      }`
+  });
+  const place = (i,x,y,z,size) => {
+    const obj = gas.children[i];
+    obj.visible = size>.012;
+    obj.position.set(x,y,z);
+    obj.scale.setScalar(size);
+  };
+  for (let i=0; i<bubbleCount; i++) mesh(gas,sphere,skin,0,0,0);
+  return {gas,draw(clock,amount,level) {
+    gas.visible = amount>0;
+    gas.position.y = level;
+    if (gas.visible) bubbles(clock,amount,place);
+  }};
+}
+
 function furnace(scene) {
+  roomLight(scene);
+  sillRoom(scene,false);
   const contact = shadows(scene);
   const dark = matte(0x48302a), iron = shine(0x483733);
-  const bricks = [0xaf5336,0xc66943,0xb95432,0xd2784b].map(matte);
-  mesh(scene,block(5.72,.47,3.74,.08),dark,0,.24,-.25);
-  mesh(scene,block(5.95,.16,3.97),matte(0xcc8756),0,.5,-.25);
-  contact(0,.012,.25,8.4,5.96,.68);
-  contact(0,.015,1.52,8.9,.99,.69);
-  const back = matte(0x432224);
-  mesh(scene,new T.CylinderGeometry(2.35,2.35,.35,48).rotateX(PI/2),back,0,1.59,-1.77);
-  mesh(scene,new T.BoxGeometry(4.7,1.17,.37),back,0,1.13,-1.77);
-  for (let i=0; i<15; i++) {
-    const brick = mesh(scene,block(.473,.56,2.53,.036,2.34),bricks[i%4],0,1.67,-.46);
-    brick.rotation.z = (i-7)*PI/15;
-  }
-  for (const side of [-1,1]) {
-    for (let i=0; i<3; i++) mesh(scene,block(.57,.35,2.54,.034),bricks[(i+1)%4],side*2.34,.767+.36*i,-.46);
-    mesh(scene,block(.64,.13,2.69),iron,side*2.34,1.68,-.46);
-  }
-  // Bóng chân nồi trên bệ gạch.
-  contact(.06,.59,.12,4.37,3.5,.86);
-  const pot = group(scene,0,.59,.17);
-  lathe(pot,iron,[[0,0],[1.26,0],[1.53,.21],[1.78,.9],[1.75,1],[1.6,1],[1.33,.25],[0,.25]]);
-  ring(pot,shine(0x8c5540),1.74,.95,.074);
-  ring(pot,matte(0xa57751),1.54,.27,.04);
-  const swirls = texture(256,(ctx,n) => {
-    const grad = ctx.createRadialGradient(128,128,26,128,128,128);
-    grad.addColorStop(0,'#fffcec');
-    grad.addColorStop(.78,'#ffdb83');
-    grad.addColorStop(1,'#da5940');
-    ctx.fillStyle = grad;
+  const grit = texture(128,(ctx,n) => {
+    ctx.fillStyle = '#f9f6f1';
     ctx.fillRect(0,0,n,n);
-    ctx.strokeStyle = '#fffde890';
-    for (let i=0; i<11; i++) {
-      ctx.lineWidth = 2+i%4;
-      ctx.beginPath();
-      ctx.arc(128,128,53+6*i,i*2.4,i*2.4+1.09);
-      ctx.stroke();
+    let seed = 8;
+    const rand = () => (seed = seed*16807%2147483647)/2147483647;
+    for (let i=0; i<2800; i++) {
+      ctx.fillStyle = i%3 ? '#5329102a' : '#fffbef98';
+      ctx.fillRect(rand()*n,rand()*n,1,1+rand());
     }
   });
-  const liquid = new T.MeshPhongMaterial({map:swirls});
-  mesh(pot,new T.CylinderGeometry(1.67,1.49,.25,64),liquid,0,.78,0);
-  const batch = furnaceBatch(pot);
-  batch.position.y = .89;
-  const glow = new T.PointLight(0xff7c1b,0,4.7,1.65);
-  glow.position.set(0,2.13,.13);
-  scene.add(glow);
-  const gas = group(scene);
-  const skin = new T.MeshPhongMaterial({color:0xffed93,transparent:true,opacity:.58,shininess:60});
-  const glint = new T.MeshBasicMaterial({color:0xfff9d4});
-  const sphere = new T.SphereGeometry(1,20,14);
-  for (let i=0; i<12; i++) {
-    const obj = group(gas,1.39*cos(i*2.4),0,.26+.48*sin(i*2.4));
-    mesh(obj,sphere,skin,0,0,0);
-    mesh(obj,sphere,glint,-.38,.53,.7).scale.setScalar(.24);
+  const bricks = [0xaf5336,0xc66943,0xb95432,0xd2784b].map(color=>new T.MeshLambertMaterial({color,map:grit}));
+  mesh(scene,block(5.72,.47,4.28,.08),dark,0,.24,.06);
+  mesh(scene,block(5.95,.16,4.46),matte(0xb8744d),0,.5,.06);
+  contact(0,.012,.25,8.4,6.6,.75);
+  contact(0,.015,2.16,8.9,.99,.69);
+  const back = matte(0x47231f);
+  // Nửa đĩa khép lưng vòm, không cắt qua mặt bàn.
+  const arch = new T.CylinderGeometry(2.35,2.35,.35,48,1,false,PI/2,PI).rotateX(PI/2);
+  mesh(scene,arch,back,0,1.67,-1.83);
+  mesh(scene,block(4.7,1.11,.35),back,0,1.13,-1.83);
+  const wedge = block(.478,.56,2.53,.036,2.34), brick = block(.57,.35,2.54,.034);
+  for (let i=0; i<15; i++) {
+    const stone = mesh(scene,wedge,bricks[i%4],0,1.67,-.46);
+    stone.rotation.z = (i-7)*PI/15;
   }
-  const cold = new T.Color(0xe2ac70), molten = new T.Color(0xffd354);
+  for (const side of [-1,1]) {
+    for (let i=0; i<3; i++) mesh(scene,brick,bricks[(i+1)%4],side*2.34,.767+.36*i,-.46);
+    mesh(scene,block(.64,.13,2.69),iron,side*2.34,1.68,-.46);
+  }
+  contact(.06,.59,.34,4.42,3.86,.92);
+  const pot = group(scene,0,.59,.34);
+  const stoneware = new T.MeshPhongMaterial({map:grit,color:0x714539,shininess:14,specular:0x251714});
+  const vessel = lathe(pot,stoneware,[[0,0],[1.21,0],[1.33,.06],[1.53,.28],[1.79,.87],
+    [1.83,.99],[1.81,1.06],[1.76,1.09],[1.62,1.09],[1.58,1.04],[1.58,.65],[1.31,.27],[0,.27]]);
+  ring(pot,matte(0xc98451),1.785,.87,.026);
+  ring(pot,iron,1.51,.26,.045);
+  const surface = melt(pot), batch = furnaceBatch(pot);
+  const foamLayer = foam(pot);
+  // Chỉ hắt sáng trong lò. Giữ nguyên nắng cửa sổ.
+  const glow = new T.PointLight(0xff771e,0,2.48,1.5);
+  glow.position.set(0,2.16,.05);
+  scene.add(glow);
   return {
-    hits:[gas], camera:[6.42,5.83,2.05,0,.34],
-    draw({step,thermal}, t, clock) {
-      const heating = step==='heat', progress = thermal ? t : 0;
-      const heat = heating ? progress : step==='cool' ? 1-.77*progress : 1;
-      batch.visible = heating && progress<1;
-      batch.scale.set(2.28,1.8*(1-progress),2.28);
-      liquid.color.lerpColors(cold,molten,heat);
-      liquid.emissive.setRGB(heat*.58,heat*.15,heat*.012);
-      back.emissive.setRGB(heat*.14,heat*.012,.002);
-      glow.intensity = heat*17;
-      gas.visible = step==='gas' || (heating && progress>.55);
-      gas.children.forEach((obj,i) => {
-        const rise = (i*.27+clock/2050)%1;
-        obj.position.y = 1.5+1.89*rise;
-        obj.scale.setScalar((.094+.035*(i%4))*Math.min(1,(1-rise)*6));
-      });
+    hits:[foamLayer.gas], occluders:[vessel,surface.pool,...scene.children.filter(obj=>obj.geometry===wedge)],
+    camera:[6.93,6.06,1.98,.18,.49],
+    draw(data,t,clock) {
+      const {heat,powder,gas} = furnaceMotion(data,t);
+      const level = .786+.12*heat;
+      batch.visible = powder>0;
+      batch.position.y = .94-.08*(1-powder);
+      batch.scale.set(2.22*Math.sqrt(powder),1.52*powder,2.22*Math.sqrt(powder));
+      surface.draw(heat,clock,level);
+      foamLayer.draw(clock,gas,level);
+      back.emissive.setRGB(heat*.106,heat*.009,.002);
+      glow.intensity = heat*11;
     }
   };
 }
@@ -332,16 +399,14 @@ function glassware(scene, saved, air) {
 export function mount(stage, kind, air, lost) {
   const renderer = getRenderer('glassCanvas'), canvas = renderer.domElement;
   const scene = new T.Scene(), camera = new T.OrthographicCamera(-3,3,3,-3,.1,60);
-  if (kind!=='batch') {
+  if (kind==='pipe' || kind==='saved') {
     daylight(scene);
     const studio = group(scene);
     windowFrame(studio);
     scene.background = new T.Color(0xb1dce9);
-    if (kind==='pipe' || kind==='saved') {
-      // Dịch khung cửa sang bên để thấy rõ biên lọ.
-      studio.position.x = 1.08;
-      studio.scale.y = .78;
-    }
+    // Dịch khung cửa sang bên để thấy rõ biên lọ.
+    studio.position.x = 1.08;
+    studio.scale.y = .78;
   }
   const view = kind==='batch' ? workbench(scene) : kind==='furnace' ? furnace(scene)
     : glassware(scene,kind==='saved',air);
@@ -372,13 +437,14 @@ export function mount(stage, kind, air, lost) {
         renderer.setSize(Math.round(w*ratio),Math.round(h*ratio),false);
         view.layout?.(h/w);
         const angle = turned && kind==='batch';
-        const span = Math.max(height,width*h/w)*(angle ? .56 : .5);
+        const overhead = turned && kind==='furnace';
+        const span = Math.max(height,width*h/w)*(angle || overhead ? .56 : .5);
         camera.top = span;
         camera.bottom = -span;
         camera.right = span*w/h;
         camera.left = -camera.right;
-        camera.position.set(angle ? -5 : turned ? -7 : kind==='batch' ? 0 : 1.3,
-          y+(angle ? 18 : slope*14),z+14);
+        camera.position.set(angle || overhead ? -5 : turned ? -7 : kind==='batch' ? 0 : 1.3,
+          y+(angle ? 18 : overhead ? 9.6 : slope*14),z+14);
         camera.lookAt(0,y,z);
         camera.updateProjectionMatrix();
       }
@@ -389,7 +455,9 @@ export function mount(stage, kind, air, lost) {
       const box = canvas.getBoundingClientRect();
       ray.setFromCamera({x:2*(e.clientX-box.x)/box.width-1,y:1-2*(e.clientY-box.y)/box.height},camera);
       const targets = view.hits.filter(obj => obj.visible);
+      if (view.occluders) targets.push(...view.occluders);
       for (const hit of ray.intersectObjects(targets)) {
+        if (view.occluders?.includes(hit.object)) return -1;
         let obj = hit.object;
         while (obj?.visible) {
           const i = view.hits.indexOf(obj);

@@ -259,6 +259,129 @@ def batch(p, url):
     print('Ngắt khi nghiêng, khóa phối sớm, ba dòng bột, quay lại, mất WebGL2 và lỗi vẽ muộn đạt')
 
 
+def furnace(p):
+    saved = json.loads((ROOT/'tests/phase3.json').read_text())
+    old = json.loads(saved['silicate.glass'])
+    old.update(step='mix',air=0)
+    saved['silicate.glass'] = json.dumps(old)
+    p.evaluate("d=>Object.assign(localStorage,d)",saved)
+    p.reload()
+    canvas(p)
+    step(p,'mix')
+    # Đo lưới đã vẽ và chiếu tâm bọt sang tọa độ chạm, không dựa vào nút CO₂.
+    p.evaluate("""async ()=>{
+      const {getRenderer}=await import('./scene.js');
+      const renderer=getRenderer('glassCanvas'), render=renderer.render.bind(renderer);
+      window.ms=1000;
+      performance.now=()=>ms;
+      renderer.render=(scene,camera)=>{
+        render(scene,camera);
+        const film=[];
+        let pool;
+        scene.traverse(obj=>{
+          if (obj.geometry?.type==='RingGeometry') pool=obj;
+          if (obj.geometry?.type==='SphereGeometry' && obj.material.isShaderMaterial) film.push(obj);
+        });
+        if (!pool) return;
+        const box=glassCanvas.getBoundingClientRect();
+        const p=pool.geometry.attributes.position;
+        const levels=[];
+        for (let i=0;i<p.count;i++) levels.push(p.getY(i));
+        window.reading={
+          room:scene.children.filter(o=>o.isLight&&!o.isPointLight).map(o=>o.intensity),
+          fire:scene.children.find(o=>o.isPointLight).intensity,
+          height:pool.position.y, ripple:Math.max(...levels)-Math.min(...levels),
+          bubbles:film.map(o=>{
+            const pt=o.getWorldPosition(o.position.clone()).project(camera);
+            return {x:box.x+(1+pt.x)*box.width/2,y:box.y+(1-pt.y)*box.height/2,
+              height:o.position.y,r:Math.hypot(o.position.x,o.position.z)+o.scale.x,
+              visible:o.parent.visible&&o.visible,size:o.scale.x};
+          })
+        };
+      };
+    }""")
+
+    def tick(ms):
+        return p.evaluate("""async d=>{
+          ms+=d;
+          await new Promise(requestAnimationFrame);
+          await new Promise(requestAnimationFrame);
+          return reading;
+        }""",ms)
+
+    p.press('#continue','Enter')
+    cold = tick(0)
+    assert cold['fire']==0 and not any(b['visible'] for b in cold['bubbles'])
+    p.click('#powerUp')
+    warm = tick(810)
+    assert p.is_disabled('#turnGlass') and p.is_disabled('#continue')
+    p.evaluate("""()=>{
+      Object.defineProperty(document,'hidden',{value:true,configurable:true});
+      document.dispatchEvent(new Event('visibilitychange'));
+    }""")
+    assert tick(4200)==warm and glass(p)['thermal']=='changing'
+    p.evaluate('delete document.hidden; document.dispatchEvent(new Event("visibilitychange"))')
+    assert p.is_disabled('#continue')
+    hot = tick(610)
+    assert p.is_enabled('#turnGlass') and p.is_enabled('#continue')
+    assert 0<warm['fire']<hot['fire']
+    assert all(b['r']<1.58 for b in hot['bubbles'])
+    later = tick(360)
+    assert any(a['height']<0<b['height'] for a,b in zip(hot['bubbles'],later['bubbles']))
+    p.press('#turnGlass','Space')
+    side = tick(0)
+    assert side['bubbles']!=later['bubbles']
+    p.mouse.click(135,120)
+    step(p,'heat')
+    target = max((b for b in side['bubbles'] if b['visible'] and b['height']>.27),key=lambda b:b['size'])
+    p.touchscreen.tap(target['x'],target['y'])
+    step(p,'gas')
+    assert 'K₂' not in p.inner_text('#glassworks')
+    p.click('#continue')
+    p.press('#powerDown','Space')
+    cool = tick(1500)
+    assert cold['room']==warm['room']==hot['room']==cool['room']
+    assert 0<cool['fire']<hot['fire'] and cool['height']<hot['height']
+    assert cool['ripple']<hot['ripple'] and not any(b['visible'] for b in cool['bubbles'])
+    p.click('#continue')
+    step(p,'soft')
+    assert '700–1.200 °C' in p.inner_text('#temperature')
+    p.click('#glassBack')
+    p.click('#glassBack')
+    p.click('#glassBack')
+    p.press('#continue','Enter')
+    step(p,'gas')
+    p.click('#glassBack')
+    p.click('#powerDown')
+    p.click('#powerUp')
+    assert tick(420)['fire']<hot['fire']
+    p.reload()
+    canvas(p)
+    p.wait_for_selector('#bubble')
+    assert glass(p)['thermal']=='ready'
+    # Lỗi khung sau khi đang hạ nhiệt. Không tự chốt mốc hoặc thay lọ cũ.
+    p.evaluate("""async ()=>{
+      const {getRenderer}=await import('./scene.js');
+      const next=document.querySelector('#continue');
+      next.click(); next.click();
+      performance.now=()=>100;
+      powerDown.click();
+      getRenderer('glassCanvas').render=()=>{throw Error('Lỗi trong khi ủ')};
+    }""")
+    p.wait_for_selector('#glassMode:text("2D")')
+    assert glass(p)['thermal']=='changing' and p.is_disabled('#continue')
+    p.evaluate('performance.now=()=>1700')
+    p.wait_for_selector('#continue:enabled')
+    assert 'độ nhớt' in p.inner_text('#lesson') and glass(p)['product']==old['product']
+    p.emulate_media(reduced_motion='reduce')
+    p.click('#glassBack')
+    p.click('#glassBack')
+    p.locator('#scene .gas:visible').last.tap()
+    step(p,'gas')
+    assert stored(p)['silicate.pottery']==saved['silicate.pottery']
+    print('Lưới nóng chảy, sáng phòng, bọt nổi, chạm 3D và 2D, ẩn, tải lại và lỗi vẽ khi ủ đạt')
+
+
 def bottles(p):
     # Đối chiếu với biên dạng lưới thật, kể cả hai đầu dải hơi hợp lệ.
     error = p.evaluate("""async ()=>{
@@ -410,6 +533,13 @@ def check(browser,url):
     p.on('pageerror',lambda error:issues.append(str(error)))
     p.set_default_timeout(14000)
     batch(p,url)
+    assert not issues,issues
+    p.close()
+    p = browser.new_page(viewport=dict(width=390,height=844),has_touch=True)
+    p.on('pageerror',lambda error:issues.append(str(error)))
+    p.set_default_timeout(14000)
+    p.goto(url+'#thuy-tinh')
+    furnace(p)
     assert not issues,issues
     p.close()
     for mode in ['3d','no-gl','no-module']:

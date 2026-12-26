@@ -83,6 +83,14 @@ def routes(p):
 
 def notebook(p):
     p.set_viewport_size(dict(width=320,height=568))
+    source = (ROOT/'docs/reference/Bai-5.txt').read_text(encoding='utf-8')
+    formulas = [s[2:] for s in source.splitlines() if s.endswith('CO₂↑')]
+    book(p,'#garden .book','soda')
+    p.select_option('#pageList','heat')
+    assert formulas[2] not in p.inner_text('#page')
+    p.locator('#page summary').last.press('Enter')
+    assert formulas[2] in p.inner_text('#page')
+    close(p,'#garden .book')
     p.press('#start','Enter')
     for _ in range(3):
         p.locator('[data-item][aria-pressed=false]').first.click()
@@ -91,15 +99,13 @@ def notebook(p):
     p.click('#powerUp')
     p.click('#bubble')
     original = stored(p)
-    source = (ROOT/'docs/reference/Bai-5.txt').read_text(encoding='utf-8')
-    formulas = [s[2:] for s in source.splitlines() if s.endswith('CO₂↑')]
     assert len(formulas) == 3 and p.inner_text('#lesson') == '\n'.join(formulas[:2])
     book(p,'#glassworks .book','heat')
     assert 'bọt' in p.inner_text('.observation') and p.is_visible('.equations')
     assert p.inner_text('.equations') == '\n'.join(formulas[:2])
     assert formulas[2] not in p.inner_text('#page')
     p.locator('#page summary').last.press('Enter')
-    assert formulas[2] in p.inner_text('#page')
+    assert formulas[2] not in p.text_content('#page') and 'CO₂' in p.inner_text('#page')
     texts = []
     for i in range(10):
         p.select_option('#pageList',index=i)
@@ -108,6 +114,7 @@ def notebook(p):
         assert p.is_visible('#page svg')
         assert p.eval_on_selector('#page', 'e=>e.scrollWidth<=e.clientWidth')
     content = ' '.join(texts)
+    assert formulas[2] not in content
     for phrase in ['75% SiO₂','B₂O₃','PbO','CaO, SiO₂, Al₂O₃ và Fe₂O₃','Bát Tràng','Bàu Trúc','Chu Đậu','Hải Phòng']:
         assert phrase in content, phrase
     close(p,'#glassworks .book')

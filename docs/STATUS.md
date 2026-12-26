@@ -2,7 +2,7 @@
 
 ## Thế hệ 2 · Đã duyệt phương án D
 
-**Đã hoàn thành [V21 · Góc xanh, ôn tập và bưu thiếp](MEGAPLAN-3D-V2.md#v21). Tiếp theo là [V22 · Sổ tay và màn hình giáo viên](PROMPTS-3D-V2.md#v22).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
+**Đã hoàn thành [V22 · Sổ tay và màn hình giáo viên](MEGAPLAN-3D-V2.md#v22). Tiếp theo là [V23 · Đo tải, tốc độ và phục hồi](PROMPTS-3D-V2.md#v23).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
 
 **Quyết định của chủ web** · “phối cả 3 đi”. Dùng một hướng mỹ thuật thống nhất như phương án D đã trình bày.
 
@@ -13,6 +13,49 @@
 **Bàn giao** · Quyết định đã có hiệu lực cho toàn bộ 24 phiên. V01 chỉ chỉnh cách nhìn và ánh sáng trên bậu dùng chung. V02 mới sửa chất liệu lọ. Lò gốm từng là Phase 1 của lộ trình cũ, nay được nâng cấp ở V14. Giữ các quy định bài học, dữ liệu, kiểm thử và Git trong `agents.md`.
 
 **Kiểm tra sau khi chốt D** · Đã đối chiếu 24 prompt trong bản đọc HTML với Markdown, kiểm tra liên kết và thứ tự bàn giao V01–V24. Thử chọn phiên, sao chép V01 và xem bố cục ở 320 × 568, 390 × 844, 1366 × 768 trên Chromium headless qua HTTP cục bộ. Phiên chốt chỉ sửa tài liệu.
+
+### V22 · Sổ tay và màn hình giáo viên · Đạt
+
+**Mốc gốc** · Giữ nguyên nhánh `work` sạch ở `c93111d`, tạo `main` từ [2f7ab7c](https://github.com/NgVietKhang/Pottery/commit/2f7ab7c27081515cd26fbf7886a9ebc9447633f7) sau khi lấy V19–V21. Giữ thứ tự 01 Thủy tinh → 02 Gốm → 03 Xi măng → Góc xanh, dữ liệu mẫu riêng, 10 mục sổ, đồng hồ và thời điểm của cả hai bài.
+
+**Thử lại** · Mở **Trình chiếu → 0:50 · Nung phối liệu → + → CO₂ → Sổ tay**. So hai phản ứng, lật sang mục kế, chọn **Về bước đang làm**. Escape trả tiêu điểm về nút sổ. Phím C hiện câu chốt, P tạm dừng. Đóng sổ sau khi bấm P vẫn dừng. Chọn **3 phút** sau khi tiếp tục để về đầu bài ngắn. Thoát qua **Bản học sinh**. Phản ứng kali chỉ đọc thêm ở **Nếu mẻ có K₂CO₃** ngoài xưởng 01.
+
+**Phương án D** · Giấy ngà, mực và nút lam bo 5 px của A cho cả ba xưởng. Sổ đặt hình cạnh quan sát theo bước, phân biệt bước lưu lọ và lưu bệ. Hai phản ứng trong mẻ lấy từ `glass-draft.js`. Chỉnh khoảng chữ để ở 320 × 568 mặc định mỗi phản ứng nằm trọn một dòng. Hàng nút được xuống dòng khi phóng chữ. Câu chốt nêu nguồn CO₂, cách làm nguội clinker bằng khí nén và sản phẩm nghiền. Giữ thanh điều hướng riêng, gạch chân bước hiện tại, hiện phím P/C trên máy chiếu, đưa lời dẫn về đầu khi nhảy mốc.
+
+**Ảnh** · Giao riêng `V22-doi-chieu.jpg` đặt ba xưởng cạnh nhau và `V22.zip` có `V22/index.html`. Kiểm tra 36 cặp PNG V21/V22 cùng góc mặc định và dữ liệu `tests/phase3.json` thêm nháp vữa, bệ và tên giả. DPR 1, giảm chuyển động, tắt âm, WebGL2 và 2D. Máy chiếu 1366 × 768 và 1920 × 1080 có mở bài, bọt khí, soi chậu, clinker và sổ từng bước. Điện thoại 320 × 568 và 390 × 844 có trang phản ứng và men.
+
+| Chữ đo qua CSS (px) | 1366 × 768 | 1920 × 1080 |
+|---|---:|---:|
+| Tiêu đề thao tác | 27,3 | 33,6 |
+| Nút chính trong xưởng | 20,0 | 24,0 |
+| Câu hỏi / câu chốt | 30,3 / 23,4 | 41,7 / 32,2 |
+| Sổ, dòng mở rộng và phương trình | 21,5 | 28,0 |
+
+Màu chữ trên giấy đạt 12,91:1 cho mực, 9,26:1 cho lam và 6,15:1 cho chữ phụ. Chữ trắng trên lam 9,99:1, chữ trên nút vô hiệu 5,43:1. Ở cả ba ảnh, nút Tiến cùng tọa độ trên từng cỡ. Các nút chính bên trái thẳng hàng theo đáy.
+
+**Lệnh** · Playwright, Chromium 156.0.8078.79 headless. Dùng `$mesa` và `$flat` như V19, lần lượt ANGLE Mesa llvmpipe LLVM 19.1.7 và Chromium với `--disable-webgl`. Thư viện QR theo README.
+
+```sh
+python3 build.py
+for browser in "$mesa" "$flat"
+do
+  python3 -u tests/play.py --chromium "$browser"
+  python3 -u tests/qr.py --chromium "$browser"
+done
+python3 -u tests/release.py --chromium "$mesa"
+python3 -u tests/release.py --chromium "$flat" --minutes 3
+python3 -u tests/release.py --chromium "$mesa" --minutes 6
+```
+
+**Kết quả** · Thử bàn phím cả hai lộ trình ở hai cỡ, đếm mốc, so từng khoảng giờ, nhảy trước sau, đổi bài, câu chốt, dừng khi thổi và đúc, mở sổ trong lò. Bổ sung `tests/lesson.py` để so mục, tiêu đề, phím khi đang đọc, cỡ chữ và công thức. Thử ẩn rồi hiện tab giữa lúc lật sổ ở bước nung, chờ 4,65 giây, cả cảnh lẫn đồng hồ vẫn dừng. Đã chạy lại riêng ca này trên WebGL2 sau khi thêm mô phỏng tab. Sổ không tràn ngang ở 320 × 568, 390 × 844, 568 × 320 và 844 × 390 với chữ 100/125/150/200%.
+
+- Diễn tập từ ZIP ở `/Pottery/`, không tải ngoài và không lỗi console. Bài 3 phút 2D đủ 6 mốc theo lịch 0/15/50/75/105/140, vào Góc xanh giây 140,56 và kết thúc sau 180,12 giây. Bài 6 phút WebGL2 đủ 16 mốc, vào Góc xanh giây 311,01 và kết thúc sau 360,01 giây. Cả hai có ôn bài, tải PNG và thoát.
+- Kiểm tra trước/sau cả bốn khóa `silicate.glass`, `silicate.pottery`, `silicate.cement`, `silicate.journey`, không có lần ghi mẫu. Thử nháp cũ, nháp lỗi, chặn lưu, tải lại, làm lại một món, chuột, phím, chạm mô phỏng, mất con trỏ, âm thanh và hai PNG khác nhau. Máy chủ thử 2D ghi BrokenPipe khi trình duyệt ngắt kết nối, bộ thử vẫn hoàn tất. Thử thêm chặn mô-đun cảnh thủy tinh, mất WebGL2 khi mở sổ và lỗi vẽ sau khung đầu. Cả ba chuyển 2D, đọc đúng phản ứng rồi hạ nhiệt được.
+- QR giả lập giải mã về đúng thư mục con, ẩn khi hiện câu chốt, rời mở bài, sai đường dẫn hoặc lỗi SVG. ZIP mặc định không có QR. 65 tệp khớp bản dựng 1.244.692 byte, ZIP 398.292 byte. Mở đầu 29 tệp, 933.419 byte, ước tính gzip từng tệp 258.826 byte so với 257.928 ở V21, dưới 1.500.000. Lần đầu vào 01, 02, 03 thêm lần lượt 20.500 / 26.073 / 29.207 byte gzip.
+
+**Giới hạn** · Đo trên máy ảo, GPU phần mềm và phông chữ của Chromium. Chưa thử máy chiếu, điện thoại, GPU phần cứng, quét bằng camera hoặc lớp học thật. Đối chiếu theo [Bài 5](reference/Bai-5.txt), chưa có ảnh SGK.
+
+**Git và phát hành** · Xác minh [f899d3e](https://github.com/NgVietKhang/Pottery/commit/f899d3e7904f8f8f05e5dec402b58d26f1142d41) trên `origin/main`. [GitHub Pages](https://github.com/NgVietKhang/Pottery/actions/runs/51961194408) thành công. Năm tệp web đã đổi khớp từng byte sau khi tính thuộc tính URL học sinh do workflow thêm vào HTML. Trên [trang công khai](https://ngvietkhang.github.io/Pottery/), giải mã QR ở 1366 và 1920, mở đúng bản học sinh trong phiên riêng. Thử từ bọt CO₂ tới lật sổ, về bước và thoát mẫu trên 2D. Tiếp theo là [V23 · Đo tải, tốc độ và phục hồi](PROMPTS-3D-V2.md#v23).
 
 ### V21 · Góc xanh, ôn tập và bưu thiếp · Đạt
 

@@ -2,7 +2,7 @@
 
 ## Thế hệ 2 · Đã duyệt phương án D
 
-**Đã hoàn thành [V08 · Lò nấu, bọt khí và hạ nhiệt](MEGAPLAN-3D-V2.md#v08). Tiếp theo là [V09 · Ống thổi và hoàn thiện lọ](PROMPTS-3D-V2.md#v09).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
+**Đã hoàn thành [V09 · Ống thổi và hoàn thiện lọ](MEGAPLAN-3D-V2.md#v09). Tiếp theo là [V10 · Nước, đất sét và sạn](PROMPTS-3D-V2.md#v10).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
 
 **Quyết định của chủ web** · “phối cả 3 đi”. Dùng một hướng mỹ thuật thống nhất như phương án D đã trình bày.
 
@@ -13,6 +13,53 @@
 **Bàn giao** · Quyết định đã có hiệu lực cho toàn bộ 24 phiên. V01 chỉ chỉnh cách nhìn và ánh sáng trên bậu dùng chung. V02 mới sửa chất liệu lọ. Lò gốm từng là Phase 1 của lộ trình cũ, nay được nâng cấp ở V14. Giữ các quy định bài học, dữ liệu, kiểm thử và Git trong `agents.md`.
 
 **Kiểm tra sau khi chốt D** · Đã đối chiếu 24 prompt trong bản đọc HTML với Markdown, kiểm tra liên kết và thứ tự bàn giao V01–V24. Thử chọn phiên, sao chép V01 và xem bố cục ở 320 × 568, 390 × 844, 1366 × 768 trên Chromium headless qua HTTP cục bộ. Phiên chốt chỉ sửa tài liệu.
+
+### V09 · Ống thổi và hoàn thiện lọ · Đạt
+
+**Phạm vi** · Từ `9fccb35` trên `origin/main`. Chỉ sửa `blow → review → saved`. Giữ Bài 5, hai khoảng nhiệt, phản ứng, cách tính hơi từ thời điểm nhấn và thả, nháp v1 và mẫu trình chiếu riêng. Không lưu lưới. Nhịp dở có thể hủy. Khi thả, nháp giữ dáng đang xem. Chỉ **Hoàn thiện lọ** mới thay `product` bằng `{air, finished:true}`.
+
+**Phương án D** · Thay khung cửa cũ bằng bàn, chớp và nắng của A như ở bước ủ. Đầu ống rỗng có vành loe. Miệng khối thủy tinh bám một vòng cố định trên vành khi bầu nở. Nội suy pháp tuyến chưa chuẩn hóa theo hai đường sinh để vệt cửa C chạy theo độ cong. Ánh nóng ở cổ và mép dịu dần. Khi xác nhận, lọ rời ống, có vành bo và đáy phẳng, dựng lên rồi nguội về xanh rêu `#258974` trước khi có nước và hoa. Giữ vật liệu V02 và dùng cùng màu hoa với bậu và PNG. Độ nóng, phần trăm hơi và nhịp hoàn thiện là minh họa. Cắt và mài bóng được thể hiện bằng thay đổi hình dạng miệng lọ.
+
+**Cách thử** · 01 → **Bắt đầu thổi** hoặc **Trình chiếu → 3 phút → 0:15 · Thổi lọ**. Thử giữ ngắn, thả ngoài nút, xoay xem và thổi lại lâu hơn. Cũng có thể dùng **Tự thổi · Thon** (22%) và **Tự thổi · Tròn** (92%). Nút **Thổi lại** giữ lọ cũ ở góc xanh tới lần xác nhận sau. Giảm chuyển động hoặc tải lại sẽ hiện ngay kết quả của bước. Chế độ 2D dùng chung nhịp hoàn thiện, giữ phông cũ và không xoay.
+
+**Ảnh** · Đã xem các cặp ảnh và xác minh trang đối chiếu tải đủ 122 ảnh qua HTTP. Gói `V09.zip` ngoài Git có trang `V09/index.html`, 52 cặp trước/sau và 18 ảnh diễn tiến. Từ `phase3.json`, đặt bước `blow`, hơi 0, giữ lọ cũ, tắt tiếng. Chromium headless ở DPR 1, giảm chuyển động. Mỗi cỡ 320 × 568, 390 × 844, 1366 × 768 đều có lúc chưa thổi, hai dáng và thành phẩm sau tải lại, hai góc trên WebGL2 và chính diện trên SVG. Có thêm ảnh bậu và PNG 1080 × 1350 của từng dáng ở 390 × 844, mốc 0:15 ở 1366 × 768. Ảnh diễn tiến dùng đồng hồ JS điều khiển, bật chuyển động, tự thổi 92%.
+
+**Kiểm thử** · Từ gốc repo, HTTP dưới `/Pottery/`, Playwright và Chromium 156.0.8078.79. Biến `$flat` trỏ tới tệp thực thi tạm gồm hai dòng `#!/bin/sh` và `exec /usr/bin/chromium --disable-webgl "$@"`.
+
+```sh
+python3 build.py
+python3 -u tests/glass3d.py --chromium /usr/bin/chromium
+python3 -u tests/sill.py --chromium /usr/bin/chromium
+python3 -u tests/garden3d.py --chromium /usr/bin/chromium --photos ../garden
+python3 -u tests/play.py --chromium /usr/bin/chromium
+python3 -u tests/play.py --chromium "$flat"
+```
+
+- `glass3d` cộng thể tích các đoạn nón cụt lấy từ đỉnh lưới. Qua 101 mức 0–100, thể tích tăng, cổ vẫn trong vành. Kiểm tra nước, cành, đáy và vành ở mọi mức lưu được. Khi thử tự thổi, đọc độ phồng, góc, độ nóng, nước và hoa trên cảnh. Sổ tạm dừng chuyển động. Thử mất ngữ cảnh khi giữ, lỗi vẽ giữa nhịp, chặn WebGL2 và chặn mô-đun. Có thể hủy, thử lại và xác nhận qua SVG. Đã tách thiết lập giảm chuyển động từ phép thử lò khi đo giữa nhịp và chờ sự kiện đóng sổ trước khi tua đồng hồ thử.
+- `sill` và `garden3d` kiểm tra chọn vật ở hai góc, làm lại lọ khi còn nháp khác, giữ đồ cũ tới khi chốt, thay từng món, xem ảnh và phục hồi qua 2D. Với từng dáng 22% và 92%, ảnh bậu và PNG WebGL2 sau tải lại trùng từng điểm ảnh với V08. Trong vùng x 95–489, y 750–809 của PNG, lấy bề ngang giữa hai điểm ngoài cùng có G−R > 45 và B−R > 33 ở mỗi hàng. Trung vị là 148 và 309 px ở 3D, 149,5 và 308,5 px ở 2D. Vệt trái trên lọ đã nguội dịch vào trong 12,27% và 10,82% bề ngang kính khi đổi góc ở xưởng.
+- `play` kiểm tra 8 cỡ, phím, chuột, cảm ứng mô phỏng, giữ ngắn/dài và thả ngoài, hủy, mất capture, đổi tab, nháp cũ, lỗi bộ nhớ, ba xưởng, ôn và xuất ảnh. Có 16 và 6 mốc ở hai cỡ trình chiếu. Thử thêm ở 1366 × 768, bấm **Tiến** khi đồng hồ hiện **0:15**, giữ và thả ngoài, làm lại, tự thổi, xác nhận, sang vẽ rồi thoát. Hai khóa có sẵn từ `phase3.json` vẫn nguyên. Đã thử cả WebGL2 và 2D.
+- Thử chữ 125/150/200%, nút từ 48 × 48 CSS px. Tương phản từ CSS của tiêu đề, lời dẫn, phần trăm hơi, nút chính, nút đang giữ và phần đầy trên nền thước lần lượt 12,91 / 6,15 / 9,26 / 9,99 / 7,74 / 7,89 trên 1.
+
+**Đo trên cùng máy** · Chromium headless, ANGLE Vulkan SwiftShader, 390 × 844, DPR 1, giảm chuyển động. Mở bài trống qua HTTP rồi vào 01, 02, 03. Tính gzip từng tệp mới tải. So từng tệp trong ZIP mặc định với bản dựng. Đo riêng ở bước thổi sau khi tải xong. Bỏ bốn lượt đầu rồi ghi 20 lần nhấn phím cách và ba nhịp giữ khoảng 1,6 giây.
+
+| Phép đo | V08 | V09 |
+|---|---:|---:|
+| Mở bài, số tệp / byte | 29 / 918.545 | 29 / 920.085 |
+| Gzip mở bài trên ngân sách 1.500.000 byte | 254.068 | 254.634 |
+| Gzip tăng thêm ở 01 / 02 / 03, byte | 19.831 / 23.337 / 22.930 | 20.500 / 23.337 / 22.930 |
+| ZIP, số tệp / byte | 65 / 376.529 | 65 / 377.764 |
+| Lượt vẽ / tam giác | 32 / 9.742 | 27 / 16.272 |
+| Geometry / texture / bộ đệm WebGL | 29 / 5 / 119 | 22 / 5 / 89 |
+| Canvas trong DOM / bộ lắng nghe | 4 / 96 | 4 / 96 |
+| Lần vẽ thêm khi đứng yên / giả lập ẩn, mỗi lần 1 giây | 0 / 0 | 0 / 0 |
+| JS đồng bộ khi nhấn, trung vị / p95 (ms) | 5,00 / 7,24 | 4,50 / 6,20 |
+| Tới lượt gọi rAF kế, trung vị / p95 (ms) | 27,10 / 56,68 | 28,70 / 42,59 |
+| Khoảng giữa hai rAF khi giữ, trung vị / p95 (ms) | 16,70 / 33,40 | 16,70 / 33,40 |
+| Nhịp trung bình khi giữ (lượt rAF/s) | 53,94 | 45,32 |
+
+**Giới hạn** · Sau làm nóng, lặp **Tròn → Hoàn thiện lọ → Thổi lại**. Ở lượt 0/5/10/30, các số đếm tài nguyên trên không tăng. Heap JS sau thu gom của V08 là 6.008.052 / 6.092.568 / 6.252.580 / 6.545.320 byte, V09 là 5.794.808 / 5.881.296 / 5.920.272 / 6.131.076 byte. DOM của V09 giữ 1.004 nút. Chưa tách hết phần tăng 336.268 byte, cần theo dõi ở V23. Số tam giác tăng khi thay phòng, làm đầu ống và tăng lát xoay. Nhịp gọi rAF trung bình giảm trên GPU phần mềm. Không suy ra thời điểm điểm ảnh xuất hiện, phản hồi dưới 100 ms hay tốc độ khung hình trên máy thật. Chưa thử điện thoại, máy chiếu vật lý hoặc diễn tập trọn bài theo đồng hồ.
+
+**Git và phát hành** · Đã xác minh [2ac8e5a](https://github.com/NgVietKhang/Pottery/commit/2ac8e5a0d67cb76a246ca76b585290c3402a9740) trên `origin/main`. [GitHub Actions](https://github.com/NgVietKhang/Pottery/actions/runs/51891017925) thành công. [Pages](https://ngvietkhang.github.io/Pottery/#thuy-tinh) trả HTTP 200. Sáu tệp JS/CSS trùng bản dựng từng byte. HTML trùng khi thêm URL học sinh theo workflow. Trên Pages ở 1366 × 768, giảm chuyển động, thử cả WebGL2 và 2D từ nháp `soft` có lọ cũ 22%, giữ rồi thả ngoài, làm lại, tự thổi tròn, xác nhận, tải lại và sang gốm. Trước khi xác nhận vẫn là lọ 22%, sau khi tải lại là 92%. Tiếp theo là [V10 · Nước, đất sét và sạn](PROMPTS-3D-V2.md#v10).
 
 ### V08 · Lò nấu, bọt khí và hạ nhiệt · Đạt
 

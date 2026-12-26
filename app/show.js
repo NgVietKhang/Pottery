@@ -33,7 +33,7 @@ const full = [
   [195, 'gom', 'fired inspect done', 'Soi lớp men', 'Kéo kính qua hoa văn. Lớp nào là thủy tinh?', 'Men gốm là lớp thủy tinh mỏng phủ trên thân gốm.'],
   [220, 'xi-mang', 'ratio crushed mixed', 'Phối nguyên liệu', 'Đá vôi hay đất sét chiếm phần lớn?', 'Nguyên liệu thô gồm khoảng 80% đá vôi và 20% đất sét.'],
   [235, 'xi-mang', 'clinker rotary cooled gypsum', 'Tạo clinker', 'Hạt vừa ra khỏi lò quay đã đóng bao được chưa?', 'Nung ở khoảng 1.450 °C tạo clinker, sau đó làm nguội và nghiền với thạch cao.'],
-  [255, 'xi-mang', 'powder silo bag use', 'Từ bột đến vữa', 'Từ bao xi măng, làm thế nào để có vữa?', 'Trộn xi măng với nước và cát để tạo vữa.'],
+  [255, 'xi-mang', 'powder silo bag use', 'Bột xi măng', 'Nghiền clinker nguội với thạch cao thu được gì?', 'Bột xi măng được đưa vào silo để bảo quản rồi đóng bao.'],
   [275, 'xi-mang', 'mortar concrete', 'Vữa hay bê tông?', 'Muốn đúc bệ bê tông, vữa còn thiếu gì?', 'Thêm sỏi hoặc đá nhỏ để bổ sung cốt liệu thô.'],
   [290, 'xi-mang', 'poured curing hard base saved', 'Đúc bệ', 'Khi nào có thể nhấc khuôn?', 'Bê tông đông kết rồi cứng dần. Xưởng tua nhanh quá trình này.'],
   [310, 'goc-xanh', '', 'Góc xanh', 'Giơ tác phẩm lên nào! Ai tìm được đủ ba vật liệu?', 'Lọ bằng thủy tinh, chậu gốm phủ men và bệ bê tông có xi măng làm chất kết dính.']

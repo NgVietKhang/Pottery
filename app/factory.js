@@ -1,3 +1,5 @@
+import { finishingMove } from './cement-draft.js';
+
 // Tất cả vật thể dùng hệ tọa độ 400 × 430. Không lấy mẫu từ ảnh tham khảo.
 export const repeat = (count, draw) => Array.from({length:count}, (_,i) => draw(i)).join('');
 export function gradient(id, colors, direction='') {
@@ -101,6 +103,15 @@ function pellet(i,x,y) {
   return `<use href="#pellet" transform="translate(${x} ${y-i%3}) rotate(${i*47%83-41}) scale(${.89+i%4*.07} ${.85+i%5*.07})"/>`;
 }
 
+function belt(count) {
+  const length = count*37+6;
+  return `
+    <rect width="${length}" height="44" rx="22" fill="#34313d" stroke="#332536" stroke-width="5"/>
+    ${repeat(count,i=>`<g transform="translate(${22+37*i} 21)"><circle r="17" fill="url(#${i?"steel":"brass"})"/><circle r="10" fill="#564450"/><use href="#bolt"/></g>`)}
+    <rect x="8" y="34" width="${length-13}" height="11" rx="5" fill="url(#brass)" stroke="#683a23" stroke-width="2"/>
+    <path d="M10 1H${length-13}" stroke="#fff2d2" stroke-width="5"/>`;
+}
+
 function kiln(hot, power) {
   const turning = power !== undefined;
   return `<defs>
@@ -134,10 +145,7 @@ function kiln(hot, power) {
    </g>
    ${!hot ? '' : repeat(8,i => pellet(i,213+(i%4)*19,274+Math.floor(i/4)*18))}
    <g transform="translate(85 378) rotate(-7)">
-    <rect width="302" height="44" rx="22" fill="#34313d" stroke="#332536" stroke-width="5"/>
-    ${repeat(8,i=>`<g transform="translate(${22+37*i} 21)"><circle r="17" fill="url(#steel)"/><circle r="10" fill="#564450"/><use href="#bolt"/></g>`)}
-    <rect x="8" y="34" width="289" height="11" rx="5" fill="url(#brass)" stroke="#683a23" stroke-width="2"/>
-    <path d="M10 1H289" stroke="#fff2d2" stroke-width="5"/>
+    ${belt(8)}
     ${turning ? '' : repeat(13,i=>pellet(i,26+i*21,-11))}
     ${turning ? '' : repeat(5,i=>pellet(i,140+i*21,-28))}
    </g>
@@ -162,44 +170,63 @@ export function bag(x,y,k=1) {
   </g>`;
 }
 
-function finishing(step) {
-  if (step === 'silo' || step === 'bag') return `
+function finishing(step,from) {
+  if (step === 'silo' || step === 'bag') {
+    const packed = step==='bag';
+    return `
     <ellipse cx="168" cy="386" rx="147" ry="18" fill="#503440" opacity=".4"/>
     <g stroke="#473541" stroke-width="4" stroke-linejoin="round">
       <path d="M58 384V174H76V384ZM219 384V174H237V384Z" fill="url(#zinc)"/>
-      <path d="M41 51Q143 12 254 51V203L166 287V318H130V287L41 203Z" fill="url(#zinc)"/>
-      <path fill="url(#brass)" d="M41 169Q150 153 254 169V203Q151 186 41 203Z"/>
-      <path d="M43 65Q140 29 252 65M122 308H174" stroke="#fff6d7" stroke-width="6" fill="none"/>
+      <path d="M41 51Q143 12 254 51V203L166 266V282H130V266L41 203Z" fill="url(#zinc)"/>
+      <path d="M41 182Q150 171 254 182V203Q151 192 41 203Z" fill="url(#brass)"/>
+      <path d="M43 65Q140 29 252 65M122 277H174" stroke="#fff6d7" stroke-width="6" fill="none"/>
       <path stroke="#ed901b" fill="none" d="M56 43V22Q143-13 236 22V42M85 14V36M147 6V30M210 15V37"/>
       <path stroke="#403946" stroke-width="10" d="M41 383H91M209 383H253"/>
     </g>
-    ${plate('SILO',148,112,136)}
-    ${step==='bag' ? bag(279,289,1.18) : `
+    <rect x="75" y="61" width="145" height="106" rx="6" fill="#292732" stroke="#705c55" stroke-width="4"/>
+    <rect class="siloLevel" x="80" y="${packed?117:75}" width="135" height="${packed?45:87}" fill="#d2c9b8"/>
+    ${repeat(6,i=>`<path stroke="#ce812a" stroke-width="4" d="M75 ${76+16*i}h18M220 ${76+16*i}h-18"/>`)}
+    ${plate('SILO',148,209,124)}
+    ${packed ? `<g class="packedBag">${bag(289,304,1.13)}</g>` : `
     <g stroke-linejoin="round">
       <path d="M331 340V85Q331 52 302 52H248" fill="none" stroke="#443439" stroke-width="27"/>
       <path d="M331 340V85Q331 52 302 52H248" fill="none" stroke="#eea526" stroke-width="20"/>
-      <path class="feed" d="M331 340V85Q331 52 302 52H248" fill="none" stroke="#ffeda4" stroke-width="8" stroke-dasharray="17 12"/>
+      <path class="liftDust" d="M331 340V85Q331 52 302 52H248" fill="none" stroke="#ffeda4" stroke-width="8" stroke-dasharray="17 12"/>
       <path fill="url(#zinc)" stroke="#493943" stroke-width="4" d="M276 317H385L364 389H297Z"/>
-      <g transform="translate(330 316) scale(.61)">${powder('#d7d2bf','#8f8682')}</g>
       <rect x="275" y="319" width="111" height="16" fill="url(#steel)" stroke="#493943" stroke-width="3"/>
     </g>`}`;
-  const fine = step === 'powder';
-  return `<ellipse cx="200" cy="394" rx="165" ry="18" fill="#513241" opacity=".39"/>
-    <path d="M58 204H342L307 391H93Z" fill="url(#zinc)" stroke="#513b41" stroke-width="4"/>
-    <path d="M82 340H318V360H82Z" fill="url(#caution)"/>
-    <ellipse cx="200" cy="208" rx="151" ry="38" fill="#49404a" stroke="#ffe1be" stroke-width="6"/>
-    ${fine ? `<g transform="translate(200 211) scale(1.56)">${powder('#d7d2bf','#8f8682')}</g>` :
-      `<g>${repeat(4,row=>repeat(8+row,i=>`<use href="#pellet" x="${92+(3-row)*10+i*21}" y="${151+row*18}"/>`))}</g>
-      <g class="gypsum" fill="#fffde2" stroke="#ac927f" stroke-width="2">
-       ${repeat(8,i=>`<path transform="translate(${145+i*15} ${102+i%3*16}) rotate(${i*38})" d="M-10-12L13-9 17 6 5 18-17 8Z"/>`)}
-      </g>`}
-    <path d="M48 204Q197 251 352 204V227Q201 272 48 227Z" stroke="#463443" stroke-width="3" fill="url(#steel)"/>
-    ${plate(fine?'Xi măng':'Máy nghiền',200,292,199)}`;
+  }
+  const fine = step==='powder';
+  return `<ellipse cx="192" cy="394" rx="165" ry="18" fill="#513241" opacity=".39"/>
+    <path d="M64 389V176H310V389H284V257H90V389Z" fill="url(#zinc)" stroke="#513b41" stroke-width="4"/>
+    <path d="M65 96H307L256 219H116Z" fill="#463e45" stroke="url(#steel)" stroke-width="10"/>
+    <g transform="translate(256 57) scale(.89)">${belt(4)}</g>
+    <path fill="url(#zinc)" stroke="#473541" stroke-width="3" d="M73 34H176L139 74V88H111V74Z"/>
+    <path d="M71 37H178" stroke="url(#brass)" stroke-width="11"/>
+    ${!fine || from==='gypsum' ? mixGrains() : ''}
+    ${[-1,1].map(s=>`<g transform="translate(${186+s*41} 222)">
+      <g class="millRoll" style="--spin:${-s}turn">
+        <circle r="36" fill="url(#steel)" stroke="#302a36" stroke-width="11" stroke-dasharray="12 7"/>
+        <circle r="23" fill="url(#brass)" stroke="#3d353a" stroke-width="3"/>
+        <path d="M-15 0H15" stroke="#393442" stroke-width="9"/>
+      </g></g>`).join('')}
+    <rect x="72" y="360" width="228" height="33" rx="5" fill="url(#steel)" stroke="#473541" stroke-width="4"/>
+    ${fine ? `<g class="ground"><g transform="translate(186 359) scale(1.19)">${powder('#d7d2bf','#8f8682')}</g></g>` : ''}
+    ${plate(fine?'Xi măng':'Máy nghiền',186,384,199)}`;
 }
 
-export function factory(step,power,limestone) {
+function mixGrains() {
+  return `<g class="millLoad">
+    ${repeat(4,row=>repeat(5+row,i=>pellet(i,142-row*11+i*22,182-row*21)))}
+    <g class="gypsum" fill="#fffde2" stroke="#ac927f" stroke-width="2">
+      ${repeat(7,i=>`<path transform="translate(${119+i*20} ${111+i%3*24}) rotate(${i*38})" d="M-10-12L13-9 12 6 5 13-12 8Z"/>`)}
+    </g></g>`;
+}
+
+export function factory(step,power,limestone,from) {
   if (step==='rotary') return materials + kiln(false,power);
   if (['ratio','crushed','mixed'].includes(step)) return materials + yard(step,limestone);
   if (['clinker','cooled'].includes(step)) return materials + kiln(step==='clinker');
-  return materials + finishing(step);
+  const animate = finishingMove(from,step);
+  return materials + `<g class="${animate ? 'finishing' : ''}">${finishing(step,from)}</g>`;
 }

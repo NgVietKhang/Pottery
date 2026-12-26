@@ -131,12 +131,13 @@ Nháp lọ v1 cũ vẫn mở được. Tải lại khi đang nung hoặc hạ nh
 - Mở [xưởng 03](https://ngvietkhang.github.io/Pottery/#xi-mang) hoặc thêm `#xi-mang` vào đường dẫn cục bộ. Để giữ nguyên nháp, dùng **Trình chiếu → 3:40 · Phối nguyên liệu** ở trang đầu.
 - Kéo lên trên phễu để tăng lượng nguyên liệu, kéo xuống để giảm. Chạm phễu hoặc bấm nút tên nguyên liệu để tăng 5 điểm phần trăm. Tổng luôn là 100%. Có thể dùng phím mũi tên trên thanh trượt hoặc bấm **Mốc 80/20** để lấy khoảng 80% đá vôi và 20% đất sét.
 - Bấm **Nghiền nhỏ → Phối trộn → Khởi động lò quay**. Tăng công suất một nấc đến khoảng 1.450 °C. Thử tăng quá rồi giảm lại. Chỉ khi đủ nhiệt mới bấm được **Nung tạo clinker**. Dùng nút hình khối để nhìn dọc vùng cắt của trống. Quan sát phối liệu trượt từ máng vào lò, rồi hạt clinker nóng rơi qua miệng lò xuống băng chuyền.
-- Chọn **Bật khí làm nguội** và quan sát hạt chuyển từ cam sang xám. Clinker nguội vẫn chưa thể đóng bao. Cần thêm thạch cao và nghiền mịn. Chuyển xi măng vào silo, đóng bao rồi chọn **Sử dụng xi măng**.
+- Chọn **Bật khí làm nguội** và quan sát hạt chuyển từ cam sang xám. Clinker nguội vẫn chưa thể đóng bao. Chọn **Thêm thạch cao**. Theo đầu băng có con lăn viền vàng tới máy nghiền. Hạt thạch cao trắng xen giữa các hạt clinker nguội.
+- Chọn **Nghiền mịn** để thấy bột xi măng trong khay. Bấm **Chuyển vào silo** rồi **Đóng bao**. So mức bột trên thước trước và sau khi đóng bao. Chọn **Sử dụng xi măng** để nhận đúng bao giấy ở bàn trộn.
 - Nút hình khối đổi góc nhìn. Khi không có WebGL2 hoặc cảnh 3D không tải được, dùng các nút trong **Chế độ 2D**. Tải lại trang để tiếp tục từ bước vừa chốt. Dừng trình chiếu, mở sổ hoặc ẩn tab sẽ tạm dừng hoạt cảnh.
 
 #### Thử bàn trộn và đúc bệ
 
-- Để vào nhanh bằng bài mẫu, chọn **Trình chiếu → 4:15 · Từ bột đến vữa → Chuyển vào silo → Đóng bao → Sử dụng xi măng**. Bản 3 phút vào thẳng bước vữa ở 1:45. Thoát trình chiếu để trở về nháp học sinh.
+- Để vào nhanh bằng bài mẫu, chọn **Trình chiếu → 4:15 · Bột xi măng → Chuyển vào silo → Đóng bao → Sử dụng xi măng**. Bản 3 phút vào thẳng bước vữa ở 1:45. Thoát trình chiếu để trở về nháp học sinh.
 - Chạm bao xi măng, xô nước, bát cát hoặc bấm tên từng vật liệu. Chọn lần nữa để trả. Khi đủ ba loại, khuấy trong khay hoặc bấm **Trộn vữa**.
 - Thử **Thêm nước**. Vữa vẫn thiếu cốt liệu thô. Chọn **Thêm sỏi** và xem hạt sỏi xen trong hỗn hợp. Bê tông gồm xi măng, nước, cát và sỏi hoặc đá nhỏ.
 - Kéo khay xuống phía khuôn hoặc bấm **Đổ khuôn**. Chọn **Tua nhanh đóng rắn** để xem bê tông đông kết và cứng dần. **Tháo khuôn** rồi bấm **Lưu cho góc xanh**. Nếu đúc bệ mới, bệ cũ được giữ đến lần lưu tiếp theo.
@@ -240,7 +241,7 @@ Bài thử riêng `tests/kiln.py` cần Chromium có WebGL2. Bài thử kiểm t
 
 `tests/paint3d.py` đối chiếu tâm dấu bằng phím và chuột, kiểm tra bốn màu trên lớp mực và WebGL, tẩy, hoàn tác, nét qua miệng, đổi DPR và xoay màn hình giữa nét, lỗi kết xuất, hai chế độ, đổi dáng, ngắt vuốt men, lò, kiểm tra màu ngay chỗ chạm bằng kính, tải lại và chậu trơn. Bộ thử còn đọc màu mặt cắt, kiểm tra hai góc, khôi phục viewport của chậu, ngắt kéo và lỗi khi vẽ lát cắt. Cần Chromium có WebGL2 để thử cả đường chính và dự phòng.
 
-`tests/cement3d.py` cần Chromium có WebGL2. Thử hai phễu, biên tỉ lệ, công suất thấp, đủ và quá cao, tốc độ quay, khoảng hở của hạt với vành lò và gờ băng, từng bước từ clinker đến bàn trộn, tải lại, nháp cũ, trình chiếu và các đường dự phòng.
+`tests/cement3d.py` cần Chromium có WebGL2. Thử hai phễu, biên tỉ lệ, công suất thấp, đủ và quá cao, tốc độ quay, khoảng hở của hạt với vành lò và gờ băng, đường clinker và thạch cao vào khe nghiền, mức bột trong silo, hình học và nhãn bao khi sang bàn trộn, tải lại, nháp cũ, trình chiếu và các đường dự phòng.
 
 `tests/casting3d.py` kiểm tra chạm từng vật liệu, khuấy, hai đáp án, nghiêng khay và đổ bằng nút, dừng và tải lại giữa lúc đúc, vân bệ, cách ly bài mẫu và các đường dự phòng. Cần Chromium có WebGL2.
 

@@ -236,6 +236,162 @@ def path(p):
           f'khoảng hở nhỏ nhất ở vành {rim:.3f}, gờ {edge:.3f}, hết phát sáng khi nguội')
 
 
+def finishing(p):
+    # Cùng điểm cuối băng, cả hai loại hạt vào khe, bột chưa xuất hiện khi chỉ thêm thạch cao.
+    p.evaluate('old=>Object.assign(localStorage,old)',OLD)
+    reload(p,'ratio')
+    fire(p)
+    p.click('#kilnUp')
+    click(p,'clinker')
+    p.emulate_media(reduced_motion='no-preference')
+    counts = p.evaluate("""async ()=>{
+      const {getRenderer}=await import('./scene.js');
+      const {Matrix4}=await import('./vendor/three/three.module.min.js');
+      const r=getRenderer('factoryCanvas'), render=r.render, raf=requestAnimationFrame;
+      let now=0, frame, scene;
+      const matrix=new Matrix4();
+      function grain(batch,i){
+        batch.getMatrixAt(i,matrix);
+        return [...matrix.elements.slice(12,15),matrix.getMaxScaleOnAxis()];
+      }
+      function find(name){
+        let result;
+        scene.traverseVisible(o=>{if(o.name===name) result=o});
+        return result;
+      }
+      function tick(ms){now+=ms; frame()}
+      try {
+        performance.now=()=>now;
+        window.requestAnimationFrame=cb=>{frame=cb;return 1};
+        r.render=s=>{scene=s; s.updateMatrixWorld()};
+        process.click();
+        tick(2300);
+        const cooled=find('clinker'), end=find('beltEnd');
+        process.click();
+        tick(0);
+        const belt=find('beltEnd'), clinker=find('millClinker'), gypsum=find('gypsum');
+        const offset=belt.parent.position;
+        if(!belt.position.equals(end.position) || belt.material!==end.material)
+          throw Error('Đầu băng không khớp');
+        for(let i=0;i<cooled.count;i++){
+          const [x,y,z,r]=grain(cooled,i), [a,b,c,d]=grain(clinker,i);
+          if(Math.hypot(x+offset.x-a,y+offset.y-b,z-c,r-d)>.0001) throw Error('Hạt nhảy vị trí');
+        }
+        tick(800);
+        const falling=Array.from({length:gypsum.count},(_,i)=>grain(gypsum,i))
+          .some(([x,y,z,r])=>r>0 && y>3.25 && y<3.56);
+        tick(1000);
+        if(!falling || find('cementPowder')) throw Error('Sai bước thạch cao');
+        const batches=[clinker,gypsum], sets=[new Set(),new Set()];
+        process.click();
+        for(let n=0;n<200;n++){
+          tick(10);
+          batches.forEach((batch,j)=>{
+            for(let i=0;i<batch.count;i++){
+              const [x,y,z,r]=grain(batch,i);
+              if(r>0 && y<1.82 && Math.abs(x)<.05 && Math.abs(z)<.72) sets[j].add(i);
+            }
+          });
+        }
+        if(clinker.count || gypsum.count || !find('cementPowder')) throw Error('Còn hạt sau nghiền');
+        process.click();
+        tick(750);
+        const level=find('siloLevel'), mid=level.scale.y;
+        tick(1000);
+        const full=level.scale.y;
+        if(find('cementBag')) throw Error('Đóng bao sớm');
+        process.click();
+        tick(500);
+        const bag=find('cementBag'), depth=bag.scale.z;
+        if(!(mid>0 && mid<full && level.scale.y<full && bag.position.x===0))
+          throw Error('Sai mức bột hoặc lệch miệng bao');
+        tick(1200);
+        if(!(level.scale.y>0 && level.scale.y<full && bag.scale.z>depth && bag.position.z>1))
+          throw Error('Bao chưa nhận bột');
+        return sets.map(s=>s.size);
+      } finally {
+        delete performance.now;
+        window.requestAnimationFrame=raf;
+        r.render=render;
+      }
+    }""")
+    assert counts==[39,9],counts
+    reload(p,'bag')
+    p.evaluate("""async ()=>{
+      const {getRenderer}=await import('./scene.js');
+      const r=getRenderer('factoryCanvas'), render=r.render;
+      window.labels={};
+      r.render=function(s,c){
+        render.call(this,s,c);
+        const bag=s.getObjectByName('cementBag');
+        if(!bag) return;
+        const parts=[];
+        bag.traverseVisible(o=>{
+          if(o.isMesh) parts.push([o.geometry.attributes.position.array,o.material.map?.image.toDataURL()]);
+        });
+        labels[cement.dataset.step]=JSON.stringify(parts);
+      };
+      turnFactory.click();
+    }""")
+    p.wait_for_function('()=>labels.bag')
+    click(p,'use')
+    p.wait_for_function('()=>labels.use')
+    assert p.evaluate('labels.use===labels.bag')
+    assert draft(p)['mix']==[] and p.is_disabled('#process')
+    check_old(p)
+    print('Đầu băng khớp 39 hạt, qua khe đủ 39 clinker và 9 thạch cao, mức silo và bao sang bàn đạt')
+
+
+def finish_fallback(p,mode):
+    p.evaluate('old=>Object.assign(localStorage,old)',OLD)
+    p.evaluate("""()=>localStorage.setItem('silicate.cement',JSON.stringify({
+      version:1,limestone:80,step:'cooled',product:null,retry:false,sound:false}))""")
+    p.reload()
+    step(p,'cooled')
+    if mode=='no-gl':
+        p.wait_for_selector('#factoryMode')
+    else:
+        canvas(p)
+    assert p.inner_text('#process')=='Thêm thạch cao'
+    click(p,'gypsum')
+    if mode=='mill-loss':
+        p.evaluate("factoryCanvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
+    if mode=='silo-error':
+        click(p,'powder')
+        p.evaluate("""async ()=>{
+          const {getRenderer}=await import('./scene.js');
+          const r=getRenderer('factoryCanvas'), draw=r.render;
+          r.render=function(){r.render=draw;throw Error('Thử lỗi silo')};
+          process.click();
+        }""")
+    p.wait_for_selector('#factoryMode')
+    for name in FINISH[3 if mode=='silo-error' else 1:]:
+        step(p,name)
+        assert draft(p)['step']==name
+        if mode=='no-gl':
+            if name=='powder':
+                assert p.is_hidden('.millLoad') and p.is_visible('.ground')
+            p.reload()
+            step(p,name)
+            p.wait_for_selector('#factoryMode')
+            check_old(p)
+        if name=='use':
+            assert p.is_disabled('#process') and draft(p)['mix']==[]
+            break
+        assert 'vữa' not in p.inner_text('#explanation').lower()
+        if name=='gypsum':
+            assert p.is_visible('.gypsum') and p.is_hidden('.ground')
+        if name=='powder':
+            assert p.is_hidden('.millLoad') and p.is_visible('.ground')
+        if name=='silo':
+            level = float(p.get_attribute('.siloLevel','height'))
+        if name=='bag':
+            assert 0<float(p.get_attribute('.siloLevel','height'))<level
+            assert 'XI MĂNG' in p.text_content('#plant')
+        p.press('#process','Enter')
+    print(mode,'· từ nháp v1 đến bàn trộn, giữ đúng hạt, bột, mức silo và bao')
+
+
 def boundaries(p):
     p.evaluate('old=>Object.assign(localStorage,old)',OLD)
     reload(p,'ratio')
@@ -498,7 +654,7 @@ def fallback(p,mode):
 
 
 def run(browser,url):
-    for mode in ['path','3d','touch','loss','cool-error','no-gl','no-module','drag-loss','draw-error']:
+    for mode in ['path','finishing','mill-loss','silo-error','3d','touch','loss','cool-error','no-gl','no-module','drag-loss','draw-error']:
         mobile = mode in ('touch','no-module')
         p = browser.new_page(viewport=dict(width=390,height=844),reduced_motion='reduce',
                              device_scale_factor=3 if mobile else 1,has_touch=mobile,is_mobile=mobile)
@@ -519,6 +675,10 @@ def run(browser,url):
         step(p,'ratio')
         if mode=='path':
             path(p)
+        elif mode=='finishing':
+            finishing(p)
+        elif mode in ('mill-loss','silo-error'):
+            finish_fallback(p,mode)
         elif mode=='3d':
             dosing(p)
             boundaries(p)
@@ -535,6 +695,8 @@ def run(browser,url):
             if mode=='no-module':
                 touch_svg(p)
             fallback(p,mode)
+            if mode=='no-gl':
+                finish_fallback(p,mode)
         assert not errors,errors
         p.close()
 

@@ -45,36 +45,54 @@ export function grains(parent,geometry,mat,count) {
 
 export function sack(parent) {
   const bag = group(parent);
-  const paper = matte(0xeab56d);
-  const g = new T.BoxGeometry(1.32,1.74,.74,18,18,10);
-  const p = g.attributes.position;
-  for (let i=0; i<p.count; i++) {
-    const x=p.getX(i), y=p.getY(i), z=p.getZ(i);
-    const fold = (y/.87)**6, edge = (x/.66)**6;
-    p.setXYZ(i,x*(1-.09*fold+.042*cos(y*4)),y,z*(1.16-.78*fold-.3*edge));
-  }
-  g.computeVertexNormals();
-  mesh(bag,g,paper,0,.94,0);
-  for (const y of [.082,1.81]) box(bag,paper,0,y,0,1.33,.14,.28,.056);
+  bag.name = 'cementBag';
+  const paper = matte(0xe7b673);
+  // In trực tiếp lên mặt trước. Giữ nhãn theo nếp giấy khi nhìn xiên.
   const print = texture(512,(ctx,n)=>{
-    ctx.fillStyle='#135475';
-    ctx.fillRect(0,164,n,187);
+    ctx.fillStyle='#e7b673';
+    ctx.fillRect(0,0,n,n);
+    ctx.fillStyle='#104c6c';
+    ctx.fillRect(0,180,n,153);
     ctx.fillStyle='white';
-    ctx.font='bold 88px system-ui';
+    ctx.font='bold 86px system-ui';
     ctx.textAlign='center';
-    ctx.fillText('XI MĂNG',256,289,472);
+    ctx.fillText('XI MĂNG',256,282,452);
     ctx.fillStyle='#a54522';
     ctx.beginPath();
-    ctx.moveTo(256,30);
-    ctx.lineTo(354,136);
-    ctx.lineTo(158,136);
+    ctx.moveTo(256,63);
+    ctx.lineTo(346,150);
+    ctx.lineTo(166,150);
     ctx.fill();
-    ctx.fillRect(155,388,202,33);
+    ctx.fillRect(161,368,190,26);
   });
-  const face = new T.PlaneGeometry(1.315,1.38,18,18);
-  const v = face.attributes.position;
-  for (let i=0; i<v.count; i++)
-    v.setZ(i,.37*(1.16-.78*(v.getY(i)/.87)**6-.3*(v.getX(i)/.66)**6)+.008);
-  mesh(bag,face,new T.MeshBasicMaterial({map:print,transparent:true}),0,.94,0);
+  const g = new T.BoxGeometry(1.32,1.74,.74,20,24,8);
+  const {position:p,normal,uv} = g.attributes;
+  for (let i=0;i<p.count;i++) {
+    const x=p.getX(i), y=p.getY(i), z=p.getZ(i);
+    const u=Math.abs(x/.66), v=Math.abs(y/.87);
+    const tuck = (1-Math.abs(z/.37))**3*u**6;
+    const crease = Math.max(0,1-8*Math.abs(v-.46-.36*(1-u)))*u**2;
+    p.setXYZ(i,x*(1-.09*v**6+.04*cos(y*4)-.15*tuck),
+      y+.018*sin(x*6)*v**3,z*(1.18-.72*v**6-.32*u**6-.19*crease));
+    if (normal.getZ(i)!==1) uv.setXY(i,.05,.95);
+  }
+  g.computeVertexNormals();
+  mesh(bag,g,new T.MeshLambertMaterial({map:print}),0,.94,0);
+  box(bag,paper,0,.083,0,1.29,.14,.29,.048);
+  const fold = group(bag,0,1.81);
+  box(fold,paper,0,0,0,1.32,.15,.34,.036);
+  box(fold,matte(0xad713d),0,-.035,.17,1.25,.023,.016);
+  box(fold,paper,0,.018,.18,1.31,.075,.05,.018);
+  const mouth = group(bag,0,1.82);
+  box(mouth,matte(0x604530),0,0,0,1.05,.065,.31);
+  for (const s of [-1,1]) {
+    box(mouth,paper,0,0,s*.17,1.14,.13,.04);
+    box(mouth,paper,s*.55,0,0,.04,.13,.35);
+  }
+  mouth.visible = false;
+  bag.seal = closed=>{
+    mouth.visible = !closed;
+    fold.visible = closed;
+  };
   return bag;
 }

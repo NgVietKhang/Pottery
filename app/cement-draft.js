@@ -5,10 +5,10 @@ export const steps = {
   rotary: ['Lò quay công nghiệp', 'Tăng công suất để nung ở khoảng 1.450 °C.', 'Nung tạo clinker'],
   clinker: ['Tạo clinker ở ≈ 1.450 °C', 'Hạt clinker vừa ra lò còn nóng. Đóng bao được chưa?', 'Bật khí làm nguội'],
   cooled: ['Làm nguội clinker', 'Khí nén làm nguội clinker. Cần thêm thạch cao trước khi nghiền.', 'Thêm thạch cao'],
-  gypsum: ['Thêm thạch cao', 'Nghiền mịn clinker và thạch cao để tạo xi măng.', 'Nghiền mịn'],
-  powder: ['Bột xi măng', 'Đây mới là xi măng. Đưa bột mịn vào silo để bảo quản.', 'Chuyển vào silo'],
-  silo: ['Silo xi măng', 'Xi măng được giữ trong silo trước khi đóng bao.', 'Đóng bao'],
-  bag: ['Đóng bao', 'Xi măng đã đóng bao. Mang một bao sang bàn trộn để đúc bệ.', 'Sử dụng xi măng'],
+  gypsum: ['Thêm thạch cao', 'Hạt trắng là thạch cao. Nghiền cùng clinker đã nguội.', 'Nghiền mịn'],
+  powder: ['Bột xi măng', 'Nghiền mịn clinker với thạch cao tạo ra bột xi măng.', 'Chuyển vào silo'],
+  silo: ['Silo xi măng', 'Silo chứa bột xi măng. Quan sát mức bột khi đóng bao.', 'Đóng bao'],
+  bag: ['Đóng bao', 'Mức bột trong silo hạ xuống. Bao chứa bột xi măng.', 'Sử dụng xi măng'],
   use: ['Bàn trộn vữa', 'Chọn xi măng, nước và cát cho vào khay.', 'Trộn vữa'],
   mortar: ['Vữa hay bê tông?', 'Đã có vữa sệt. Cần thêm gì để làm bê tông?'],
   concrete: ['Bê tông', 'Sỏi hoặc đá nhỏ là cốt liệu thô. Kéo khay về phía khuôn.', 'Đổ khuôn'],
@@ -22,6 +22,9 @@ export const curingTime = 2200;
 export const ingredients = ['cement','water','sand'];
 export const ready = mix => ingredients.every(item => mix.includes(item));
 export const order = Object.keys(steps);
+// Chỉ diễn lại đường vật liệu khi tiến một bước trong khâu hoàn thiện.
+export const finishingMove = (from,step) => ['gypsum','powder','silo','bag'].includes(step)
+  && order[order.indexOf(step)-1]===from;
 export const key = 'silicate.cement';
 export const inRange = n => Math.abs(n - 80) <= 3;
 

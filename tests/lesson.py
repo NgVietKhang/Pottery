@@ -67,6 +67,8 @@ def routes(p):
                 assert p.is_visible('#keyPoint') and p.inner_text('#keyPoint')
                 layout(p)
                 if step == 'ratio':
+                    # Nhãn mốc có thể đổi trước khi tải xong mô-đun xưởng 03.
+                    p.wait_for_selector('#cement:not([inert]) #ratio input')
                     p.press('#ratio input','ArrowRight')
                     assert p.input_value('#ratio input') == '56'
                     assert p.input_value('#jump') == 'ratio'

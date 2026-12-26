@@ -56,8 +56,8 @@ function leaveScene() {
   angle.hidden = mode.hidden = true;
 }
 
-function drawSVG() {
-  scene.innerHTML = onSite ? casting(data) : factory(data.step,data.power,data.limestone);
+function drawSVG(from) {
+  scene.innerHTML = onSite ? casting(data) : factory(data.step,data.power,data.limestone,from);
 }
 
 function startCuring() {
@@ -82,7 +82,7 @@ function displayScene(from) {
     view.update(data,turned,onSite ? from : false);
     return;
   }
-  drawSVG();
+  drawSVG(from);
   if (!mode.hidden || pending) return;
   const ticket = pending = onSite ? import('./casting-scene.js') : import('./factory-scene.js');
   ticket.then(({mount}) => {

@@ -54,6 +54,7 @@
 #cement[data-step=clinker] #granule stop:first-child { stop-color:#ffe593 }
 #cement[data-step=clinker] #granule stop:nth-child(2) { stop-color:#ed7028 }
 #cement[data-step=clinker] #granule stop:last-child { stop-color:#7b2917 }
+[data-step=powder] .millLoad { display:none }
 .unmold { opacity:0 }
 @media (prefers-reduced-motion:no-preference) {
   .crusher { animation:crush .46s ease-in-out 3 }
@@ -62,7 +63,23 @@
   .fall { transform:translate(var(--x), var(--y)); animation:dropStone .76s linear infinite }
   .airJet { animation:blast .6s infinite alternate ease-in-out }
   .feed { animation:turn .55s linear infinite }
-  .gypsum { animation:addGypsum .5s ease-in }
+  [data-step=gypsum] .finishing .gypsum { animation:addGypsum .65s ease-in }
+  [data-step=powder] .finishing .millLoad { display:inline; transform-origin:186px 221px; animation:millFeed .85s ease-in forwards }
+  [data-step=powder] .finishing .millRoll { animation:millTurn 1.15s linear }
+  .finishing .ground { transform-origin:186px 359px; animation:risePowder .73s .48s both }
+  .finishing .liftDust { animation:turn .32s linear 4 }
+  .finishing .siloLevel { transform-origin:148px 162px }
+  [data-step=silo] .finishing .siloLevel { animation:risePowder 1.28s }
+  [data-step=bag] .finishing .siloLevel { animation:lowerPowder .8s }
+  .finishing .packedBag { transform-origin:289px 404px; animation:packBag 1.25s }
+  @keyframes millFeed { to { scale:0; visibility:hidden; translate:0 6px } }
+  @keyframes millTurn { to { rotate:var(--spin) } }
+  @keyframes risePowder { from { scale:1 0 } }
+  @keyframes lowerPowder { from { scale:1 1.9333 } }
+  @keyframes packBag {
+    from { translate:-141px 0; scale:.25 .6 }
+    64% { translate:-141px 0; scale:.6 }
+  }
   .trowel { animation:stir .68s ease-in-out 2 }
   [data-step=poured] .fluid { animation:fillMold .74s ease-out }
   [data-step=curing] .fluid { animation:setConcrete 2s ease-in forwards }

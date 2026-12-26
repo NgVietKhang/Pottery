@@ -49,6 +49,8 @@ def operate(p):
     assert stage.screenshot()!=before
     p.press('[data-item="1"]','Space')
     assert glass(p)['items']==[0,2] and p.is_disabled('#continue')
+    p.evaluate("document.querySelector('#continue').click()")
+    assert glass(p)['step']=='select'
     p.press('[data-item="1"]','Enter')
     p.press('#continue','Enter')
     step(p,'grind')
@@ -131,6 +133,130 @@ def operate(p):
     p.click('#again')
     step(p,'blow')
     print('Chạm khay, bỏ chọn, kéo cối, hai dải nhiệt, dừng, tải lại, xoay và chữ lớn đạt')
+
+
+def batch(p, url):
+    # Điều khiển đồng hồ để ngắt đúng lúc cối nghiêng, kể cả trên GPU chậm.
+    p.goto(url+'#thuy-tinh')
+    canvas(p)
+    p.evaluate("""async ()=>{
+      const {getRenderer}=await import('./scene.js');
+      const renderer=getRenderer('glassCanvas'), draw=renderer.render.bind(renderer);
+      window.ms=1000;
+      window.addEventListener('pointerdown',e=>window.pointer=e.pointerId);
+      performance.now=()=>ms;
+      renderer.render=(scene,camera)=>{
+        window.flow=[];
+        scene.children.forEach(obj=>{
+          if (obj.isInstancedMesh && obj.visible && !obj.frustumCulled) {
+            const m=obj.instanceMatrix.array;
+            const position=i=>Array.from(m.slice(i*16+12,i*16+15));
+            if (obj.count) flow.push([position(0),position(obj.count-1)]);
+          }
+        });
+        draw(scene,camera);
+      };
+    }""")
+
+    def tick(ms):
+        p.evaluate("""async d=>{
+          ms+=d;
+          await new Promise(requestAnimationFrame);
+          await new Promise(requestAnimationFrame);
+        }""",ms)
+
+    def drag():
+        rect = p.locator('#glassCanvas').bounding_box()
+        x,y = rect['x']+rect['width']/2,rect['y']+rect['height']*.42
+        p.mouse.move(x,y)
+        p.mouse.down()
+        p.mouse.move(x,y+98)
+
+    for i in [2,0,1]:
+        p.press(f'[data-item="{i}"]','Space')
+    p.press('#continue','Enter')
+    p.evaluate("document.querySelector('#continue').click()")
+    assert p.is_disabled('#continue') and glass(p)['step']=='grind'
+    tick(1500)
+    assert p.is_enabled('#continue')
+    stage = p.locator('#glassCanvas')
+    idle = stage.screenshot()
+    for event in ['blur','book','hidden','capture']:
+        drag()
+        assert stage.screenshot()!=idle and not p.evaluate('flow')
+        if event=='book':
+            p.evaluate("document.querySelector('#glassworks .book').click()")
+            p.wait_for_selector('#handbook[open]')
+            p.keyboard.press('Escape')
+            p.wait_for_selector('#handbook',state='hidden')
+        elif event=='hidden':
+            p.evaluate("""()=>{
+              Object.defineProperty(document,'hidden',{value:true,configurable:true});
+              document.dispatchEvent(new Event('visibilitychange'));
+              delete document.hidden;
+              document.dispatchEvent(new Event('visibilitychange'));
+            }""")
+        elif event=='capture':
+            p.evaluate('scene.releasePointerCapture(window.pointer)')
+            p.mouse.move(6,6)
+        else:
+            p.evaluate("window.dispatchEvent(new Event('blur'))")
+        p.mouse.up()
+        assert glass(p)['step']=='grind' and stage.screenshot()==idle,event
+
+    p.press('#turnGlass','Space')
+    assert stage.screenshot()!=idle
+    p.press('#continue','Enter')
+    tick(900)
+    streams = p.evaluate('flow')
+    assert len(streams)==3 and p.is_disabled('#continue')
+    # Dòng từ trái, giữa, phải phải bắt đầu ở cối tương ứng dù lấy đá vôi trước.
+    for i,((x,y,z),(u,v,w)) in enumerate(streams):
+        assert abs(x-(i-1)*1.87)<.45 and y>2,streams
+        assert (u*u+(w-1.58)**2)<.7**2 and .3<v<1.3,streams
+    p.click('#glassBack')
+    assert not p.evaluate('flow') and glass(p)['step']=='grind'
+    p.click('#turnGlass')
+    assert stage.screenshot()==idle
+    drag()
+    p.mouse.move(40,820)
+    p.mouse.up()
+    step(p,'mix')
+    tick(480)
+    assert len(p.evaluate('flow'))==3
+    p.evaluate("document.querySelector('#glassworks .book').click()")
+    tick(2500)
+    assert p.is_disabled('#continue')
+    p.keyboard.press('Escape')
+    p.wait_for_selector('#glassworks:not(.glassPaused)')
+    tick(1800)
+    assert p.is_enabled('#continue') and not p.evaluate('flow')
+    mixed = stage.screenshot()
+    p.reload()
+    canvas(p)
+    assert stage.screenshot()==mixed
+    p.click('#glassBack')
+    drag()
+    p.evaluate("glassCanvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
+    p.wait_for_selector('#glassMode:text("2D")')
+    p.mouse.up()
+    assert glass(p)['step']=='grind'
+    p.click('#continue')
+    p.wait_for_selector('#continue[aria-disabled=false]')
+    assert glass(p)['step']=='mix' and not p.locator('#scene .stream:visible').count()
+    p.click('#glassBack')
+    p.click('#glassBack')
+    p.reload()
+    canvas(p)
+    before = glass(p)
+    p.evaluate("""async ()=>{
+      const {getRenderer}=await import('./scene.js');
+      getRenderer('glassCanvas').render=()=>{throw Error('Lỗi vẽ thử')};
+    }""")
+    p.click('#turnGlass')
+    p.wait_for_selector('#glassMode:text("2D")')
+    assert glass(p)==before and p.is_enabled('#continue')
+    print('Ngắt khi nghiêng, khóa phối sớm, ba dòng bột, quay lại, mất WebGL2 và lỗi vẽ muộn đạt')
 
 
 def bottles(p):
@@ -279,6 +405,13 @@ def recover(p):
 
 
 def check(browser,url):
+    p = browser.new_page(viewport=dict(width=390,height=844))
+    issues = []
+    p.on('pageerror',lambda error:issues.append(str(error)))
+    p.set_default_timeout(14000)
+    batch(p,url)
+    assert not issues,issues
+    p.close()
     for mode in ['3d','no-gl','no-module']:
         p = browser.new_page(viewport=dict(width=390,height=844), has_touch=True, is_mobile=True,
                              device_scale_factor=3, reduced_motion='no-preference' if mode=='3d' else 'reduce')
@@ -293,12 +426,21 @@ def check(browser,url):
         elif mode=='no-module':
             p.route('**/glass-scene.js',lambda r:r.abort())
         p.goto(url+'#thuy-tinh')
+        p.wait_for_selector('#glassCanvas,#scene > svg')
+        for formula in ['SiO₂','Na₂CO₃','CaCO₃']:
+            assert p.inner_text('#glassworks').count(formula)==1
         if mode=='3d':
             operate(p)
             bottles(p)
             recover(p)
         else:
             p.wait_for_selector('#glassMode:text("2D")')
+            # Chạm vào phần bột phủ lên giữa khay, rồi trả bằng phím.
+            tray = p.locator('[data-tray="1"] ellipse').last.bounding_box()
+            p.touchscreen.tap(tray['x']+tray['width']/2,tray['y']+tray['height']/2)
+            assert glass(p)['items']==[1]
+            p.press('[data-item="1"]','Space')
+            assert glass(p)['items']==[] and p.is_disabled('#continue')
             prepare(p)
             p.click('[data-air="92"]')
             p.evaluate("""() => {Storage.prototype.setItem=()=>{throw new DOMException('QuotaExceededError')}}""")

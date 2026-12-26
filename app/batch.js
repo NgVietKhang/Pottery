@@ -17,7 +17,9 @@ function pile(i, fine) {
         <path d="M-13 6L0-2 14-4 9 11-4 14Z" fill="${dark}"/><path d="M-10-10L3-15 0-3Z" fill="#fff3da"/>
       </g>`).join('');
   }
-  return `<path d="M-45 8Q-35-2-13-20Q-3-32 11-24L44 8Q0 28-45 8Z" fill="${light}" stroke="${dark}" stroke-width="2"/>${grit}`;
+  const lumps = i===1 && !fine ? [-25,-10,2,13,24].map((x,j)=>
+    `<circle cx="${x}" cy="${Math.abs(x)*.6-16}" r="${8+j%3}" fill="#fffdf8" stroke="#ccc8bc"/>`).join('') : '';
+  return `<path d="M-45 8Q-35-2-13-20Q-3-32 11-24L44 8Q0 28-45 8Z" fill="${light}" stroke="${dark}" stroke-width="2"/>${lumps}${grit}`;
 }
 
 export function bins() {
@@ -25,42 +27,83 @@ export function bins() {
     <button data-item="${i}"><span>${name}<br>${formula}</span></button>`).join('');
 }
 
-export function mortar(step, selected) {
-  const mixed = step==='mix', fine = step==='grind';
-  return `
+const clamp = n => Math.max(0,Math.min(1,n));
+const ease = t => { const x=clamp(t); return x*x*(3-2*x); };
+
+// Kéo chỉ nhấc cối. Khi thả đủ xa, tiếp tục từ đúng độ nghiêng đó.
+export const previewPour = tilt => tilt*.26;
+export function batchMotion(step,t,drag) {
+  const pour = step==='mix' ? t : previewPour(drag);
+  return {
+    pour,
+    lift:ease(pour/.29)*(1-ease((pour-.77)/.23)),
+    tilt:ease((pour-.13)/.22)*(1-ease((pour-.78)/.16)),
+    level:clamp((pour-.49)/.29),
+    remaining:1-clamp((pour-.30)/.29),
+    grind:i=>step==='select' ? 0 : step==='mix' ? 1 : clamp((t-.07*i)/.85)
+  };
+}
+
+export function mountBatch(svg,step,items) {
+  const pick = step==='select';
+  svg.innerHTML = `
   <defs>
     <linearGradient id="marble">
-      <stop stop-color="#846e67"/><stop offset=".18" stop-color="#ffedc0"/><stop offset=".48" stop-color="#edc495"/>
-      <stop offset=".88" stop-color="#a9785a"/><stop offset="1" stop-color="#e7b981"/>
+      <stop stop-color="#aa7850"/><stop offset=".23" stop-color="#fff0ce"/>
+      <stop offset=".65" stop-color="#eed4a8"/><stop offset="1" stop-color="#a57052"/>
     </linearGradient>
     <linearGradient id="basin" x2="0" y2="1"><stop stop-color="#64403b"/><stop offset="1" stop-color="#ce955f"/></linearGradient>
+    <g id="cup">
+      <ellipse cy="53" rx="55" ry="8" fill="#522331" opacity=".32"/>
+      <path d="M-32 37V52Q0 63 32 52V37" fill="url(#marble)" stroke="#78492e" stroke-width="2"/>
+      <path d="M-57 0C-54 66 54 66 57 0" fill="url(#marble)" stroke="#78492e" stroke-width="2"/>
+      <ellipse rx="57" ry="22" fill="url(#basin)" stroke="#235653" stroke-width="4"/>
+      <path d="M-52 17Q0 52 52 17" fill="none" stroke="#235653" stroke-width="3"/>
+    </g>
   </defs>
-  ${(mixed ? [[200,225,1.17]] : fine ? [[97,195,.59],[303,195,.59],[200,298,.7]] :
-      [[86,155,.49],[200,197,.56],[314,155,.49]])
-    .map(([x,y,scale],j) => {
-    const i = fine ? [0,2,1][j] : j;
-    return `
-  <g transform="translate(${x} ${y}) scale(${scale})">
-    <ellipse cy="156" rx="145" ry="19" fill="#522331" opacity=".38"/>
-    <path d="M-82 105L-89 146Q-5 176 89 146L82 105Z" fill="url(#marble)" stroke="#563038" stroke-width="5"/>
-    <path d="M-146-2Q-143 140 0 137Q143 140 146-2" fill="url(#marble)" stroke="#563038" stroke-width="5"/>
-    <ellipse rx="147" ry="54" fill="url(#basin)" stroke="#633534" stroke-width="11"/>
-    <ellipse rx="147" ry="54" fill="none" stroke="#fff3cc" stroke-width="7"/>
-    ${!mixed ? `<g class="pestle" transform="translate(${[57,0,-57][i]} -21) rotate(${[24,0,-24][i]})">
-      <path d="M-22 38Q-28 3-18-40L-24-139A24 24 0 0 1 24-139L18-40Q28 3 22 38Z" stroke="#603932" stroke-width="4" fill="url(#marble)"/>
-      <path d="M-14-141v53" stroke="#fff5da" stroke-width="6" stroke-linecap="round"/>
-    </g>` : ''}
-    ${mixed ? `<ellipse rx="130" ry="39" cy="6" fill="#ffe4b3"/>
-      <path d="M-112 8Q-109-28 7-24Q128-23 114 10C109 41-88 43-87 10S90-17 74 9Q61 28-45 11" stroke="#d7a477" stroke-width="6" fill="none"/>
-      <path d="M-88-3Q-61-17 28-14T95 10M-69 15Q-24 36 54 24" fill="none" stroke="#fff9dc" stroke-width="5"/>` :
-      selected.includes(i) ? `<g transform="translate(0 4) scale(2.16 1.65)">${pile(i,fine)}</g>` : ''}
-    <path d="M-136 21Q-114 52 0 54T136 21" fill="none" stroke="#fff9da" stroke-width="8"/>
-    <path d="M-133 53Q0 115 133 53L119 79Q0 136-119 79Z" fill="#167e78" stroke="#61473d" stroke-width="3"/>
-    <path d="M-125 67Q0 124 125 67" stroke="#ffe989" stroke-width="5" fill="none"/>
-    <path d="M-106 91Q-71 116-39 117" fill="none" stroke="#fff4c7" stroke-width="6" stroke-linecap="round"/>
-    ${!mixed ? `<text y="111" text-anchor="middle" stroke="#064341" stroke-width="8" paint-order="stroke" fill="#fffade" font-size="37">${ingredients[i][1]}</text>` : ''}
-  </g>`;
-  }).join('')}`;
+  ${ingredients.map(([,,light],i) => `
+    <g ${pick ? `data-tray="${i}"` : ''}>
+      <g class="mortar">
+        <use href="#cup"/>
+        <g class="pestle">
+          <path d="M-10 3L-6-53Q-12-72 0-72T6-53L10 3Q0 15-10 3" fill="#b66a38" stroke="#603932" stroke-width="2"/>
+          <path d="M-7-56H7" stroke="#603932" stroke-width="4"/>
+        </g>
+        <g class="raw">${pile(i,false)}</g>
+        <g class="powder">${pile(i,true)}</g>
+      </g>
+      ${pick ? `<g transform="translate(${70+130*i} 293)">
+        <path d="M-57 0Q-54 40 0 40T57 0" fill="#bd663f" stroke="#804529" stroke-width="3"/>
+        <ellipse rx="57" ry="23" fill="#854127" stroke="#ec9e5c" stroke-width="5"/>
+        ${items.includes(i) ? '' : pile(i,false)}
+      </g>` : ''}
+      <path class="stream" fill="none" stroke="${light}" stroke-width="8" stroke-dasharray="2 1"/>
+    </g>`).join('')}
+    <g transform="translate(200 300) scale(1.8)" ${pick ? 'display="none"' : ''}>
+      <use href="#cup"/>
+      <g class="mixture">${pile(0,true)}</g>
+    </g>`;
+  const mixture = svg.querySelector('.mixture');
+  const tools = Array.from(svg.querySelectorAll('.mortar'),node=>({
+    node, pestle:node.querySelector('.pestle'), raw:node.querySelector('.raw'),
+    powder:node.querySelector('.powder'), stream:node.parentNode.querySelector('.stream')
+  }));
+  for (const {stream} of tools) svg.append(stream);
+  return (t,drag) => {
+    const {pour,lift,tilt,level,remaining,grind} = batchMotion(step,t,drag);
+    mixture.setAttribute('transform',`scale(${Math.sqrt(level)} ${level*.7})`);
+    tools.forEach(({node,pestle,raw,powder,stream},i)=>{
+      const f = grind(i), side = 1-i, x = 200-130*side, y = 164-lift*(side ? 20 : 65);
+      node.setAttribute('transform',`translate(${x} ${y}) rotate(${tilt*side*52})`);
+      pestle.style.display = f<1 ? '' : 'none';
+      pestle.setAttribute('transform',`translate(0 ${-25*Math.abs(Math.sin(f*3*Math.PI))}) rotate(${-side*18})`);
+      raw.style.display = items.includes(i) && f<.64 ? '' : 'none';
+      powder.setAttribute('transform',`scale(${f<.64 ? 0 : remaining})`);
+      stream.style.display = pour>.37 && pour<.78 ? '' : 'none';
+      const point = u => `${x+side*(35+48*u)} ${y+(side ? 45 : 22)+(300-y-(side ? 45 : 22))*u*u}`;
+      stream.setAttribute('d',`M${point(clamp((pour-.66)/.12))}L${point(clamp((pour-.37)/.12))}`);
+    });
+  };
 }
 
 export function furnace(hot, bubbles) {

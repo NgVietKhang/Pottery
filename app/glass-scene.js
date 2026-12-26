@@ -1,6 +1,8 @@
 import * as T from './vendor/three/three.module.min.js';
 import { block, mesh, texture, daylight, shadows, getRenderer, release } from './scene.js';
 import { point, matte, bouquet, windowFrame } from './studio.js';
+import { batchMotion } from './batch.js';
+import { roomLight, sillRoom } from './sill-room.js';
 import { bottle } from './models.js';
 
 const { PI, sin, cos } = Math;
@@ -20,35 +22,196 @@ function lathe(parent, material, path) {
   return mesh(parent,new T.LatheGeometry(points,48),material,0,0,0);
 }
 
-// Cối sứ có đế, thành trong và viền men. Khay đất nung nông hơn cối.
-function bowl(parent, tray=false) {
-  const body = group(parent);
-  const wall = shine(tray ? 0xb55b32 : 0xffebca);
-  const glaze = shine(tray ? 0xffbd72 : 0x186968);
-  lathe(body,wall,[[0,0],[.46,0],[.49,.05],[.47,.13],[.64,.24],[.78,.49],
-    [.83,.81],[.81,.86],[.73,.86],[.69,.59],[.55,.39],[.31,.29],[0,.29]]);
-  ring(body,glaze,.79,.84,.057);
-  ring(body,glaze,.743,.45,.058);
-  ring(body,glaze,.795,.58,.014);
-  ring(body,wall,.47,.07,.032);
-  if (tray) body.scale.y = .5;
+// Một biên dạng kín từ chân qua vành xuống đáy trong. Màu đậm dần trong lòng cối.
+function bowl(tray=false) {
+  const body = new T.Group();
+  const wall = new T.MeshPhongMaterial({vertexColors:true,shininess:17,specular:0x26231f});
+  const profile = tray
+    ? [[0,0],[.55,0],[.57,.05],[.79,.22],[.85,.36],[.84,.4],[.77,.4],[.7,.25],[.52,.13],[0,.13]]
+    : [[0,0],[.46,0],[.49,.05],[.47,.13],[.64,.24],[.78,.49],[.83,.81],[.81,.86],
+       [.73,.86],[.69,.59],[.55,.39],[.31,.25],[0,.25]];
+  const {geometry} = lathe(body,wall,profile);
+  const shades = tray
+    ? [0x754025,0x894022,0xad5230,0xc96a3c,0xd7854a,0xffbd77,0xe19254,0x964323,0x773821,0x692b19]
+    : [0x865c3c,0xc4986a,0xe2bb8d,0xcfab80,0xe8c697,0xf8dfb2,0xffefce,0xffefce,
+       0xe7cba6,0xc09e7c,0xa88669,0x916e54,0x78543f];
+  const stripe = shades.flatMap(c=>new T.Color(c).toArray());
+  geometry.setAttribute('color',new T.Float32BufferAttribute(Array(geometry.parameters.segments+1).fill(stripe).flat(),3));
+  const glaze = new T.MeshPhongMaterial({color:tray ? 0xffd288 : 0x235653,specular:0x38332c,shininess:24});
+  if (tray) ring(body,glaze,.829,.31,.014);
+  else {
+    ring(body,glaze,.788,.846,.046);
+    ring(body,glaze,.805,.68,.018);
+    ring(body,glaze,.797,.624,.01);
+    ring(body,glaze,.477,.09,.016);
+  }
   return body;
 }
 
 const colors = [0xf6cc87,0xfffdf3,0xd1ad88,0xffe4b7];
-function pile(parent, kind, fine=false) {
+const ease = t => { const x=clamp(t); return x*x*(3-2*x); };
+
+// Đặt tâm hạt đúng trên mặt nón. Cát rời, soda tụ thành cụm, đá vôi còn cạnh vỡ.
+function pile(parent, kind, fine, grain, tray=false) {
+  const base = tray ? .13 : .25, depth = tray ? .22 : .47;
+  const obj = group(parent,0,base,0);
+  const color = new T.Color(colors[kind]);
+  const height = fine ? .22 : .37;
+  lathe(obj,matte(color),[[0,0],[.32,0],[.56,depth*.49],[.69,depth],[0,depth+height]]);
+  const rock = !fine && kind===2, soda = !fine && kind===1;
+  const count = fine ? 84 : rock ? 22 : soda ? 114 : 236;
+  const grains = new T.InstancedMesh(grain,matte(0xffffff),count);
+  const temp = new T.Object3D();
+  for (let i=0; i<count; i++) {
+    const j = soda ? Math.floor(i/6) : i;
+    const a = j*2.4+.125*sin(67*j), radius = Math.sqrt((j+.4)/(soda ? count/6 : count))*(rock ? .51 : soda ? .53 : .65);
+    const x = cos(a)*radius+(soda ? .074*cos(i*5) : 0);
+    const z = sin(a)*radius+(soda ? .074*sin(i*5) : 0);
+    const size = (1+.28*sin(13*i))*(fine ? .019 : rock ? .17 : soda ? .079 : .03);
+    temp.position.set(x,depth+height*(1-Math.hypot(x,z)/.69),z);
+    temp.rotation.set(i,a,i*.23);
+    temp.scale.set(size,size*(rock ? .73 : .9),size*.9);
+    temp.updateMatrix();
+    grains.setMatrixAt(i,temp.matrix);
+    grains.setColorAt(i,color.clone().multiplyScalar(.89+(soda ? .25 : .48)*sin(i*57)));
+  }
+  obj.add(grains);
+  return obj;
+}
+
+// Hạt trượt theo mặt trong, vượt đỉnh vành rồi rơi vào phần giữa bát.
+// Dùng cùng thời gian cho đầu dòng, đuôi dòng và lượng bột nhận được.
+function cascade(scene,grain,kind) {
+  const stream = new T.InstancedMesh(grain,matte(colors[kind]),160);
+  stream.frustumCulled = false;
+  scene.add(stream);
+  const temp = new T.Object3D(), lip = point(), end = point();
+  return (mortar,dir,pour,level) => {
+    const head = (pour-.30)/.19, tail = (pour-.59)/.19;
+    stream.visible = head>0 && tail<1;
+    if (!stream.visible) return;
+    lip.copy(dir).multiplyScalar(.79);
+    lip.y = .923;
+    mortar.localToWorld(lip);
+    end.set((kind-1)*.41,.37+Math.sqrt(level)*.83,kind===1 ? 1.24 : 1.58);
+    let count = 0;
+    for (let j=0; j<stream.instanceMatrix.count; j++) {
+      const u = (j+.5)/stream.instanceMatrix.count;
+      if (u>head || u<tail) continue;
+      const p = temp.position;
+      if (u<.35) {
+        const f = u/.35;
+        // Đi sát thành trong rồi vòng qua gờ men.
+        p.copy(dir).multiplyScalar(.2+.48*Math.min(1,f/.84)+.11*clamp((f-.84)/.16));
+        p.y = .26+.663*Math.min(1,(f/.87)**2);
+        mortar.localToWorld(p);
+      } else {
+        const f = (u-.35)/.65;
+        p.lerpVectors(lip,end,f);
+        p.y = lip.y+(end.y-lip.y)*f*f;
+      }
+      const a = 2.4*j+pour*27, r = .066*sin(j*73+pour*43);
+      p.x += r*cos(a);
+      p.z += r*sin(a);
+      temp.scale.setScalar(.043+.015*cos(j*43));
+      temp.updateMatrix();
+      stream.setMatrixAt(count++,temp.matrix);
+    }
+    stream.count = count;
+    stream.instanceMatrix.needsUpdate = true;
+  };
+}
+
+function workbench(scene) {
+  roomLight(scene);
+  sillRoom(scene,false);
+  const ceramic = bowl(), clay = bowl(true);
+  const sand = new T.OctahedronGeometry(1), clump = new T.DodecahedronGeometry(1);
+  const bucket = group(scene,0,0,1.58);
+  bucket.add(ceramic.clone());
+  bucket.scale.setScalar(1.45);
+  const result = pile(bucket,3,true,sand);
+  const sets = [], hits = [];
+  const front = group(scene), center = group(scene);
+  const frontShadow = shadows(front);
+  shadows(center)(.13,.012,1.5,3.68,2.91,.86);
+  for (let i=0; i<3; i++) {
+    const x = (i-1)*1.87;
+    const tray = group(front,x,0,1.48);
+    tray.add(clay.clone());
+    frontShadow(x+.08,.01,1.43,2.42,1.98,.82);
+    const supply = pile(tray,i,false,i ? clump : sand,true);
+    const mortar = group(scene,x,0,-.66);
+    mortar.add(ceramic.clone());
+    const coarse = pile(mortar,i,false,i ? clump : sand);
+    const powder = pile(mortar,i,true,sand);
+    const pestle = group(mortar);
+    lathe(pestle,matte(0xbb733d),[[0,0],[.14,.038],[.2,.13],[.2,.24],[.122,.47],
+      [.105,1.14],[.14,1.42],[.13,1.49],[.09,1.53],[0,1.55]]);
+    const walnut = matte(0x613420);
+    ring(pestle,walnut,.123,1.32,.015);
+    ring(pestle,walnut,.121,1.26,.009);
+    const shade = group(scene,x,.01,-.66);
+    shadows(shade)(.14,0,-.08,2.51,2.04,.86);
+    // Trục nghiêng vuông góc với hướng từ cối tới bát.
+    const dir = point(-x,0,i===1 ? 1 : 1.06).normalize();
+    const axis = point(dir.z,0,-dir.x);
+    hits.push(tray,mortar);
+    sets.push({x,tray,supply,mortar,coarse,powder,pestle,shade,dir,axis,flow:cascade(scene,sand,i)});
+  }
+  return {
+    hits,
+    camera: [6.04,5.22,.86,.28,.98],
+    layout(aspect) {
+      front.position.z = clamp((aspect-.8)*1.6)*.62;
+    },
+    draw({step,items}, t, clock, value, tiltAmount) {
+      const pick = step==='select';
+      const {pour,lift,tilt,level,remaining,grind} = batchMotion(step,t,tiltAmount);
+      front.visible = pick;
+      bucket.visible = center.visible = !pick;
+      result.visible = level>0;
+      result.scale.y = Math.sqrt(level);
+      result.rotation.y = 3*ease((pour-.65)/.35);
+      for (const [i,set] of sets.entries()) {
+        const {x,tray,supply,mortar,coarse,powder,pestle,shade,dir,axis,flow} = set;
+        const taken = items.includes(i);
+        const f = grind(i);
+        tray.visible = pick;
+        supply.visible = !taken;
+        shade.children[0].material.opacity = .86-.72*lift;
+        mortar.position.set(x,2.55*lift,-.66+(i===1 ? -.12 : 1.18)*lift);
+        shade.position.z = mortar.position.z;
+        mortar.quaternion.setFromAxisAngle(axis,1.48*tilt);
+        coarse.visible = taken && f<.64;
+        coarse.scale.y = 1-.25*ease(f/.64);
+        powder.visible = f>=.64 && remaining>0;
+        const slide = 1-remaining;
+        powder.position.copy(dir).multiplyScalar(.44*slide);
+        powder.position.y = .25+.14*slide*slide;
+        powder.scale.set(1-.75*slide,remaining,1-.75*slide);
+        pestle.visible = f<1;
+        pestle.rotation.z = [.35,-.16,-.35][i]*(1-ease(f*6))+.17*sin(f*PI*6);
+        pestle.position.set(.1*sin(f*PI*6),.29+.36*Math.abs(sin(f*PI*3)),-.08);
+        pestle.position.y += .84*ease((f-.78)/.22);
+        flow(mortar,dir,pour,level);
+      }
+    }
+  };
+}
+
+function furnaceBatch(parent) {
   const obj = group(parent,0,.73,0);
-  const color = colors[kind];
-  const height = fine ? .23 : .4;
+  const color = colors[3];
+  const height = .23;
   lathe(obj,matte(color),[[0,-.16],[.71,-.16],[.71,0],[.5,height*.53],
     [.18,height*.98],[0,height]]);
   // Hạt cùng loại nằm trên mặt đống. Gộp thành một lệnh vẽ.
-  const rock = kind===2 && !fine;
-  const grains = new T.InstancedMesh(new T.DodecahedronGeometry(1),matte(0xffffff),rock ? 20 : 95);
+  const grains = new T.InstancedMesh(new T.DodecahedronGeometry(1),matte(0xffffff),95);
   const temp = new T.Object3D();
   for (let i=0; i<grains.count; i++) {
-    const a = i*2.4, r = Math.sqrt(i/grains.count)*(rock ? .54 : .68);
-    const s = (.78+sin(13*i)*.23)*(rock ? .205 : fine ? .022 : kind===1 ? .048 : .032);
+    const a = i*2.4, r = Math.sqrt(i/grains.count)*.68;
+    const s = (.78+sin(13*i)*.23)*.022;
     temp.position.set(cos(a)*r,height*(1-Math.max(0,r-.15)/.56),sin(a)*r);
     temp.rotation.set(i,a,i*.23);
     temp.scale.set(s,s*.94,s*.82);
@@ -58,79 +221,6 @@ function pile(parent, kind, fine=false) {
   }
   obj.add(grains);
   return obj;
-}
-
-function workbench(scene) {
-  const contact = shadows(scene);
-  const bucket = group(scene,0,0,1.29);
-  bowl(bucket);
-  const result = pile(bucket,3,true);
-  const crockery = group(scene);
-  const sets = [], hits = [];
-  for (let i=0; i<3; i++) {
-    const x = (i-1)*1.87;
-    const tray = group(crockery,x,0,1.48);
-    bowl(tray,true);
-    const supply = pile(tray,i);
-    supply.position.y = .39;
-    const mortar = group(crockery,x,0,-.66);
-    bowl(mortar);
-    const coarse = pile(mortar,i), powder = pile(mortar,i,true);
-    const pestle = group(mortar,i===2 ? -.18 : .18,.56,-.16);
-    lathe(pestle,matte(0xd39656),[[0,0],[.19,.05],[.2,.23],[.12,.45],
-      [.11,1.11],[.14,1.44],[.11,1.52],[0,1.55]]);
-    ring(pestle,matte(0x85401e),.128,1.27,.021);
-    const stream = mesh(scene,new T.CylinderGeometry(.076,.12,1,8),matte(colors[i]),0,0,0);
-    hits.push(tray,mortar);
-    sets.push({x,tray,supply,mortar,coarse,powder,pestle,stream});
-    contact(x,.01,-.66,2.38,1.92,.72);
-  }
-  const front = group(scene), center = group(scene);
-  const frontShadow = shadows(front);
-  for (const {x} of sets) frontShadow(x,.01,1.48,2.24,1.84,.62);
-  shadows(center)(0,.012,1.29,3.9,2.65,.64);
-  return {
-    hits,
-    camera: [6,4.96,.77,.38,.82],
-    layout(aspect) {
-      const extra = clamp((aspect-.8)*1.6);
-      front.position.z = extra*.62;
-      for (const {tray} of sets) tray.position.z = 1.48+extra*.62;
-    },
-    draw({step,items}, t, clock, value, tiltAmount) {
-      const pick = step==='select', mix = step==='mix';
-      const pour = mix ? t : tiltAmount*.4;
-      front.visible = pick;
-      bucket.visible = center.visible = !pick;
-      bucket.scale.setScalar(1.24+.24*pour);
-      result.visible = pour>.46;
-      result.scale.setScalar(.52+.48*clamp((pour-.46)*3));
-      for (const [i,{x,tray,supply,mortar,coarse,powder,pestle,stream}] of sets.entries()) {
-        const taken = items.includes(i);
-        const lift = Math.sin(PI*clamp(pour*1.12));
-        const tilt = clamp((pour-.22)*4)*(1-clamp((pour-.66)*4));
-        tray.visible = pick;
-        supply.scale.setScalar(taken ? .67 : 1);
-        supply.position.y = taken ? .28 : .39;
-        mortar.position.set(x*(1-.28*tilt),lift*1.96,-.66+tilt*.57);
-        mortar.rotation.set(1.48*tilt,0,-x*.24*tilt);
-        coarse.visible = taken && (pick || (!mix && t<.47));
-        powder.visible = !pick && !coarse.visible && pour<.65;
-        powder.scale.y = 1-clamp((pour-.44)*5);
-        pestle.visible = pick || (!mix && t<1);
-        pestle.rotation.z = [-.34,-.14,.31][i]+(pick ? 0 : .21*sin(t*PI*6));
-        pestle.position.y = pick ? .34 : .56+.29*Math.abs(sin(t*PI*3));
-        stream.visible = pour>.42 && pour<.68;
-        if (stream.visible) {
-          const from = mortar.localToWorld(point(0,.86,.62));
-          const to = point(x*.28,1.12,1.31);
-          stream.position.lerpVectors(from,to,.5);
-          stream.scale.y = from.distanceTo(to);
-          stream.quaternion.setFromUnitVectors(point(0,1,0),from.sub(to).normalize());
-        }
-      }
-    }
-  };
 }
 
 function furnace(scene) {
@@ -175,7 +265,7 @@ function furnace(scene) {
   });
   const liquid = new T.MeshPhongMaterial({map:swirls});
   mesh(pot,new T.CylinderGeometry(1.67,1.49,.25,64),liquid,0,.78,0);
-  const batch = pile(pot,3,true);
+  const batch = furnaceBatch(pot);
   batch.position.y = .89;
   const glow = new T.PointLight(0xff7c1b,0,4.7,1.65);
   glow.position.set(0,2.13,.13);
@@ -242,14 +332,16 @@ function glassware(scene, saved, air) {
 export function mount(stage, kind, air, lost) {
   const renderer = getRenderer('glassCanvas'), canvas = renderer.domElement;
   const scene = new T.Scene(), camera = new T.OrthographicCamera(-3,3,3,-3,.1,60);
-  daylight(scene);
-  const studio = group(scene);
-  windowFrame(studio);
-  scene.background = new T.Color(0xb1dce9);
-  if (kind==='pipe' || kind==='saved') {
-    // Dịch khung cửa sang bên để thấy rõ biên lọ.
-    studio.position.x = 1.08;
-    studio.scale.y = .78;
+  if (kind!=='batch') {
+    daylight(scene);
+    const studio = group(scene);
+    windowFrame(studio);
+    scene.background = new T.Color(0xb1dce9);
+    if (kind==='pipe' || kind==='saved') {
+      // Dịch khung cửa sang bên để thấy rõ biên lọ.
+      studio.position.x = 1.08;
+      studio.scale.y = .78;
+    }
   }
   const view = kind==='batch' ? workbench(scene) : kind==='furnace' ? furnace(scene)
     : glassware(scene,kind==='saved',air);
@@ -269,7 +361,7 @@ export function mount(stage, kind, air, lost) {
   return {
     draw(data,progress,clock,value,turned,tilt) {
       const bubbles = data.step==='heat' && data.thermal==='ready';
-      const pixels = pixelLimit(progress<1 || (bubbles && clock>0) || (data.step==='blow' && value>0));
+      const pixels = pixelLimit(tilt>0 || progress<1 || (bubbles && clock>0) || (data.step==='blow' && value>0));
       if (w!==stage.clientWidth || h!==stage.clientHeight || side!==turned || pixels!==budget) {
         budget = pixels;
         w = stage.clientWidth;
@@ -279,12 +371,14 @@ export function mount(stage, kind, air, lost) {
         const ratio = Math.min(devicePixelRatio,2,Math.sqrt(budget/(w*h)));
         renderer.setSize(Math.round(w*ratio),Math.round(h*ratio),false);
         view.layout?.(h/w);
-        const span = Math.max(height,width*h/w)/2;
+        const angle = turned && kind==='batch';
+        const span = Math.max(height,width*h/w)*(angle ? .56 : .5);
         camera.top = span;
         camera.bottom = -span;
         camera.right = span*w/h;
         camera.left = -camera.right;
-        camera.position.set(turned ? -7 : kind==='batch' ? 0 : 1.3,y+slope*14,z+14);
+        camera.position.set(angle ? -5 : turned ? -7 : kind==='batch' ? 0 : 1.3,
+          y+(angle ? 18 : slope*14),z+14);
         camera.lookAt(0,y,z);
         camera.updateProjectionMatrix();
       }

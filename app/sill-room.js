@@ -105,7 +105,17 @@ function sampleShelf(oak) {
   return shelf;
 }
 
-export function sillRoom(scene) {
+export function roomLight(scene) {
+  const sun = new T.DirectionalLight(0xffe6bc,2.8);
+  sun.position.set(-6,7,3.8);
+  const fill = new T.DirectionalLight(0xe6f4ff,.85);
+  fill.position.set(4,3,-4);
+  scene.add(sun,fill,new T.HemisphereLight(0xe6f4ff,0xffcca1,1.44));
+
+  return sun;
+}
+
+export function sillRoom(scene, display=true) {
   scene.background = new T.Color(0xc5a275);
   // Nắng xiên và hạt vôi nằm trên mặt tường. Không cần bản đồ bóng động.
   const plaster = texture(1024,(ctx,n) => {
@@ -138,6 +148,7 @@ export function sillRoom(scene) {
   mesh(scene,new T.PlaneGeometry(18,7.46).rotateX(-Math.PI/2),
     new T.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false,opacity:.28}),0,.002,.75);
   shutters(scene,oak);
+  if (!display) return;
   tools(scene,shadows(scene));
   const shelf = sampleShelf(oak);
   scene.add(shelf);

@@ -96,7 +96,7 @@ Nếu bản mới chặn tiết học, dùng ZIP đã thử. Để khôi phục 
 
 ### 01 · Thủy tinh
 
-- Chạm khay 3D hoặc bấm tên để lấy cát trắng, soda và đá vôi. Bấm lại để trả. Chọn **Nghiền riêng** rồi kéo cối xuống hoặc bấm **Phối trộn**.
+- Chạm khay hoặc bấm tên để lấy cát trắng, soda và đá vôi. Bấm lại để trả. Trong cảnh 3D, nút ở góc trên bên phải cho xem lòng cối từ góc khác. Lấy đủ ba loại rồi bấm **Nghiền riêng**. Khi ba chày đã nhấc lên, kéo một cối xuống hoặc bấm **Phối trộn** để đổ cả ba loại bột vào bát chung.
 - Chọn **Đưa vào lò**. Tăng công suất bằng **+** để nung phối liệu ở 1.500–1.800 °C. Chạm bọt CO₂ hoặc bấm **Xem phản ứng**. Mẻ này có soda và đá vôi nên hiện hai phương trình.
 - Bấm **Hạ nhiệt** rồi giảm công suất bằng **−**. Ủ xuống khoảng 700–1.200 °C để đạt độ nhớt thích hợp. Tăng công suất trở lại sẽ khóa bước tiếp theo. Hai dải nhiệt dùng trong sản xuất. Thủy tinh vô định hình không có nhiệt độ nóng chảy xác định.
 - Khi hiện **Có thể tạo hình**, bấm **Vì sao thổi được? → Bắt đầu thổi**.
@@ -229,7 +229,7 @@ Bài thử riêng `tests/kiln.py` cần Chromium có WebGL2. Bài thử kiểm t
 
 `tests/sill.py` cần Chromium có WebGL2. Thử chạm hoa, lá và mép bệ ở hai góc với nháp cũ và lọ mới. Kiểm tra chạm kệ, bát và ống cọ, thả ngoài bậu, mất tiêu điểm, đi bằng phím, tăng chữ, quay lại, giữ thành phẩm khi làm nháp mới và khôi phục khi mất WebGL2. Chặn riêng WebGL2 và mô-đun Three.js để thử lại đường 2D.
 
-`tests/glass3d.py` dùng Chromium có WebGL2. Thử chạm khay, trả nguyên liệu, kéo cối, đổi công suất, giữ mốc nhiệt khi gián đoạn, xoay xem, tăng cỡ chữ, lỗi nháp, thiếu mô-đun và mất ngữ cảnh.
+`tests/glass3d.py` dùng Chromium có WebGL2. Thử chạm khay ở cả 3D và 2D, trả nguyên liệu, khóa phối sớm, ngắt khi nghiêng cối, dọn dòng bột, lỗi vẽ sau khung đầu, đổi công suất, giữ mốc nhiệt khi gián đoạn, xoay xem, tăng cỡ chữ, lỗi nháp, thiếu mô-đun và mất ngữ cảnh.
 
 `tests/clay3d.py` cần WebGL2 trên Chromium. Kiểm tra ca nước, từng viên sạn, biên dạng giữa lần kéo, hai dáng sau khi thả, đổi góc, khô, bài mẫu, lỗi nháp và mất ngữ cảnh. Chặn lần lượt WebGL2 và mô-đun cảnh đất, đi tiếp tới lưu chậu và xưởng 03.
 

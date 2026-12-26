@@ -1,7 +1,7 @@
 import { gestures } from './gestures.js';
 import { glass as workshop } from './workshops.js';
 import { steps, order, key, blank } from './glass-draft.js';
-import { bins, mortar, furnace } from './batch.js';
+import { bins, mountBatch, previewPour, furnace } from './batch.js';
 import { mountVase } from './vase.js';
 import { chime, silence } from './sound.js';
 
@@ -42,8 +42,8 @@ function save() {
 const up = get('#powerUp'), down = get('#powerDown'), bubble = get('#bubble');
 const mode = get('#glassMode'), turn = get('#turnGlass');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-let view, mount, kind, flat, paused = true, ticket = 0, turned, drawVase;
-let frame, started, elapsed, duration, time, tilt = 0;
+let view, mount, kind, flat, paused = true, ticket = 0, turned, drawVase, drawBatch;
+let frame, started, elapsed, duration, time, tilt = 0, working = false;
 const station = step => ['select','grind','mix'].includes(step) ? 'batch'
   : ['heat','gas','cool'].includes(step) ? 'furnace' : step==='saved' ? 'saved' : 'pipe';
 const adjusting = () => ['heat','cool'].includes(data.step);
@@ -64,6 +64,9 @@ function controls() {
   next.hidden = blowing;
   next.disabled = step==='select' && items.length<3 || adjusting() && !ready();
   next.textContent = action || '';
+  // Giữ tiêu điểm bàn phím trên hành động kế tiếp trong lúc chày đang chạy.
+  next.setAttribute('aria-disabled',working || next.disabled);
+  if (working) lesson.textContent = step==='grind' ? 'Đang nghiền riêng từng loại.' : 'Đang đổ bột vào bát chung.';
   if (step==='select') {
     next.textContent += ' · '+items.length+'/3';
     if (items.length===3) lesson.textContent = 'Đủ ba loại. Nghiền riêng từng loại trong cối.';
@@ -90,7 +93,9 @@ function controls() {
   blow.hidden = get('#auto').hidden = !blowing;
   get('#breath').hidden = !blowing && step!=='review';
   materials.hidden = step!=='select';
-  turn.hidden = !view || again.hidden;
+  turn.hidden = !view || (kind!=='batch' && again.hidden);
+  turn.setAttribute('aria-label',kind==='batch' ? 'Đổi góc xem bàn nguyên liệu' : 'Xoay xem lọ');
+  turn.disabled = working;
   turn.setAttribute('aria-pressed',turned);
 }
 
@@ -98,8 +103,8 @@ function flatScene() {
   scene.innerHTML = '<svg viewBox="0 0 400 430" aria-hidden="true"></svg>';
   const svg = scene.firstChild;
   const {step,items} = data;
-  drawVase = null;
-  if (kind==='batch') svg.innerHTML = mortar(step,items);
+  drawVase = drawBatch = null;
+  if (kind==='batch') drawBatch = mountBatch(svg,step,items);
   else if (kind==='furnace') svg.innerHTML = furnace(high(),step==='gas' || step==='heat' && ready());
   else drawVase = mountVase(svg,step==='saved');
 }
@@ -107,6 +112,7 @@ function flatScene() {
 function fallback() {
   view?.dispose();
   view = null;
+  pouring.cancel();
   flat = true;
   root.classList.add('flatGlass');
   mode.textContent = 'Chế độ 2D';
@@ -122,7 +128,7 @@ function buildScene() {
   try {
     view = mount(scene,kind,data.air,fallback);
     mode.hidden = true;
-    turn.hidden = again.hidden;
+    turn.hidden = kind!=='batch' && again.hidden;
   } catch { fallback(); }
 }
 
@@ -135,6 +141,10 @@ function paint() {
   time += now-started;
   started = now;
   const t = duration ? Math.min(1,elapsed/duration) : 1;
+  if (t===1 && working) {
+    working = false;
+    controls();
+  }
   if (t===1 && data.thermal==='changing') {
     data.thermal = 'ready';
     controls();
@@ -146,7 +156,8 @@ function paint() {
   if (view) {
     try { view.draw(data,t,reduced.matches ? 0 : time,air,turned,tilt); }
     catch { return fallback(); }
-  } else drawVase?.(air);
+  } else if (drawBatch) drawBatch(t,tilt);
+  else drawVase?.(air);
   // Dừng bọt ở màn đọc phương trình để nhường tài nguyên cho phần trình chiếu.
   const rising = step==='heat' && ready();
   if (t<1 || (view && rising && !reduced.matches)) frame = requestAnimationFrame(paint);
@@ -155,23 +166,27 @@ function paint() {
 function render(animate=false) {
   const {step} = data;
   const target = station(step);
+  const sameBench = kind==='batch' && target==='batch';
   if (kind!==target) {
     view?.dispose();
     view = null;
     kind = target;
   }
-  turned = false;
+  if (!sameBench) turned = false;
+  working = animate && !reduced.matches && ['grind','mix'].includes(step);
   controls();
   if (step==='blow' || step==='review') showAir(data.air);
   buildScene();
-  elapsed = 0;
-  started = performance.now();
   duration = data.thermal==='changing' ? (reduced.matches ? 180 : 1350)
-    : animate && !reduced.matches && ['grind','mix'].includes(step) ? 1050 : 0;
+    : working ? (step==='grind' ? 1350 : 1650) : 0;
+  elapsed = step==='mix' ? previewPour(tilt)*duration : 0;
+  tilt = 0;
+  started = performance.now();
   paint();
 }
 
 function go(step, air=0) {
+  pouring.cancel();
   const forward = order.indexOf(step)>order.indexOf(data.step);
   data.step = step;
   data.air = air;
@@ -278,20 +293,23 @@ function cancelTilt() {
   tilt = 0;
   paint();
 }
-const pouring = gestures(scene, () => !paused && data.step==='grind', ({dy}) => {
+const pouring = gestures(scene, event => !paused && !working && data.step==='grind'
+  && (flat || view && view.hit(event)>=0), ({dy}) => {
+  if (reduced.matches) return;
   tilt = Math.max(0,Math.min(1,dy/82));
   paint();
 }, ({dy}) => {
-  tilt = 0;
   if (dy>39) go('mix');
-  else paint();
+  else cancelTilt();
 }, cancelTilt);
 
 let last;
 root.addEventListener('click', event => {
   const button = event.target.closest('button');
-  const onModel = event.target===get('#glassCanvas');
+  const tray = event.target.closest('[data-tray]');
+  const onModel = event.target===get('#glassCanvas') || tray;
   if (paused || (!button && !onModel) || hold || button===blow || button?.disabled) return;
+  if ((button===next || button===turn) && (working || pouring())) return;
   if (event.pointerType==='touch' || event.sourceCapabilities?.firesTouchEvents) {
     if (last && event.timeStamp-last.timeStamp<280 &&
         Math.hypot(event.clientX-last.clientX,event.clientY-last.clientY)<20) return;
@@ -300,7 +318,7 @@ root.addEventListener('click', event => {
   const {step} = data;
   const index = order.indexOf(step);
   if (onModel) {
-    const id = view.hit(event);
+    const id = tray ? +tray.dataset.tray : view.hit(event);
     if (id<0) return;
     if (step==='select') take(id);
     else if (step==='heat' && ready()) go('gas');
@@ -356,7 +374,7 @@ export function leave() {
   ticket++;
   observer.disconnect();
   view?.dispose();
-  view = drawVase = null;
+  view = drawVase = drawBatch = null;
   scene.replaceChildren();
   clearTimeout(message);
   get('#glassNotice').textContent = '';
@@ -369,6 +387,7 @@ export function resume() {
   const current = ++ticket;
   paused = flat = false;
   time = tilt = 0;
+  turned = false;
   last = null;
   root.classList.remove('flatGlass','glassPaused');
   mode.textContent = 'Đang tải xưởng 3D…';

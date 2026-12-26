@@ -8,7 +8,7 @@
 #glassworks:is([data-step=select],[data-step=heat]) #glassCanvas { cursor:pointer }
 #glassMode, #turnGlass { position:absolute; top:10px; background:var(--sheet); border-radius:12px }
 #glassMode { left:10px; padding:.4em .7em; font-size:.875rem; pointer-events:none }
-#glassworks #turnGlass { right:10px; border-radius:50% }
+#glassworks #turnGlass { right:10px; border-radius:50%; color:var(--accent); width:48px; height:48px }
 #turnGlass svg { width:26px; stroke-width:2 }
 #glassworks #bubble {
   position:absolute; left:50%; top:46%; translate:-50% -50%;
@@ -19,6 +19,7 @@
 }
 #glassworks #glassActions { display:flex; gap:8px }
 #glassworks .action { flex:1 }
+#glassworks #continue[aria-disabled=true] { background:#e3e6df; color:#525d58; cursor:default }
 #glassworks #blow { touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
 #glassworks #blow.holding { background:#883c1e }
 #again,#auto button { width:auto; aspect-ratio:auto }
@@ -33,7 +34,7 @@ meter::-webkit-meter-optimum-value { background:transparent }
 meter::-moz-meter-bar { background:transparent }
 #materials { display:flex; gap:6px }
 #glassworks #materials button { flex:1; min-width:0; padding:0; line-height:1.36 }
-#glassworks #materials button span { width:100%; padding:.35em .04em; background:white; border:1px solid #9ab1a6; border-radius:10px }
+#glassworks #materials button span { width:100%; padding:.35em .04em; background:white; border:1px solid #758297; border-radius:5px }
 #glassworks #materials [aria-pressed=true] span { background:#d7ebe1; color:#10483e; border-color:var(--accent) }
 #materials [aria-pressed=true] span::before { content:"✓ "; font-weight:700 }
 #glassworks:is([data-step=select],[data-step=heat],[data-step=cool]) footer #lesson { min-height:2.8em }
@@ -63,12 +64,11 @@ meter::-moz-meter-bar { background:transparent }
 /* Khi thiếu WebGL, giữ nguyên điều khiển và quy tắc mẻ. */
 #glassworks.flatGlass .room { background-image:url(./glass-room.svg) }
 #glassworks.flatGlass #bench #scene { width:min(100cqw,93cqh,610px); height:auto; aspect-ratio:400/430; align-self:end }
+#scene [data-tray] { pointer-events:visiblePainted; cursor:pointer }
 #scene > svg { width:100%; height:100%; overflow:visible; display:block; pointer-events:none }
 @media (prefers-reduced-motion:no-preference) {
   [data-step=heat] .gas { animation:rise 2.4s ease-out infinite }
   @keyframes rise { from { opacity:0 } 16%,71% { opacity:1 } to { transform:translateY(-98px); opacity:0 } }
   #spark { animation:polish 1.8s alternate infinite }
-  [data-step=grind] .pestle { animation:pound .42s 3 }
-  @keyframes pound { 40% { translate:0 -43px } }
   #glassworks.glassPaused #scene * { animation-play-state:paused }
 }

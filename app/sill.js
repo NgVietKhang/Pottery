@@ -3,7 +3,7 @@ import { mesh, contactShadow, getRenderer, release } from './scene.js';
 import { bottle, slab, slabSize, slabShadow } from './models.js';
 import { vessel } from './vessel.js';
 
-import { sillRoom } from './sill-room.js';
+import { sillRoom, roomLight } from './sill-room.js';
 import { point, matte, leaf, stem, bouquet } from './studio.js';
 
 function plant(pot, round) {
@@ -39,12 +39,7 @@ function frameSill(camera, aspect, front, width = front ? 7.85 : 8.28) {
 }
 
 function lightSill(scene, vase, pot, radius) {
-  const sun = new T.DirectionalLight(0xffe6bc,2.8);
-  sun.position.set(-6,7,3.8);
-  const fill = new T.DirectionalLight(0xe6f4ff,.85);
-  fill.position.set(4,3,-4);
-  scene.add(sun,fill,new T.HemisphereLight(0xe6f4ff,0xffcca1,1.44));
-
+  const sun = roomLight(scene);
   const dx = -sun.position.x/sun.position.y, dz = -sun.position.z/sun.position.y;
   slabShadow(scene,.005,dx,dz);
   const {width,depth,bevel} = slabSize;

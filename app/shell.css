@@ -44,7 +44,7 @@ button:active:enabled { transform:none; filter:brightness(.94) }
   grid-area:2/1; position:relative; overflow:hidden; isolation:isolate;
 }
 .workshop:not([data-step=firing]) > section { --table:24% }
-#glassworks:is([data-step=select],[data-step=grind]) > section { --table:min(84cqw,74cqh,510px) }
+#glassworks:is([data-step=select],[data-step=grind],[data-step=mix]) > section { --table:min(84cqw,74cqh,510px) }
 #cement[data-place=site] > section { --table:38% }
 .workshop:not([data-step=firing]) h1, #garden[data-page] h1 {
   background:none; font:700 1.48rem/1.25 system-ui,sans-serif;

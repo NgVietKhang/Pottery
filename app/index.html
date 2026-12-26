@@ -302,7 +302,7 @@
         <span></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
       </button>
-      <button class="action" id="postcard">Lưu ảnh</button>
+      <button class="action" id="postcard" aria-haspopup="dialog">Lưu ảnh</button>
       <div id="options">
         <button class="round route" aria-haspopup="dialog">Chọn xưởng</button>
         <button class="round" id="restart">Bắt đầu lại</button>
@@ -337,11 +337,11 @@
   </dialog>
   <dialog id="card" aria-labelledby="cardTitle">
     <h2 id="cardTitle" tabindex="-1" autofocus>Bưu thiếp của bạn</h2>
-    <label for="signature">Tên tùy chọn · Tối đa 40 ký tự</label>
-    <input id="signature" type="text" autocomplete="off" spellcheck="false" placeholder="Nắng sân trường">
+    <label for="signature">Chữ ký tùy chọn · Tối đa 40 ký tự</label>
+    <input id="signature" type="text" autocomplete="off" spellcheck="false" placeholder="Tên bạn hoặc tên tác phẩm">
     <div id="print"><a id="openPhoto" target="_blank" rel="noopener"><img id="picture" alt="Mở bưu thiếp trong thẻ mới" hidden></a></div>
     <p id="saveHint" role="status"></p>
-    <a class="action" id="download" download="goc-xanh.png">Tải PNG</a>
+    <a class="action" id="download" download="goc-xanh.png">Tải PNG · 1080 × 1350</a>
     <form method="dialog"><button>Đóng</button></form>
   </dialog>
   <template id="bookButton">

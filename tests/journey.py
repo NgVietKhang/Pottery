@@ -126,7 +126,7 @@ def png(p, name):
           }
           const glass=count(110,370,100,80,(r,g,b)=>g>r+15 && b>r+15);
           const clay=count(315,350,95,110,(r,g,b)=>r>b+15 && r>150);
-          const stone=count(85,510,350,25,(r,g,b)=>r>b && r<245 && r-b<100);
+          const stone=count(85,496,350,25,(r,g,b)=>r>b && r<245 && r-b<100);
           return glass>1800 && clay>3000 && stone>6000;
         }""", base64.b64encode(data).decode())
         return data

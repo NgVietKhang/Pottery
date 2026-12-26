@@ -31,22 +31,28 @@ export function warn(text) {
   notice = setTimeout(() => get('#gardenNotice').textContent = '', 4000);
 }
 
+function source(i) {
+  return samples.includes(titles[i]) ? 'Mẫu' : 'Bạn làm';
+}
+
 function progress() {
   const count = journey.answers.filter(Boolean).length;
   get('#progress').textContent = count === 3 ? 'Đã ôn đủ 3 câu!' : 'Chạm từng món để ôn bài · ' + count + '/3';
   for (const [i,b] of [...get('#review').children].entries()) {
     b.textContent = (journey.answers[i] ? '✓ ' : '') + titles[i];
     b.dataset.done = journey.answers[i];
+    b.setAttribute('aria-haspopup','dialog');
     const label = document.createElement('small');
-    label.textContent = samples.includes(titles[i]) ? 'Mẫu' : 'Bạn làm';
+    label.textContent = source(i);
     b.append(label);
+    b.setAttribute('aria-label', titles[i] + ', ' + label.textContent + (journey.answers[i] ? ', đã ôn' : ', ôn bài'));
     b.onclick = () => ask(i);
   }
 }
 
 function ask(i) {
   const q = questions[i];
-  get('#topic').textContent = titles[i] + ' · Câu ' + (i+1) + '/3';
+  get('#topic').textContent = titles[i] + ' · ' + source(i) + ' · Câu ' + (i+1) + '/3';
   get('#prompt').textContent = q.text;
   const feedback = get('#feedback');
   feedback.textContent = '';
@@ -93,10 +99,10 @@ art.onclick = event => {
   else if (x >= 493) pick(1);
 };
 
-let sill, pieces, photo;
+let sill, pieces, photo, flatImage;
 const mode = get('#sillMode'), turn = get('#turnSill'), flat = get('#stillLife');
 function turnLabel(front) {
-  turn.title = front ? 'Đổi góc nhìn' : 'Về góc chụp';
+  turn.title = front ? 'Đổi góc nhìn' : 'Về góc ban đầu';
   turn.setAttribute('aria-label',turn.title);
 }
 turn.onclick = () => turnLabel(sill.turn());
@@ -143,10 +149,13 @@ export async function showGarden(result, products, state, persist, {destination,
     flat.hidden = false;
     if (!get('#window').hasAttribute('src')) get('#window').src = './window.svg';
     try {
-      const { artwork } = await import('./art.js');
-      const canvas = await artwork(products);
+      // Có thể mất WebGL ngay khi đang mở bưu thiếp. Chờ cùng một bản
+      // dựng để không chụp canvas trống trước khi hai lớp SVG giải mã xong.
+      flatImage = import('./art.js').then(({artwork}) => artwork(products));
+      const canvas = await flatImage;
       if (version !== generation) return;
       art.getContext('2d').drawImage(canvas,0,0);
+      flatImage = art; // Không giữ thêm canvas 1080 × 910 sau khi đã ghép.
       get('#postcard').disabled = !result;
     } catch {
       if (version === generation) warn('Chưa dựng được tranh. Hãy mở lại góc xanh.');
@@ -184,25 +193,26 @@ function preview(saved) {
   const id = revision;
   const hint = get('#saveHint');
   hint.textContent = 'Đang tạo ảnh…';
-  const title = samples.length ? 'Góc xanh · Mẫu (' + samples.join(', ') + ')' : 'Góc xanh của tớ';
   timer = setTimeout(async () => {
     try {
       const { postcard, artwork } = await import('./art.js');
       if (id !== revision) return;
       if (!photo) {
         try {
-          photo = sill ? sill.photograph() : art;
+          photo = sill ? sill.photograph() : flatImage;
         } catch {
           photo = artwork(pieces);
         }
       }
-      const blob = await postcard(await photo,journey.name.trim(),title);
+      const image = await photo;
+      if (id !== revision) return;
+      const blob = await postcard(image,journey.name.trim(),samples);
       if (id !== revision) return;
       currentURL = URL.createObjectURL(blob);
       get('#picture').src = get('#openPhoto').href = link.href = currentURL;
       get('#picture').hidden = link.hidden = false;
-      hint.textContent = (saved ? '' : 'Tên chỉ còn trong tab này. ') +
-        'Nếu không tải được, chạm để mở ảnh hoặc nhấn giữ để lưu.';
+      hint.textContent = (image.height === 1350 ? '' : 'Ảnh 2D. ') +
+        (saved ? '' : 'Tên chỉ còn trong tab này. ') + 'Chạm ảnh để mở hoặc nhấn giữ để lưu.';
     } catch {
       if (id === revision) hint.textContent = 'Chưa tạo được ảnh. Đóng rồi thử lại nhé.';
     }
@@ -222,10 +232,14 @@ function changeName(event) {
   preview(save());
 }
 signature.oninput = signature.oncompositionend = changeName;
-card.onclose = () => { photo = null; discard(); };
+card.onclose = () => {
+  if (card.open) return;
+  photo = null;
+  discard();
+};
 export function leaveGarden() {
   generation++;
-  photo = pieces = null;
+  photo = pieces = flatImage = null;
   sill?.dispose();
   sill = null;
   mode.hidden = turn.hidden = true;

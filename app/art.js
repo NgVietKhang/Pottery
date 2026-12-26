@@ -75,38 +75,73 @@ export async function artwork([vase, pot, base]) {
   replayProduct(ctx,pot);
   ctx.restore();
   ctx.globalCompositeOperation = 'destination-over';
-  ctx.drawImage(objects,0,0);
-  ctx.globalCompositeOperation = 'source-over';
+  // Giữ ánh cửa sổ trên men ngà, kể cả chỗ vừa tẩy, tránh lóa trên mực.
   ctx.drawImage(shine,0,0);
+  ctx.drawImage(objects,0,0);
   return canvas;
 }
 
-export async function postcard(art, name, title) {
-  // Làm nền riêng cho lớp SVG trong suốt. Ảnh 3D đã có cả khung cửa.
+// Cặp nhành lá trên giấy, nằm ngoài khung ảnh của cả hai đường dựng.
+function border(ctx, y) {
+  for (const side of [-1,1]) {
+    ctx.save();
+    ctx.translate(540+side*472,y);
+    ctx.scale(-side,1);
+    ctx.beginPath();
+    ctx.moveTo(0,0);
+    ctx.quadraticCurveTo(48,11,95,-4);
+    ctx.strokeStyle = ctx.fillStyle = '#214370';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    for (const [x,h] of [[15,-24],[34,22],[55,-19],[76,-7]]) {
+      ctx.beginPath();
+      ctx.moveTo(x,4);
+      ctx.quadraticCurveTo(x+9,h,x+34,h);
+      ctx.quadraticCurveTo(x+22,5,x,4);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+export async function postcard(art, name, samples) {
   const room = art.height === 1350 ? null : new Image();
   if (room) room.src = './window.svg';
-  const brush = new Image();
-  brush.src = './swipe.svg';
-  await Promise.all([room?.decode(), brush.decode(), document.fonts.load('900 84px Nunito', title+name)]);
+  const serif = getComputedStyle(document.body).getPropertyValue('--serif');
+  const title = samples.length ? 'Góc xanh' : 'Góc xanh của tớ';
+  const label = samples.length ? 'Mẫu: ' + samples.join(', ') : '';
+  await Promise.all([room?.decode(), document.fonts.load('84px '+serif,title),
+    document.fonts.load('italic 66px '+serif,name), document.fonts.load('600 34px system-ui',label+'XƯỞNG SILICATE')]);
   await document.fonts.ready;
   const card = document.createElement('canvas');
   card.width = 1080;
   card.height = 1350;
   const ctx = card.getContext('2d');
+  ctx.fillStyle = '#faf6ed';
+  ctx.fillRect(0,0,1080,1350);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(32,174,1016,970);
+  ctx.clip();
   if (room) ctx.drawImage(room,-1260,-360);
   ctx.drawImage(art,0,room ? 240 : 0);
-  ctx.fillStyle = '#171e42';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  function caption(text, y, size) {
+  ctx.restore();
+
+  // Đo cả dấu và phần nhô của chữ nghiêng. Tên dài co đều, không ép ngang.
+  function caption(text, y, size, face, limit, color) {
+    let metrics;
     do {
-      ctx.font = '900 ' + size-- + 'px Nunito, sans-serif';
-    } while (ctx.measureText(text).width > 910 && size > 24);
-    const width = Math.min(1060, ctx.measureText(text).width + 156);
-    ctx.drawImage(brush,540-width/2,y-89,width,178);
-    ctx.fillText(text,540,y+6,width-110);
+      ctx.font = face(size--);
+      metrics = ctx.measureText(text);
+    } while (Math.max(metrics.width,metrics.actualBoundingBoxLeft+metrics.actualBoundingBoxRight)>limit && size>16);
+    ctx.fillStyle = color;
+    ctx.fillText(text,540+(metrics.actualBoundingBoxLeft-metrics.actualBoundingBoxRight)/2,
+      y+(metrics.actualBoundingBoxAscent-metrics.actualBoundingBoxDescent)/2);
   }
-  caption(title,122,84);
-  if (name) caption(name,1225,68);
+  border(ctx,90);
+  caption(title,label ? 64 : 88,84,n=>n+'px '+serif,660,'#222e34');
+  if (label) caption(label,135,34,n=>'600 '+n+'px system-ui',870,'#214370');
+  if (name) caption(name,1217,66,n=>'italic '+n+'px '+serif,940,'#214370');
+  caption('XƯỞNG SILICATE',name ? 1297 : 1247,28,n=>'600 '+n+'px system-ui',600,'#625c50');
   return new Promise((resolve,reject) => card.toBlob(blob => blob ? resolve(blob) : reject(), 'image/png'));
 }

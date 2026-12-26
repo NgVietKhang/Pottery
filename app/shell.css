@@ -132,6 +132,7 @@ button:active:enabled { transform:none; filter:brightness(.94) }
   grid-area:2/1; justify-self:center; padding:17px var(--gutter); width:min(100%,490px);
 }
 #garden[data-page=welcome] h1 { font:400 2.18rem/1.2 var(--serif) }
+#garden[data-page=result] h1 { font:400 2rem/1.2 var(--serif) }
 #garden[data-page] #opening {
   margin:6px 0 0; font:400 1rem/1.44 system-ui,sans-serif; color:var(--muted);
 }
@@ -390,7 +391,7 @@ body.loading::before {
 
 #review button.round { padding:.35em .15em; min-width:48px; overflow-wrap:anywhere }
 #review small { display:block; font-weight:500; font-size:.875rem }
-#review button[data-done=true] { color:white; background:var(--accent); box-shadow:none }
+#review button[data-done=true] { background:var(--selected); border-color:var(--accent) }
 #card #download { text-shadow:none }
 #openPhoto { display:block }
 #quiz form button, #card form button { color:var(--accent); background:transparent }

@@ -26,11 +26,7 @@ function plant(pot, round) {
 }
 
 // Giữ khoảng cách tới bàn khi đổi tỉ lệ để phối cảnh không đổi theo màn hình.
-function frameSill(camera, aspect, front, width = front ? 7.85 : 8.28) {
-  const target = point(.04,2.25,0);
-  const offset = front ? point(-2.35,2.95,12) : point(3.45,3.15,12.3);
-  // Chừa chỗ cho hoa ở màn rộng và hai góc gần của bệ ở màn hẹp.
-  const height = Math.max(front ? 6.62 : 6.8,width/aspect);
+function frameSill(camera, aspect, target, offset, height) {
   camera.aspect = aspect;
   camera.fov = T.MathUtils.radToDeg(2*Math.atan(height/(2*offset.length())));
   camera.position.copy(target).add(offset);
@@ -72,6 +68,8 @@ export function mount(stage, products, choose, lost) {
   const radius = new T.Box3().setFromObject(vase).getSize(point()).x/2;
   bouquet(vase,0xfff4d5);
   const pot = vessel(products[1]);
+  // Chỉ giảm lóa trên mặt có mực của chậu trưng bày.
+  if (Array.isArray(pot.material)) pot.material[0].defines = {SILL_INK:1};
   plant(pot,products[1]?.shape === 'round');
   const base = slab(products[2]?.pattern ?? 1);
   vase.position.set(-1.4,slabSize.height,.08);
@@ -85,10 +83,13 @@ export function mount(stage, products, choose, lost) {
   function photograph() {
     const w = 1080, h = 1350;
     const photo = new T.PerspectiveCamera();
-    frameSill(photo,w/h,true,7.35);
+    // Hạ nhẹ và đưa ống kính gần trục chậu để thấy trọn nét ở hai mép.
+    // Khoảng trống trên hoa và dưới chân bệ dành cho giấy và chữ ký.
+    frameSill(photo,w/h,point(.02,2.3,0),point(-1.12,2.68,12.8),7.8*h/w);
     const frame = new T.WebGLRenderTarget(w,h,{colorSpace:T.SRGBColorSpace, samples:2});
     const previous = renderer.getRenderTarget(), visible = shelf.visible;
-    shelf.visible = true;
+    const face = renderer.getActiveCubeFace(), level = renderer.getActiveMipmapLevel();
+    shelf.visible = false;
     try {
       renderer.setRenderTarget(frame);
       renderer.render(scene,photo);
@@ -108,7 +109,7 @@ export function mount(stage, products, choose, lost) {
       return image;
     } finally {
       shelf.visible = visible;
-      renderer.setRenderTarget(previous);
+      renderer.setRenderTarget(previous,face,level);
       frame.dispose();
     }
   }
@@ -119,7 +120,10 @@ export function mount(stage, products, choose, lost) {
     const cw = Math.round(w*ratio), ch = Math.round(h*ratio);
     if (canvas.width!==cw || canvas.height!==ch) renderer.setSize(cw,ch,false);
     shelf.visible = w >= 360 && h >= 330;
-    frameSill(camera,w/h,front);
+    // Chừa chỗ cho hoa ở màn rộng và hai góc gần của bệ ở màn hẹp.
+    const offset = front ? point(-2.35,2.95,12) : point(3.45,3.15,12.3);
+    const height = Math.max(front ? 6.62 : 6.8,(front ? 7.85 : 8.28)*h/w);
+    frameSill(camera,w/h,point(.04,2.25,0),offset,height);
     renderer.render(scene,camera);
   }
   // Điểm chạm theo đúng mặt gần nhất, kể cả hoa và lá, ở cả hai góc nhìn.

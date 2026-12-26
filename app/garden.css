@@ -65,16 +65,25 @@
 :is(#routes,#quiz) .round { width:100%; aspect-ratio:auto; padding:.4em .85em }
 #destinations button { display:flex; justify-content:space-between; align-items:center; text-align:left }
 #destinations small { text-align:right }
-#topic { color:var(--accent) }
+#garden[data-page=result] #progress { font-size:1rem }
+#review button[data-done=false]:hover, #quiz #answers button:hover { background:var(--selected) }
+#quiz, #card { text-align:left }
+#topic { color:var(--accent); margin:0 0 .7em; font-weight:600 }
+#quiz #visit { border-color:transparent; background:transparent }
+#answers { margin-top:.5em }
+#feedback:empty { display:none }
 #quiz h2 { font-size:1.28rem }
-#feedback { line-height:1.35 }
+#feedback { line-height:1.45; padding-left:.8em; border-left:3px solid var(--accent) }
+#quiz form, #card form { border-top:1px solid var(--line); margin-top:.5em }
+#quiz form button, #card form button { margin-top:0 }
+#card #saveHint { font-weight:400; color:var(--muted); text-align:center }
 #card label { display:block; margin:.72em 0 .3em; font-size:.93rem }
 #signature {
   width:100%; min-height:48px; border:1px solid var(--edge); border-radius:5px;
   color:var(--ink); font:inherit; padding:.5em;
 }
 #print { margin:10px auto 0; width:min(100%,35dvh); aspect-ratio:4/5 }
-#picture { display:block; width:100%; border-radius:10px }
+#picture { display:block; width:100%; box-shadow:0 2px 10px #38261329 }
 #card #download[hidden] { display:grid !important; visibility:hidden }
 #cardTitle:focus { outline:none }
 #saveHint { min-height:2.36em; margin:.4em 0 .7em; text-wrap:balance }
@@ -117,6 +126,6 @@
   #card { padding:.65em }
   #card h2 { font-size:1.2rem }
   #card label { margin-top:.35em; font-size:.86rem }
-  #print { width:30dvh }
+  #print { width:29dvh }
   #saveHint { font-size:.9rem }
 }

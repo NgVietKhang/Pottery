@@ -147,8 +147,8 @@ Nháp lọ v1 cũ vẫn mở được. Tải lại khi đang nung hoặc hạ nh
 ### Góc xanh và bưu thiếp
 
 - Sau khi lưu bệ, bấm **Góc xanh**. Mỗi món được ghi **Bạn làm** hoặc **Mẫu**. Món mẫu chỉ lấp chỗ trống. Bạn có thể quay lại xưởng để làm món đó bất cứ lúc nào.
-- Nút hình khối đổi góc nhìn, bấm lần nữa để về góc chụp. Chạm vào từng món trong cảnh hoặc bấm **Lọ**, **Chậu**, **Bệ** để ôn bài. Nếu chọn sai, đọc gợi ý rồi thử lại. Dấu tích cho biết câu đã trả lời đúng. Nút **Đến xưởng** trong câu hỏi đưa bạn về đúng xưởng của món đó.
-- Bấm **Lưu ảnh**. Có thể đặt tên tác phẩm tối đa 40 ký tự hoặc để trống. Bấm **Tải PNG** để lưu bưu thiếp 1080 × 1350. Ảnh luôn dùng góc chụp ban đầu. Nếu không tải được, chạm ảnh xem trước để mở ở thẻ mới hoặc nhấn giữ ảnh để lưu. Khi thiếu WebGL2, trang ghép ảnh 2D từ cùng dữ liệu.
+- Nút hình khối đổi góc nhìn, bấm lần nữa để về góc ban đầu. Chạm vào từng món trong cảnh hoặc bấm **Lọ**, **Chậu**, **Bệ** để ôn bài. Nếu chọn sai, đọc gợi ý rồi thử lại. Dấu tích cho biết câu đã trả lời đúng. Nút **Đến xưởng** trong câu hỏi đưa bạn về đúng xưởng của món đó.
+- Bấm **Lưu ảnh**. Ký tên, đặt tên tác phẩm (tối đa 40 ký tự) hoặc để trống. Bấm **Tải PNG · 1080 × 1350**. Bưu thiếp dùng góc chụp riêng 4:5, kể cả khi bạn đang nhìn nghiêng. Đóng ảnh để trở về đúng góc đang xem. Nếu không tải được, chạm ảnh xem trước để mở ở thẻ mới hoặc nhấn giữ ảnh để lưu. Khi thiếu WebGL2 hoặc không đọc được ảnh 3D, trang ghép ảnh từ cùng dữ liệu và báo **Ảnh 2D**.
 - Tên và tranh được xử lý ngay trên máy. Tên không được thêm vào đường dẫn hay tên tệp. Nếu dùng món mẫu, tiêu đề bưu thiếp sẽ ghi rõ món nào.
 
 Bản nháp tự lưu trong `localStorage` theo địa chỉ, cổng và trình duyệt. Nếu bị chặn hoặc hết chỗ, trang báo lỗi và vẫn chơi được trong tab hiện tại. Xóa dữ liệu trang sẽ xóa cả bản nháp, lọ, chậu và bệ đã lưu. Trang đọc được nháp gốm v1 và v2. Khi tải lại giữa lúc nung, lò bắt đầu lại nhịp đã lưu. Nháp cũ thiếu trạng thái lò hoặc có phần lò sai sẽ chờ thêm củi, giữ hình vẽ và thành phẩm cũ. Quay về xem men rồi nung lại cũng bắt đầu từ bước thêm củi. Tên tác phẩm và câu đã ôn cũng chỉ lưu trong trình duyệt đang dùng.
@@ -230,7 +230,7 @@ python3 tests/measure.py
 
 Ba lệnh đầu so từng tệp ZIP với bản build, giải nén vào thư mục tạm và chỉ cho trang tải từ máy chủ cục bộ tại `/Pottery/`. Lượt học sinh thử thêm tăng chữ, Web Audio, tab ẩn mô phỏng, phục hồi và xuất ảnh. Hai lượt diễn tập dùng thời gian thực, điều khiển bằng Playwright và chờ giữa các mốc để dành thời gian nói. Chạy riêng từng lệnh trên máy rảnh để tránh sai lệch nhịp.
 
-`tests/garden3d.py` cần Chromium có WebGL2 và Pillow (`python3 -m pip install pillow`). Dùng thêm `--photos ../anh-goc-xanh` để giữ tệp PNG đã tải, so nét, vùng tẩy, tên, dáng từng món và ảnh dự phòng.
+`tests/garden3d.py` cần Chromium có WebGL2 và Pillow (`python3 -m pip install pillow`). Dùng thêm `--photos ../anh-goc-xanh` để giữ tệp PNG đã tải, so nét, vùng tẩy, tên, dáng từng món và ảnh dự phòng. Bộ thử chiếu điểm tẩy từ lưới của cả hai dáng và kiểm tra camera, đích kết xuất sau khi chụp thành công hoặc gặp lỗi đọc.
 
 Bài thử riêng `tests/kiln.py` cần Chromium có WebGL2. Bài thử kiểm tra hai góc nhìn, hai cách thêm củi, đổi gió vượt mức, khóa nút, tải lại từng nhịp, ánh hắt trên gạch, màu miệng chậu và đổi bài mẫu. Thử chuyển qua 2D khi mất ngữ cảnh, lỗi vẽ sau khi thêm củi, thiếu WebGL2 hoặc thiếu mô-đun Three.js.
 

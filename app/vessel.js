@@ -129,7 +129,9 @@ function porcelain(map, coat, glaze) {
         #endif
         material.specularColor = mix(specular, vec3(.075, .066, .056), wet);
         material.specularShininess = mix(shininess, 54., wet);
-        #ifdef USE_MAP
+        #ifdef SILL_INK
+          material.specularColor *= 1. - .9 * ink.a;
+        #elif defined(USE_MAP)
           // Giảm lóa trên nét cũ khi xem lại dáng đất ướt.
           material.specularColor *= 1. - .88 * ink.a * smoothstep(9., 36., shininess);
         #endif
@@ -154,7 +156,11 @@ function porcelain(map, coat, glaze) {
         {
           float band = abs(normal.x + .48 + normal.y * .16);
           float pane = (1. - smoothstep(.036,.13,band)) * smoothstep(.006,.017,band);
-          outgoingLight += wet * (.115 * pane + .13 * shine);
+          float reflection = wet * (.115 * pane + .13 * shine);
+          #ifdef SILL_INK
+            reflection *= 1. - .9 * ink.a;
+          #endif
+          outgoingLight += reflection;
         }
         #include <opaque_fragment>
       `);

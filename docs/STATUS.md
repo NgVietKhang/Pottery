@@ -2,7 +2,7 @@
 
 ## Thế hệ 2 · Đã duyệt phương án D
 
-**Đã hoàn thành [V20 · Đổ khuôn và tháo bệ](MEGAPLAN-3D-V2.md#v20). Tiếp theo là [V21 · Góc xanh, ôn tập và bưu thiếp](PROMPTS-3D-V2.md#v21).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
+**Đã hoàn thành [V21 · Góc xanh, ôn tập và bưu thiếp](MEGAPLAN-3D-V2.md#v21). Tiếp theo là [V22 · Sổ tay và màn hình giáo viên](PROMPTS-3D-V2.md#v22).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
 
 **Quyết định của chủ web** · “phối cả 3 đi”. Dùng một hướng mỹ thuật thống nhất như phương án D đã trình bày.
 
@@ -13,6 +13,43 @@
 **Bàn giao** · Quyết định đã có hiệu lực cho toàn bộ 24 phiên. V01 chỉ chỉnh cách nhìn và ánh sáng trên bậu dùng chung. V02 mới sửa chất liệu lọ. Lò gốm từng là Phase 1 của lộ trình cũ, nay được nâng cấp ở V14. Giữ các quy định bài học, dữ liệu, kiểm thử và Git trong `agents.md`.
 
 **Kiểm tra sau khi chốt D** · Đã đối chiếu 24 prompt trong bản đọc HTML với Markdown, kiểm tra liên kết và thứ tự bàn giao V01–V24. Thử chọn phiên, sao chép V01 và xem bố cục ở 320 × 568, 390 × 844, 1366 × 768 trên Chromium headless qua HTTP cục bộ. Phiên chốt chỉ sửa tài liệu.
+
+### V21 · Góc xanh, ôn tập và bưu thiếp · Đạt
+
+**Mốc gốc** · Cây sạch ở `c93111d`. Giữ nguyên nhánh `work`, tạo `main` theo [2190d3b](https://github.com/NgVietKhang/Pottery/commit/2190d3bdc2f632b124e418f0788c976de6e837b6) sau khi lấy V19 và V20 từ `origin/main`. Giữ cấu trúc nháp, ba sản phẩm đã xác nhận, mẫu trình chiếu và ba câu theo [Bài 5](reference/Bai-5.txt).
+
+**Thử lại** · Vào [Góc xanh](https://ngvietkhang.github.io/Pottery/#goc-xanh). Chạm lọ, chậu, bệ hoặc dùng ba nút tên món. Câu hỏi cũng ghi **Mẫu** hoặc **Bạn làm**. Thử sai rồi chọn **Không**, **Lớp men**, **Sỏi hoặc đá nhỏ** theo thứ tự ba món. Dấu tích và tên truy cập báo câu đã ôn. Đổi góc, chọn **Lưu ảnh**, ký tên hoặc để trống rồi **Tải PNG · 1080 × 1350**. Đóng ảnh để trở về đúng góc đang xem.
+
+**Phương án D** · Bậu A giữ nắng trái, bóng trên gỗ và bệ, vệt sáng C theo mặt kính. Giảm phản sáng theo độ phủ mực riêng trên chậu ở bậu. SVG đặt ánh men sau lớp mực. Camera 4:5 ngắm gần chính diện và thấp hơn, tạm ẩn kệ phụ, dùng chính cảnh đang mở. Trả lại kệ, đích vẽ, mặt và mức mip trước đó kể cả khi đọc ảnh lỗi. Trên giấy ngà, tách tiêu đề và tên món mẫu khỏi hình, đo chữ ký nghiêng cả phần dấu sau khi phông sẵn sàng. Giữ giới hạn 40 ký tự sau chuẩn hóa NFC. Khi mất WebGL trong lúc mở ảnh, chờ bản 2D dựng xong và dùng lại canvas trên trang. Lỗi đọc riêng đích 3D cho ảnh 2D và vẫn chụp lại bằng 3D được.
+
+**Ảnh** · Giao riêng `V21-doi-chieu.jpg` và `V21.zip`, mở `V21/index.html` sau giải nén. 47 cặp V20/V21 ở 320 × 568, 390 × 844 và 1366 × 768, DPR 1, giảm chuyển động, tắt âm, hai góc WebGL2 và tắt WebGL. Có bài mẫu, bài từ `tests/phase3.json` thêm bệ đã lưu, nét san hô và tẩy, gợi ý, giải thích, ba dấu tích, xem trước, PNG tên giả và trình chiếu. Thêm 15 ảnh từ `garden3d`. Đã giải mã 109 ảnh qua HTTP. Trong từng chế độ, ba PNG cùng tên ở ba cỡ trùng nhau trên máy thử.
+
+**Lệnh** · Chromium 156.0.8078.79 headless, Playwright và Pillow, HTTP dưới `/Pottery/`. Dùng tệp chạy `$mesa` (ANGLE Mesa llvmpipe LLVM 19.1.7) và `$flat` (tắt WebGL) như V19.
+
+```sh
+python3 build.py
+python3 -u tests/garden3d.py --chromium "$mesa" --photos ../V21/garden
+python3 -u tests/sill.py --chromium "$mesa"
+python3 -u tests/play.py --chromium "$mesa"
+python3 -u tests/play.py --chromium "$flat"
+python3 -u tests/release.py --chromium "$mesa"
+```
+
+**Kết quả** · Đạt cả bốn bộ. Lượt `play` WebGL2 đã qua phần Góc xanh trước chỉnh sửa cuối chỉ bỏ canvas 2D dư. Đã chạy lại `play` 2D, `garden3d`, `sill` và `release` sau sửa.
+
+- Đích 1080 × 1350 dùng cùng cảnh với camera riêng. Sau chụp và sau lỗi đọc thử, ma trận camera xem, trạng thái kệ và đích khối ở mặt số 3 được giữ nguyên, đích tạm đã giải phóng. So cả ảnh màn hình nghiêng và chính diện trước/sau. Dời vùng đo chân bệ lên theo góc mới, giữ ngưỡng màu. Phân biệt bóng lọ thay đổi trên mặt bệ với vùng mực phải giữ nguyên.
+- Trên PNG đã giải mã, chiếu UV từ điểm tẩy (2000, 2690) được (714,6 và 851,1 px) ở dáng loe và (721,7 và 862,9 px) ở dáng tròn. Cả hai nằm đúng trong vùng thay đổi tương ứng 31 × 22 và 33 × 18 px. Giữa lộ men ngà, hai bên còn mực san hô, phía trên có sen lam. Kiểm tra lọ 92 và 32, tên trống, toàn khoảng trắng, dài, dấu tổ hợp, dấu nháy và ký tự HTML. Khi chặn tải vẫn mở và giải mã được ảnh ở thẻ mới.
+- Chặn WebGL2, chặn Three.js hoặc `sill.js`, mất ngữ cảnh và lỗi vẽ sau khung đầu đều dùng tiếp được. So toàn khung tranh 2D với ảnh khi lỗi đọc, tách phần chữ do viền khử răng cưa có thể đổi sau mất GPU. Thử thêm 320 × 568 DPR 3, chặn ghi, mất ngữ cảnh ngay khi mở bưu thiếp và làm chậm giải mã SVG 450 ms. Ảnh vẫn đủ món. Đổi tên dài liên tiếp, qua xưởng gốm rồi quay lại vẫn giữ tên và câu đã ôn trong tab. Bốn khóa cũ không đổi.
+- Qua ba xưởng, hai nháp v1, nháp v2, lỗi từng phần, hết dung lượng, tải lại, làm lại chậu chỉ thay thành phẩm khi xác nhận, giữ lọ và bệ. Chạm mô phỏng, chuột, phím, thả ngoài, mất focus, sổ tay, ẩn tab, 16 và 6 mốc ở 1366 và 1920, thoát mẫu giữ bài học sinh. Thử tám cỡ với chữ 100/125/150/200%, kiểm tra thêm hai hộp thoại trên 2D, không tràn ngang và vùng bấm đạt 48 × 48 px. ZIP 397.396 byte, 65 tệp khớp bản dựng 1.241.817 byte, chỉ tải nội bộ, không lỗi console.
+
+**Tải và vòng đời** · Mở đầu 29 tệp, 930.544 byte, khoảng 257.928 byte gzip từng tệp trong ngân sách 1.500.000. Vào 01, 02 và 03 lần đầu thêm 20.500 / 26.073 / 29.207 byte gzip. Đo thêm bằng Playwright và CDP ở 390 × 844 DPR 1, giảm chuyển động. Sau làm nóng, mỗi vòng đổi góc, mở ảnh, đợi giải mã và đóng. Đứng yên và mô phỏng tab ẩn đều không vẽ thêm trong một giây.
+
+- Ở vòng 0/5/10/30, khung chụp có 129 lệnh vẽ, 62.130 tam giác. Sau đóng có 67 geometry và 9 texture Three.js, 285 buffer, 13 texture và 3 framebuffer WebGL, 5 canvas DOM, 82 listener. Heap JS sau thu gom lần lượt 6.171.612 / 6.449.144 / 6.535.712 / 6.558.932 byte. Cần tiếp tục theo dõi khi chơi lâu.
+- Trung vị / p95 của 30 lượt đổi góc là 2,45 / 3,70 ms xử lý đồng bộ và 32,25 / 50,00 ms từ bấm tới rAF kế tiếp. Từ bấm lưu đến giải mã xong ảnh xem trước là 305,4 / 473,2 ms, gồm 120 ms đợi sửa tên. Đây là thời gian trong trình duyệt, chưa đo lúc điểm ảnh hiện trên màn hình.
+
+**Giới hạn** · Chromium trên máy ảo với GPU phần mềm. Chưa thử GPU phần cứng, điện thoại, máy chiếu, thao tác lưu của hệ điều hành hay người học thật. Hình chữ phụ thuộc phông trên máy. Chưa có bản chụp SGK để so từng dòng.
+
+**Git và phát hành** · Xác minh [0042e8e](https://github.com/NgVietKhang/Pottery/commit/0042e8e83df465a69f8307e009ece609a68bba8c) trên `origin/main`. [GitHub Pages](https://github.com/NgVietKhang/Pottery/actions/runs/51959118340) thành công. Bảy tệp web đã đổi khớp từng byte khi tính cả thuộc tính đường dẫn học sinh do quy trình Pages thêm vào HTML. Trên trang công khai ở 390 × 844, DPR 3, thử cả WebGL2 và 2D từ ba mẫu đến bộ ba đã lưu, ôn đủ ba câu, tải và giải mã PNG có chữ ký. Đóng ảnh 3D vẫn ở góc nghiêng. Tiếp theo là [V22 · Sổ tay và màn hình giáo viên](PROMPTS-3D-V2.md#v22).
 
 ### V20 · Đổ khuôn và tháo bệ · Đạt
 

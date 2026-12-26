@@ -2,7 +2,7 @@
 
 ## Thế hệ 2 · Đã duyệt phương án D
 
-**Đã hoàn thành [V18 · Thạch cao, nghiền mịn và silo](MEGAPLAN-3D-V2.md#v18). Tiếp theo là [V19 · Bàn trộn và quyết định thêm sỏi](PROMPTS-3D-V2.md#v19).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
+**Đã hoàn thành [V19 · Bàn trộn và quyết định thêm sỏi](MEGAPLAN-3D-V2.md#v19). Tiếp theo là [V20 · Đổ khuôn và tháo bệ](PROMPTS-3D-V2.md#v20).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
 
 **Quyết định của chủ web** · “phối cả 3 đi”. Dùng một hướng mỹ thuật thống nhất như phương án D đã trình bày.
 
@@ -13,6 +13,55 @@
 **Bàn giao** · Quyết định đã có hiệu lực cho toàn bộ 24 phiên. V01 chỉ chỉnh cách nhìn và ánh sáng trên bậu dùng chung. V02 mới sửa chất liệu lọ. Lò gốm từng là Phase 1 của lộ trình cũ, nay được nâng cấp ở V14. Giữ các quy định bài học, dữ liệu, kiểm thử và Git trong `agents.md`.
 
 **Kiểm tra sau khi chốt D** · Đã đối chiếu 24 prompt trong bản đọc HTML với Markdown, kiểm tra liên kết và thứ tự bàn giao V01–V24. Thử chọn phiên, sao chép V01 và xem bố cục ở 320 × 568, 390 × 844, 1366 × 768 trên Chromium headless qua HTTP cục bộ. Phiên chốt chỉ sửa tài liệu.
+
+### V19 · Bàn trộn và quyết định thêm sỏi · Đạt
+
+**Mốc gốc** · Cây sạch, `work` và `origin/main` cùng ở [c93111d](https://github.com/NgVietKhang/Pottery/commit/c93111d252d7d633e4285d37662cbb3fff236673). Tạo `main` theo nhánh từ xa, giữ nguyên `work`. Chỉ sửa đoạn `use → mortar → concrete` và thời gian lấy mẫu trong phép đo tương ứng. Giữ dữ liệu v1 và quy tắc xác nhận thành phẩm.
+
+**Thử lại** · Vào [03 Xi măng](https://ngvietkhang.github.io/Pottery/#xi-mang) đến hết **Đóng bao → Sử dụng xi măng**. Chạm cát, nước và bao xi măng theo thứ tự bất kỳ. Chạm lại để bỏ một thứ, nút trộn sẽ khóa. Chọn đủ rồi khuấy trong khay hoặc bấm **Trộn vữa**. Theo [Bài 5](reference/Bai-5.txt), xi măng, nước và cát tạo thành vữa. Thử **Thêm nước**, tải lại, rồi bấm **Thêm sỏi**. Chỉ khi đó mới có bê tông để đúc bệ. Vào thẳng câu hỏi bằng **Trình chiếu → 3 phút → 1:45 · Vữa hay bê tông?**.
+
+**Phương án D** · Dùng góc cao B gần khay hơn, giữ nắng và mặt gỗ A. Lòng khay có bóng ở góc nối thành với đáy. Cát có hạt nhỏ và vân mịn. Khi xô nghiêng, tia nước xuất phát từ vành và chạm mặt nước dâng trong khay. Mũi bay đi hai vòng vào tâm, hạ từng đỉnh lưới và đẩy vữa thành gờ hai bên đường đi. Thử nước chỉ để lại vũng trên vữa và lời nhắc thiếu cốt liệu thô. Khi chọn sỏi, xô nghiêng, sỏi rơi thành ba đợt và chìm một phần theo độ cao của vữa. Sau đó khay lùi nhường chỗ cho khuôn. Giảm chuyển động và tải lại đi thẳng đến trạng thái đã chọn. SVG có dòng nước, rãnh và sỏi khuất chân. Dời khuôn đến lúc có bê tông để đọc đủ nhãn khay.
+
+**Ảnh** · Giao ngoài Git `V19-doi-chieu.jpg` (trên V18, dưới V19) và `V19.zip`. Giải nén rồi mở `V19/index.html`. Có 72 cặp trước/sau từ đóng bao đến đã đổ khuôn, 320 × 568, 390 × 844 và 1366 × 768, hai góc WebGL2 và SVG, gồm cả mốc 1:45 ở 1366 × 768. Cùng `tests/phase3.json`, nháp xi măng 80/20 có bệ cũ, DPR 1, tắt âm, giảm chuyển động. WebGL2 trước dùng SwiftShader, sau dùng Mesa. Thêm 15 ảnh theo thời gian mô phỏng ở 390 × 844, bật chuyển động. Đã sửa cán bay vượt khung 3D ở màn hẹp, che chữ Sỏi trên SVG và xô co nhỏ khi rời cảnh.
+
+**Lệnh** · Chromium 156.0.8078.79 headless, Playwright, HTTP dưới `/Pottery/`. Hai tệp chạy qua `/bin/sh`, `$flat` gọi `exec /usr/bin/chromium --disable-webgl "$@"`, `$mesa` dùng các dòng dưới để bật WebGL2 trên Mesa llvmpipe.
+
+```sh
+export EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=3
+exec /usr/bin/chromium --use-gl=angle --use-angle=gl-egl --disable-gpu-compositing --disable-gpu-rasterization --ignore-gpu-blocklist --enable-unsafe-swiftshader "$@"
+```
+
+```sh
+python3 build.py
+python3 -u tests/casting3d.py --chromium "$mesa"
+python3 -u tests/play.py --chromium "$flat"
+python3 -u tests/play.py --chromium "$mesa"
+```
+
+**Kết quả**
+
+- `casting3d` thử cả sáu thứ tự thêm nguyên liệu trên WebGL2 và các đường dự phòng. Chặn bước khi thiếu một thứ, thử nước rồi sửa ngay và quay lại. Lấy mẫu lưới ở 850 và 1.650 ms sau khi bấm trộn. Có thêm 509 đỉnh hạ quá 0,06 đơn vị, vị trí mũi bay cũ có rãnh. Dò tia ở tâm từng viên sau khi thêm sỏi, cả 39/39 viên có đỉnh trên và dưới cao độ mặt vữa. Kiểm tra tia nước chạm đúng hai mức khi đang rót.
+- Thử nháp chưa có `mix`, mục lỗi hoặc trùng, chặn ghi, bệ cũ, chạm mô phỏng DPR 3, hai ngón, hủy, mất focus, thả ngoài, bàn phím, nút, đổi góc, xoay máy, mở sổ và ẩn tab. Tám cỡ màn, chữ 100/125/150/200%, vùng bấm tối thiểu 48 × 48 px. Chặn WebGL2, chặn mô-đun, mất ngữ cảnh và lỗi khung sau đều giữ lựa chọn và chơi tiếp được bằng SVG.
+- Có lượt quá ngưỡng 4 giây khi chạy đồng thời trên SwiftShader và Mesa. Dừng một lượt `play` trên SwiftShader để chuyển sang Mesa. Chạy riêng `casting3d` trên bản cuối qua toàn bộ, giữ ngưỡng cũ.
+- `play` đạt trên 2D và WebGL2, qua ba xưởng, cả hai nháp gốm cũ, làm lại từng món, ba câu ôn, xuất PNG và 16/6 mốc ở hai cỡ trình chiếu. Kiểm tra riêng 1:45–2:20 từ câu hỏi qua thêm nước, thêm sỏi rồi thoát mẫu, giữ nguyên bốn khóa học sinh. Lượt 2D đầy đủ diễn ra trước khi hạ cán bay SVG. Đã chụp lại 2D và kiểm tra đường dự phòng với cán mới.
+- Thử thêm ở 320 × 568, DPR 3, bật chuyển động, mở sổ giữa lúc rót, tải lại sau mỗi quyết định trên WebGL2 và khi chặn mô-đun. Cả hai giữ lọ, chậu và bệ cũ. Theo CSS tính được, tương phản tiêu đề 12,91:1, hướng dẫn 6,15:1, nút chọn đáp án 9,99:1, nguyên liệu đã chọn 8,09:1. Hai nút trả lời đều 143 × 54 px.
+
+**Dung lượng** · Mở bài 29 tệp, 927.515 byte, ước tính gzip từng tệp 256.891 byte trong ngân sách 1.500.000. Lần đầu vào xưởng 01, 02, 03 và bàn trộn tải thêm lần lượt 20.500, 26.073, 28.993 và 10.484 byte gzip. ZIP mặc định 394.540 byte. So từng byte của 65 tệp với thư mục dựng đều khớp.
+
+**Vòng đời** · Chromium ANGLE Mesa llvmpipe LLVM 19.1.7, 390 × 844, DPR 1, giảm chuyển động, sau khi đã mở cả ba xưởng. Sau một lượt làm nóng, mỗi vòng chọn đủ vật liệu, trộn, thêm sỏi, quay lại bao rồi vào khay. Ở `concrete` các vòng 0/5/10/30 đều có 86 lệnh vẽ, 30.710 tam giác, Three.js 130 geometry và 14 texture, WebGL 551 buffer, 18 texture, 3 framebuffer, 5 canvas trong DOM, 164 listener theo CDP.
+
+Heap JS sau thu gom lần lượt 7.683.468 / 8.107.048 / 8.337.344 / 8.697.616 byte. Cần theo dõi mức tăng khoảng 1 MB ở V23. Đứng yên và giả lập ẩn tab khi rót nước đều không gọi vẽ thêm trong 1 giây.
+
+**Nhịp khi thao tác** · Đo riêng trên cùng máy ảo, DPR 1, bật chuyển động. Bấm thêm nước, trộn vữa, thử nước rồi thêm sỏi. Bốn khoảng minh họa là 1.310 / 1.550 / 1.310 / 1.130 ms. Các cặp số là trung vị / p95 tính bằng ms.
+
+| Cỡ | Lượt rAF/s | Khoảng rAF | Xử lý bấm đồng bộ | Bấm tới lượt rAF sau khi gọi vẽ |
+|---|---:|---:|---:|---:|
+| 390 × 844 | 11,73 | 73,65 / 152,10 | 2,35 / 10,59 | 137,80 / 173,08 |
+| 1366 × 768 | 10,44 | 77,60 / 220,38 | 3,45 / 10,49 | 231,90 / 257,96 |
+
+**Giới hạn** · Chưa đạt mục tiêu 30 lượt/s trên GPU phần mềm. Chưa đo độ trễ đến điểm ảnh để xác nhận phản hồi dưới 100 ms. Chưa thử điện thoại, GPU phần cứng hay máy chiếu thật. Lượng nước, số hạt, thời gian và rãnh là minh họa, không biểu thị tỉ lệ trộn hay mô phỏng va chạm từng viên. Chỉ đối chiếu nội dung Bài 5 trong kho.
+
+**Git và phát hành** · Đã xác minh [fd5d3b5](https://github.com/NgVietKhang/Pottery/commit/fd5d3b54728626e561b088027315ccb4d5ab241f) trên `origin/main`. [GitHub Pages](https://github.com/NgVietKhang/Pottery/actions/runs/51953838858) thành công. Cả năm tệp web đã sửa khớp từng byte ở đường dẫn thông thường với bản dựng cục bộ. Trên Pages ở 320 × 568, DPR 3, đã thử WebGL2 và chặn mô-đun 3D. Mở sổ khi rót nước, tải lại, trộn bằng phím, chọn sai, tải lại rồi thêm sỏi đều giữ đúng bước và ba sản phẩm cũ. Tiếp theo là [V20 · Đổ khuôn và tháo bệ](PROMPTS-3D-V2.md#v20).
 
 ### V18 · Thạch cao, nghiền mịn và silo · Đạt
 

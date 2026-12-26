@@ -2,7 +2,7 @@
 
 ## Thế hệ 2 · Đã duyệt phương án D
 
-**Đã hoàn thành [V19 · Bàn trộn và quyết định thêm sỏi](MEGAPLAN-3D-V2.md#v19). Tiếp theo là [V20 · Đổ khuôn và tháo bệ](PROMPTS-3D-V2.md#v20).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
+**Đã hoàn thành [V20 · Đổ khuôn và tháo bệ](MEGAPLAN-3D-V2.md#v20). Tiếp theo là [V21 · Góc xanh, ôn tập và bưu thiếp](PROMPTS-3D-V2.md#v21).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
 
 **Quyết định của chủ web** · “phối cả 3 đi”. Dùng một hướng mỹ thuật thống nhất như phương án D đã trình bày.
 
@@ -13,6 +13,42 @@
 **Bàn giao** · Quyết định đã có hiệu lực cho toàn bộ 24 phiên. V01 chỉ chỉnh cách nhìn và ánh sáng trên bậu dùng chung. V02 mới sửa chất liệu lọ. Lò gốm từng là Phase 1 của lộ trình cũ, nay được nâng cấp ở V14. Giữ các quy định bài học, dữ liệu, kiểm thử và Git trong `agents.md`.
 
 **Kiểm tra sau khi chốt D** · Đã đối chiếu 24 prompt trong bản đọc HTML với Markdown, kiểm tra liên kết và thứ tự bàn giao V01–V24. Thử chọn phiên, sao chép V01 và xem bố cục ở 320 × 568, 390 × 844, 1366 × 768 trên Chromium headless qua HTTP cục bộ. Phiên chốt chỉ sửa tài liệu.
+
+### V20 · Đổ khuôn và tháo bệ · Đạt
+
+**Mốc gốc** · Cây sạch ở `c93111d`. Cập nhật nhanh đến [0f272e1](https://github.com/NgVietKhang/Pottery/commit/0f272e1d80de18220a74458a399bb69b8f26cde5) từ `origin/main`, tạo nhánh `main` theo nhánh từ xa. Giữ V19, nháp v1, Bài 5 và mẫu bệ V04. Chỉ đổi phần đúc bệ từ `concrete` đến `saved`.
+
+**Thử lại** · Tại [03 Xi măng](https://ngvietkhang.github.io/Pottery/#xi-mang), chọn **Thêm sỏi**. Kéo khay và thả ngoài cảnh để hủy. Kéo lại về phía khuôn hoặc bấm **Đổ khuôn**. Chọn **Tua nhanh đóng rắn**, mở sổ, đóng sổ, chờ bê tông cứng rồi **Tháo khuôn**. Bấm **Lưu cho góc xanh** mới thay bệ cũ. Nháp vẫn ghi công đoạn. Tải lại khi đang đổ cho khuôn đầy, giữa nhịp đóng rắn sẽ tua lại nhịp 2,2 giây, giữa lúc tháo sẽ thấy bệ chưa xác nhận. Trên bài mẫu 6 phút, chọn **4:50 · Đúc bệ** để vào khuôn đã đầy.
+
+**Phương án D** · Khóa góc cao B trong lúc rót. Dòng có tiết diện thay đổi, đi từ vành cuộn thật của khay tới mặt lưới dâng trong khuôn. Hạt sỏi đi theo đường rơi. Khi tua nhanh, sỏi lún và mặt bớt bóng, lộ vân của chính `slab(1)`. Bốn tấm rút nẹp ra khỏi chân bệ. Hai đầu trượt ra, hai thành dài lật quanh mép ngoài. Trong 422 ms góc đầu hạ từ khoảng 36° xuống 14°, cùng độ dốc với bậu A. Bản SVG cho kéo, bấm, hủy, có dòng đổ và dùng chung `pedestal()` từ lúc cứng. Giảm chuyển động đi thẳng đến kết quả. Giữ `{cast:true, pattern:1}`, lọ, chậu và mốc xác nhận trong `cement.js`.
+
+**Ảnh** · Ngoài Git có `V20-doi-chieu.jpg` và `V20.zip`. Giải nén và mở `V20/index.html`. Có 151 cặp ảnh V19/V20 cùng nháp từ `tests/phase3.json`, bệ cũ, tỉ lệ 80/20, tắt âm, DPR 1. Ba cỡ 320 × 568, 390 × 844 và 1366 × 768, hai góc WebGL2 và tắt WebGL2. Từ vữa tới Góc xanh có 16 ảnh mỗi lượt, thêm ba cặp PNG tên An và bốn cặp trình chiếu. Chụp theo mốc mô phỏng, giảm chuyển động cho các bước trước và sau. Đã sửa chỗ hở trên vành, mép bàn bị xén ở góc thấp và chữ bị dòng 2D che. Chín cặp ảnh bậu và ba cặp PNG 1080 × 1350 khớp từng byte trước và sau. Hai góc 3D xuất cùng một PNG.
+
+**Lệnh** · Chromium 156.0.8078.79 headless, Playwright dưới `/Pottery/`, dùng hai tệp chạy Mesa llvmpipe và tắt WebGL như ở V19.
+
+```sh
+python3 build.py
+python3 -u tests/casting3d.py --chromium "$mesa"
+python3 -u tests/garden3d.py --chromium "$mesa" --photos ../V20/garden
+python3 -u tests/measure.py --chromium "$mesa"
+python3 -u tests/play.py --chromium "$flat"
+python3 -u tests/play.py --chromium "$mesa"
+```
+
+**Kết quả** · Các bộ thử đều đạt. Sau lượt đầu, đã khép đầu dòng qua vành cuộn trên 3D và chạy lại build, `casting3d`, `measure`. Thay đổi cuối này không chạm mã bậu hay SVG. Dò trong tọa độ cảnh ở 570, 920 và 1.260 ms. Đầu dòng trùng mép khay, cuối dòng tới cao độ lần lượt 0,035 / 0,371 / 0,692 đơn vị mô hình. Góc giữ nguyên khi đổ, nẹp rút trước khi lật. So vị trí đỉnh, pháp tuyến, UV, màu đỉnh, chỉ số tam giác và ảnh vân thật trên lưới tại khuôn, trên bậu và lúc dựng PNG. Bộ thử chấp nhận URL `blob:` cùng nguồn do trang tạo để đọc ảnh. Yêu cầu tới nguồn ngoài vẫn làm phép thử thất bại.
+
+- Thử chuột, cảm ứng mô phỏng DPR 3, phím, thả ngoài, hủy, mất tiêu điểm, xoay máy, hai góc, mở sổ, tạm dừng, ẩn tab, tải lại, lỗi nháp từng phần và chặn ghi. Tám cỡ, chữ 100/125/150/200%, vùng chạm từ 48 × 48 px. Chặn mô-đun hoặc WebGL2, mất ngữ cảnh giữa dòng và lỗi vẽ lúc mở thành đều tiếp tục được trên SVG.
+- `garden3d` thử hai dáng chậu, nét, tẩy, tên, đổi góc và xuất dự phòng. Hồi quy `play` qua 01, 02, 03, nháp cũ, ba câu ôn, xuất ảnh, 16/6 mốc. Kiểm tra riêng 4:50–5:10 đến khi lưu trong bài mẫu rồi thoát. Bốn khóa học sinh giữ nguyên.
+
+**Tải và nhịp** · Mở bài 29 tệp, 928.564 byte, ước tính gzip từng tệp 257.177 byte trong ngân sách 1.500.000. Vào 01, 02, 03 và bàn trộn lần lượt thêm 20.500 / 26.073 / 29.207 / 16.218 byte gzip theo lượt đo. ZIP mặc định 396.070 byte. Cả 65 tệp khớp với thư mục dựng.
+
+- `measure` có chạy cùng hồi quy. Từ trộn tới tháo khuôn tại 390 × 844 và 1366 × 768 lần lượt 35,8 và 37,3 lượt rAF/s. Trung vị / p95 khoảng rAF là 16,7 / 50,0 và 33,3 / 43,3 ms. Thời gian xử lý bấm đồng bộ tương ứng 0,9 / 3,9 và 0,5 / 2,6 ms.
+- Đo riêng hai lần đổ, đóng rắn và tháo khuôn tại mỗi cỡ, DPR 1. 390 × 844 có 503 khoảng rAF, trung vị / p95 là 18,40 / 27,39 ms, từ gọi bấm đến rAF đầu 25,95 / 38,18 ms. 1366 × 768 có 481 khoảng, tương ứng 19,80 / 29,30 và 28,05 / 74,27 ms. Đây là 6 lần bấm mỗi cỡ, chưa đo đến lúc điểm ảnh hiện trên màn.
+- Đo riêng tại `base` ở 390 × 844, DPR 1, giảm chuyển động. Sau làm nóng, ở vòng 0/5/10/30 từ bê tông đến bệ rồi lùi, vẫn giữ đúng đối tượng bệ cũ. Cùng 42 lệnh vẽ, 8.302 tam giác, 83 geometry, 10 texture Three.js, 362 buffer, 14 texture và 3 framebuffer WebGL, 5 canvas, 87 listener. Heap JS sau thu gom lần lượt 6.667.220 / 6.772.812 / 6.791.536 / 6.816.676 byte. Theo dõi tiếp ở V23. Đứng yên và giả lập ẩn tab lúc đóng rắn đều không vẽ thêm trong 1 giây.
+
+**Giới hạn** · Chỉ kiểm tra Chromium trên máy ảo với GPU phần mềm, chưa thử điện thoại, GPU phần cứng hoặc máy chiếu thật. Tần suất rAF không phải FPS thiết bị thật. Dòng đổ, số hạt và thời gian đóng rắn là minh họa theo [Bài 5 trong kho](reference/Bai-5.txt). Chưa có bản chụp SGK để so từng dòng.
+
+**Git và phát hành** · Xác minh [62ec389](https://github.com/NgVietKhang/Pottery/commit/62ec3895ff0f6e8a4d519ddb1af0089d05f97e5d) trên `origin/main`. [GitHub Pages](https://github.com/NgVietKhang/Pottery/actions/runs/51956927720) thành công. Bốn tệp web thay đổi khớp từng byte với bản dựng. Thử trên Pages ở 320 × 568, DPR 3, WebGL2 và tắt WebGL. Từ nháp vữa có bệ cũ, thêm sỏi, tải lại khi đổ, mở sổ 2,3 giây khi đóng rắn, tiếp tục, tải lại khi tháo và xác nhận bằng phím. Giữ lọ, chậu và bệ cũ tới bước lưu. Tiếp theo là [V21 · Góc xanh, ôn tập và bưu thiếp](PROMPTS-3D-V2.md#v21).
 
 ### V19 · Bàn trộn và quyết định thêm sỏi · Đạt
 

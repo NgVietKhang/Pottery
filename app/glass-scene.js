@@ -1,9 +1,10 @@
 import * as T from './vendor/three/three.module.min.js';
-import { block, mesh, texture, daylight, shadows, getRenderer, release } from './scene.js';
-import { point, matte, bouquet, windowFrame } from './studio.js';
+import { block, mesh, texture, shadows, getRenderer, release } from './scene.js';
+import { point, matte, bouquet } from './studio.js';
 import { batchMotion, furnaceMotion, bubbles, bubbleCount } from './batch.js';
 import { roomLight, sillRoom } from './sill-room.js';
 import { bottle } from './models.js';
+import { finishMotion } from './vase.js';
 
 const { PI, sin, cos } = Math;
 const clamp = t => Math.max(0, Math.min(t,1));
@@ -368,30 +369,57 @@ function furnace(scene) {
   };
 }
 
+const inclination = .51;
 function glassware(scene, saved, air) {
+  roomLight(scene);
+  sillRoom(scene,false);
   const glass = bottle(air,!saved);
-  const contact = shadows(scene);
+  const shade = group(scene);
+  const contact = shadows(shade);
   if (saved) {
     scene.add(glass);
-    bouquet(glass);
-    contact(0,.009,0,2.36,1.64,.58);
-    contact(0,.013,0,1.42,.99,.78);
-  } else {
-    const pipe = group(scene,-.63,2.96,0);
-    pipe.rotation.z = .51;
-    pipe.add(glass);
-    mesh(pipe,new T.CylinderGeometry(.082,.084,6,32),shine(0x625451),0,3,0);
-    mesh(pipe,new T.CylinderGeometry(.115,.168,.47,32),shine(0xbb632b),0,.23,0);
-    ring(pipe,shine(0x58423b),.125,.45,.032);
-    const tip = shine(0xf88a16);
-    tip.emissive.set(0xe65308);
-    ring(pipe,tip,.159,0,.068);
-    contact(.29,.012,.07,2.91,1.1,.31);
+    const flowers = group(glass);
+    flowers.userData.floor = glass.userData.floor;
+    bouquet(flowers,0xfff4d5);
+    const radius = glass.userData.floor.radius;
+    contact(.34,.009,-.15,2*radius+1.56,2*radius+.74,.59);
+    contact(0,.013,0,2*radius+.48,2*radius+.36,.92);
+    return {
+      hits:[], camera:[3.1,5.05,2.17,0,.2],
+      draw(data,t) {
+        // Tách ống, đặt đáy phẳng lên bàn, để nguội rồi mới cắm hoa.
+        const {tilt,heat,fill,insert} = finishMotion(t);
+        glass.rotation.z = inclination*tilt;
+        glass.position.set(.58*tilt,(.45+radius*.58)*tilt,0);
+        glass.userData.finish((1-.26*air/100)*heat,fill);
+        flowers.visible = insert>0;
+        flowers.position.y = .23*(1-insert);
+        shade.position.x = glass.position.x;
+      }
+    };
   }
+
+  const pipe = group(scene,-.63,2.96,0);
+  pipe.rotation.z = inclination;
+  pipe.add(glass);
+  // Ống rỗng, đầu loe và vành giữ cổ lọ.
+  const steel = shine(0x645751), brass = shine(0xb76732);
+  lathe(pipe,steel,[[.053,.16],[.085,.16],[.085,6],[.053,6],[.053,.16]]);
+  lathe(pipe,brass,[[.056,0],[.176,0],[.178,.09],[.136,.17],[.112,.48],[.08,.5],[.056,.5],[.056,0]]);
+  ring(pipe,steel,.122,.45,.03);
+  ring(pipe,brass,.102,.57,.016);
+  ring(pipe,brass,.102,.64,.016);
+  const tip = shine(0xfa8424);
+  tip.emissive.set(0xc63704);
+  ring(pipe,tip,.159,0,.068);
+  contact(0,.012,0,2.91,1.36,.44);
   return {
-    hits:[], camera:saved ? [3.1,5.05,2.17,0,.2] : [3.47,3.84,1.97,0,.14],
+    hits:[], camera:[3.47,3.84,1.88,0,.14],
     draw(data,t,clock,value) {
-      if (!saved) glass.userData.inflate(value);
+      glass.userData.inflate(value);
+      const size = .36+.64*value/100;
+      shade.scale.set(size,1,size);
+      shade.position.set(.04+.59*size,0,-.12);
     }
   };
 }
@@ -399,15 +427,6 @@ function glassware(scene, saved, air) {
 export function mount(stage, kind, air, lost) {
   const renderer = getRenderer('glassCanvas'), canvas = renderer.domElement;
   const scene = new T.Scene(), camera = new T.OrthographicCamera(-3,3,3,-3,.1,60);
-  if (kind==='pipe' || kind==='saved') {
-    daylight(scene);
-    const studio = group(scene);
-    windowFrame(studio);
-    scene.background = new T.Color(0xb1dce9);
-    // Dịch khung cửa sang bên để thấy rõ biên lọ.
-    studio.position.x = 1.08;
-    studio.scale.y = .78;
-  }
   const view = kind==='batch' ? workbench(scene) : kind==='furnace' ? furnace(scene)
     : glassware(scene,kind==='saved',air);
   const [width,height,y,z,slope] = view.camera;

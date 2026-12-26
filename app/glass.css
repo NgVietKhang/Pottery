@@ -28,6 +28,7 @@
 #auto button { flex:1 }
 #blowHint { text-align:center; width:21%; font-variant-numeric:tabular-nums }
 #breath { gap:10px }
+#airValue { min-width:4.6ch; text-align:right; font-variant-numeric:tabular-nums; color:var(--accent) }
 #breath svg { width:36px; stroke:var(--accent); stroke-width:3; stroke-linecap:round; fill:none }
 meter { flex:1; min-width:0; border-radius:20px; appearance:none; overflow:hidden }
 meter::-webkit-meter-bar { background:transparent; border:none }

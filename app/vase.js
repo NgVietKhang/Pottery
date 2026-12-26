@@ -57,6 +57,15 @@ const flowers = `
   <use href="#bloom" transform="translate(27 -159) scale(1.18)"/>
   <use href="#bloom" transform="translate(85 -99) rotate(10) scale(.87)"/>`;
 
+// Cùng nhịp hoàn thiện cho hai đường vẽ. Mở lại nháp luôn ở tư thế cuối.
+export function finishMotion(t) {
+  function ease(value) {
+    const x = Math.min(1,Math.max(0,value));
+    return x*x*(3-2*x);
+  }
+  return {tilt:1-ease(t/.46), heat:1-ease(t/.54), fill:ease((t-.54)/.18), insert:ease((t-.72)/.28)};
+}
+
 export function mountVase(svg, finished) {
   svg.innerHTML = `
     <defs>${gradients}
@@ -70,8 +79,9 @@ export function mountVase(svg, finished) {
       <ellipse rx="76" ry="7" fill="#a6ffde"/>
     </g>
     <g id="vase" transform="${finished ? 'translate(200 163) scale(.74)' : 'translate(132 78) rotate(-21)'}">
-      ${finished ? '<ellipse rx="29" ry="8" fill="#064657"/>'+flowers : pipe}
+      ${finished ? '<ellipse rx="29" ry="8" fill="#064657"/><g id="stems">'+flowers+'</g>' : pipe}
       <use href="#outline" fill="url(#aqua)" stroke="#174052" stroke-width="6"/>
+      <use href="#outline" fill="#258974" opacity=".42"/>
       <use href="#outline" fill="url(#reflex)" stroke="url(#edge)" stroke-width="4"/>
       <g clip-path="url(#vaseClip)">
         ${finished ? `<g id="waterline">
@@ -82,6 +92,7 @@ export function mountVase(svg, finished) {
             <circle cx="-46" cy="70" r="5"/><circle cx="-52" cy="56" r="2"/><circle cx="36" cy="111" r="3"/>
           </g>
         </g>` : ''}
+        <rect id="warmNeck" x="-52" y="-22" width="104" height="100" fill="url(#heat)"/>
         <g id="reflections">
           <path d="M-96 19Q-89 89-4 88T96 16Q83 103-4 100T-96 19" fill="#afffe6" opacity=".76"/>
           <path d="M-88-3Q-84-41-54-59L-39-40Q-64-29-66-8ZM-52-61L-38-69-21-52-37-42Z" fill="white" opacity=".67"/>
@@ -98,7 +109,6 @@ export function mountVase(svg, finished) {
           <use href="#side" transform="scale(.91 .97)" stroke="#fff49d" stroke-width="3" stroke-dasharray="22 12 26 8 34"/>
           <use href="#side" stroke="white" stroke-width="5" stroke-dasharray="39 24 34 10"/>
         </g>`).join('')}
-        ${finished ? '' : '<rect x="-46" y="-22" width="92" height="85" fill="url(#heat)"/>'}
       </g>
       ${finished ? `<ellipse rx="29" ry="8" fill="#4ae6c5" fill-opacity=".31" stroke="#0c565c" stroke-width="6"/>
         <ellipse rx="29" ry="8" fill="none" stroke="#afffea" stroke-width="3"/>`
@@ -107,7 +117,7 @@ export function mountVase(svg, finished) {
     </g>`;
 
   const find = id => svg.querySelector('#'+id);
-  return air => {
+  return (air,progress=1) => {
     const t = air/100;
     const k = finished ? 1 : .51+.49*Math.sqrt(t);
     const r = 44+103*t, n = 19+7*t;
@@ -121,7 +131,15 @@ export function mountVase(svg, finished) {
       C${-r*.87} ${y*.16} ${5-n} ${y*.52} ${-n} 0
       ${finished ? 'Z' : 'Q-9 -32 '+n+' 0Z'}`);
     for (const id of ['wall1','wall-1']) find(id).setAttribute('stroke-width',23-9*t);
-    if (finished) find('waterline').setAttribute('transform',`translate(0 166) scale(${r/100} 1)`);
+    if (finished) {
+      const {tilt,heat,fill,insert} = finishMotion(progress);
+      find('vase').setAttribute('transform',`translate(200 163) scale(.74) rotate(${-16*tilt} 0 100)`);
+      find('warmNeck').setAttribute('opacity',heat);
+      find('waterline').setAttribute('opacity',fill);
+      find('waterline').setAttribute('transform',`translate(0 166) scale(${r/100} 1)`);
+      find('stems').setAttribute('opacity',Math.min(1,insert*4));
+      find('stems').setAttribute('transform',`translate(0 ${-20*(1-insert)})`);
+    }
     find('reflections').setAttribute('transform',`translate(0 ${y}) scale(${r/100} ${(h-y)/100})`);
     find('vaseShadow').setAttribute('opacity',finished ? 1 : .35+.48*t);
     find('vaseShadow').setAttribute('transform',`translate(${finished?200:132+.31*h} 415) scale(${r/148} ${finished?1:.53})`);

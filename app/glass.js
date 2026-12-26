@@ -141,6 +141,7 @@ function paint() {
   elapsed += now-started;
   time += now-started;
   started = now;
+  if (reduced.matches && (kind==='pipe' || kind==='saved')) duration = 0;
   const t = duration ? Math.min(1,elapsed/duration) : 1;
   if (t===1 && working) {
     working = false;
@@ -152,20 +153,22 @@ function paint() {
     save();
   }
   const {step} = data;
-  const air = step==='blow' ? meter.value : data.air;
+  // Tự thổi chỉ diễn lại lượng hơi đã chọn. Thả tay giữ đúng nhịp vừa thổi.
+  if (step==='review') showAir(Math.round(data.air*t*(2-t)));
+  const air = kind==='pipe' ? meter.value : data.air;
   const clock = reduced.matches ? 0 : time;
   if (view) {
     try { view.draw(data,t,clock,air,turned,tilt); }
     catch { return fallback(); }
   } else if (drawBatch) drawBatch(t,tilt);
   else if (drawFurnace) drawFurnace(data,t,clock);
-  else drawVase?.(air);
+  else drawVase?.(air,t);
   // Dừng bọt ở màn đọc phương trình để nhường tài nguyên cho phần trình chiếu.
   const rising = step==='heat' && ready();
   if (t<1 || ((view || drawFurnace) && rising && !reduced.matches)) frame = requestAnimationFrame(paint);
 }
 
-function render(animate=false) {
+function render(animate=false, auto=false) {
   const {step} = data;
   const target = station(step);
   const keepAngle = kind===target && (kind==='batch' || kind==='furnace');
@@ -177,17 +180,18 @@ function render(animate=false) {
   if (!keepAngle) turned = false;
   working = animate && !reduced.matches && ['grind','mix'].includes(step);
   controls();
-  if (step==='blow' || step==='review') showAir(data.air);
+  if (step==='blow') showAir(0);
   buildScene();
   duration = data.thermal==='changing' ? (reduced.matches ? 180 : 1350)
-    : working ? (step==='grind' ? 1350 : 1650) : 0;
+    : working ? (step==='grind' ? 1350 : 1650)
+    : reduced.matches ? 0 : auto ? 580 : animate && step==='saved' ? 1100 : 0;
   elapsed = step==='mix' ? previewPour(tilt)*duration : 0;
   tilt = 0;
   started = performance.now();
   paint();
 }
 
-function go(step, air=0) {
+function go(step, air=0, auto=false) {
   pouring.cancel();
   const forward = order.indexOf(step)>order.indexOf(data.step);
   data.step = step;
@@ -195,7 +199,7 @@ function go(step, air=0) {
   if (step==='heat' && !forward) data.thermal = 'ready';
   else delete data.thermal;
   if (step==='saved') data.product = {air, finished:true};
-  render(forward);
+  render(forward,auto);
   save();
   if (data.sound) chime(step==='saved'?880:540);
   (step==='blow' ? blow : step==='select' ? materials.firstElementChild :
@@ -214,7 +218,7 @@ function power(higher) {
 function showAir(value) {
   meter.value = value;
   meter.style.setProperty('--fill', value+'%');
-  get('#blowHint').textContent = value ? value+'%' : 'Thả để chốt';
+  get('#airValue').textContent = value+'%';
 }
 
 let hold, breathFrame;
@@ -251,7 +255,7 @@ function stop(commit=false, end) {
 }
 
 blow.onpointerdown = event => {
-  if (!event.isPrimary || event.button!==0 || hold) return;
+  if (paused || data.step!=='blow' || !event.isPrimary || event.button!==0 || hold) return;
   blow.setPointerCapture(event.pointerId);
   start(event.pointerId,event.timeStamp);
 };
@@ -338,7 +342,7 @@ root.addEventListener('click', event => {
     turned = !turned;
     turn.setAttribute('aria-pressed',turned);
     paint();
-  } else if (button.dataset.air) go('review', +button.dataset.air);
+  } else if (button.dataset.air) go('review', +button.dataset.air,true);
   else if (button.dataset.item) take(+button.dataset.item);
   else if (button.id==='glassSound') {
     data.sound = !data.sound;

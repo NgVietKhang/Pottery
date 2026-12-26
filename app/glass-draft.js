@@ -8,7 +8,7 @@ export const steps = {
   cool: ['Ủ trước khi tạo hình', 'Còn quá nóng. Giảm công suất để hạ nhiệt.', 'Vì sao thổi được?'],
   soft: ['Vì sao thổi được?', 'Thủy tinh là chất rắn vô định hình, không có nhiệt độ nóng chảy xác định. Khi đun nóng, nó mềm dần.', 'Bắt đầu thổi'],
   blow: ['Thổi thủy tinh'],
-  review: ['Thử dáng lọ', 'Khi ưng dáng, cắt và mài bóng miệng lọ rồi cắm hoa.', 'Hoàn thiện lọ'],
+  review: ['Thử dáng lọ', 'Cắt và mài bóng miệng lọ, để nguội rồi cắm hoa.', 'Hoàn thiện lọ'],
   saved: ['Lọ của bạn', 'Đã lưu lọ cho góc xanh. Trên chậu gốm, thủy tinh nằm ở đâu?', 'Sang xưởng gốm']
 };
 export const order = Object.keys(steps);

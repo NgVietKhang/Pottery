@@ -17,7 +17,7 @@ function profile(air, blowing) {
 function glassMaterial() {
   return new T.ShaderMaterial({
     transparent:true, depthWrite:false,
-    uniforms:{tint:{value:new T.Color(0x258974)}},
+    uniforms:{tint:{value:new T.Color(0x258974)}, heat:{value:0}},
     vertexShader:`
       #include <morphtarget_pars_vertex>
       varying vec3 surface, eye;
@@ -35,6 +35,7 @@ function glassMaterial() {
       }`,
     fragmentShader:`
       uniform vec3 tint;
+      uniform float heat;
       varying vec3 surface, eye;
       varying float height;
 
@@ -64,8 +65,12 @@ function glassMaterial() {
         #ifndef USE_MORPHTARGETS
           heel = band(height-.13,.046) * (.44+.56*R.x);
         #endif
+        // Ánh nóng tập trung ở nút thủy tinh sát ống và mép dày của bầu.
+        // Phản xạ của cửa vẫn nằm trên lớp màu này khi thân nở và nguội.
+        float glow = heat * (smoothstep(1.77,2.57,height) + .22*edge*edge + .18*thick);
+        color = mix(color,vec3(1.,.19,.019),min(glow,1.)) + vec3(.52,.29,.04)*glow*glow;
         color += vec3(.54,.82,.68) * (rim+.24*heel) + vec3(1.,.99,.87)*light;
-        gl_FragColor = vec4(color, min(1.,.38 + 1.23*edge + .27*thick + light));
+        gl_FragColor = vec4(color, min(1.,.38 + 1.23*edge + .27*thick + light + .48*glow + .17*heat));
         #include <colorspace_fragment>
       }`
   });
@@ -75,9 +80,18 @@ function onPipe(air) {
   const group = new T.Group();
   function skin(value) {
     const wall = profile(value,true);
-    const neck = wall.at(-1).x;
-    wall.push(point(neck+.04,2.57),point(neck-.025,2.57));
-    return new T.LatheGeometry(wall,48);
+    // Miệng ôm cùng một đầu ống cả khi bầu còn nhỏ và khi đầy hơi.
+    wall.push(point(.194,2.565),point(.159,2.57));
+    const segments = 64, geometry = new T.LatheGeometry(wall,segments);
+    // Giữ độ dài pháp tuyến tỉ lệ với đoạn sinh. Khi nội suy hai dáng,
+    // pháp tuyến vẫn vuông góc với tiếp tuyến của chính dáng trung gian.
+    const normals = geometry.attributes.normal;
+    for (let i=0; i<normals.count; i++) {
+      const j = i%wall.length, theta = Math.floor(i/wall.length)*2*Math.PI/segments;
+      const a = wall[Math.max(0,j-1)], b = wall[Math.min(wall.length-1,j+1)];
+      normals.setXYZ(i,(b.y-a.y)*Math.sin(theta),a.x-b.x,(b.y-a.y)*Math.cos(theta));
+    }
+    return geometry;
   }
   // Nội suy cả vị trí và pháp tuyến trên GPU. Giữ tâm cổ ở đầu ống.
   const shell = skin(0), wide = skin(100);
@@ -86,8 +100,9 @@ function onPipe(air) {
   body.renderOrder = 2;
   group.userData.inflate = value => {
     body.morphTargetInfluences[0] = value/100;
+    body.material.uniforms.heat.value = 1-.26*value/100;
     group.scale.y = .51+.49*Math.sqrt(value/100);
-    group.position.y = -2.565*group.scale.y;
+    group.position.y = -2.57*group.scale.y;
   };
   group.userData.inflate(air);
   return group;
@@ -115,7 +130,9 @@ export function bottle(air, blowing=false) {
     point(neck+.032,2.616),point(neck+.01,2.63),point(neck-.019,2.63),
     point(neck-thickness,2.612),inner.at(-1)];
   const layer = (points,material,order) => {
-    mesh(group,new T.LatheGeometry(points,80),material,0,0,0).renderOrder = order;
+    const skin = mesh(group,new T.LatheGeometry(points,80),material,0,0,0);
+    skin.renderOrder = order;
+    return skin;
   };
   layer([...inner].reverse(),new T.MeshPhongMaterial({
     color:0x207864,transparent:true,opacity:.28,depthWrite:false,shininess:75
@@ -125,13 +142,19 @@ export function bottle(air, blowing=false) {
   const radius = radiusAt(inner,level)-.015;
   const water = inner.filter(p => p.y<level).map(p => point(Math.max(0,p.x-.006),p.y+.004));
   water.push(point(radius,level),point(radius-.03,level-.012),point(0,level-.012));
-  layer(water,new T.MeshPhongMaterial({
+  const liquid = layer(water,new T.MeshPhongMaterial({
     color:0x4fa893,transparent:true,opacity:.42,depthWrite:false,shininess:60
   }),2);
-  mesh(group,new T.TorusGeometry(radius,.011,6,80).rotateX(Math.PI/2),
+  const line = mesh(group,new T.TorusGeometry(radius,.011,6,80).rotateX(Math.PI/2),
     new T.MeshBasicMaterial({color:0xf4ffe1,transparent:true,opacity:.9,depthWrite:false}),
-    0,level,0).renderOrder = 3;
-  layer(outer,glassMaterial(),4);
+    0,level,0);
+  line.renderOrder = 3;
+  const shell = layer(outer,glassMaterial(),4);
+  group.userData.finish = (heat,fill) => {
+    shell.material.uniforms.heat.value = heat;
+    liquid.material.opacity = .42*fill;
+    line.material.opacity = .9*fill;
+  };
   return group;
 }
 

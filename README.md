@@ -46,6 +46,8 @@ Chạm lọ, lấy cát rồi bấm **01 Thủy tinh → Về trang đầu**. M�
 
 ### Thử nhanh xưởng thủy tinh
 
+Để vào thẳng bước thổi, chọn **Trình chiếu → 3 phút → 0:15 · Thổi lọ**. Giữ một nhịp ngắn, thả rồi bấm **Thổi lại**. Giữ lâu hơn và nhìn vệt sáng trên vai lọ khi thân nở. Cổ vẫn bám đầu ống. Hai nút tự thổi cho phép so dáng ở mức hơi 22% và 92%. Các mức này chỉ dùng trong mô phỏng.
+
 Mở **Trình chiếu → 0:50 · Nung phối liệu**. Bấm **+**, đợi bọt nổi và chạm **CO₂**. Chọn **Hạ nhiệt** rồi **−**. Khi hiện **Có thể tạo hình**, bấm **Vì sao thổi được? → Bắt đầu thổi**. Giữ rồi thả, xoay xem và **Hoàn thiện lọ**. Trở về **Bản học sinh** để chơi từ khay nguyên liệu và lưu lọ thật.
 
 ### Thử nhanh bàn xoay
@@ -101,7 +103,7 @@ Nếu bản mới chặn tiết học, dùng ZIP đã thử. Để khôi phục 
 - Bấm **Hạ nhiệt** rồi giảm công suất bằng **−**. Ủ xuống khoảng 700–1.200 °C để đạt độ nhớt thích hợp. Tăng công suất trở lại sẽ khóa bước tiếp theo. Hai dải nhiệt dùng trong sản xuất. Thủy tinh vô định hình không có nhiệt độ nóng chảy xác định.
 - Khi hiện **Có thể tạo hình**, bấm **Vì sao thổi được? → Bắt đầu thổi**. Mở sổ hoặc ẩn tab sẽ tạm dừng nhịp nung hay ủ. Nếu tải lại giữa nhịp, quá trình ở mức công suất đã chọn chạy lại từ đầu.
 - Giữ **Giữ để thổi** bằng ngón tay, chuột, phím cách hoặc Enter. Thả để chốt dáng. Có thể bấm **Tự thổi · Thon** hoặc **Tự thổi · Tròn**. Khi mất chạm hoặc chuyển tab, nhịp thổi dở sẽ bị hủy.
-- Bấm nút xoay ở góc cảnh 3D để xem từ phía khác hoặc **Thổi lại** để đổi dáng. **Hoàn thiện lọ** dựng lọ đứng, cắm hoa và lưu cho góc xanh. Lọ cũ được giữ đến khi bạn hoàn thiện lọ mới.
+- Bấm nút xoay ở góc cảnh 3D để xem từ phía khác hoặc **Thổi lại** để đổi dáng. **Hoàn thiện lọ** xác nhận lưu cho góc xanh. Lọ tách khỏi ống, dựng đứng, nguội về màu xanh rêu rồi mới được cắm hoa. Khi bật giảm chuyển động, bạn thấy luôn kết quả. Nếu thổi lại, bậu và bưu thiếp vẫn dùng lọ cũ đến lần xác nhận tiếp theo.
 - Bấm **Sang xưởng gốm** để tiếp tục với nháp hoặc chậu đã lưu. Dùng nút quay lại của trình duyệt để về lọ.
 
 Nháp lọ v1 cũ vẫn mở được. Tải lại khi đang nung hoặc hạ nhiệt sẽ chạy lại nhịp đang dở. Nếu nhịp đã xong, bạn có thể đi tiếp ngay. Mở sổ, chọn xưởng hoặc ẩn tab sẽ dừng nhịp. Nếu thiếu WebGL2, mất ngữ cảnh hoặc không tải được cảnh, dùng các nút ở **Chế độ 2D** để hoàn tất cùng mẻ.
@@ -229,7 +231,7 @@ Bài thử riêng `tests/kiln.py` cần Chromium có WebGL2. Bài thử kiểm t
 
 `tests/sill.py` cần Chromium có WebGL2. Thử chạm hoa, lá và mép bệ ở hai góc với nháp cũ và lọ mới. Kiểm tra chạm kệ, bát và ống cọ, thả ngoài bậu, mất tiêu điểm, đi bằng phím, tăng chữ, quay lại, giữ thành phẩm khi làm nháp mới và khôi phục khi mất WebGL2. Chặn riêng WebGL2 và mô-đun Three.js để thử lại đường 2D.
 
-`tests/glass3d.py` dùng Chromium có WebGL2. Thử chạm khay ở cả 3D và 2D, trả nguyên liệu, khóa phối sớm, ngắt khi nghiêng cối, dọn dòng bột, lỗi vẽ sau khung đầu, đổi công suất, đo độ gợn và ánh lò, chạm bọt trên lưới 3D và SVG, giữ mốc nhiệt khi gián đoạn, xoay xem, tăng cỡ chữ, lỗi nháp, thiếu mô-đun và mất ngữ cảnh.
+`tests/glass3d.py` dùng Chromium có WebGL2. Thử chạm khay ở cả 3D và 2D, trả nguyên liệu, khóa phối sớm, ngắt khi nghiêng cối, dọn dòng bột, lỗi vẽ sau khung đầu, đổi công suất, đo độ gợn và ánh lò, chạm bọt trên lưới 3D và SVG, giữ mốc nhiệt khi gián đoạn, xoay xem, tăng cỡ chữ, lỗi nháp, thiếu mô-đun và mất ngữ cảnh. Bộ thử kiểm tra cổ nối ống và thể tích tăng qua 101 mức hơi từ 0 đến 100, thứ tự nguội và cắm hoa, mở sổ giữa nhịp hoàn thiện, mất WebGL khi giữ và lỗi vẽ khi tự thổi.
 
 `tests/clay3d.py` cần WebGL2 trên Chromium. Kiểm tra ca nước, từng viên sạn, biên dạng giữa lần kéo, hai dáng sau khi thả, đổi góc, khô, bài mẫu, lỗi nháp và mất ngữ cảnh. Chặn lần lượt WebGL2 và mô-đun cảnh đất, đi tiếp tới lưu chậu và xưởng 03.
 

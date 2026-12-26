@@ -382,6 +382,88 @@ def furnace(p):
     print('Lưới nóng chảy, sáng phòng, bọt nổi, chạm 3D và 2D, ẩn, tải lại và lỗi vẽ khi ủ đạt')
 
 
+def blowing(p):
+    p.emulate_media(reduced_motion='no-preference')
+    draft = json.loads((ROOT/'tests/phase3.json').read_text())
+    old = json.loads(draft['silicate.glass'])
+    old.update(step='blow',air=0)
+    p.evaluate("d=>localStorage.setItem('silicate.glass',JSON.stringify(d))",old)
+    p.reload()
+    canvas(p)
+    # Không phụ thuộc tốc độ GPU. Đọc dữ liệu ngay trên lưới được gửi tới renderer.
+    p.evaluate("""async ()=>{
+      const {getRenderer}=await import('./scene.js');
+      const r=getRenderer('glassCanvas'), draw=r.render.bind(r);
+      window.ms=performance.now();
+      performance.now=()=>ms;
+      r.render=(scene,camera)=>{
+        draw(scene,camera);
+        scene.traverse(m=>{
+          if (!m.material?.uniforms?.heat) return;
+          const vase=m.parent;
+          window.sample={heat:m.material.uniforms.heat.value,
+            air:(m.morphTargetInfluences?.[0] ?? 0)*100,
+            angle:vase.rotation.z,
+            flowers:vase.children.some(o=>o.isGroup && o.visible),
+            water:vase.children.find(o=>o.geometry?.type==='TorusGeometry')?.material.opacity};
+        });
+      };
+    }""")
+
+    def tick(dt):
+        return p.evaluate("""async dt=>{
+          ms+=dt;
+          await new Promise(requestAnimationFrame);
+          await new Promise(requestAnimationFrame);
+          return sample;
+        }""",dt)
+
+    p.click('[data-air="22"]')
+    middle = tick(280)
+    assert 0<middle['air']<22 and middle['heat']>0, middle
+    assert glass(p)['product']==old['product']
+    assert tick(320)['air']==22
+    p.press('#continue','Enter')
+    hot = tick(100)
+    assert hot['angle']>0 and hot['heat']>0 and not hot['flowers'] and not hot['water']
+    assert glass(p)['product']==dict(air=22,finished=True)
+    p.evaluate("document.querySelector('#glassworks .book').click()")
+    p.wait_for_selector('#handbook[open]')
+    assert tick(3000)==hot
+    p.keyboard.press('Escape')
+    p.wait_for_selector('#glassworks[data-step=saved]:not(.glassPaused)')
+    cold = tick(650)
+    assert cold['angle']==cold['heat']==0 and cold['water']>0 and not cold['flowers'], cold
+    assert tick(400)['flowers']
+    p.click('#again')
+    p.reload()
+    canvas(p)
+    # Mất ngữ cảnh khi đang giữ vẫn cho phép hủy nhịp và thổi lại.
+    p.focus('#blow')
+    p.keyboard.down('Space')
+    p.evaluate("glassCanvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
+    p.wait_for_selector('#scene #vase')
+    p.keyboard.press('Escape')
+    p.keyboard.up('Space')
+    step(p,'blow')
+    assert p.inner_text('#airValue')=='0%' and glass(p)['product']['air']==22
+    p.reload()
+    canvas(p)
+    # Lỗi vẽ ngay sau khi tự thổi. Không thay sản phẩm cho tới khi xác nhận.
+    p.evaluate("""async ()=>{
+      const {getRenderer}=await import('./scene.js');
+      getRenderer('glassCanvas').render=()=>{throw Error('Lỗi khi thổi')};
+      document.querySelector('[data-air="92"]').click();
+    }""")
+    p.wait_for_selector('#scene #vase')
+    p.wait_for_selector('#airValue:text("92%")')
+    assert glass(p)['step']=='review' and glass(p)['product']['air']==22
+    p.click('#continue')
+    p.wait_for_selector('#scene #stems[transform="translate(0 0)"]')
+    assert glass(p)['product']['air']==92
+    print('Tự thổi, nguội, cắm hoa, mở sổ, mất WebGL khi giữ và lỗi vẽ khi thổi đạt')
+
+
 def bottles(p):
     # Đối chiếu với biên dạng lưới thật, kể cả hai đầu dải hơi hợp lệ.
     error = p.evaluate("""async ()=>{
@@ -390,12 +472,25 @@ def bottles(p):
       const pipe=bottle(0,true), skin=pipe.children[0];
       const lip=skin.geometry.parameters.points.length-1;
       const tip=pipe.position.clone();
-      for(let air=1;air<=100;air++){
+      let previous=0;
+      for(let air=0;air<=100;air++){
         pipe.userData.inflate(air);
         // Đỉnh trong cùng của vành phải nằm trong vòng đầu ống (R=.159, r=.068).
         skin.getVertexPosition(lip,tip);
         skin.localToWorld(tip);
         if(Math.hypot(Math.hypot(tip.x,tip.z)-.159,tip.y)>.068) return [air,'cổ rời ống'];
+        // Cộng thể tích các đoạn nón cụt từ chân tới cổ sau khi biến dạng.
+        let volume=0, r=0, y=0;
+        for (let j=0;j<=lip;j++) {
+          skin.getVertexPosition(j,tip);
+          skin.localToWorld(tip);
+          const next=Math.hypot(tip.x,tip.z);
+          volume+=Math.PI*(tip.y-y)*(r*r+r*next+next*next)/3;
+          r=next; y=tip.y;
+        }
+        if (!(volume>previous)) return [air,'thể tích không tăng',previous,volume];
+        previous=volume;
+        if (!air) continue;
         const vase=bottle(air);
         bouquet(vase);
         const [inside,water,line,outside]=vase.children;
@@ -540,6 +635,7 @@ def check(browser,url):
     p.set_default_timeout(14000)
     p.goto(url+'#thuy-tinh')
     furnace(p)
+    blowing(p)
     assert not issues,issues
     p.close()
     for mode in ['3d','no-gl','no-module']:

@@ -86,34 +86,52 @@ export function pedestal(pattern = 1) {
    </g>`;
 }
 
-function mold(step) {
-  const lifting = step==='base';
-  const filled = ['poured','curing','hard'].includes(step) || lifting;
-  return `<g transform="translate(200 ${filled?252:335}) rotate(-6) scale(.96 ${filled?1:.76})" stroke-linejoin="round">
-    ${lifting ? '' : `<ellipse cy="69" rx="193" ry="32" fill="#522b2e" opacity=".38"/>
-    <path fill="#804a33" stroke="#533234" stroke-width="4" d="M-188 27L-153-73H153L188 27V83H-188Z"/>
-    <path fill="${filled?'#dac2a9':'#c18a60'}" d="M-183 52L-147-25H147L183 52Z"/>
-    ${filled?`<path fill="#d2b399" d="M-179 23L-147-62H147L179 23Z"/>
-    <path fill="url(#fleck)" d="M-179 23L-147-62H147L179 23Z"/>
-    ${step==='hard'?'':`<g class="fluid">
-      <path fill="url(#wetMortar)" d="M-179 23L-147-62H147L179 23Z"/>
-      ${repeat(30,i=>`<use href="#grit" transform="translate(${i%10*28-134+(i*7)%14} ${Math.floor(i/10)*23-47+(i*37)%15}) rotate(${29*i}) scale(.8)"/>`)}
-      <path stroke="#fff2ce" stroke-width="5" fill="none" d="M-151-10Q-138-42-91-28T20-33M22 0Q74-11 98 0T151 9"/>
-    </g>`}` : ''}
-    `}
-    <path d="M-188 27L-153-73H153L188 27" fill="none" stroke="#ffcc79" stroke-width="14"/>
-    <rect x="-194" y="20" width="388" height="66" rx="5" fill="url(#plankEdge)" stroke="#503039" stroke-width="4"/>
-    <rect x="-191" y="25" width="382" height="58" fill="url(#oak)"/>
-    <path d="M-192 27H192M-188 19L-153-75H153L186 19" fill="none" stroke="#fff3c1" stroke-width="4"/>
-    ${[-175,175].map(x=>`<g transform="translate(${x})"><rect x="-11" y="22" width="22" height="63" fill="url(#brass)" stroke="#593338" stroke-width="2"/><use href="#bolt" y="36"/><use href="#bolt" y="73"/></g>`).join('')}
-   </g>`;
+function tray(data) {
+  return `<g transform="translate(32 33) scale(.84)">${trough(data)}</g>`;
+}
+
+function panels() {
+  return `<g class="rimBoard" fill="none" stroke-linejoin="round">
+    <path d="M9 282L42 213H358L391 282" stroke="#ffcc79" stroke-width="14"/>
+    <path d="M9 282L42 213H358L391 282" stroke="#fff3c1" stroke-width="4"/>
+  </g>
+  <g class="frontBoard">
+    <rect x="6" y="282" width="388" height="76" rx="5" fill="url(#plankEdge)" stroke="#503039" stroke-width="4"/>
+    <rect x="9" y="287" width="382" height="67" fill="url(#oak)"/>
+    <path d="M8 289H392" stroke="#fff3c1" stroke-width="4"/>
+    ${[25,375].map(x=>`<g transform="translate(${x} 262)"><rect x="-11" y="22" width="22" height="72" fill="url(#brass)" stroke="#593338" stroke-width="2"/><use href="#bolt" y="36"/><use href="#bolt" y="80"/></g>`).join('')}
+  </g>`;
+}
+
+function mold(step, pouring) {
+  const empty = step==='concrete';
+  return `<g class="${empty?'emptyMold':pouring?'filling':''}">
+    ${empty?'':`<g transform="translate(0 202)">${pedestal()}</g>`}
+    ${empty || step==='poured' ? `<path fill="#804a33" d="M9 282L42 213H358L391 282V350H9Z"/>
+      <path fill="#c18a60" d="M14 306L48 257H352L386 306Z"/>` : ''}
+    ${empty || step==='hard' ? '' : `<g class="fluid">
+      <path fill="url(#wetMortar)" d="M10 287L42 212H358L390 287Z"/>
+      ${repeat(30,i=>`<use href="#grit" transform="translate(${i%10*30+55+(i*7)%14} ${Math.floor(i/10)*20+230+(i*37)%12}) rotate(${29*i}) scale(.76)"/>`)}
+      <path stroke="#fff2ce" stroke-width="5" fill="none" d="M49 252Q62 220 109 234T220 229M222 262Q274 251 298 262T351 271"/>
+    </g>`}
+    ${panels()}
+  </g>`;
+}
+
+function tippingTray() {
+  return `<g class="tippingTray">${tray({step:'concrete'})}</g>
+    <g class="concreteJet">
+      <path fill="url(#wetMortar)" stroke="#6a5549" stroke-width="2" d="M175 116Q188 136 188 261Q199 268 209 261Q207 139 218 120Z"/>
+      ${repeat(6,i=>`<use href="#grit" transform="translate(${194+i%2*7} ${139+i*21}) scale(.63)"/>`)}
+    </g>`;
 }
 
 export function casting(data,from) {
   const {step} = data;
+  const pouring = from==='concrete' && step==='poured';
   if (step==='base' || step==='saved') return `${materials}${tools}
     <g transform="translate(0 202)">${pedestal()}</g>
-    ${step==='base' ? `<g class="unmold">${mold(step)}</g>` : ''}
+    ${from==='hard' ? `<g class="unmold">${panels()}</g>` : ''}
     <g class="shine"><use href="#slabGlint" x="62" y="198"/><use href="#slabGlint" x="326" y="176"/><use href="#slabGlint" x="292" y="202"/></g>`;
   const filled = ['poured','curing','hard'].includes(step);
   const pour = from==='water' || from==='mortar' && step==='mortar';
@@ -123,8 +141,9 @@ export function casting(data,from) {
     <path d="M-6 14Q-13 40-17 124" stroke="#edfffe" stroke-width="4" fill="none"/>
     <ellipse cx="-23" cy="166" rx="20" ry="6" fill="none" stroke="#ecffff" stroke-width="3"/>
   </g>` : '';
-  return materials + tools + (filled ? mold(step) + `
-    <g transform="translate(200 98)">
+  return materials + tools + (filled ? mold(step,pouring) + `
+    ${pouring?tippingTray():''}
+    <g class="${pouring?'afterPour':''}" transform="translate(200 98)">
       <circle r="57" fill="url(#tag)" stroke="#513441" stroke-width="5"/>
       <circle r="46" fill="none" stroke="#805335" stroke-width="7" stroke-dasharray="3 21.086"/>
       ${step==='hard'?'<path d="M-26 0L-5 20 28-20" stroke="#087461" stroke-width="12" stroke-linecap="round" fill="none"/>' :
@@ -136,6 +155,6 @@ export function casting(data,from) {
         <path d="M-86 0H86L72 51H-72Z" fill="#b56729"/><text y="37" font-size="31" fill="white" text-anchor="middle">Cát</text>
       </g>` : step==='mortar'?`<g transform="translate(-160 -48) scale(.79)">${bucket()}</g>
       <g transform="translate(60 -48) scale(.79)">${bucket(true)}</g>`:'') +
-    (step==='concrete' ? `<g transform="translate(32 33) scale(.84)">${trough(data,from)}</g>`+mold(step) :
+    (step==='concrete' ? `<g class="pourTray">${tray(data)}</g>`+mold(step) :
       `<g transform="translate(13 69) scale(1.13)">${trough(data,from)}</g>`+stream));
 }

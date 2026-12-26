@@ -107,9 +107,6 @@ function mixHint() {
       hint.textContent = view ? 'Khuấy trong khay hoặc bấm Trộn vữa.' : 'Đã đủ vật liệu. Bấm Trộn vữa.';
     } else hint.textContent = data.mix.length ? 'Còn thiếu ' + missing.join(' và ') + '.' : steps.use[1];
   }
-  if (data.step === 'concrete') {
-    hint.textContent = view ? steps.concrete[1] : 'Sỏi hoặc đá nhỏ là cốt liệu thô để làm bê tông.';
-  }
 }
 
 function toggle(item) {
@@ -143,6 +140,11 @@ range.onchange = save;
 const gesture = gestures(plant, event => {
   if (paused) return false;
   if (onSite) {
+    const tray = event.target.closest('.pourTray');
+    if (!view && tray && data.step==='concrete') {
+      drag = {target:'pour',tray};
+      return true;
+    }
     if (!view || event.target.id !== 'castingCanvas') return false;
     const target = view.pick(event);
     if (!target || (target === 'stir' && !ready(data.mix))) return false;
@@ -157,6 +159,10 @@ const gesture = gestures(plant, event => {
   return true;
 }, point => {
   if (onSite) {
+    if (drag.tray) {
+      drag.tray.style.translate = '0 '+Math.max(0,Math.min(42,point.dy))+'px';
+      return;
+    }
     drag.distance += Math.hypot(point.dx-drag.dx,point.dy-drag.dy);
     Object.assign(drag,{dx:point.dx,dy:point.dy});
     return view.preview(drag.target,point,drag.distance);
@@ -166,15 +172,18 @@ const gesture = gestures(plant, event => {
 }, point => {
   if (onSite) {
     const {target} = drag;
-    view.preview(null);
+    if (drag.tray) drag.tray.style.translate = '';
+
     if (target==='pour' || target==='stir') {
       const bounds = plant.getBoundingClientRect();
-      if (point.x<0 || point.x>400 || point.y<0 || point.y>400*bounds.height/bounds.width) return;
+      if (point.x<0 || point.x>400 || point.y<0 || point.y>400*bounds.height/bounds.width) return view?.preview(null);
     }
     if (target === 'pour') {
       if (point.dy >= 42) go('poured');
+      else view?.preview(null);
     } else if (target === 'stir') {
       if (drag.distance >= 68 && ready(data.mix)) go('mortar');
+      else view.preview(null);
     } else if (point.length < 12 && drag.distance < 18) {
       if (data.step === 'use') toggle(target);
       else if (data.step === 'mortar') go(target === 'gravel' ? 'concrete' : 'mortar');
@@ -185,6 +194,10 @@ const gesture = gestures(plant, event => {
   adjust();
   save();
 }, () => {
+  if (drag.tray) {
+    drag.tray.style.translate = '';
+    return;
+  }
   if (onSite) return view.preview(null);
   range.value = drag.initial;
   adjust();
@@ -269,6 +282,7 @@ root.addEventListener('click', event => {
   const i = order.indexOf(step);
   if (button.dataset.mix) toggle(button.dataset.mix);
   else if (button === angle) {
+    if (view.pouring?.()) return;
     turned = !turned;
     angle.setAttribute('aria-pressed',turned);
     view.update(data,turned);

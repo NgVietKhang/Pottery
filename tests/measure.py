@@ -522,7 +522,13 @@ def measure_casting(browser,url):
             response.push(performance.now()-start);
           };
           for(const b of ingredients.children) {click(b);await tick()}
-          for(const [button,duration] of [[process,1550],[gravel,1130],[process,1740],[process,2200]]) {
+          for(const [button,duration] of [[process,1550],[gravel,1130],[process,1740],[process,2200],[process,960]]) {
+            // Tua nhanh kết thúc bằng timer, rAF cuối có thể chạy trước timer.
+            if (duration===960) {
+              const limit=performance.now()+1000;
+              while (cement.dataset.step==='curing' && performance.now()<limit) await tick();
+              if (cement.dataset.step!=='hard') throw Error(cement.dataset.step);
+            }
             const base=await tick();
             let last=base;
             click(button);
@@ -532,11 +538,15 @@ def measure_casting(browser,url):
               last=now;
             } while(last-base<duration);
           }
+          if (cement.dataset.step!=='base') throw Error(cement.dataset.step);
           return [frames,response];
         }""")
-        print(f'{w} × {h} · trộn, thêm sỏi, đổ và đóng rắn {1000/stats.mean(frames):.1f} lượt rAF/s, '
+        print(f'{w} × {h} · trộn, thêm sỏi, đổ, đóng rắn và tháo khuôn {1000/stats.mean(frames):.1f} lượt rAF/s, '
+              f"trung vị {stats.median(frames):.1f} ms, "
               f"p95 {stats.quantiles(frames,n=100,method='inclusive')[94]:.1f} ms, "
-              f'xử lý đồng bộ tối đa {max(response):.1f} ms')
+              f"xử lý đồng bộ trung vị {stats.median(response):.1f} ms, "
+              f"p95 {stats.quantiles(response,n=100,method='inclusive')[94]:.1f} ms, "
+              f'tối đa {max(response):.1f} ms')
         p.reload()
         p.wait_for_function('()=>window.castingCanvas?.width>1')
     p.close()

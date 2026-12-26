@@ -55,7 +55,10 @@
 #cement[data-step=clinker] #granule stop:nth-child(2) { stop-color:#ed7028 }
 #cement[data-step=clinker] #granule stop:last-child { stop-color:#7b2917 }
 [data-step=powder] .millLoad { display:none }
-.unmold, .waterJet { opacity:0 }
+.unmold, .waterJet, .tippingTray, .concreteJet { opacity:0 }
+#plant .pourTray { pointer-events:visiblePainted; cursor:grab }
+#cement[data-step=concrete] #plant > svg { touch-action:none }
+.emptyMold { transform:translate(20px,88px) scale(.9,.84) }
 @media (prefers-reduced-motion:no-preference) {
   .crusher { animation:crush .46s ease-in-out 3 }
   .flame { animation:flicker .53s ease-in-out alternate infinite; transform-origin:260px 273px }
@@ -86,11 +89,35 @@
     24%,80% { clip-path:inset(0) fill-box; opacity:1 }
   }
   .trowel { animation:stir 1.45s ease-in-out }
-  [data-step=poured] .fluid { animation:fillMold .74s ease-out }
+  .tippingTray { transform-origin:200px 170px; animation:tipTray 1.74s ease-in-out }
+  .tippingTray text { visibility:hidden }
+  .concreteJet { transform-origin:198px 118px; animation:castJet 1.74s linear }
+  .afterPour { animation:showClock 1.74s linear }
+  .filling .fluid { animation:fillMold 1.74s ease-in-out }
+  @keyframes tipTray {
+    0% { opacity:1 }
+    26%,79% { transform:translateY(-79px) rotate(9deg) scale(.7); opacity:1 }
+    to { transform:translateY(-155px) scale(.7); opacity:0 }
+  }
+  @keyframes castJet {
+    0%,25%,80%,100% { opacity:0 }
+    26%,79% { opacity:1 }
+    26% { scale:1 1.13 }
+    79% { scale:.55 .89 }
+  }
+  @keyframes showClock { 0%,90% { opacity:0 } }
+  @keyframes fillMold {
+    0%,25% { translate:0 43px; opacity:0 }
+    30% { translate:0 42px; opacity:1 }
+    79% { translate:0 }
+  }
   [data-step=curing] .fluid { animation:setConcrete 2s ease-in forwards }
   [data-step=curing] .hand { animation:clockwise .7s linear infinite }
-  .unmold { animation:lift .8s ease-in-out }
-  @keyframes lift { from { opacity:1 } 55% { opacity:1 } to { translate:0 -165px; opacity:0 } }
+  .unmold { animation:removeBoards .96s ease-in-out }
+  .unmold .frontBoard { animation:slideBoard .96s ease-in-out; --offset:82px }
+  .unmold .rimBoard { animation:slideBoard .96s ease-in-out; --offset:-97px }
+  @keyframes removeBoards { 0%,40% { opacity:1 } }
+  @keyframes slideBoard { to { translate:0 var(--offset) } }
   .shine { animation:polish .65s ease-out 3 alternate }
   @keyframes crush { 58% { translate:0 80px } }
   @keyframes flicker { to { scale:.88 .75 } }
@@ -110,7 +137,6 @@
     50% { translate:46px 4px }
     78% { translate:-31px 20px }
   }
-  @keyframes fillMold { from { clip-path:inset(0 100% 0 0) fill-box } to { clip-path:inset(0) fill-box } }
   @keyframes setConcrete { to { opacity:0 } }
   @keyframes clockwise { to { rotate:360deg } }
 }

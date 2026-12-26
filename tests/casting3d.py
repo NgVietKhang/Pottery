@@ -168,6 +168,116 @@ def mixture(p):
     print('Tia nước, rãnh theo bay và sỏi chìm một phần đạt',result)
 
 
+def casting_sequence(p):
+    # Lấy mẫu cùng nhịp trên máy nhanh và chậm. Sau khi trả đồng hồ thật,
+    # theo dõi chính lưới được vẽ ra bậu và render target của PNG.
+    p.emulate_media(reduced_motion='no-preference')
+    result = p.evaluate("""async ()=>{
+      const {getRenderer}=await import('./scene.js');
+      const {Vector3}=await import('./vendor/three/three.module.min.js');
+      const r=getRenderer('castingCanvas'), render=r.render, raf=requestAnimationFrame;
+      let now=0, frame, scene, camera;
+      const advance=ms=>{now+=ms; frame()};
+      const eye=()=>-camera.getWorldDirection(new Vector3()).y;
+      const world=o=>o.getWorldPosition(new Vector3());
+      const find=name=>scene.getObjectByName(name);
+      try {
+        performance.now=()=>now;
+        window.requestAnimationFrame=fn=>{frame=fn; return 1};
+        r.render=(s,c)=>{scene=s; camera=c; s.updateMatrixWorld()};
+        process.click();
+        advance(570);
+        const lip=find('trayLip'), stream=find('concreteStream'), surface=find('concreteSurface');
+        const slab=find('castSlab'), panels=find('moldPanels');
+        const high=eye(), levels=[];
+        for(const ms of [0,350,340]){
+          advance(ms);
+          if(!stream.visible || world(lip).distanceTo(world(stream))>.001) return 'Dòng rời vành';
+          const bottom=stream.localToWorld(new Vector3(0,-1,.68));
+          const y=world(surface).y;
+          if(Math.abs(bottom.y-y)>.001 || y<=(levels.at(-1)??0)) return 'Dòng không tới mặt dâng';
+          if(high<.5 || eye()!==high) return 'Góc máy thay đổi khi rót';
+          levels.push(y);
+          turnFactory.click();
+          if(turnFactory.getAttribute('aria-pressed')!=='false') return 'Chưa khóa đổi góc';
+        }
+        advance(500);
+        if(stream.visible || !surface.visible || slab.scale.y!==1) return 'Chưa đầy khuôn';
+        process.click(); advance(300);
+        const shine=surface.material.shininess;
+        advance(1050);
+        if(!surface.visible || surface.material.shininess>=shine || surface.material.opacity>=1)
+          return 'Mặt không nhám dần';
+        process.click(); advance(0);
+        if(surface.visible || !panels.visible || !slab.visible) return 'Sai mặt khi đã cứng';
+        const signature=o=>[...['position','normal','uv','color'].map(k=>o.geometry.attributes[k].array.join()),
+          o.geometry.index.array.join(),o.material.map.image.toDataURL()].join('|');
+        const pattern=signature(slab);
+        process.click(); advance(220);
+        if(!panels.visible || panels.children.some(o=>Math.max(Math.abs(o.position.x),
+            Math.abs(o.position.z))<.135)) return 'Chưa rút nẹp';
+        advance(300);
+        if(!panels.children.some(o=>Math.abs(o.rotation.x)>.5)) return 'Thành chưa mở';
+        advance(500);
+        if(panels.visible || eye()>=.3 || !slab.visible || signature(slab)!==pattern)
+          return 'Sai góc hoặc vân khi tháo';
+        window.matchesSlab=o=>o.geometry?.attributes.position.count===slab.geometry.attributes.position.count
+          && o.geometry.attributes.color && o.material.map && signature(o)===pattern;
+        return {levels,high,low:eye()};
+      } finally {
+        delete performance.now;
+        window.requestAnimationFrame=raf;
+        r.render=render;
+      }
+    }""")
+    assert isinstance(result,dict),result
+    assert draft(p)['step']=='base' and draft(p)['product'] is None
+    p.evaluate("""async ()=>{
+      const {getRenderer}=await import('./scene.js');
+      const r=getRenderer('castingCanvas'), render=r.render;
+      window.seen={};
+      r.render=function(s,c){
+        const target=r.getRenderTarget()?'png':this.domElement.id;
+        seen[target]=s.children.some(o=>o.isMesh && matchesSlab(o));
+        return render.call(this,s,c);
+      };
+    }""")
+    click(p,'saved')
+    assert draft(p)['product']==PRODUCT
+    p.click('#toGarden')
+    p.wait_for_selector('#sillCanvas')
+    p.click('#postcard')
+    p.wait_for_selector('#download[href]')
+    assert p.evaluate('async()=>{await picture.decode();return [picture.naturalWidth,picture.naturalHeight]}')==[1080,1350]
+    assert p.evaluate('seen.sillCanvas && seen.png')
+    check_old(p)
+    print('Dòng chạm mặt dâng, đóng rắn, mở thành, góc máy và cùng lưới, vân bệ trên bậu và PNG đạt',result)
+
+
+def flat_pour(p):
+    box = p.locator('.pourTray').bounding_box()
+    x,y = box['x']+box['width']/2,box['y']+box['height']/2
+    for cancel in ('blur','outside','drop'):
+        p.mouse.move(x,y)
+        p.mouse.down()
+        p.mouse.move(x,y+65)
+        assert p.locator('.pourTray').evaluate('el=>!!el.style.translate')
+        if cancel=='blur':
+            p.evaluate("dispatchEvent(new Event('blur'))")
+        if cancel=='outside':
+            p.mouse.move(x,18)
+        p.mouse.up()
+        step(p,'poured' if cancel=='drop' else 'concrete')
+        assert draft(p)['product'] is None
+    p.reload()
+    step(p,'poured')
+    p.wait_for_selector('#factoryMode')
+    assert not p.locator('.concreteJet').count()
+    p.click('#cementBack')
+    step(p,'concrete')
+    print('Kéo khay SVG, mất focus, thả ngoài và tải lại đạt')
+
+
 def touch(p):
     # Chạm vật thể trên cảnh chính diện ở 390 × 844, DPR 3.
     for x,y,kind in [(93,260,'cement'),(326,288,'sand'),(206,263,'water')]:
@@ -362,6 +472,41 @@ def present(p):
     print('Bài mẫu 3/6 phút, dừng đổ, sổ, ẩn tab khi đóng rắn, nhảy mốc và giữ dữ liệu đạt')
 
 
+def fail_cast(p,mode):
+    canvas(p)
+    p.emulate_media(reduced_motion='no-preference')
+    p.click('#process')
+    step(p,'poured')
+    if mode=='cast-loss':
+        p.wait_for_timeout(600)
+        p.evaluate("castingCanvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
+        p.wait_for_selector('#factoryMode')
+        step(p,'poured')
+        p.click('#process')
+        step(p,'curing')
+        p.click('#process')
+        step(p,'hard')
+        p.click('#process')
+    else:
+        p.evaluate("""async()=>{
+          const {getRenderer}=await import('./scene.js');
+          const r=getRenderer('castingCanvas'), render=r.render;
+          process.click(); process.click(); process.click();
+          r.render=function(){
+            r.render=render;
+            throw Error('Thử lỗi khi mở khuôn');
+          };
+        }""")
+    p.wait_for_selector('#factoryMode')
+    step(p,'base')
+    assert draft(p)['product'] is None
+    assert p.is_visible('#plant > svg')
+    click(p,'saved')
+    assert draft(p)['product']==PRODUCT
+    check_old(p)
+    print(mode,'· phục hồi tại bàn đúc, chỉ lưu sau xác nhận đạt')
+
+
 def fallback(p,mode):
     if mode=='frame':
         canvas(p)
@@ -391,15 +536,18 @@ def fallback(p,mode):
     p.click('#moreWater')
     assert draft(p)['retry']
     p.click('#gravel')
+    if mode=='no-gl':
+        flat_pour(p)
     for name in ('poured','hard','base','saved'):
         click(p,name)
-    assert draft(p)['product']==PRODUCT
+        assert draft(p)['product']==(PRODUCT if name=='saved' else None)
     check_old(p)
     print(mode,'· dự phòng giữ lựa chọn và lưu bệ đạt')
 
 
 def run(browser,url):
-    for mode in ('mix','touch','3d','sizes','loss','frame','no-module','no-gl'):
+    for mode in ('cast','mix','touch','3d','sizes','loss','frame','no-module','no-gl',
+                 'cast-loss','cast-frame'):
         mobile = mode=='touch'
         p = browser.new_page(viewport=dict(width=390,height=844),reduced_motion='reduce',
                              device_scale_factor=3 if mobile else 1,has_touch=mobile,is_mobile=mobile)
@@ -407,7 +555,8 @@ def run(browser,url):
         errors = []
         p.on('pageerror',lambda e: errors.append(str(e)))
         p.on('response',lambda r: errors.append(r.url) if r.status>=400 else None)
-        p.on('request',lambda r: errors.append(r.url) if not r.url.startswith(url) else None)
+        local = (url, 'blob:'+url.removesuffix('Pottery/'))
+        p.on('request',lambda r: errors.append(r.url) if not r.url.startswith(local) else None)
         p.add_init_script("addEventListener('pointerdown',e=>window.pointer=e.pointerId)")
         if mode=='no-gl':
             p.add_init_script("""const get=HTMLCanvasElement.prototype.getContext;
@@ -418,11 +567,18 @@ def run(browser,url):
             p.route('**/casting-scene.js',lambda route:route.abort())
         # Gieo nháp v1 một lần trước khi trang đọc dữ liệu. Tải lại phải dùng nháp vừa ghi.
         initial = dict(version=1,step='use',sound=False,limestone=80,retry=False,product=None)
+        if mode.startswith('cast'):
+            initial['step']='concrete'
         seed = json.dumps({**OLD,KEY:json.dumps(initial)})
         p.add_init_script(f"if (!localStorage.length) Object.assign(localStorage,{seed})")
         p.goto(url+'#xi-mang')
-        step(p,'use')
-        if mode=='mix':
+        step(p,initial['step'])
+        if mode=='cast':
+            canvas(p)
+            casting_sequence(p)
+        elif mode.startswith('cast-'):
+            fail_cast(p,mode)
+        elif mode=='mix':
             canvas(p)
             orders(p)
             canvas(p)

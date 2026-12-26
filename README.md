@@ -140,7 +140,8 @@ Nháp lọ v1 cũ vẫn mở được. Tải lại khi đang nung hoặc hạ nh
 - Để vào nhanh bằng bài mẫu, chọn **Trình chiếu → 4:15 · Bột xi măng → Chuyển vào silo → Đóng bao → Sử dụng xi măng**. Bản 3 phút vào thẳng bước vữa ở 1:45. Thoát trình chiếu để trở về nháp học sinh.
 - Chạm bao xi măng, xô nước, bát cát hoặc bấm tên từng vật liệu. Chọn lần nữa để trả. Khi đủ ba loại, khuấy trong khay hoặc bấm **Trộn vữa**.
 - Thử **Thêm nước**. Vữa vẫn thiếu cốt liệu thô. Chọn **Thêm sỏi** và xem hạt sỏi xen trong hỗn hợp. Bê tông gồm xi măng, nước, cát và sỏi hoặc đá nhỏ.
-- Kéo khay xuống phía khuôn hoặc bấm **Đổ khuôn**. Chọn **Tua nhanh đóng rắn** để xem bê tông đông kết và cứng dần. **Tháo khuôn** rồi bấm **Lưu cho góc xanh**. Nếu đúc bệ mới, bệ cũ được giữ đến lần lưu tiếp theo.
+- Ở cả 3D và 2D, kéo khay xuống phía khuôn hoặc bấm **Đổ khuôn**. Thả ngoài cảnh để hủy. Quan sát dòng bê tông từ mép khay và mặt dâng trong khuôn.
+- Chọn **Tua nhanh đóng rắn** để xem bê tông đông kết và cứng dần. Mở sổ để tạm dừng. Bấm **Tháo khuôn** để xem cạnh bệ. Trong cảnh 3D, góc nhìn tự hạ xuống khi hai tấm dài mở ra. Chỉ khi bấm **Lưu cho góc xanh**, bệ mới thay thế bệ cũ.
 - Tải lại sau khi đổ sẽ mở khuôn đã đầy. Tải lại trong lúc đóng rắn sẽ chạy lại nhịp tua nhanh. Cả hai cách đều cần bạn tự tháo khuôn và lưu.
 
 ### Góc xanh và bưu thiếp
@@ -243,7 +244,7 @@ Bài thử riêng `tests/kiln.py` cần Chromium có WebGL2. Bài thử kiểm t
 
 `tests/cement3d.py` cần Chromium có WebGL2. Thử hai phễu, biên tỉ lệ, công suất thấp, đủ và quá cao, tốc độ quay, khoảng hở của hạt với vành lò và gờ băng, đường clinker và thạch cao vào khe nghiền, mức bột trong silo, hình học và nhãn bao khi sang bàn trộn, tải lại, nháp cũ, trình chiếu và các đường dự phòng.
 
-`tests/casting3d.py` kiểm tra chạm từng vật liệu, khuấy, hai đáp án, nghiêng khay và đổ bằng nút, dừng và tải lại giữa lúc đúc, vân bệ, cách ly bài mẫu và các đường dự phòng. Cần Chromium có WebGL2.
+`tests/casting3d.py` kiểm tra chạm từng vật liệu, khuấy, hai đáp án, kéo khay hoặc đổ bằng nút, dừng và tải lại giữa lúc đúc, cách ly bài mẫu và các đường dự phòng. Bộ thử lấy mẫu dòng đổ và mặt dâng, kiểm tra góc máy khi mở thành, so lưới và vân bệ tại khuôn, trên bậu và khi xuất PNG. Cần Chromium có WebGL2.
 
 `tests/final.py` giải nén ZIP, chặn mạng ngoài và mở 11 cảnh bằng nháp thử ở 8 cỡ màn hình, với cỡ chữ 100, 125, 150 và 200%. Bộ thử còn mở trang có nháp cũ, danh sách xưởng và hộp xác nhận đặt lại, kiểm tra vùng chạm, tiêu điểm và dữ liệu sau khi nhấn Escape. Hai thư mục ảnh giữ cùng các mốc ở 390 × 844 và 1366 × 768. Chế độ mặc định kiểm tra đúng một canvas WebGL2 và giả lập lỗi vẽ khi đổi góc lọ, lò và bậu. Thêm `--flat` để chặn WebGL từ đầu. Xem riêng tệp PNG đã tải để kiểm tra tên, dấu và hoa văn.
 

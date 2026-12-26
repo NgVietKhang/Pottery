@@ -30,8 +30,9 @@ function vessel(parent,m,color,h) {
     rim(parent,m.trim,.80,.153,.019);
   }
   mesh(parent,wall,color,0,0,0);
-  rim(parent,m.edge,.971,h,.048);
+  const edge = rim(parent,m.edge,.971,h,.048);
   rim(parent,m.trim,.842,.085,.026);
+  return edge;
 }
 
 function heap(parent,color,x,y,r,h) {
@@ -65,6 +66,7 @@ function stones(parent,count,place) {
 }
 
 const panSize = 1.1;
+const pourFill = t => smooth((t-.26)/.53);
 const closeUp = (step,action,t) => step==='use' || step==='mortar' ? 1 :
   action==='gravel' ? 1-smooth((t-.55)/.45) : 0;
 const waterFill = t => smooth((t-.26)/.48);
@@ -236,7 +238,10 @@ function mixer(scene,m) {
   const tub = group(scene);
   const inside = group(tub);
   inside.scale.set(2.19,1,1.42);
-  vessel(inside,m,m.enamel,1.28);
+  const edge = vessel(inside,m,m.enamel,1.28);
+  const {radius:outer,tube} = edge.geometry.parameters;
+  const lip = group(edge,0,tube,outer);
+  lip.name = 'trayLip';
   rim(inside,m.cream,.971,1.06,.021);
   for (const s of sides) {
     stem(tub,[point(s*2.08,.89,-.39),point(s*2.56,.95,-.3),point(s*2.56,.95,.3),
@@ -259,20 +264,20 @@ function mixer(scene,m) {
   const tip = new T.Vector3();
   tool.name = 'trowel';
   pool.scale.z = .55;
-  return {tub,draw({step,mix=[],retry},animation,t,preview) {
+  return {tub,lip,draw({step,mix=[],retry},animation,t,preview) {
     const use = step==='use', mortar = step==='mortar', pouring = animation==='pour' && t<1;
     tub.visible = pad.visible = use || mortar || step==='concrete' || pouring;
     if (!tub.visible) return;
     const stirring = animation==='stir' && t<1;
     const start = preview.mixed || 0;
     const stir = stirring ? start+(1-start)*t : preview.stir || 0;
-    const tilt = pouring ? preview.initial+(1-preview.initial)*smooth(t/.3) : preview.pour || 0;
-    const fill = pouring ? smooth((t-.25)/.63) : 0;
+    const tilt = pouring ? preview.initial+(1-preview.initial)*smooth(t/.26) : preview.pour || 0;
+    const fill = pouring ? pourFill(t) : 0;
     const close = closeUp(step,animation,t);
     const z = -1.85+2.97*close;
     tub.scale.setScalar(1+(panSize-1)*close);
-    tub.rotation.x = tilt*1.12;
-    const retreat = pouring ? smooth((t-.8)/.2) : 0;
+    tub.rotation.x = tilt*.94;
+    const retreat = pouring ? smooth((t-.79)/.21) : 0;
     tub.position.set(0,tilt*2.47+retreat*3,z+tilt*1.16-retreat*5);
     pad.position.z = tub.position.z;
     pad.visible = tilt<.8;
@@ -295,7 +300,7 @@ function mixer(scene,m) {
     wet.position.z = 0;
     if (tilt) {
       // Vữa có sỏi dồn về miệng khay, bề mặt thoải hơn đáy khay khi nghiêng.
-      wet.position.z = tilt*1.42;
+      wet.position.z = tilt*1.39;
       wet.scale.set(1-.28*tilt-.56*fill,1-.45*fill,1-.62*tilt);
       wet.visible = fill<1;
     }
@@ -322,9 +327,96 @@ function mixer(scene,m) {
   }};
 }
 
-function mold(scene,m) {
-  const {width,depth,height,foot,inset,bevel} = slabSize;
+// Dùng chung tham số dọc dòng cho tiết diện và hạt rơi. Độ dốc
+// tăng dần từ vành khay đến điểm chạm mặt bê tông.
+const drop = u => u*(.28+.72*u);
+const reach = u => .68*u;
+function concreteStream(bed,m,lip) {
+  const stream = group(bed);
+  stream.name = 'concreteStream';
+  const rows = 24, segments = 12;
+  // Hai vòng đầu khép đỉnh dòng qua vành cuộn, tránh hở khi nhìn từ trên.
+  const flow = new T.PlaneGeometry(1,1,segments,rows+2);
+  const p = flow.attributes.position;
+  for (let j=-2; j<=rows; j++) {
+    const u = Math.max(0,j/rows);
+    const cap = Math.max(0,-j/2);
+    for (let i=0; i<=segments; i++) {
+      const a = -2*PI*i/segments, r = .33-.14*u+.026*sin(25*u+2*a);
+      const size = r*(1-cap*cap);
+      p.setXYZ((j+2)*(segments+1)+i,size*cos(a),.09*cap-drop(u),reach(u)+.69*size*sin(a)-.18*cap);
+    }
+  }
+  flow.computeVertexNormals();
+  mesh(stream,flow,m.wet,0,0,0);
+  const gravel = group(stream);
+  stones(gravel,3,i=>[0,0,0,.077+.026*cos(i)**2]);
+  const matrix = new T.Matrix4();
+  return function pour(t,fill,level) {
+    stream.visible = fill>0 && fill<1;
+    if (!stream.visible) return;
+    lip.getWorldPosition(stream.position);
+    bed.worldToLocal(stream.position);
+    const h = stream.position.y-level;
+    const width = 1.35-.79*fill;
+    stream.scale.set(width,h,1);
+    gravel.scale.set(1/width,1/h,1);
+    for (const [j,batch] of gravel.children.entries()) {
+      for (let i=0; i<batch.count; i++) {
+        const k = i*3+j, u = (t*4.6+k/9)%1;
+        batch.getMatrixAt(i,matrix);
+        matrix.setPosition(width*.2*cos(5*k),-h*drop(u),reach(u)+.15*sin(3*k));
+        batch.setMatrixAt(i,matrix);
+      }
+      batch.instanceMatrix.needsUpdate = true;
+    }
+  };
+}
+
+// Mặt lưới chạm bốn thành. Sỏi lún xuống, vùng phản sáng tản dần,
+// sau cùng chỉ còn nguyên hình học và vân của slab(1).
+function concreteSurface(bed,m) {
+  const {width,depth} = slabSize;
+  const grid = new T.PlaneGeometry(width,depth,48,24).rotateX(-PI/2);
+  const p = grid.attributes.position;
+  const samples = Array.from({length:p.count},(_,i)=>{
+    const x = p.getX(i), z = p.getZ(i);
+    return {radius:Math.hypot(x,z-.28),noise:sin(6*x+z)*cos(9*z-x)+.45*cos(13*x-7*z)};
+  });
+  const material = m.wet.clone();
+  const surface = mesh(bed,grid,material,0,0,0);
+  surface.name = 'concreteSurface';
+  const gravel = group(bed);
+  stones(gravel,25,i=>[(i%15-7)*.377+.09*sin(i*7),.012+.04*sin(i*13),
+    (Math.floor(i/15)-2)*.54+.16*cos(i),.086+.082*cos(i*6)**2]);
+  material.transparent = true;
+  surface.renderOrder = 1;
+  const wetColor = m.wet.color, dryColor = new T.Color(0xc7b7a2);
+  return function rise(level,fill,set,t) {
+    surface.visible = gravel.visible = fill>0 && set<1;
+    if (!surface.visible) return;
+    surface.position.y = level;
+    const relief = Math.min(1,fill*6)*(1-set);
+    const ripple = sin(PI*fill)*.035;
+    for (let i=0; i<p.count; i++) {
+      const {radius,noise} = samples[i];
+      p.setY(i,relief*(.026+.014*noise+ripple*(1+cos(10*radius-38*t))/(1+radius*2)));
+    }
+    p.needsUpdate = true;
+    grid.computeVertexNormals();
+    material.shininess = 38-34*set;
+    material.specular.copy(m.wet.specular).multiplyScalar(1-set);
+    material.color.copy(wetColor).lerp(dryColor,set);
+    material.opacity = 1-smooth(set);
+    gravel.position.y = level-.13*set;
+    gravel.scale.y = relief;
+  };
+}
+
+function mold(scene,m,lip) {
+  const {width,depth,height,foot,inset} = slabSize;
   const bed = group(scene,0,.003,0), frame = group(bed);
+  frame.name = 'moldPanels';
   const grain = texture(256,(c,n)=>{
     c.fillStyle = '#b96532';
     c.fillRect(0,0,n,n);
@@ -337,8 +429,11 @@ function mold(scene,m) {
   const panels = [];
   const wall = .2, rimHeight = height+.096;
   for (const sign of sides) {
-    const long = group(frame), end = group(frame);
-    panels.push({long,end,sign});
+    const end = group(frame);
+    // Trục mở nằm dọc cạnh ngoài dưới cùng. Rút nẹp trước khi lật.
+    const pivot = group(frame,0,0,sign*(depth/2+wall));
+    const long = group(pivot,0,0,-pivot.position.z);
+    panels.push({pivot,end,sign});
     box(long,wood,0,rimHeight/2,sign*(depth+wall)/2,width+2*wall,rimHeight,wall,.032);
     box(end,wood,sign*(width+wall)/2,rimHeight/2,0,wall,rimHeight,depth,.032);
     // Nẹp ở đáy khuôn tạo phần chân lùi, rút theo từng tấm khi tháo.
@@ -360,66 +455,32 @@ function mold(scene,m) {
   const under = slabShadow(bed,.006,4/7,-5/7);
   const base = slab(1);
   bed.add(base);
-  const wet = group(bed);
-  box(wet,m.wet.clone(),0,0,0,width-2*bevel,.08,depth-2*bevel,.036);
-  stones(wet,25,i=>[(i%15-7)*.378+.068*sin(i),.021+.043*sin(i*13),
-    (Math.floor(i/15)-2)*.54+.16*cos(i),.09+.082*cos(i*6)**2]);
-  wet.traverse(object=>{
-    if (object.isMesh) {
-      object.renderOrder = object.isInstancedMesh ? 2 : 1;
-      object.material.transparent = true;
-      object.material.depthWrite = false;
-    }
-  });
-  // Dòng tràn qua vành rồi rơi thẳng dần. Trục y tính từ mặt khuôn lên miệng khay.
-  const curve = new T.CatmullRomCurve3([point(0,1.17,-.26),point(0,1.09,.03),
-    point(0,.86,.21),point(0,.42,.35),point(0,-.02,.42)]);
-  const flow = new T.TubeGeometry(curve,26,.26,12);
-  const edge = flow.attributes.position;
-  for (let i=0; i<edge.count; i++) {
-    const y = edge.getY(i), x = edge.getX(i);
-    edge.setX(i,x*(.58+.65*y+.11*sin(y*43))+.022*cos(18*y));
-    edge.setZ(i,edge.getZ(i)+.027*sin(x*26+13*y));
-  }
-  flow.computeVertexNormals();
-  const stream = mesh(bed,flow,m.wet,0,0,0);
-  const falling = group(bed);
-  stones(falling,4,i=>[.16*cos(i*4),.08+i*.081,.07*sin(i*4)-.02*i,.075+.033*sin(i)**2]);
+  base.name = 'castSlab';
+  const rise = concreteSurface(bed,m);
+  const pour = concreteStream(bed,m,lip);
   return {draw(step,animation,t) {
     bed.visible = !['use','mortar'].includes(step) && !(animation==='gravel' && t<.68);
     if (!bed.visible) return;
     const lifting = animation==='lift' && t<1;
     const pouring = animation==='pour' && t<1;
-    const fill = step==='concrete' ? 0 : pouring ? smooth((t-.25)/.63) : 1;
+    const fill = step==='concrete' ? 0 : pouring ? pourFill(t) : 1;
     const set = step==='curing' ? smooth(t) : ['poured','concrete'].includes(step) ? 0 : 1;
     const approach = animation==='gravel' ? 4*smooth((1-t)/.32) : 0;
     bed.position.z = step==='concrete' ? 1.56+approach : pouring ? 1.56*(1-smooth((t-.82)/.18)) : 0;
     frame.visible = lifting || !['base','saved'].includes(step);
     trim.visible = frame.visible && !lifting;
-    const open = lifting ? smooth(t/.2)*(inset+.04) : 0;
-    for (const {long,end,sign} of panels) {
-      long.position.z = end.position.x = sign*open;
+    const open = lifting ? smooth(t/.24)*(inset+.09) : 0;
+    const fold = lifting ? smooth((t-.24)/.38) : 0;
+    const away = lifting ? smooth((t-.56)/.44) : 0;
+    for (const {pivot,end,sign} of panels) {
+      pivot.rotation.x = sign*fold*PI/2;
+      pivot.position.set(sign*away*16,.11*fold,sign*(depth/2+wall+open+.42*fold));
+      end.position.x = sign*(open+(lifting ? 14*smooth((t-.24)/.66) : 0));
     }
-    frame.position.y = lifting ? smooth((t-.2)/.8)*4.6 : 0;
-    frame.position.z = lifting ? -smooth((t-.45)/.55)*4.8 : 0;
-    // Giữ đáy bệ tại y = 0 khi mực bê tông dâng.
     under.visible = base.visible = fill>0;
     base.scale.y = fill;
-    wet.visible = fill>0 && set<1;
-    wet.traverse(object=>{
-      if (object.isMesh) object.material.opacity = 1-set;
-    });
-    wet.position.y = height*fill;
-    wet.scale.y = (1-.8*set)*Math.min(1,fill*8);
-    stream.visible = falling.visible = pouring && t>.25 && fill<1;
-    if (stream.visible) {
-      const h = 1.78-height*fill;
-      const spread = 1.45-1.02*fill;
-      stream.scale.set(spread,h,1);
-      stream.position.set(0,height*fill,-.45);
-      falling.scale.set(spread,h,.9);
-      falling.position.set(0,height*fill-(t*8%1)*.15,.16);
-    }
+    rise(height*fill,fill,set,t);
+    pour(t,pouring ? fill : 0,height*fill);
   }};
 }
 
@@ -458,8 +519,8 @@ export function mount(plant,lost) {
     }
   });
   oak.wrapS = oak.wrapT = T.RepeatWrapping;
-  oak.repeat.set(3,3);
-  mesh(scene,new T.PlaneGeometry(24,16).rotateX(-PI/2),new T.MeshLambertMaterial({map:oak}),0,.003,3.82);
+  oak.repeat.set(6,6);
+  mesh(scene,new T.PlaneGeometry(48,32).rotateX(-PI/2),new T.MeshLambertMaterial({map:oak}),0,.003,11.82);
   const rays = texture(256,(c,n)=>{
     c.transform(1,0,-.48,1,0,0);
     c.filter = 'blur(4px)';
@@ -483,7 +544,7 @@ export function mount(plant,lost) {
       c.fillRect(n*sin(37*i)**2,n*cos(91*i)**2,1.65,1.65);
     }
   });
-  const stock = supplies(scene,m), pan = mixer(scene,m), cast = mold(scene,m);
+  const stock = supplies(scene,m), pan = mixer(scene,m), cast = mold(scene,m,pan.lip);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let data, turned, frame, action, firstFrame, start, elapsed=0, paused=false, disposed=false, preview={};
 
@@ -499,17 +560,23 @@ export function mount(plant,lost) {
       const moving = action && !reduced.matches;
       const t = !moving ? 1 : firstFrame ? 0 : clamp((performance.now()-start+elapsed)/times[action]);
       const pouring = action==='pour' && t<1;
-      const near = pouring ? smooth((t-.86)/.14) : ['use','mortar','concrete'].includes(step) ? 0 : 1;
+      const near = pouring ? smooth((t-.79)/.21) : ['use','mortar','concrete'].includes(step) ? 0 : 1;
       const close = closeUp(step,action,t);
-      const y = 1.1-.35*near+.1*close;
-      const fit = Math.max((7.58-.13*near-1.28*close)/w,(6.65-2.18*near-.55*close)/h);
+      const low = action==='lift' ? smooth((t-.28)/.44) : +['base','saved'].includes(step);
+      const y = 1.1-.35*near+.1*close-.13*low;
+      const fit = Math.max((7.58-.28*near-1.28*close-.34*low)/w,(6.65-2.18*near-.55*close-1.05*low)/h);
       const scale = fit*(turned ? 1.1+.055*close : 1);
       camera.right = w*scale/2;
       camera.left = -camera.right;
       camera.top = h*scale/2;
       camera.bottom = -camera.top;
-      camera.position.set(turned ? -5.2 : 1.3+near*1.2-.49*close,y+(turned ? 11 : 8.9)-near*2.4+close*4.2,12);
+      // B khi rót và đóng rắn. Hạ về độ dốc của bậu A lúc mở khuôn.
+      const x = turned ? -5.2-low*1.4 : 1.3-.49*close-3.65*low;
+      const elevation = turned ? 11-6.9*low : 8.9-5.95*low;
+      camera.position.set(x,y+elevation+close*4.2,12);
       camera.lookAt(0,y,0);
+      // Lùi theo trục nhìn để mặt phẳng cắt gần không xén bàn ở màn dọc.
+      camera.translateZ(16*low);
       camera.updateProjectionMatrix();
       const ratio = Math.min(devicePixelRatio,2,Math.sqrt(pixelsFor(t<1 || preview.stir || preview.pour)/(w*h)));
       const cw = Math.round(w*ratio), ch = Math.round(h*ratio);
@@ -525,6 +592,7 @@ export function mount(plant,lost) {
         firstFrame = null;
       }
       if (t<1) request();
+      else action = undefined;
     } catch {
       lost();
     }
@@ -540,7 +608,7 @@ export function mount(plant,lost) {
       if (!data || data.step!==state.step || from) {
         firstFrame = afterDraw;
         action = motion(from,state.step);
-        if (action!=='pour' && action!=='stir') preview = {initial:0};
+        preview = {initial:preview.pour || 0,mixed:preview.stir || 0};
         start = performance.now();
         elapsed = 0;
       }
@@ -548,6 +616,7 @@ export function mount(plant,lost) {
       turned = side;
       request();
     },
+    pouring:()=>action==='pour' && !reduced.matches,
     pick(event) {
       const targets = {
         use:{cement:stock.bag, water:stock.water, sand:stock.sand, stir:pan.tub},
@@ -566,7 +635,7 @@ export function mount(plant,lost) {
       }
     },
     preview(target,delta,distance) {
-      if (!target) preview = {initial:preview.pour || 0,mixed:preview.stir || 0};
+      if (!target) preview = {initial:0};
       else if (target==='pour') preview.pour = clamp(delta.dy/85)*.63;
       else if (target==='stir' && !reduced.matches) preview.stir = clamp(distance/150)*.5;
       request();

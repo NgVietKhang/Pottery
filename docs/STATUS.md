@@ -2,7 +2,7 @@
 
 ## Thế hệ 2 · Đã duyệt phương án D
 
-**Đã hoàn thành [V22 · Sổ tay và màn hình giáo viên](MEGAPLAN-3D-V2.md#v22). Tiếp theo là [V23 · Đo tải, tốc độ và phục hồi](PROMPTS-3D-V2.md#v23).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
+**Đã hoàn thành [V23 · Đo tải, tốc độ và phục hồi](MEGAPLAN-3D-V2.md#v23). Tiếp theo là [V24 · Diễn tập và bàn giao bản phát hành](PROMPTS-3D-V2.md#v24).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
 
 **Quyết định của chủ web** · “phối cả 3 đi”. Dùng một hướng mỹ thuật thống nhất như phương án D đã trình bày.
 
@@ -13,6 +13,98 @@
 **Bàn giao** · Quyết định đã có hiệu lực cho toàn bộ 24 phiên. V01 chỉ chỉnh cách nhìn và ánh sáng trên bậu dùng chung. V02 mới sửa chất liệu lọ. Lò gốm từng là Phase 1 của lộ trình cũ, nay được nâng cấp ở V14. Giữ các quy định bài học, dữ liệu, kiểm thử và Git trong `agents.md`.
 
 **Kiểm tra sau khi chốt D** · Đã đối chiếu 24 prompt trong bản đọc HTML với Markdown, kiểm tra liên kết và thứ tự bàn giao V01–V24. Thử chọn phiên, sao chép V01 và xem bố cục ở 320 × 568, 390 × 844, 1366 × 768 trên Chromium headless qua HTTP cục bộ. Phiên chốt chỉ sửa tài liệu.
+
+### V23 · Đo tải, tốc độ và phục hồi · Đạt
+
+**Mốc gốc** · Nhánh `work` sạch ở V18, giữ nguyên. Tạo `main` từ [cd40522](https://github.com/NgVietKhang/Pottery/commit/cd4052242289a766e75a3e632858c0bb723db05d) sau khi lấy V19–V22. Dựng và lưu riêng bản V22. Chỉ đổi mã chạy ở `app/factory-scene.js`. Giữ nguyên [Bài 5](reference/Bai-5.txt), nháp, lịch trình chiếu, phép tính thời gian, lớp mực 800 × 800, vùng chạm, số hạt và ngân sách điểm ảnh.
+
+**Thử lại** · Vào **03 Xi măng**, kéo phễu rồi thả, bấm **Mốc 80/20 → Nghiền nhỏ → Phối trộn → Khởi động lò quay → + → Nung tạo clinker**. Ẩn tab lúc hạt đang rơi, trở lại rồi đổi góc, làm nguội, thêm thạch cao và nghiền mịn. Thử lại từ mốc **3:55** và **4:15** của bài 6 phút.
+
+**Điểm nghẽn** · Ở khung clinker 1366 × 768 có 100 lệnh vẽ, trong đó 33 lệnh cho 11 con lăn. Giữ đầu xả vàng riêng, gộp các nắp, trục quay cùng loại bằng `InstancedMesh` và cập nhật các trục bằng một ma trận dùng lại. Mười răng mỗi trục nghiền quay cùng nhau trong một lệnh. Lần báo cỡ đầu của `ResizeObserver` từng vẽ lại cả nhà máy dù kích thước chưa đổi. Bỏ lần trùng đó, vẫn vẽ khi đổi cỡ, góc, bước hoặc trạng thái.
+
+| Cùng khung WebGL2, DPR 1 | Lệnh vẽ V22 → V23 | Tam giác V22 → V23 |
+|---|---:|---:|
+| Phễu 390 × 844 | 118 → 82 | 10.302 → 10.302 |
+| Clinker đang rơi 1366 × 768 | 100 → 71 | 16.862 → 16.862 |
+| Bật khí 1366 × 768 | 112 → 83 | 15.762 → 15.762 |
+| Đang nghiền 1366 × 768 | 92 → 57 | 12.268 → 13.596 |
+| Đang nghiền 390 × 844 | 80 → 55 | 10.940 → 13.276 |
+
+Ở góc cận máy nghiền, Three.js loại vật ngoài khung theo cả nhóm nên gửi thêm tam giác ở phần băng bên phải. Không giảm chi tiết mô hình. Ở 1366 × 768 mở trực tiếp clinker hoặc thạch cao với giảm chuyển động, số khung ban đầu từ 2 còn 1. Khi kết thúc chuyển động, bộ đệm clinker trở về 986 × 704 từ 542 × 387. Kéo phễu 390 × 844, DPR 3, bộ đệm 396 × 531 trở về 780 × 1046 khi thả. Mô phỏng thổi chậm, thả ở 53% hơi, từ 410 × 293 về 983 × 702 ở 1366 × 768.
+
+**Đối chiếu D** · Giao riêng `V23-doi-chieu.jpg` (trên V22, dưới V23) và `V23.zip` (giải nén, mở `V23/index.html`). Đã giải mã 504 lượt ảnh qua HTTP cục bộ. 183 cặp WebGL2 gồm 43 mốc, màn chơi tiếp và hai hộp thoại, 5 góc khác, 2 khung thổi và 8 khung dây chuyền ở mỗi cỡ 320 × 568, 390 × 844, 1366 × 768. Cùng dữ liệu từ `phase3.json`, DPR 1, tắt âm, giảm chuyển động khi chụp tĩnh. Đặt cùng thời gian từ trước khi vào lò để đồng bộ cả góc trống. 174 cặp trùng RGB, 9 cặp khác 1–3 điểm ảnh mỗi cặp, lệch tối đa 2/255 mỗi kênh. Đã xem bóng chân A, miệng lò và ba làn hạt B, viền vai và vành lọ C, nét sen, nước và vùng tẩy. Có thêm 138 ảnh 2D và PNG từ `garden3d`.
+
+**Lệnh** · Chromium 156.0.8078.79 headless, ANGLE Mesa llvmpipe LLVM 19.1.7, máy ảo AMD EPYC 9V74. Dùng hai tệp chạy `$mesa` và `$flat` như V19. Playwright qua HTTP ở `/Pottery/`.
+
+```sh
+python3 build.py
+python3 -u tests/measure.py --chromium "$mesa"
+python3 -u tests/final.py --chromium "$mesa" --photos ../V23/sau
+python3 -u tests/final.py --chromium "$mesa" --flat --photos ../V23/2d
+python3 -u tests/play.py --chromium "$mesa"
+python3 -u tests/play.py --chromium "$flat"
+python3 -u tests/kiln.py --chromium "$mesa"
+python3 -u tests/garden3d.py --chromium "$mesa" --photos ../V23/anh
+python3 -u tests/cement3d.py --chromium "$mesa"
+```
+
+**Hồi quy** · Các lệnh trên đạt. `final` từ ZIP, chặn mạng ngoài, tăng từ 11 lên 43 mốc gồm mở bài, 10 bước thủy tinh, 13 gốm, 18 xi măng và Góc xanh. Thử cả hai đường hiển thị ở 8 cỡ mục 5 × 100/125/150/200%, thêm tiếp tục, danh sách và xác nhận. Chế độ giảm chuyển động chuyển ngay qua làm khô và đóng rắn nên khi đo bố cục giữ riêng hai mốc này bằng hẹn giờ thử. Đã sửa nháp thử ở các mốc nhào, nhặt sạn và lò quay để ảnh không hiện cảnh báo sửa nháp. Chạy lại cả hai ma trận. `play` kiểm tra tự chuyển bình thường, hai nháp v1, v2, nháp lỗi, chặn lưu, chạm mô phỏng, chuột, phím, hủy, mất focus, sổ, làm lại một món, ôn và PNG. Bài mẫu 16 và 6 mốc ở hai cỡ máy chiếu, thoát giữ cả bốn khóa học sinh.
+
+**Phục hồi** · Ở cả bảy cảnh, ép `renderer.render` ném lỗi sau khung đầu rồi thử độc lập `WEBGL_lose_context`. So nguyên các khóa trước/sau lỗi, tiếp tục bằng 2D, giữ bước, nét, trạng thái lò và tải được PNG 1080 × 1350. `kiln`, `garden3d`, `cement3d` thử thêm chặn mô-đun, lỗi khi đang thao tác và xuất ảnh. Sau mất ngữ cảnh, hạt phải qua đủ các bước làm nguội, thêm thạch cao và nghiền. Kiểm tra ma trận 3D từng 10 ms mô phỏng, trống 1,14 rad/s, đủ 39/39 clinker ra vành và đáp băng, 39 clinker và 9 thạch cao qua khe. Kéo phễu, thả ngoài, mất focus, nháp 80/20 và điều khiển thay kéo đều đạt.
+
+**Tải** · 29 tệp mở bài 933.419 byte, gzip từng tệp 258.826 byte ở cả hai bản, dưới 1.500.000. Không nạp trước ba xưởng. Vào 01 rồi 02 thêm 20.500 và 26.073 byte gzip. Vào 03 thêm 29.207 → 29.425 byte, sang bàn đúc thêm 16.218 byte. ZIP mặc định 398.292 → 398.512 byte, 65 tệp giải nén 1.245.354 byte khớp bản dựng V23.
+
+**Cùng máy trước → sau** · Dùng lượt chạy đầy đủ để theo dõi vòng đời và lượt chạy tuần tự để so thời gian. Khi các bộ hồi quy đã kết thúc, mở lần lượt hai bản dựng, gọi lại cùng các hàm của `measure.py` ở cùng kích thước, nháp và chế độ chuyển động. Ở lượt chỉ so thời gian, giữ lần làm nóng, 40 lần chuyển cảnh và bỏ lặp đo bộ nhớ. Mở đến khi có canvas và phông 1880,9 → 1728,5 ms trên localhost, mỗi bản một mẫu. DPR 1 khi thao tác, riêng bút, phễu và chuyển mốc dùng DPR 3. rAF là nhịp gọi lại của trình duyệt. Thời gian JS đồng bộ chỉ tính xử lý sự kiện.
+
+| Thao tác | rAF/s | Khoảng rAF trung vị / p95 (ms) | JS trung vị / p95 (ms) |
+|---|---:|---:|---:|
+| 390 × 844 · thổi | 58,1 → 59,8 | 16,70 / 16,80 → 16,70 / 16,70 | 10,40 / 11,66 → 2,90 / 7,13 |
+| 1366 × 768 · thổi | 58,6 → 59,1 | 16,70 / 16,80 → 16,70 / 16,70 | 13,00 / 15,25 → 12,80 / 13,97 |
+| 390 × 844 · kéo dáng | 52,4 → 52,7 | 16,70 / 33,30 → 16,70 / 33,40 | 0,10 / 0,20 → 0,10 / 0,20 |
+| 1366 × 768 · kéo dáng | 50,3 → 47,0 | 16,70 / 33,40 → 16,70 / 33,40 | 0,10 / 0,20 → 0,10 / 0,20 |
+| 390 × 844 · gió | 56,9 → 56,0 | 16,70 / 16,80 → 16,70 / 33,30 | 2,20 / 4,14 → 2,30 / 6,21 |
+| 1366 × 768 · gió | 52,5 → 50,7 | 16,70 / 49,90 → 16,70 / 50,00 | 2,40 / 3,39 → 2,00 / 5,74 |
+| 390 × 844 · lò quay | 54,1 → 39,5 | 16,70 / 33,30 → 16,70 / 33,40 | 0,50 / 0,83 → 0,45 / 2,40 |
+| 1366 × 768 · lò quay | 52,9 → 53,5 | 16,70 / 33,30 → 16,70 / 33,40 | 0,35 / 0,50 → 0,30 / 0,47 |
+| 390 × 844 · trộn đến tháo khuôn | 44,9 → 38,8 | 16,70 / 33,40 → 16,70 / 50,00 | 0,65 / 2,89 → 1,00 / 5,88 |
+| 1366 × 768 · trộn đến tháo khuôn | 46,4 → 38,6 | 16,70 / 33,40 → 16,80 / 33,50 | 0,55 / 4,54 → 0,55 / 3,50 |
+
+| Độ trễ trung vị / p95 (ms) | V22 → V23 |
+|---|---:|
+| Bút 390 × 844 · khoảng rAF (60,0 → 59,7 lượt/s) | 16,70 / 16,70 → 16,70 / 16,80 |
+| Bút · xử lý JS, 180 mẫu | 0,90 / 1,10 → 0,80 / 1,10 |
+| Bút · tới khi gửi xong lệnh, 179 mẫu | 4,00 / 6,01 → 3,90 / 5,01 |
+| Bấm chỉnh lò quay → gửi xong lệnh, 390 × 844, 8 mẫu | 18,80 / 24,66 → 25,80 / 40,11 |
+| Bấm chỉnh lò quay → gửi xong lệnh, 1366 × 768, 8 mẫu | 19,40 / 24,57 → 20,95 / 36,35 |
+| Đổi mốc thổi → vẽ → phễu → Góc xanh, 1366 × 768 | 301,3 / 393,1 → 287,8 / 376,2 |
+
+Khi đổi mốc, đợi đúng canvas vượt 1 × 1 và lượt rAF tiếp theo. Chưa đo khi màn hình thật phát sáng. Đo lò gốm chưa nhóm và phễu đứng yên, sau đó giả lập ẩn tab khi lửa cháy hoặc clinker đang rơi. Cả hai bản đều thêm 0 khung trong 1 giây mỗi ca. Khi hiện lại, lò tiếp tục và băng trả đủ độ phân giải khi dừng. Mức giảm chắc chắn là số lệnh vẽ. Không suy ra tốc độ thiết bị thật từ một lượt đo trên GPU phần mềm.
+
+**Đo lại lò quay** · Lượt trên có nhịp lò quay màn dọc thấp hơn và p95 phản hồi cao hơn ở cả hai cỡ. Để kiểm tra độ dao động, đo thêm theo thứ tự V22, V23, V23, V22, V22, V23 trong cùng trình duyệt. Mỗi lượt bấm 8 lần mỗi cỡ, vẫn chờ 400 ms giữa hai lần. Trung vị của ba lượt mỗi bản ở 390 × 844 là 42,3 → 50,7 rAF/s và ở 1366 × 768 là 38,9 → 54,1 rAF/s. Trung vị của ba giá trị p95 từ bấm tới gửi xong lệnh là 35,66 → 33,03 ms và 36,61 → 22,98 ms. Số lệnh mỗi khung khi chỉnh lò giảm từ 95 xuống 66 ở màn dọc và từ 99 xuống 70 ở màn rộng. Tốc độ và độ trễ còn phụ thuộc tải máy.
+
+**Vòng đời** · Đếm khi đã làm nóng. Bảng dưới ghi số tại cảnh cuối mỗi vòng. Kiểm tra tài nguyên Three.js đã vẽ qua từng vật liệu và uniform, kể cả `emissiveMap` của gạch trong trống (cùng texture với `map`, đếm một lần). Đối chiếu `renderer.info` với số lần tạo trừ xóa từng loại tài nguyên WebGL từ trước khi khởi tạo renderer. Không quy số đối tượng thành byte VRAM. Lệnh vẽ, tam giác, geometry, texture, bộ đệm và listener trong từng hàng giữ nguyên qua 0/5/10/20/30. Mỗi hàng có 5 canvas trong DOM, chỉ một canvas WebGL2 hoạt động, 3 framebuffer và 0 renderbuffer được bộ đo ghi nhận.
+
+| Đường đi | Lệnh / tam giác | Geometry / texture Three.js | Buffer / texture / VAO WebGL | Listener CDP |
+|---|---:|---:|---:|---:|
+| Bậu → 01 → 02 → 03, V22 | 118 / 10.302 | 100 / 6 | 432 / 10 / 105 | 164 |
+| Bậu → 01 → 02 → 03, V23 | 82 / 10.302 | 64 / 6 | 292 / 10 / 69 | 164 |
+| Trình chiếu → Góc xanh, cả hai | 134 / 63.612 | 67 / 9 | 285 / 13 / 68 | 174 |
+| Bàn xoay → vẽ hoặc lò → men, cả hai | 51 / 33.888 | 38 / 9 | 156 / 13 / 39 | 131 |
+| Nhà máy → bàn trộn, cả hai | 87 / 41.424 | 116 / 15 | 483 / 19 / 116 | 87 |
+
+| Heap JS sau thu gom (MB thập phân), V22 → V23 | 0 | 5 | 10 | 20 | 30 |
+|---|---:|---:|---:|---:|---:|
+| Bậu → 01 → 02 → 03 | 6,72 → 6,55 | 7,48 → 7,23 | 7,82 → 7,61 | 8,41 → 8,05 | 7,96 → 7,84 |
+| Trình chiếu | 6,88 → 6,86 | 7,58 → 7,55 | 7,87 → 7,88 | 8,27 → 8,30 | 8,04 → 8,05 |
+| Bàn xoay → vẽ | 5,45 → 5,44 | 6,07 → 6,07 | 6,28 → 6,26 | 6,45 → 6,45 | 6,71 → 6,71 |
+| Lò → men | 6,05 → 6,06 | 6,37 → 6,31 | 6,60 → 6,62 | 6,76 → 6,79 | 7,00 → 7,04 |
+| Nhà máy → trộn | 7,42 → 7,39 | 8,31 → 8,31 | 8,68 → 8,74 | 9,04 → 9,02 | 9,43 → 9,43 |
+
+**Vì sao đo đến 30** · Cả năm đường đi tăng heap qua hai khoảng đầu. Bậu và trình chiếu giảm lại từ 20 đến 30. Để chẩn đoán, lấy ảnh heap CDP tại vòng 0, 10, 30 trên đường bàn xoay V22 và nhà máy V23. Phần V8 phân loại là `code` tăng lần lượt 1,93 → 2,67 → 2,99 MB và 2,71 → 3,69 → 4,15 MB. Trên đường nhà máy, phần `array` cũng tăng từ 0,73 lên 1,19 MB, `object` từ 727.388 lên 730.016 byte, `closure` giữ 240.700 byte. Số nút DOM ở bàn trộn từ 1.342 lên 1.443 khi đi đủ các bước rồi giữ đến 30. Số liệu cho thấy mã V8 đóng góp phần lớn mức tăng. Chưa quy được hết phần tăng còn lại cho từng nguồn, kể cả chi phí của bộ đo. Chưa thấy bộ đệm, texture hay listener tích lũy theo vòng. Không kết luận đã loại trừ mọi rò rỉ.
+
+**Giới hạn** · Chỉ kiểm tra bằng Chromium máy ảo và GPU phần mềm, chạm và ẩn tab mô phỏng. Chưa đo thời gian hiển thị trên GPU phần cứng, điện thoại, máy chiếu hoặc lớp học thật. Kiểm tra mốc trình chiếu bằng điều khiển. Diễn tập đủ thời lượng từ ZIP thuộc V24.
+
+**Git và phát hành** · [47ce648](https://github.com/NgVietKhang/Pottery/commit/47ce6481cdded6ff795517ef8796ecb6af919d38) đã xác minh ở `origin/main`. [GitHub Pages](https://github.com/NgVietKhang/Pottery/actions/runs/51964928785) thành công. Tệp [factory-scene.js công khai](https://ngvietkhang.github.io/Pottery/factory-scene.js) khớp từng byte với bản dựng. Không đổi cấu hình phát hành. Tiếp theo là [V24 · Diễn tập và bàn giao bản phát hành](PROMPTS-3D-V2.md#v24).
 
 ### V22 · Sổ tay và màn hình giáo viên · Đạt
 

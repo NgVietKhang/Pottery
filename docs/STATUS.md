@@ -2,7 +2,7 @@
 
 ## Thế hệ 2 · Đã duyệt phương án D
 
-**Đã hoàn thành [V15 · Kính soi và lát cắt 3D](MEGAPLAN-3D-V2.md#v15). Tiếp theo là [V16 · Nhà máy và phễu định lượng](PROMPTS-3D-V2.md#v16).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
+**Đã hoàn thành [V16 · Nhà máy và phễu định lượng](MEGAPLAN-3D-V2.md#v16). Tiếp theo là [V17 · Trống quay, clinker và làm nguội](PROMPTS-3D-V2.md#v17).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
 
 **Quyết định của chủ web** · “phối cả 3 đi”. Dùng một hướng mỹ thuật thống nhất như phương án D đã trình bày.
 
@@ -13,6 +13,59 @@
 **Bàn giao** · Quyết định đã có hiệu lực cho toàn bộ 24 phiên. V01 chỉ chỉnh cách nhìn và ánh sáng trên bậu dùng chung. V02 mới sửa chất liệu lọ. Lò gốm từng là Phase 1 của lộ trình cũ, nay được nâng cấp ở V14. Giữ các quy định bài học, dữ liệu, kiểm thử và Git trong `agents.md`.
 
 **Kiểm tra sau khi chốt D** · Đã đối chiếu 24 prompt trong bản đọc HTML với Markdown, kiểm tra liên kết và thứ tự bàn giao V01–V24. Thử chọn phiên, sao chép V01 và xem bố cục ở 320 × 568, 390 × 844, 1366 × 768 trên Chromium headless qua HTTP cục bộ. Phiên chốt chỉ sửa tài liệu.
+
+### V16 · Nhà máy và phễu định lượng · Đạt
+
+**Phạm vi** · Nhánh `work` sạch tại `95a2df9`. Sau khi lấy 6 commit mới, tạo nhánh `main` theo `origin/main` ở `33b29b2` (V15). Chỉ làm `ratio → crushed → mixed`. Giữ dữ liệu `silicate.cement` v1, điều kiện `inRange` và thành phẩm đã lưu. Không đưa vật liệu trộn bê tông vào đây.
+
+**Phương án D** · Dùng góc cao của B nhìn vào cả hai phễu, qua hai cặp trục có răng và máng dốc tới khay. Góc thứ hai nhìn từ phía trái. Khung thép sơn xanh, chân bê tông, đường ống và ánh cửa sổ cao theo A. Gộp các thanh cùng vật liệu, dựng riêng gian định lượng khi cần. Tới lò quay mới dựng gian sau. Chỉ dò tia vào phễu. Khi kéo trên 3D, giảm số điểm ảnh nếu máy chậm và trả độ nét lúc thả.
+
+**Định lượng** · Một khối thô minh họa 1% khối lượng mẻ. Tạo trước vị trí của hai cụm, thay số khối hiện ra theo `limestone` và `100 - limestone`. Khi nghiền, rút dần nguyên liệu, cho hạt đi theo hai máng, giữ bột ở hai khay riêng. Kích thước tuyến tính của đống bột 3D tỉ lệ với căn bậc ba phần khối lượng. Khi phối trộn, dồn hai phần vào khay chung và quay cánh trộn. Bản SVG dùng cùng phần khối lượng để chia hai đống bột. Đây là mô hình minh họa, không mô phỏng khối lượng riêng hay va chạm từng hạt.
+
+**Cách thử** · Mở [03 Xi măng](https://ngvietkhang.github.io/Pottery/#xi-mang) hoặc **Trình chiếu → 6 phút → 3:40 · Phối nguyên liệu**. Kéo lên trên phễu để tăng phần của nó, bấm để tăng 5 điểm phần trăm, hoặc dùng hai nút tên nguyên liệu, thanh trượt, phím mũi tên và **Mốc 80/20**. Áp dụng cả trên 2D. Theo [Bài 5](reference/Bai-5.txt), nguyên liệu thô gồm khoảng 80% đá vôi và 20% đất sét. Thử **Nghiền nhỏ → Phối trộn → Khởi động lò quay**. Công suất ban đầu vẫn thấp. Thoát trình chiếu để về nháp riêng.
+
+**Ảnh** · Giải nén `V16.zip` ngoài Git, mở `V16/index.html`. Có 47 cặp trước/sau ở 320 × 568, 390 × 844 và 1366 × 768, DPR 1, giảm chuyển động và tắt âm. Dùng `tests/phase3.json` từ chậu đã lưu qua 55/45, 80/20, nghiền, trộn và lò quay. Cùng lựa chọn góc ở hai bản, thêm mốc lớp 3:40 trên máy chiếu. Thêm hai khung WebGL2 có chuyển động khi nghiền và phối trộn. Khi so ảnh, đã dời khung máy để nút đổi góc không đè lên miệng phễu ở 320 px. Giữ chỗ cho hai dòng hướng dẫn để cảnh không nhảy 23 px ở 390 và 430 px khi tỉ lệ vừa đạt.
+
+**Lệnh** · Chromium 156.0.8078.79 headless qua Playwright, HTTP cục bộ dưới `/Pottery/`. `$flat` là đường dẫn đến tệp thực thi tạm gọi `exec /usr/bin/chromium --disable-webgl "$@"` bằng `/bin/sh`.
+
+```sh
+python3 build.py
+python3 -u tests/cement3d.py --chromium /usr/bin/chromium
+python3 -u tests/play.py --chromium /usr/bin/chromium
+python3 -u tests/play.py --chromium "$flat"
+```
+
+**Kết quả**
+
+- `cement3d` kiểm tra kéo và bấm ở 76/24, 77/23, 80/20, 83/17 và 84/16. Cho nghiền ở ba mốc giữa. Kiểm tra thêm 0/100 và 100/0, số khối trong từng phễu 3D, vị trí hai đống trong SVG, chiều cao cảnh, nháp sau khi thả, đổi góc, mở sổ giữa thao tác và tải lại cả hai bước sau. Đã sửa phép đo để gắn lại bộ đếm lưới sau mỗi lần tải trang.
+- Qua chạm DPR 3, hai ngón, thả ngoài, hủy kéo, mất focus, xoay ngang, 8 kích thước và chữ 100/125/150/200%. Vùng bấm từ 48 × 48 CSS px. Chặn WebGL2 hoặc mô-đun vẫn chơi tiếp. Mất ngữ cảnh giữa lúc kéo trả về 80/20 đã chốt. Lỗi vẽ ở bước nghiền chuyển sang 2D tại đúng bước. Thử nháp xi măng v1, hỏng từng phần, hết dung lượng và giữ bệ cũ.
+- Khi thử riêng thao tác vuốt trên nhãn SVG, Chromium phát `pointercancel` sau lần di chuyển đầu tiên. Đã giới hạn `touch-action:none` ở SVG bước định lượng, chỉ nhận sự kiện trên hình phễu. Thử lại bằng CDP ở DPR 3 từ 55% lên 80%, đi qua nghiền, phối trộn đến lò và tải lại ở mỗi bước, trên WebGL2 và khi chặn mô-đun.
+- `play` qua cả WebGL2 và 2D, 16 và 6 mốc trình chiếu bằng phím, sổ tay, trở về nháp riêng, bốn khóa lưu trữ, hai nháp v1, làm lại một món, ba xưởng, ba câu ôn và xuất PNG. Trong lúc chạy hồi quy đã dựng lại sau khi cố định chiều cao, tránh nút đổi góc, sửa vuốt SVG và tản hạt rơi để tránh tạo vòng trên máng. Chạy lại trọn `cement3d` trên bản cuối.
+- Đã giải mã 96 ảnh trong trang đối chiếu qua HTTP cục bộ và kiểm tra ZIP. Ảnh chậu trước khi vào 03 và lò quay sau khi phối trộn khớp từng byte ở cả ba kích thước trên hai đường hiển thị.
+
+**Dung lượng** · Đo ở 390 × 844, DPR 1, từ mở bài qua 01 → 02 → 03. Gzip cộng theo từng tài nguyên trên cùng danh sách URL. Cả 65 tệp trong ZIP khớp bản dựng mặc định.
+
+| Chỉ số (byte) | V15 | V16 |
+|---|---:|---:|
+| Mở bài, 29 tệp chưa nén | 925.427 | 925.682 |
+| Mở bài gzip, ngân sách 1.500.000 | 256.214 | 256.356 |
+| Tải thêm 01 / 02 / 03, gzip | 20.500 / 26.073 / 22.930 | 20.500 / 26.073 / 25.226 |
+| ZIP mặc định | 385.866 | 388.306 |
+
+**Vòng đời** · Playwright trên ANGLE Vulkan SwiftShader, 390 × 844, DPR 1, giảm chuyển động. Sau hai vòng làm nóng, đi qua nghiền và phối trộn, trở về tỉ lệ, `leave()` rồi `resume()`. Tại 0/5/10/30 vòng, mỗi khung 80/20 dùng 116 lệnh vẽ, 10.702 tam giác, 99 geometry, 6 texture theo Three.js. Khi rời, hai bộ đếm tài nguyên của Three.js về 0. Hiệu số tạo và xóa WebGL ở phễu là 426 buffer, 10 texture và 3 framebuffer. Giữ 5 canvas, 164 listener. Heap JavaScript sau thu gom là 6.792.284 / 6.979.740 / 7.089.532 / 7.294.092 byte. Heap tăng khoảng 0,50 MB, cần theo dõi ở V23. Đứng yên và giả lập ẩn tab đều không vẽ thêm trong một giây.
+
+**Nhịp kéo phễu** · Khi chạy cùng các bộ thử, ghi nhận 11,15 và 10,78 lượt gọi lại mỗi giây ở hai cỡ. Đo riêng lần lượt bản trước và sau trên cùng máy, DPR 1, giảm chuyển động, bắt đầu ở 80/20. Nhấn chuột trên phễu trái, gửi 60 sự kiện `pointermove` trong trang, mỗi lần cách nhau một `requestAnimationFrame`. Mỗi lượt có 60 lần vẽ. Hai cột thời gian tính bằng mili giây.
+
+| Kích thước | Bản | Lượt rAF/s | Khoảng giữa hai lượt, trung vị / p95 | Xử lý sự kiện đồng bộ, trung vị / p95 |
+|---|---|---:|---:|---:|
+| 390 × 844 | V15 | 13,00 | 66,7 / 116,7 | 0,30 / 0,62 |
+| 390 × 844 | V16 | 20,93 | 50,0 / 66,7 | 0,35 / 1,32 |
+| 1366 × 768 | V15 | 6,04 | 166,6 / 200,0 | 0,30 / 1,00 |
+| 1366 × 768 | V16 | 21,95 | 50,0 / 50,1 | 0,30 / 0,60 |
+
+**Giới hạn** · Nhịp gọi lại trên SwiftShader còn dưới mục tiêu 30. Chưa đo thời gian từ chạm tới điểm ảnh, GPU phần cứng, điện thoại hoặc máy chiếu thật. Chỉ đối chiếu nội dung với Bài 5 trong kho.
+
+**Git và phát hành** · Đã đối chiếu [f61660e](https://github.com/NgVietKhang/Pottery/commit/f61660e0a186ae8b241e05b52340184432d4a80d) trên `origin/main`. [GitHub Pages](https://github.com/NgVietKhang/Pottery/actions/runs/51926299689) thành công. Sáu tệp web thay đổi khớp từng byte với bản dựng qua `curl`. Trên trang đã phát hành ở 390 × 844, DPR 3, thử kéo từ 55/45 đến 80/20, nghiền, phối trộn, sang lò, tải lại từng bước và kiểm tra nút nung còn khóa. Đạt trên WebGL2 và khi chặn `factory-scene.js`. Tiếp theo là [V17 · Trống quay, clinker và làm nguội](PROMPTS-3D-V2.md#v17).
 
 ### V15 · Kính soi và lát cắt 3D · Đạt
 

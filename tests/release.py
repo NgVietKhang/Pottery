@@ -4,6 +4,7 @@ import argparse
 import time
 from functools import partial
 from http.server import ThreadingHTTPServer
+from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
 from zipfile import ZipFile
@@ -294,6 +295,17 @@ def check(browser, url, minutes):
     print("Chỉ tải tài nguyên cục bộ, không có lỗi console.")
 
 
+def check_site(browser, directory, path, minutes=None):
+    print("Mở ZIP tại", path)
+    handler = partial(Handler, directory=directory)
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+        Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            check(browser, f"http://127.0.0.1:{server.server_port}{path}", minutes)
+        finally:
+            server.shutdown()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chromium")
@@ -301,11 +313,11 @@ if __name__ == "__main__":
     args = parser.parse_args()
     with TemporaryDirectory() as folder, sync_playwright() as pw:
         unpack(folder)
-        with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=folder)) as server:
-            Thread(target=server.serve_forever, daemon=True).start()
-            browser = pw.chromium.launch(executable_path=args.chromium)
-            try:
-                check(browser, f"http://127.0.0.1:{server.server_port}/Pottery/", args.minutes)
-            finally:
-                browser.close()
-                server.shutdown()
+        browser = pw.chromium.launch(executable_path=args.chromium)
+        try:
+            check_site(browser, folder, "/Pottery/", args.minutes)
+            if not args.minutes:
+                # Mở ngay tại gốc như hướng dẫn dùng ZIP trên máy chiếu.
+                check_site(browser, Path(folder) / "Pottery", "/")
+        finally:
+            browser.close()

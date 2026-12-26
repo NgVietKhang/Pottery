@@ -2,7 +2,7 @@
 
 ## Thế hệ 2 · Đã duyệt phương án D
 
-**Đã hoàn thành [V23 · Đo tải, tốc độ và phục hồi](MEGAPLAN-3D-V2.md#v23). Tiếp theo là [V24 · Diễn tập và bàn giao bản phát hành](PROMPTS-3D-V2.md#v24).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
+**Đã hoàn thành [V24 · Diễn tập và bàn giao bản phát hành](#v24--diễn-tập-và-bàn-giao-bản-phát-hành--đạt).** Lộ trình [V01–V24](MEGAPLAN-3D-V2.md) kết thúc tại đây. [Mở trang học sinh](https://ngvietkhang.github.io/Pottery/) · [Dùng ZIP trên máy chiếu](../README.md#dùng-zip-trên-máy-chiếu-kể-cả-khi-mất-internet).
 
 **Quyết định của chủ web** · “phối cả 3 đi”. Dùng một hướng mỹ thuật thống nhất như phương án D đã trình bày.
 
@@ -13,6 +13,102 @@
 **Bàn giao** · Quyết định đã có hiệu lực cho toàn bộ 24 phiên. V01 chỉ chỉnh cách nhìn và ánh sáng trên bậu dùng chung. V02 mới sửa chất liệu lọ. Lò gốm từng là Phase 1 của lộ trình cũ, nay được nâng cấp ở V14. Giữ các quy định bài học, dữ liệu, kiểm thử và Git trong `agents.md`.
 
 **Kiểm tra sau khi chốt D** · Đã đối chiếu 24 prompt trong bản đọc HTML với Markdown, kiểm tra liên kết và thứ tự bàn giao V01–V24. Thử chọn phiên, sao chép V01 và xem bố cục ở 320 × 568, 390 × 844, 1366 × 768 trên Chromium headless qua HTTP cục bộ. Phiên chốt chỉ sửa tài liệu.
+
+### V24 · Diễn tập và bàn giao bản phát hành · Đạt
+
+**Phạm vi** · Lấy `origin/main` tại [671e24d](https://github.com/NgVietKhang/Pottery/commit/671e24dad8da74cbb74b6dabfeb41b920f7d8811) và tạo nhánh `main` từ đó. Nhánh `work` ban đầu sạch và được giữ nguyên. Đóng băng giao diện, không đổi `app/`, `build.py`, workflow hay thiết lập công khai. Trước V24, `release.py` chỉ phục vụ ZIP tại `/Pottery/`. Nay lệnh thử học sinh chạy thêm tại `/` đúng cách mở trên máy chiếu, mỗi lượt có máy chủ và phiên trình duyệt riêng. Giữ nguyên kịch bản diễn tập.
+
+**Bàn giao** · [Trang học sinh](https://ngvietkhang.github.io/Pottery/) · [Cách dùng ngoại tuyến](../README.md#dùng-zip-trên-máy-chiếu-kể-cả-khi-mất-internet) · [Lời dẫn](../README.md#lời-dẫn-diễn-tập). Giao riêng `Pottery.zip` mặc định, 398.512 byte, SHA-256 `8fcf5a578009c33300bd01ab715e60793fbe8034338f86ceae0a5de85ce01883`. Giải nén được 65 tệp, 1.245.354 byte, trùng từng byte với bản dựng, gồm giấy phép Three.js và Nunito. Không có QR, ảnh duyệt, bài thử hoặc tài liệu trong gói.
+
+Từ thư mục chứa `Pottery/index.html`, chạy `python3 -m http.server 4173 --bind 127.0.0.1 --directory Pottery` (Windows dùng `py -3` thay `python3`). Giữ cửa sổ lệnh mở, vào [máy cục bộ](http://127.0.0.1:4173/) và chọn **Trình chiếu**. Chuẩn bị sẵn Python 3.10 trở lên. Không dùng `file://`. Chỉ máy đang chạy lệnh vào được địa chỉ này.
+
+**Diễn tập** · Playwright điều khiển Chromium theo thời gian thực tại `/Pottery/` từ ZIP đã giải nén. Chặn các yêu cầu ngoài đường dẫn cục bộ. Mỗi lượt hiện câu chốt, thao tác trực tiếp trên cảnh, ôn ba câu, nhập tên thử, tải PNG 1080 × 1350 và thoát mẫu. Đo từ lúc trang nhận thao tác bắt đầu, sai số cho phép dưới 3 giây mỗi mốc. Hai lượt chạy nối tiếp, một số bộ hồi quy chạy nền ở mức ưu tiên thấp.
+
+| ZIP | Mốc đã kiểm tra (giây kế hoạch) | Vào Góc xanh | Kết thúc |
+|---|---|---:|---:|
+| 3 phút · 1366 × 768 | 0 / 15 / 50 / 75 / 105 / 140 | 140,46 s | 180,18 s |
+| 6 phút · 1920 × 1080 | 0 / 30 / 50 / 70 / 85 / 110 / 130 / 150 / 170 / 195 / 220 / 235 / 255 / 275 / 290 / 310 | 310,63 s | 360,02 s |
+
+Mốc 105 s của bài ngắn mở câu hỏi về vữa. Thử thêm nước ở giây 115 rồi bấm thêm sỏi ở giây 126. Đồng hồ trên giao diện cập nhật theo nhịp nên lúc bấm có thể còn hiện giây liền trước. Các thời gian trên dùng đồng hồ đơn điệu của bài thử.
+
+**Ma trận mục 5** · `final` từ ZIP kiểm 43 mốc gồm mở bài, 10 bước thủy tinh, 13 bước gốm, 18 bước xi măng và Góc xanh, cùng màn chơi tiếp, danh sách xưởng và xác nhận đặt lại. Mỗi đường WebGL2 và 2D có đủ 320 × 568, 360 × 800, 390 × 844, 430 × 932, 568 × 320, 844 × 390, 1366 × 768, 1920 × 1080 ở 100/125/150/200%. Vừa chiều cao mặc định, không tràn ngang khi tăng chữ, nút trong phép đo đạt 48 × 48 CSS px trở lên. Giữ riêng hai mốc tự chuyển làm khô và đóng rắn khi đo với giảm chuyển động. Lượt chơi kiểm tra chúng tự chuyển bình thường.
+
+- `play` chạy riêng cả hai đường. Nạp các nháp `phase1.json`, `phase2.json`, `phase3.json`, kiểm tra nháp bị lỗi một phần, tải lại giữa bước, thử chặn lưu, hết dung lượng, làm lại chậu mà giữ lọ và bệ. Thử chuột, chạm mô phỏng, phím, nút thay kéo và giữ, thả ngoài, mất focus, xoay máy, mở sổ và quay lại. Dùng P/C, lùi, tiến, dừng, mở sổ, quay lại và thoát bài mẫu ở hai cỡ trình chiếu. Bốn khóa học sinh giữ nguyên.
+- `release` chạy đủ bốn tổ hợp của hai đường dẫn và hai cách vẽ. Mỗi lượt bắt đầu bằng ba món mẫu, đi qua 01 → 02 → 03 → Góc xanh, có nét san hô, tẩy, sen và sóng. Không có lỗi console hay yêu cầu ngoài. Web Audio im lặng lúc đầu, chỉ mở khi bật, đóng khi tắt hoặc mở sổ, vẫn chơi khi chặn API.
+- Ép lỗi vẽ sau khung đầu và mất ngữ cảnh độc lập trên bậu, thủy tinh, đất, vẽ, lò, dây chuyền và bàn đúc. Giữ dữ liệu, tiếp tục đúng bước qua 2D, tải được PNG. Các bộ từng xưởng còn chặn mô-đun và WebGL2 từ đầu. Không cần tài khoản hoặc micro.
+
+**Bài 5** · So [văn bản được cung cấp](reference/Bai-5.txt) với sổ, lời dẫn, các bước và công thức hiển thị. Khoảng 75% SiO₂ là thành phần thủy tinh thường. Nung phối liệu 1.500–1.800 °C, hạ về khoảng 700–1.200 °C để tạo hình. Thủy tinh vô định hình không có nhiệt độ nóng chảy xác định. Mẻ chơi dùng hai phản ứng của đá vôi và soda với SiO₂. Phản ứng kali chỉ xuất hiện ở mục đọc thêm có điều kiện K₂CO₃. Vẽ trên thân khô, phủ lớp men thủy tinh mỏng, nung, nguội rồi soi. Khoảng 1.200 °C riêng cho ví dụ sứ Bát Tràng. Giữ trống bảng nhiệt độ thiếu nguồn. Khoảng 80/20 dành cho nguyên liệu thô. Lò quay khoảng 1.450 °C, clinker làm nguội bằng khí nén rồi nghiền với thạch cao. Tách riêng bột xi măng, vữa và bê tông có thêm cốt liệu thô. Có nhãn tua nhanh khi đóng rắn.
+
+**Đối chiếu phương án D** · Giao ngoài Git `V24-doi-chieu.png` và `V24-anh.zip`. Giải nén và mở `V24/index.html` để chọn mốc và cỡ ảnh. Ở 320 × 568, 390 × 844, 1366 × 768, DPR 1, giảm chuyển động, cả 138 cặp ảnh từ hai lượt `final` trước và sau khi mở rộng kiểm thử đều trùng từng điểm ảnh RGB. Chụp bổ sung 8 góc khác ở mỗi cỡ trên hai bản sao ZIP, thêm 24 cặp trùng RGB. Có 138 ảnh 2D để tra riêng. Đã xem ảnh gồm trạng thái mẫu và dữ liệu từ các nháp thử. Hai gói cùng SHA-256.
+
+- **A** · Nền ngà, nút lam, chớp xanh, nắng từ trái và bóng chân ở bậu. Khi thay mẫu bằng bài học sinh, nét sen và đường lam đi theo chậu từ bàn vẽ qua lò, kính soi đến Góc xanh. Ở 320 px vẫn thấy miệng chậu, khe gió và nút chính.
+- **A + C** · Qua vai lọ xanh còn thấy cành và đường nước. Vệt phản sáng đổi vị trí theo góc. Ở 22% và 92% hơi, `glass3d` đo vị trí tương đối theo bề ngang lần lượt 0,251 → 0,128 và 0,218 → 0,110.
+- **A + B** · Góc cao thấy lòng phễu, miệng trống và băng tải, theo được hạt qua làm nguội, nghiền và silo. Góc cận cho thấy lòng khay và khuôn. Sau tháo khuôn giữ vân bệ trên bậu và ảnh.
+- **PNG** · Kiểm tra bổ sung từ ZIP tại cả hai đường dẫn. Cùng bài và tên giả “Nắng tháng năm · Lớp 12”, ảnh ở hai đường dẫn trùng trong từng chế độ. So với bản sao chỉ bỏ thao tác tẩy, vùng đổi màu trên nét san hô ở x = 660–691, y = 843–861 trong 3D và x = 682–717, y = 822–845 trong 2D (độ lệch sáng trên 20/255). So với ảnh trống tên, khác biệt chỉ nằm ở chân ảnh. `garden3d` kiểm tra riêng điểm tẩy chiếu từ lưới của cả hai dáng, đổi góc, lỗi đọc ảnh và phục hồi 2D.
+
+**Tải và tốc độ** · Chạy riêng `measure` với Chromium 156.0.8078.79, ANGLE Mesa llvmpipe LLVM 19.1.7 trên máy ảo AMD EPYC 9V74. Từ mở trang đến canvas và phông 1.920,2 ms, một mẫu qua localhost. Mở bài 29 tệp, 933.419 byte, ước tính 258.826 byte khi gzip từng tệp, dưới 1.500.000. Không tải trước ba xưởng. Vào 01, 02, 03 và bàn trộn lần lượt thêm 20.500, 26.073, 29.425 và 16.218 byte gzip. Mở thẳng nháp vẽ 282.444 byte gzip, sang lò thêm 6.937.
+
+| Thao tác | rAF/s | Khoảng rAF trung vị / p95 (ms) | Xử lý JS trung vị / p95 (ms) |
+|---|---:|---:|---:|
+| 390 × 844 · thổi | 58,8 | 16,70/16,80 | 8,00/9,89 |
+| 1366 × 768 · thổi | 58,6 | 16,70/16,80 | 12,80/13,25 |
+| 390 × 844 · kéo dáng | 48,1 | 16,70/33,40 | 0,10/0,20 |
+| 1366 × 768 · kéo dáng | 42,5 | 16,70/33,40 | 0,10/0,21 |
+| 390 × 844 · gió | 56,9 | 16,70/16,80 | 2,35/4,05 |
+| 1366 × 768 · gió | 49,7 | 16,70/49,91 | 2,40/3,99 |
+| 390 × 844 · lò quay | 49,1 | 16,70/33,32 | 0,30/0,56 |
+| 1366 × 768 · lò quay | 50,1 | 16,70/33,30 | 0,40/0,50 |
+| 390 × 844 · trộn đến tháo khuôn | 46,9 | 16,70/33,40 | 0,55/3,49 |
+| 1366 × 768 · trộn đến tháo khuôn | 46,6 | 16,70/33,40 | 0,60/2,33 |
+| 390 × 844 · vẽ | 59,0 | 16,70/16,70 | 0,90/1,10 |
+
+rAF đếm nhịp gọi lại của trình duyệt. Từ thao tác tới khi gửi xong lệnh vẽ, trung vị/p95 là 4,20/5,21 ms cho bút, 18,85/27,64 ms cho chỉnh lò quay màn dọc và 20,70/23,79 ms trên màn rộng. Đổi mốc trình chiếu từ thổi → vẽ → phễu → Góc xanh qua 40 lần đo mất 283,4/383,2 ms tới lượt gọi lại sau khi có canvas mới. Đây là lúc đổi cảnh. Mục tiêu 100 ms áp dụng cho phản hồi khi cảnh đã sẵn sàng. Chưa đo thời điểm màn hình vật lý hiện điểm ảnh.
+
+**Vòng đời** · Lò và phễu đứng yên, ẩn tab mô phỏng khi lửa cháy hoặc clinker rơi đều thêm 0 khung trong 1 giây. Thả phễu trả bộ đệm từ 396 × 531 về 780 × 1046. Các hàng dưới ghi ở cảnh cuối vòng sau làm nóng. Mỗi hàng có 5 canvas trong DOM, 3 framebuffer và 0 renderbuffer. Geometry và texture ở cột thứ ba do Three.js đếm. Cột tiếp theo ghi số tài nguyên WebGL tạo trừ xóa.
+
+| Đường đi | Lệnh / tam giác | Geometry / texture | Buffer / texture / VAO | Listener | Heap JS sau thu gom, MB (0 / 5 / 10 / 20 / 30) |
+|---|---:|---:|---:|---:|---|
+| Bậu → 01 → 02 → 03 | 82 / 10302 | 64 / 6 | 292 / 10 / 69 | 164 | 6,56 / 7,24 / 7,57 / 8,03 / 7,84 |
+| Trình chiếu | 134 / 63612 | 67 / 9 | 285 / 13 / 68 | 174 | 6,87 / 7,53 / 7,87 / 8,28 / 8,09 |
+| Bàn xoay → vẽ | 51 / 33888 | 38 / 9 | 156 / 13 / 39 | 131 | 5,44 / 6,05 / 6,28 / 6,44 / 6,72 |
+| Lò → men | 51 / 33888 | 38 / 9 | 156 / 13 / 39 | 131 | 6,05 / 6,37 / 6,61 / 6,76 / 7,00 |
+| Nhà máy → trộn | 87 / 41424 | 116 / 15 | 483 / 19 / 116 | 87 | 7,41 / 8,39 / 8,69 / 9,01 / 9,43 |
+
+Heap JS tăng qua hai khoảng đầu nên đo đến vòng 30. Số lệnh, tam giác, tài nguyên đồ họa và listener ổn định trong từng hàng. Heap ở bậu và trình chiếu giảm lại sau vòng 20, ở bàn xoay, lò và bàn trộn còn tăng. Kết quả tương tự [phân tích heap V23](#v23--đo-tải-tốc-độ-và-phục-hồi--đạt) trên cùng mã chạy. Chưa tách hết phần tăng do mã V8, bộ đo và dữ liệu ứng dụng. Chưa thể loại trừ mọi rò rỉ.
+
+**Pages** · [Lần phát hành mã gần nhất](https://github.com/NgVietKhang/Pottery/actions/runs/51964928785) thành công tại [47ce648](https://github.com/NgVietKhang/Pottery/commit/47ce6481cdded6ff795517ef8796ecb6af919d38). So với bản dựng riêng theo workflow dùng `qrcode==8.2` và URL đã xác minh. Cả 66 tệp công khai trả HTTP 200, 65 trùng từng byte, `student.svg` trùng sau chuẩn hóa XML. Vào lại Pages ở 390 × 844, chọn đủ ba nguyên liệu. Đọc QR từ ảnh thật của trình duyệt ở 1366 × 768 và 1920 × 1080, mở đúng trang học sinh. Một lượt tải ảnh trên Pages chờ quá 30 giây, chưa rõ nguyên nhân. Hai lượt sau đều tải được PNG có tên, kể cả khi nhập tên ngay lúc mở ảnh. ZIP hoạt động độc lập với mạng. Các thay đổi kiểm thử và tài liệu V24 không kích hoạt deploy.
+
+**Lệnh thử lại** · Từ gốc kho với Playwright, Pillow, `qrcode==8.2` và `zxing-cpp` theo [README](../README.md#kiểm-thử). Trên máy có WebGL2 dùng đường dẫn Chromium tương ứng. Ở máy ảo này, `$mesa` và `$flat` là hai tệp chạy Chromium theo [cách thiết lập V19](#v19--bàn-trộn-và-quyết-định-thêm-sỏi--đạt), lần lượt bật Mesa và thêm `--disable-webgl`. Đoạn dưới tạo hai tệp chạy tạm cho Linux có Chromium và Mesa, đặt các thư mục ảnh ngoài Git.
+
+```sh
+python3 build.py
+bin=$(mktemp -d)
+mesa="$bin/mesa"
+flat="$bin/flat"
+cat > "$mesa" <<'SH'
+#!/bin/sh
+export EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=3
+exec /usr/bin/chromium --use-gl=angle --use-angle=gl-egl --disable-gpu-compositing --disable-gpu-rasterization --ignore-gpu-blocklist --enable-unsafe-swiftshader "$@"
+SH
+printf '%s\n' '#!/bin/sh' 'exec /usr/bin/chromium --disable-webgl "$@"' > "$flat"
+chmod +x "$mesa" "$flat"
+for suite in play sill glass3d clay3d paint3d kiln cement3d casting3d qr
+do
+  python3 -u "tests/$suite.py" --chromium "$mesa" || break
+done
+python3 -u tests/garden3d.py --chromium "$mesa" --photos ../V24/anh
+python3 -u tests/play.py --chromium "$flat"
+python3 -u tests/final.py --chromium "$mesa" --photos ../V24/sau
+python3 -u tests/final.py --chromium "$mesa" --flat --photos ../V24/2d
+python3 -u tests/release.py --chromium "$mesa"
+python3 -u tests/release.py --chromium "$flat"
+python3 -u tests/release.py --chromium "$mesa" --minutes 3
+python3 -u tests/release.py --chromium "$mesa" --minutes 6
+python3 -u tests/measure.py --chromium "$mesa"
+sha256sum dist/Pottery.zip
+```
+
+**Giới hạn** · Chromium headless trên máy ảo Linux, GPU phần mềm. Chạm, xoay máy và ẩn tab mô phỏng. Đã đọc QR từ điểm ảnh và kiểm tra trạng thái Web Audio. Chưa thử camera điện thoại, loa, thiết bị lớp học, GPU phần cứng, Safari, Firefox hay Wi-Fi đông người. Nên thử ZIP và PNG trên chính máy chiếu trước giờ dạy. Kết thúc ở V24.
 
 ### V23 · Đo tải, tốc độ và phục hồi · Đạt
 

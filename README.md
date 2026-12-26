@@ -2,7 +2,7 @@
 
 Trò chơi Bài 5 Công nghiệp silicate, Chuyên đề học tập Hóa học 12. Mỗi máy giữ bài riêng. [Mở trò chơi trên GitHub Pages](https://ngvietkhang.github.io/Pottery/).
 
-[Cách chơi](#cách-chơi) · [Lời dẫn 6 và 3 phút](#lời-dẫn-diễn-tập) · [Kết quả kiểm tra và giới hạn](docs/STATUS.md#lộ-trình-3d)
+[Cách chơi](#cách-chơi) · [Lời dẫn 6 và 3 phút](#lời-dẫn-diễn-tập) · [Bàn giao V24 và giới hạn](docs/STATUS.md#v24--diễn-tập-và-bàn-giao-bản-phát-hành--đạt)
 
 ## Dùng trong lớp
 
@@ -230,7 +230,7 @@ python3 tests/final.py --flat --photos ../anh-2d
 python3 tests/measure.py
 ```
 
-Ba lệnh đầu so từng tệp ZIP với bản build, giải nén vào thư mục tạm và chỉ cho trang tải từ máy chủ cục bộ tại `/Pottery/`. Lượt học sinh thử thêm tăng chữ, Web Audio, tab ẩn mô phỏng, phục hồi và xuất ảnh. Hai lượt diễn tập dùng thời gian thực, điều khiển bằng Playwright và chờ giữa các mốc để dành thời gian nói. Chạy riêng từng lệnh trên máy rảnh để tránh sai lệch nhịp.
+Ba lệnh đầu so từng tệp ZIP với bản build, giải nén vào thư mục tạm và chặn mạng ngoài. Lượt học sinh chạy hai lần, tại `/Pottery/` và tại `/` như khi dùng ZIP trên máy chiếu. Mỗi lần đều thử tăng chữ, Web Audio, tab ẩn mô phỏng và đi từ mở bài qua ba xưởng đến PNG có chữ ký và nét đã tẩy. Hai lượt trình chiếu chạy tại `/Pottery/` theo thời gian thực, điều khiển bằng Playwright và chờ giữa các mốc để dành thời gian nói. Chạy riêng từng lệnh trên máy rảnh để tránh sai lệch nhịp.
 
 `tests/garden3d.py` cần Chromium có WebGL2 và Pillow (`python3 -m pip install pillow`). Dùng thêm `--photos ../anh-goc-xanh` để giữ tệp PNG đã tải, so nét, vùng tẩy, tên, dáng từng món và ảnh dự phòng. Bộ thử chiếu điểm tẩy từ lưới của cả hai dáng và kiểm tra camera, đích kết xuất sau khi chụp thành công hoặc gặp lỗi đọc.
 

@@ -2,7 +2,7 @@
 
 ## Thế hệ 2 · Đã duyệt phương án D
 
-**Đã hoàn thành [V16 · Nhà máy và phễu định lượng](MEGAPLAN-3D-V2.md#v16). Tiếp theo là [V17 · Trống quay, clinker và làm nguội](PROMPTS-3D-V2.md#v17).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
+**Đã hoàn thành [V17 · Trống quay, clinker và làm nguội](MEGAPLAN-3D-V2.md#v17). Tiếp theo là [V18 · Thạch cao, nghiền mịn và silo](PROMPTS-3D-V2.md#v18).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
 
 **Quyết định của chủ web** · “phối cả 3 đi”. Dùng một hướng mỹ thuật thống nhất như phương án D đã trình bày.
 
@@ -13,6 +13,67 @@
 **Bàn giao** · Quyết định đã có hiệu lực cho toàn bộ 24 phiên. V01 chỉ chỉnh cách nhìn và ánh sáng trên bậu dùng chung. V02 mới sửa chất liệu lọ. Lò gốm từng là Phase 1 của lộ trình cũ, nay được nâng cấp ở V14. Giữ các quy định bài học, dữ liệu, kiểm thử và Git trong `agents.md`.
 
 **Kiểm tra sau khi chốt D** · Đã đối chiếu 24 prompt trong bản đọc HTML với Markdown, kiểm tra liên kết và thứ tự bàn giao V01–V24. Thử chọn phiên, sao chép V01 và xem bố cục ở 320 × 568, 390 × 844, 1366 × 768 trên Chromium headless qua HTTP cục bộ. Phiên chốt chỉ sửa tài liệu.
+
+### V17 · Trống quay, clinker và làm nguội · Đạt
+
+**Mốc gốc** · Từ [e14abe6](https://github.com/NgVietKhang/Pottery/commit/e14abe645f27f580818c18ee84eb45fb3b460bd0) trên `origin/main` sau V16. Giữ nhánh `work` ở V15. Chỉ sửa phần lò, đường ra băng tải và làm nguội. Không đổi dữ liệu, nhiệt độ, thứ tự hay điều kiện mở bước trong `cement.js` và `cement-draft.js`.
+
+**Thử lại** · Vào [03 Xi măng](https://ngvietkhang.github.io/Pottery/#xi-mang) hoặc **Trình chiếu → 6 phút → 3:40 · Phối nguyên liệu**. Chọn **Mốc 80/20 → Nghiền nhỏ → Phối trộn → Khởi động lò quay**. Bấm **+**, **+**, **−**. Chỉ mức giữa, khoảng 1.450 °C, cho phép **Nung tạo clinker**. Dùng nút hình khối để nhìn máng và vùng cắt. Mốc lớp **3:55 · Tạo clinker** vào thẳng câu hỏi về hạt nóng. Chọn **Bật khí làm nguội** để thấy hạt chuyển xám. Sau đó vẫn phải thêm thạch cao, nghiền mịn và chuyển vào silo trước khi đóng bao, theo [Bài 5](reference/Bai-5.txt).
+
+**Phương án D** · Dùng chung cửa sổ, nắng và sàn của khu phễu V16. Hai góc chéo theo B cho thấy đầu máng, trục lò và chỗ hạt đáp trên băng. Vỏ thép và lớp lót có mặt khép ở hai đầu và mép cắt. Giữ cửa quan sát cố định, quay mạch gạch, vòng truyền và bu lông. Bốn con lăn quay ngược chiều theo tỉ số bán kính. Dành hai dòng cho lời nhắc để khung đứng yên khi chỉnh công suất.
+
+**Đường hạt** · Hai lưới `InstancedMesh` cho phối liệu và clinker. Tính vị trí từ trục lò sang hệ băng, giữ hạt trong lòng trống tới khi cả viên qua vành rồi cho rơi theo quỹ đạo parabol. Hạt đáp xuống ba làn và đi cùng tốc độ mặt băng. Khi bấm khí sớm, tiếp tục từ vị trí vừa vẽ, cho toàn bộ đợt cuối đáp xuống mặt băng. Trên SVG, đổi màu hạt theo bước và giảm ánh lò khi nguội. Giữ nháp `silicate.cement` v1, khi tải lại chỉ dựng lại công đoạn đã chốt.
+
+**Ảnh** · Giải nén `V17.zip` ngoài Git và mở `V17/index.html`. Có 53 cặp trước/sau cùng `tests/phase3.json`, 80/20, tắt âm, giảm chuyển động, DPR 1. Chụp 320 × 568, 390 × 844 và 1366 × 768, hai góc WebGL2 và SVG, từ phối liệu đến thêm thạch cao, thêm mốc 3:55 trên máy chiếu. Qua ảnh thử đã chỉnh khung dọc để không cắt chân băng khi nghiêng và sửa hạt còn treo sau khi bật khí.
+
+**Lệnh** · Chromium 156.0.8078.79 headless qua Playwright, HTTP cục bộ dưới `/Pottery/`. Tệp chạy `$flat` gọi `exec /usr/bin/chromium --disable-webgl "$@"` qua `/bin/sh`.
+
+```sh
+python3 build.py
+python3 -u tests/cement3d.py --chromium /usr/bin/chromium
+python3 -u tests/measure.py --chromium /usr/bin/chromium
+python3 -u tests/play.py --chromium "$flat"
+python3 -u tests/play.py --chromium /usr/bin/chromium
+```
+
+**Kiểm thử**
+
+- `cement3d` đọc ma trận từng viên cách nhau 10 ms mô phỏng. Lần đầu chỉ thấy 38/39 viên trong lòng trống. Đã lùi thời điểm nhả viên đầu. Thử lại đủ 39/39 viên qua miệng và chạm mặt băng. Khoảng hở nhỏ nhất theo bán kính bao là 0,076 với vành và 0,093 với gờ, theo đơn vị cảnh. Thành phần phát sáng về 0 sau khi bật khí. Tốc độ góc đo trên vòng truyền là 1,14 rad/s, khoảng 10,9 vòng/phút trong hoạt cảnh. Đây là tốc độ minh họa.
+- Hai lượt chạy đồng thời với các bộ khác quá thời gian chờ 4 s khi đổi mốc hoặc tải lại. Chạy lại toàn bộ `cement3d` giới hạn ở hai CPU bằng `taskset -c 0,1` đạt, giữ nguyên ngưỡng. Qua ba mức công suất, nháp cũ, khôi phục phần hợp lệ, hết dung lượng, chạm DPR 3, chuột, phím, thả ngoài, mất focus, 8 cỡ màn và chữ 100/125/150/200%. Dừng khi mở sổ, ẩn tab hoặc tạm dừng trình chiếu. Thoát mẫu giữ nguyên nháp riêng.
+- Mất WebGL ở lò, chặn WebGL2 hoặc mô-đun và gây lỗi vẽ lúc bật khí đều tiếp tục được trên SVG. Tại `cooled` chỉ chuyển tiếp sang `gypsum`. Không mở được đóng bao từ clinker nóng hay nguội.
+- Thử chạm riêng tại 320 × 568, DPR 3, bấm tăng hai lần, giảm một lần, bật khí sớm rồi tải lại ở bước nguội và sang thạch cao. WebGL2 và khi chặn mô-đun đều giữ chiều cao cảnh 299,03 CSS px ở cả ba mức.
+- Hồi quy `play` đạt trên WebGL2 và 2D, qua ba xưởng, chạm, chuột, phím, hai nháp v1, làm lại từng món, ba câu ôn, PNG và hai lộ trình 16 và 6 mốc tại cả hai cỡ trình chiếu. Trong lượt 2D, máy chủ thử ghi `BrokenPipeError` khi mất kết nối, bộ thử hoàn tất với mã 0.
+- Đã giải mã 106 ảnh từ trang đối chiếu qua HTTP cục bộ và kiểm tra ZIP. Hai bước liền kề là phối liệu và thạch cao khớp từng byte với ảnh V16 ở ba cỡ trên cả hai đường hiển thị. Đã so 65 tệp trong ZIP mặc định với bản dựng.
+
+**Vòng đời** · Chromium ANGLE Vulkan SwiftShader, 390 × 844, DPR 1, giảm chuyển động. Từ nháp ở lò, đi qua clinker, nguội, lùi về lò rồi rời và vào lại. Sau lượt làm nóng, ở vòng 0/5/10/30 đo cùng 95 lệnh vẽ, 15.286 tam giác, 84 geometry và 6 texture của Three.js. Hiệu số tạo và xóa WebGL là 350 buffer, 10 texture, 3 framebuffer. Giữ 5 canvas, 74 listener. Heap JS sau thu gom lần lượt 5.190.540 / 5.469.792 / 5.593.208 / 6.027.400 byte. Khi rời còn 0 geometry, 0 texture của Three.js và 0 buffer WebGL, 4 texture cùng 3 framebuffer của ngữ cảnh dùng chung. Heap tăng khoảng 0,84 MB sau 30 vòng, cần theo dõi ở V23. Khi đứng yên và khi giả lập ẩn tab giữa hoạt cảnh đều không vẽ thêm trong 1 giây.
+
+| Khung 3D từ nháp lò | Lệnh vẽ | Tam giác | Geometry | Texture | Buffer WebGL |
+|---|---:|---:|---:|---:|---:|
+| Đủ nhiệt | 95 | 15.286 | 84 | 6 | 350 |
+| Clinker nóng | 96 | 16.690 | 85 | 6 | 355 |
+| Sau bật khí | 108 | 15.122 | 98 | 6 | 407 |
+
+**Nhịp lò** · `measure` chạy đầy đủ cùng hồi quy ghi 8,9 và 6,9 lượt rAF/s, p95 lần lượt 196,7 và 311,7 ms. Đo riêng lần lượt hai bản trên cùng máy với đoạn đo lò của `measure_factory`, DPR 1, bật chuyển động, đổi công suất tám lần trong khoảng 3,2 giây mỗi cỡ. Khoảng rAF và thời gian xử lý đồng bộ tính theo ms.
+
+| Cỡ màn | Bản | Lượt rAF/s | Khoảng rAF trung vị / p95 | JS trung vị / p95 |
+|---|---|---:|---:|---:|
+| 390 × 844 | V16 | 13,85 | 50,1 / 150,0 | 0,50 / 0,80 |
+| 390 × 844 | V17 | 16,84 | 50,1 / 99,9 | 0,50 / 0,67 |
+| 1366 × 768 | V16 | 17,72 | 50,1 / 66,72 | 0,50 / 1,91 |
+| 1366 × 768 | V17 | 16,00 | 50,1 / 100,0 | 0,40 / 0,92 |
+
+**Dung lượng** · Dựng lại sau khi chỉnh khung máy và chiều cao lời nhắc. Đo riêng bản cuối ở 390 × 844, cộng gzip theo từng tài nguyên từ mở bài qua ba xưởng.
+
+| Chỉ số (byte) | V16 | V17 |
+|---|---:|---:|
+| Mở bài, 29 tệp chưa nén | 925.682 | 925.905 |
+| Mở bài gzip, ngân sách 1.500.000 | 256.356 | 256.414 |
+| Tải thêm 01 / 02 / 03, gzip | 20.500 / 26.073 / 25.226 | 20.500 / 26.073 / 26.814 |
+| ZIP mặc định | 388.306 | 389.967 |
+
+**Giới hạn** · Nhịp gọi lại trên SwiftShader dưới mục tiêu 30, p95 ở màn rộng cao hơn V16 trong lượt đo riêng. Chưa đo GPU phần cứng, độ trễ đến điểm ảnh, điện thoại hoặc máy chiếu thật. Quỹ đạo hạt và độ nóng là minh họa, chưa mô phỏng va chạm giữa từng cặp hạt hay truyền nhiệt thực. Chỉ đối chiếu Bài 5 trong kho.
+
+**Git và phát hành** · Đã xác minh [a006c20](https://github.com/NgVietKhang/Pottery/commit/a006c208533ae2fca21ecbb287fcfb3a545a4355) trên `origin/main`. [GitHub Pages](https://github.com/NgVietKhang/Pottery/actions/runs/51929655848) thành công. Ba tệp `factory-scene.js`, `factory.js`, `cement.css` khớp từng byte với bản dựng. Thử lại trên trang đã phát hành với chạm mô phỏng 320 × 568, DPR 3, ba mức công suất, bấm khí sớm, tải lại và thêm thạch cao, đạt trên WebGL2 và khi chặn mô-đun. Tiếp theo là [V18 · Thạch cao, nghiền mịn và silo](PROMPTS-3D-V2.md#v18).
 
 ### V16 · Nhà máy và phễu định lượng · Đạt
 

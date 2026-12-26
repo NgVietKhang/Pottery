@@ -93,7 +93,17 @@ button:active:enabled { transform:none; filter:brightness(.94) }
 #breath { padding:0 }
 #breath meter { background:linear-gradient(var(--accent),var(--accent)) left/var(--fill,0%) 100% no-repeat #e1e6df; border:none; height:12px }
 #pottery #more, #pottery #undo, #pottery #shapes button { background:white; border:1px solid var(--line); box-shadow:none }
-#pottery #shapes button { font-size:1rem }
+/* Giữ chỗ đúng hai hàng chế độ và khay màu của màn vẽ. Bản 2D chỉ có khay. */
+#pottery #shapes button { font-size:1rem; min-height:50px }
+#pottery[data-step=shape] #hint, #pottery.clay3d[data-step=dry] #hint { min-height:54px }
+#pottery[data-step=dry] #hint { min-height:50px }
+#pottery.clay3d[data-step=dry] footer::after {
+  content:""; height:6px; margin-block:22px; border-radius:3px;
+  background:linear-gradient(var(--accent) 0 0) left / calc(var(--dryness,0)*100%) 100% no-repeat var(--line);
+}
+#pottery.clay3d[data-step=dry] #actions { order:1 }
+#pottery[data-step=shape] #viewAngle { right:4px }
+#pottery:is([data-step=shape],[data-step=dry]) #clayMode { top:auto; bottom:4px; left:4px }
 #pottery #shapes [aria-pressed=true] { background:var(--accent) }
 #pottery #tools { z-index:2; background:white; border:1px solid var(--edge); padding:5px 0 }
 #pottery:has(#tools:not([hidden])) h1 { opacity:0 }

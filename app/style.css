@@ -299,10 +299,12 @@ dialog .action { font-size: 1.4rem; min-height: 54px }
 }
 #wetClay { opacity: 0 }
 [data-step=shape] #wetClay { opacity: 1 }
+[data-step=dry] #wetClay { opacity: calc(1 - var(--dryness,0)) }
 #clayMode {
   position:absolute; top:8px; left:8px; padding:.3em .6em;
   background:var(--sheet); font-size:.875rem; border-radius:10px; pointer-events:none;
 }
+#pottery:is([data-step=shape],[data-step=dry]) #pot,
 .clay3d #pot { align-self:center; width:min(100cqw,100cqh) }
 .clay3d :is(.room,.desk,.paper), .clay3d #pot > :is(svg,#paint) { visibility:hidden }
 #clayCanvas {
@@ -390,10 +392,8 @@ dialog .action { font-size: 1.4rem; min-height: 54px }
   #drips { animation: drip 1.2s ease-in infinite }
   #dough, #chunks { transition: transform .16s, opacity .2s }
   #water { animation: reveal .26s ease-out }
-  [data-step=dry] #wetClay { animation: dry 1s ease-out }
   [data-step=preview] #finish { animation: coat .45s ease-out }
   [data-step=done] #stars { animation: polish .55s 2 alternate }
   @keyframes drip { from { transform: translateY(-22px); opacity: 0 } 40% { opacity: 1 } to { transform: translateY(42px); opacity: 0 } }
-  @keyframes dry { from { opacity: 1 } }
   @keyframes coat { from { clip-path: inset(0 0 var(--remaining,100%)) } to { clip-path: inset(0) } }
 }

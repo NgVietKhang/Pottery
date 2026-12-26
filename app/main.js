@@ -122,7 +122,7 @@ function render() {
   if (step === 'clean') next.textContent += ' · ' + stones.length;
   palette.hidden = get('#glaze').hidden = !drawing;
   get('#edit').hidden = step !== 'preview';
-  canvas.style.visibility = clay || step === 'dry' ? 'hidden' : '';
+  canvas.style.visibility = clay ? 'hidden' : '';
   canvas.tabIndex = drawing ? 0 : -1;
   canvas.setAttribute('aria-label', lens.hidden ? 'Vẽ trên thân chậu. Dùng phím mũi tên để di chuyển, Enter hoặc phím cách để chấm hoặc đặt dấu.'
     : 'Soi chậu. Dùng phím mũi tên để di chuyển, Enter hoặc phím cách để soi điểm đã chọn.');
@@ -337,7 +337,7 @@ function preview(point) {
   const {x,y,dx,length} = point;
   switch (data.step) {
     case 'shape':
-      if (mounted !== dragShape(data.shape,dx)) {
+      if (!main.classList.contains('clay3d') && mounted !== dragShape(data.shape,dx)) {
         showShape(dragShape(data.shape,dx));
         pad.redraw(mounted);
       }

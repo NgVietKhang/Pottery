@@ -333,6 +333,126 @@ def fallback(p):
     assert draft(p)['product']==product
 
 
+def wheel(p, webgl):
+    # Cùng bộ nét, tẩy và thành phẩm đã lưu cho cả hai đường hiển thị.
+    old = json.loads(json.loads((ROOT/'tests/phase3.json').read_text())['silicate.pottery'])
+    old.update(step='shape')
+    old['actions'].append(dict(tool='erase',color=0,paths=[[1500,1560]]))
+    p.evaluate("d=>localStorage.setItem('silicate.pottery',JSON.stringify(d))",old)
+    p.reload()
+    p.wait_for_selector('#clayCanvas' if webgl else '#clayMode')
+    if webgl:
+        canvas(p)
+    # Chạm nền, hủy kéo qua blur, thả ngoài chậu, đổi lại bằng phím.
+    if webgl:
+        p.mouse.move(*point(p,375,12))
+        p.mouse.down()
+        p.mouse.move(*point(p,170,170))
+        p.mouse.up()
+        assert draft(p)==old
+    for cancel in (True,False):
+        p.mouse.move(*point(p,190,190))
+        p.mouse.down()
+        p.mouse.move(1,1)
+        if cancel:
+            p.evaluate("window.dispatchEvent(new Event('blur'))")
+        p.mouse.up()
+        assert draft(p)==(old if cancel else dict(old,shape='round'))
+    p.press('[data-shape=tapered]','Enter')
+    assert draft(p)==old
+    ink = p.evaluate('paint.toDataURL()')
+    if webgl:
+        # Đo khung bao sau phép chiếu và vật liệu của chính lưới nhận mực.
+        p.evaluate("""async ()=>{
+          const {getRenderer}=await import('./scene.js');
+          const T=await import('./vendor/three/three.module.min.js');
+          const renderer=getRenderer('clayCanvas'), draw=renderer.render;
+          renderer.render=function(scene,camera){
+            draw.call(this,scene,camera);
+            scene.traverseVisible(obj=>{
+              if (!obj.isMesh || !Array.isArray(obj.material) || !obj.material[0].map) return;
+              const p=obj.geometry.attributes.position, v=new T.Vector3(), bounds=new T.Box3();
+              let base=Infinity;
+              for(let i=0;i<p.count;i++){
+                obj.localToWorld(v.fromBufferAttribute(p,i));
+                base=Math.min(base,v.y);
+                bounds.expandByPoint(v.project(camera));
+              }
+              const r=this.domElement.getBoundingClientRect();
+              window.bodyBox=[r.x+(1+bounds.min.x)*r.width/2,r.y+(1-bounds.max.y)*r.height/2,
+                r.x+(1+bounds.max.x)*r.width/2,r.y+(1-bounds.min.y)*r.height/2];
+              window.measured=this.domElement.id;
+              window.gloss=obj.material[0].shininess;
+              window.foot=base;
+            });
+          }
+        }""")
+    p.emulate_media(reduced_motion='no-preference')
+    p.clock.install(time='2026-01-01T12:00:00Z')
+    p.clock.pause_at('2026-01-01T12:00:02Z')
+    if webgl:
+        p.evaluate("viewAngle.click()")
+    p.evaluate("next.click()")
+    p.clock.fast_forward(400)
+    assert 'Tua nhanh' in p.inner_text('#pottery h1')
+    progress = "parseFloat(getComputedStyle(wetClay).opacity)"
+    damp = p.evaluate(progress)
+    assert .5<damp<.8
+    if webgl:
+        assert 9<p.evaluate('gloss')<36
+    else:
+        assert p.is_visible('#paint')
+    p.evaluate("document.querySelector('#pottery .book').click()")
+    p.clock.fast_forward(2500)
+    assert draft(p)==dict(old,step='dry') and p.evaluate(progress)==damp
+    p.evaluate("""()=>new Promise(done=>{
+      handbook.addEventListener('close',()=>done(),{once:true});
+      handbook.close();
+    })""")
+    p.clock.fast_forward(850)
+    assert draft(p)['step']=='dry' and p.evaluate(progress)==0
+    if webgl:
+        assert p.evaluate('measured')=='clayCanvas'
+        assert p.evaluate('gloss')==9 and abs(p.evaluate('foot')-.524)<1e-6
+    box = 'bodyBox' if webgl else '[pot.offsetWidth,pot.getBoundingClientRect().y]'
+    before = p.evaluate(box)
+    p.clock.fast_forward(100)
+    p.clock.resume()
+    step(p,'draw')
+    p.wait_for_selector('#paintCanvas' if webgl else '#paintMode')
+    if webgl:
+        p.wait_for_function("measured==='paintCanvas'")
+    after = p.evaluate(box)
+    assert max(abs(a-b) for a,b in zip(before,after))<1, (before,after)
+    assert draft(p)==dict(old,step='draw') and p.evaluate('paint.toDataURL()')==ink
+    print('WebGL2' if webgl else '2D','· kéo, hủy, thả ngoài, phím, tẩy, dừng đúng nhịp khô và khung vẽ đạt')
+
+
+def wheel_failure(p, lost):
+    saved = json.loads((ROOT/'tests/phase2.json').read_text())
+    saved.update(step='shape')
+    p.evaluate("d=>localStorage.setItem('silicate.pottery',JSON.stringify(d))",saved)
+    p.reload()
+    canvas(p)
+    p.mouse.move(*point(p,210,170))
+    p.mouse.down()
+    if lost:
+        p.evaluate("clayCanvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
+    else:
+        p.evaluate("""async ()=>{
+          const {getRenderer}=await import('./scene.js');
+          getRenderer('clayCanvas').render=()=>{throw Error('Lỗi bàn xoay thử')};
+        }""")
+    p.mouse.move(*point(p,110,170))
+    p.wait_for_selector('#clayMode')
+    p.mouse.up()
+    assert draft(p)==saved
+    p.press('[data-shape=round]','Space')
+    press(p)
+    step(p,'draw')
+    assert draft(p)==dict(saved,step='draw',shape='round')
+
+
 def run(browser,url):
     for mode in ['3d','no-gl','no-module']:
         p = browser.new_page(viewport=dict(width=390,height=844),device_scale_factor=3,
@@ -354,8 +474,14 @@ def run(browser,url):
             work(p)
             recover(p)
             preparation(p)
+            wheel_failure(p,True)
+            wheel_failure(p,False)
+            wheel(p,True)
         else:
             fallback(p)
+            if mode=='no-gl':
+                p.goto(url+'#gom')
+                wheel(p,False)
             print(mode,'· dự phòng đến lưu chậu và xi măng đạt')
         assert not errors, errors
         p.close()

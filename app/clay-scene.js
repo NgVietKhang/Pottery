@@ -279,43 +279,71 @@ function dough(parent) {
 }
 
 function bench(scene) {
-  roomLight(scene);
-  sillRoom(scene,false);
   const contact = shadows(scene);
   contact(.24,.005,.34,4.48,3.42,.86);
   contact(.04,.008,.48,3.66,3.04,.92);
   return {...dough(scene),...pitcher(scene)};
 }
 
+// Cùng mặt kê và khung chính diện với bàn vẽ 400 × 400.
+export const wheelTop = .524;
+export function frameWheel(camera,close=1,turned=false,margin=0) {
+  const center = wheelTop+120*.00745;
+  const wide = 1-close, y = center-.075*wide;
+  camera.position.set(turned ? 5.6*wide : 0,y+1.23+(turned ? 3.37 : .22)*wide,10);
+  camera.lookAt(0,y,0);
+  const span = 400*.00745;
+  return span+(Math.max(turned ? 3.59 : 3.25,margin)-span)*wide;
+}
+
 export function turntable(scene) {
-  const base = group(scene), contact = shadows(base);
-  const brass = glaze(0xbf7942), iron = matte(0x483834);
-  contact(.06,.006,.09,4.5,3.95,.75);
-  lathe(base,iron,[[0,0],[1.22,0],[1.28,.05],[1.28,.13],[1.13,.17],[.7,.22],[.7,.32],[0,.32]]);
-  ring(base,brass,1.224,.155,.024);
-  const disk = group(base);
-  lathe(disk,grain('#99532e'),[[0,.25],[1.53,.25],[1.58,.29],[1.58,.48],[1.54,.52],[0,.52]]);
-  mesh(disk,new T.CircleGeometry(1.54,80).rotateX(-PI/2),grain('#c7824d'),0,.522,0);
-  ring(disk,brass,1.575,.31,.017);
-  for (const r of [.88,1.06,1.29,1.36,1.51]) {
-    ring(disk,matte(0x854729),r,.523,.008);
-    ring(disk,matte(0xe6aa68),r+.015,.523,.006);
-  }
-  for (let i=0; i<12; i++) {
+  const brass = glaze(0xbc8347), iron = matte(0x30463f);
+  const contact = shadows(scene);
+  contact(.24,.006,-.1,4.18,3.04,.85);
+  contact(0,.008,0,2.14,2.14,.95);
+  // Bệ đứng yên. Trục mang đĩa, các mốc ở vành và cả chậu cùng quay.
+  lathe(scene,iron,[[0,0],[.78,0],[.82,.025],[.82,.057],[.78,.077],
+    [.45,.08],[.34,.09],[.33,.105],[0,.105]]);
+  ring(scene,brass,.81,.061,.011);
+  const disk = group(scene);
+  lathe(disk,brass,[[0,.105],[.31,.105],[.31,.132],[.25,.15],[.25,.326],
+    [.38,.34],[.42,.38],[0,.38]]);
+  lathe(disk,grain('#874329'),[[0,.38],[1.4,.38],[1.447,.4],[1.46,.426],
+    [1.46,.488],[1.425,wheelTop]]);
+  ring(disk,brass,1.457,.428,.012);
+  const marks = new T.InstancedMesh(block(.096,.034,.012,.004),brass,12);
+  const matrix = new T.Matrix4();
+  for (let i=0;i<12;i++) {
     const a = i*PI/6;
-    mesh(disk,block(.13,.052,.015,.006),brass,1.58*sin(a),.4,1.58*cos(a)).rotation.y = a;
+    marks.setMatrixAt(i,matrix.makeRotationY(a).setPosition(1.46*sin(a),.467,1.46*cos(a)));
   }
-  contact(.1,.534,.06,2.56,2.2,.88);
-  contact(0,.535,0,1.96,1.8,.79);
-  return {base,disk};
+  disk.add(marks);
+  // Rãnh tiện lõm trên mặt gỗ, không chồng hai mặt phẳng ở chân chậu.
+  const path = [[1.425,wheelTop]];
+  for (const r of [1.36,1.29,1.07,.85])
+    path.push([r+.018,wheelTop],[r,wheelTop-.012],[r-.018,wheelTop]);
+  path.push([0,wheelTop]);
+  const top = lathe(disk,grain('#c48550'),path);
+  const {position,uv} = top.geometry.attributes;
+  const tint = [];
+  for (let i=0;i<position.count;i++) {
+    uv.setXY(i,.5+position.getX(i)/3,.5-position.getZ(i)/3);
+    const shade = position.getY(i)<wheelTop-.006 ? .35 : 1;
+    tint.push(shade,shade,shade);
+  }
+  top.material.vertexColors = true;
+  top.geometry.setAttribute('color',new T.Float32BufferAttribute(tint,3));
+  contact(.16,wheelTop+.002,-.07,2.48,2.24,.85);
+  contact(0,wheelTop+.003,0,1.86,1.86,1);
+  return {disk};
 }
 
 function clayWheel(scene,data) {
-  const {base,disk} = turntable(scene);
+  const {disk} = turntable(scene);
   const {pot,form} = wheelVessel(data);
   disk.add(pot);
-  pot.position.y = .524;
-  return {base, disk, form};
+  pot.position.y = wheelTop;
+  return {disk, pot, form};
 }
 
 export function mount(stage,pot,data,lost) {
@@ -323,30 +351,37 @@ export function mount(stage,pot,data,lost) {
   const pixelsFor = motionBudget(740000,130000,85000);
   const renderer = getRenderer('clayCanvas'), canvas = renderer.domElement;
   const scene = new T.Scene(), camera = new T.OrthographicCamera(-2,2,2,-2,.1,60);
+  roomLight(scene);
+  sillRoom(scene,false);
   const clayRoom = group(scene), wheelRoom = group(scene);
   const ray = new T.Raycaster();
-  let prep, wheel, w, h, budget, onWheel, side;
-  function layout(shaping, turned, moving) {
+  let prep, wheel, w, h, budget, onWheel, side, zoom;
+  function layout(shaping, turned, moving, close) {
     const pixels = pixelsFor(moving);
     if (w===stage.clientWidth && h===stage.clientHeight && budget===pixels &&
-        onWheel===shaping && side===turned) return;
+        onWheel===shaping && side===turned && zoom===close) return;
     w = stage.clientWidth;
     h = stage.clientHeight;
     if (!w || !h) return;
+    zoom = close;
     budget = pixels;
     side = turned;
     onWheel = shaping;
     const ratio = Math.min(devicePixelRatio,2,Math.sqrt(pixels/(w*h)));
-    renderer.setSize(Math.round(w*ratio),Math.round(h*ratio),false);
-    const unit = (shaping ? 3.64 : span)/Math.min(w,h);
+    const width = Math.round(w*ratio), height = Math.round(h*ratio);
+    if (canvas.width!==width || canvas.height!==height) renderer.setSize(width,height,false);
+    // Chừa góc trên phải cho nút đổi góc khi miệng loe sát mép màn nhỏ.
+    const size = Math.min(w,h);
+    const margin = h>1.3*w ? 0 : 2.5*size/Math.max(1,w-108);
+    const unit = (shaping ? frameWheel(camera,close,turned,margin) : span)/size;
     camera.right = unit*w/2;
     camera.left = -camera.right;
     camera.top = unit*h/2;
     camera.bottom = -camera.top;
-    const y = shaping ? 1.43 : 1;
-    camera.position.set(turned ? -6 : 0,y+(turned ? 5 : shaping ? 2.6 : 5.4),10);
-    if (!shaping && turned) camera.position.set(3.9,y+6.7,10);
-    camera.lookAt(0,y,0);
+    if (!shaping) {
+      camera.position.set(turned ? 3.9 : 0,turned ? 7.7 : 6.4,10);
+      camera.lookAt(0,1,0);
+    }
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
   }
@@ -354,14 +389,13 @@ export function mount(stage,pot,data,lost) {
   pot.append(canvas);
   return {
     draw({shaping,turned,moving,amount,angle,dry,tilt,flow,wet,force,at}) {
-      layout(shaping,turned,moving);
+      // Tiến nhẹ tới khung vẽ trong phần cuối của nhịp khô.
+      const t = clamp((dry-.6)/.4);
+      layout(shaping,turned,moving,t*t*(3-2*t));
       clayRoom.visible = !shaping;
       wheelRoom.visible = shaping;
       if (shaping) {
-        if (!wheel) {
-          room(wheelRoom);
-          wheel = clayWheel(wheelRoom,data);
-        }
+        wheel ??= clayWheel(wheelRoom,data);
         wheel.form(amount,dry);
         wheel.disk.rotation.y = angle;
       } else {
@@ -372,10 +406,11 @@ export function mount(stage,pot,data,lost) {
       renderer.render(scene,camera);
     },
     hit(event) {
-      if (onWheel || data.step==='clean') return true;
+      if (data.step==='clean') return true;
       const box = canvas.getBoundingClientRect();
       const x = (event.clientX-box.left)/box.width, y = (event.clientY-box.top)/box.height;
       ray.setFromCamera({x:2*x-1,y:1-2*y},camera);
+      if (onWheel) return ray.intersectObject(wheel.pot,false).length>0;
       const cup = data.step==='water';
       const target = cup ? prep.cup : prep.lump;
       if (ray.intersectObject(target).length) return true;

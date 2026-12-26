@@ -112,6 +112,10 @@ function porcelain(map, coat) {
         float wet = smoothstep(level - .016, level + .016, heightOnPot);
         material.specularColor = mix(specular, vec3(.075, .066, .056), wet);
         material.specularShininess = mix(shininess, 54., wet);
+        #ifdef USE_MAP
+          // Giảm lóa trên nét cũ khi xem lại dáng đất ướt.
+          material.specularColor *= 1. - .88 * ink.a * smoothstep(9., 36., shininess);
+        #endif
       `).replace('#include <opaque_fragment>', `
         float edge = 1.0 - smoothstep(.0, .032, abs(heightOnPot - level));
         float band = abs(normal.x + .48 + normal.y * .16);
@@ -142,6 +146,10 @@ export function wheelVessel(data) {
     [data.shape]:{...geometry.attributes},
     [data.shape==='round' ? 'tapered' : 'round']:other.attributes
   };
+  // Tia chạm phải bao trọn cả miệng loe lẫn bụng tròn trong khi nội suy.
+  geometry.computeBoundingSphere();
+  other.computeBoundingSphere();
+  geometry.boundingSphere.union(other.boundingSphere);
   // Tách các mảng đang thay đổi khỏi hai biên dạng gốc.
   for (const name of ['position','normal','uv']) {
     const attr = geometry.attributes[name];
@@ -150,8 +158,8 @@ export function wheelVessel(data) {
   const map = inkMap(data);
   const pot = new T.Mesh(geometry,ceramic(map,{value:0}));
   const clays = [pot.material].flat();
-  const wet = new T.Color(0xd17a52), dry = new T.Color(0xfff8ec);
-  const damp = new T.Color(0x78503d), chalk = new T.Color(0x100b08);
+  const wet = new T.Color(0xd17a52), dry = new T.Color(0xfff0dc);
+  const damp = new T.Color(0x765240), chalk = new T.Color(0x16110d);
   let shape = data.shape, last;
   function form(amount, dryness) {
     if (shape !== data.shape) {
@@ -176,7 +184,7 @@ export function wheelVessel(data) {
     for (const clay of clays) {
       clay.color.lerpColors(wet,dry,dryness);
       clay.specular.lerpColors(damp,chalk,dryness);
-      clay.shininess = 20-11*dryness;
+      clay.shininess = 36-27*dryness;
     }
   }
   return {pot, form};

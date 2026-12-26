@@ -111,14 +111,20 @@ export function clayWork(main,data,cancel) {
   observer.observe(stage);
   function paint() {
     cancelAnimationFrame(frame);
-    if (!view || paused || disposed) return;
+    if (paused || disposed || (!view && step!=='dry')) return;
     const shaping = step==='shape' || step==='dry';
     const ms = elapsed+performance.now()-start;
     const t = reduced.matches || !animation ? 1 : clamp(ms/animation.duration);
+    // Một đồng hồ cho đất, thanh tiến độ và SVG nếu mất WebGL giữa chừng.
+    if (step==='dry') main.style.setProperty('--dryness',t);
+    if (!view) {
+      if (t<1) frame = requestAnimationFrame(paint);
+      return;
+    }
     const pulse = t===1 ? 0 : Math.sin(Math.PI*t), action = animation?.action;
     const pour = action==='pour' && t<1;
     const moving = t<1 || !!touch;
-    angle.disabled = !shaping && moving;
+    angle.disabled = !!touch || (!shaping && moving);
     const value = endpoint(shape);
     lastAmount = touch && shaping ? dragAmount(shape,touch.dx)
       : action==='spin' ? from+(value-from)*(1-(1-t)**3) : value;
@@ -127,7 +133,8 @@ export function clayWork(main,data,cancel) {
     const flow = pour ? clamp(Math.min(t-.23,.75-t)*12) : 0;
     const wet = step==='knead' ? (pour ? clamp((t-.23)*3) : 1)*[1,.65,0][kneads] : 0;
     const force = touch && step==='knead' ? clamp(.54+touch.length/140) : action==='press' ? pulse : 0;
-    const rotation = touch ? (lastAmount-value)*.52 : action==='spin' ? pulse*.56 : 0;
+    const rotation = touch ? (lastAmount-value)*.52 : action==='spin'
+      ? animation.angle*(1-t)+(value-from)*pulse*.43 : 0;
     try {
       view.draw({shaping,turned,moving,amount:lastAmount,angle:rotation,
         dry:step==='dry' ? t : 0,tilt,flow,wet,force,at:touch ?? animation?.at});
@@ -138,7 +145,7 @@ export function clayWork(main,data,cancel) {
     if (t<1) frame = requestAnimationFrame(paint);
   }
   function update() {
-    if (data.step!==step || data.shape!==shape || data.kneads!==kneads) {
+    if (data.step!==step || data.shape!==shape || data.kneads!==kneads || (touch && step==='shape')) {
       animation = null;
       if (data.step==='knead' && step==='water') {
         from = touch ? clamp(.21+touch.length/105) : 0;
@@ -147,19 +154,19 @@ export function clayWork(main,data,cancel) {
         animation = {action:'press',duration:310,at:touch};
       } else if (data.step==='shape' && (shape!==data.shape || touch || step==='smooth')) {
         from = lastAmount ?? endpoint(data.shape);
-        animation = {action:'spin',duration:460};
+        animation = {action:'spin',duration:340,angle:touch ? (from-endpoint(shape))*.52 : 0};
       } else if (data.step==='dry') {
         animation = {action:'dry',duration:dryTime*.83};
       }
       start = performance.now();
       elapsed = 0;
-      if (data.step!==step && (data.step==='shape' || step==='shape')) turned = false;
+      if (data.step!==step && (data.step==='shape' || step==='shape' && data.step!=='dry')) turned = false;
       ({step,shape,kneads} = data);
     }
     touch = null;
     angle.hidden = !view || step==='dry';
     cancelAnimationFrame(frame);
-    if (view) frame = requestAnimationFrame(paint);
+    if (view || step==='dry') frame = requestAnimationFrame(paint);
   }
   function fallback() {
     if (disposed) return;
@@ -171,6 +178,7 @@ export function clayWork(main,data,cancel) {
     angle.disabled = false;
     angle.hidden = true;
     mode.hidden = false;
+    if (step==='dry') paint();
   }
   angle.onclick = () => {
     if (touch || paused || angle.disabled) return;
@@ -227,6 +235,7 @@ export function clayWork(main,data,cancel) {
       angle.disabled = false;
       angle.hidden = mode.hidden = true;
       main.classList.remove('clay3d');
+      main.style.removeProperty('--dryness');
     }
   };
 }

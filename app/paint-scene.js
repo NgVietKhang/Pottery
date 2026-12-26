@@ -1,6 +1,6 @@
 import * as T from './vendor/three/three.module.min.js';
 import { getRenderer, release, mesh, shadows } from './scene.js';
-import { room, turntable } from './clay-scene.js';
+import { room, turntable, wheelTop, frameWheel } from './clay-scene.js';
 import { ceramic, geometryFor } from './vessel.js';
 import { colors } from './patterns.js';
 import { matte } from './studio.js';
@@ -44,11 +44,9 @@ export function mount(stage, pot, paint, shape, lost) {
   map.colorSpace = T.SRGBColorSpace;
   map.minFilter = T.LinearFilter;
   map.generateMipmaps = false;
-  const body = mesh(disk,geo,ceramic(map,coat),0,.524,0);
+  const body = mesh(disk,geo,ceramic(map,coat),0,wheelTop,0);
   const camera = new T.OrthographicCamera(-2,2,2,-2,.1,60);
-  const center = .524+120*.00745;
-  camera.position.set(0,center+1.23,10);
-  camera.lookAt(0,center,0);
+  const span = frameWheel(camera);
   const ray = new T.Raycaster();
   let w, h, size, previousAngle;
   // Giữ nền trong bộ đệm. Khi vẽ chỉ cần kết xuất lại chính thân chậu.
@@ -63,7 +61,7 @@ export function mount(stage, pot, paint, shape, lost) {
       if (!size) return;
       const ratio = Math.min(devicePixelRatio,2,Math.sqrt(850000/(w*h)));
       renderer.setSize(Math.round(w*ratio),Math.round(h*ratio),false);
-      const unit = 400*.00745/size;
+      const unit = span/size;
       camera.right = unit*w/2;
       camera.left = -camera.right;
       camera.top = unit*h/2;

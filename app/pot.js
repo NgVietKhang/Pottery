@@ -35,28 +35,25 @@ function flecks() {
 }
 
 function wheel() {
-  const rings = [182,174,171,160,143,139,120,106].map((r,i) =>
-    `<ellipse cx="${200 + i%3}" cy="${300 + i%4}" rx="${r}" ry="${r*.254}"
-      stroke="${i%2 ? '#693022' : '#ffe294'}" opacity=".55" stroke-width="${1+i%2}"/>`).join('');
+  const rings = [179,170,141,112].map(r =>
+    `<ellipse cx="200" cy="304" rx="${r}" ry="${r*.204}" stroke="#6b3623" stroke-width="1.6" opacity=".72"/>
+     <ellipse cx="200" cy="304" rx="${r-2}" ry="${(r-2)*.204}" stroke="#ffdb91" opacity=".75"/>`).join('');
   return `
     <defs>
-      ${gradient('board', [[0,'773a2b'],[.04,'b85b2b'],[.15,'8d4026'],[.4,'c46a34'],[.72,'a94922'],[.96,'f5963d'],[1,'853e26']])}
-      ${gradient('top', [[0,'ffbf63'],[.23,'b46434'],[.56,'a8532e'],[.85,'e78b41'],[1,'ffbe66']])}
+      ${gradient('board', [[0,'623220'],[.18,'b06139'],[.55,'894328'],[.96,'643320'],[1,'cf8254']])}
+      ${gradient('top', [[0,'d39654'],[.23,'f5ba77'],[.8,'b37042'],[1,'db9858']])}
+      ${gradient('axle', [[0,'783913'],[.32,'ffda8a'],[.77,'b26935'],[1,'623318']])}
       <radialGradient id="shadow"><stop offset=".67" stop-color="#411620" stop-opacity=".9"/><stop offset="1" stop-color="#541626" stop-opacity="0"/></radialGradient>
     </defs>
-    <ellipse cx="201" cy="354" rx="218" ry="48" fill="url(#shadow)" opacity=".7"/>
-    <ellipse cx="200" cy="358" rx="153" ry="36" fill="#693127" stroke="#55232a" stroke-width="3"/>
-    <path d="M10 300v32c0 70 380 70 380 0v-32Z" fill="url(#board)" stroke="#5d2930" stroke-width="3"/>
-    <g fill="none" stroke-linecap="round">
-      <path d="M12 322c0 68 376 68 376 0M17 340q15 15 55 20M101 368q57 12 151 6" stroke="#672929" stroke-width="2" opacity=".55"/>
-      <path d="M37 344q42 23 127 23m16 12q125 2 172-24M329 353l21-7" stroke="#ffb44f" stroke-width="2" opacity=".8"/>
-      <path d="M49 344v11m34 0v11m56-5v9m124-14v18m36-16v10m63-26v10" stroke="#802d20" stroke-width="4" opacity=".4"/>
-      <ellipse cx="200" cy="300" rx="190" ry="51" fill="url(#top)" stroke="#893d28" stroke-width="3"/>
-      <path d="M12 299C16 368 381 368 388 301" stroke="#ffcd79" stroke-width="4"/>
-      ${rings}
-      <path d="M260 345q83-7 111-28M28 286q14-12 69-22" stroke="#fff4ab" stroke-width="3"/>
-    </g>
-    <ellipse cx="209" cy="308" rx="151" ry="34" fill="url(#shadow)"/>`;
+    <ellipse cx="211" cy="379" rx="155" ry="21" fill="url(#shadow)" opacity=".7"/>
+    <ellipse cx="200" cy="378" rx="106" ry="16" fill="#1d3836"/>
+    <ellipse cx="200" cy="373" rx="105" ry="15" fill="#34544a" stroke="#bd803c" stroke-width="2"/>
+    <path d="M166 343v30c0 8 68 8 68 0v-30Z" fill="url(#axle)" stroke="#65361f" stroke-width="2"/>
+    <path d="M12 304v17c0 52 376 52 376 0v-17Z" fill="url(#board)" stroke="#663621" stroke-width="2"/>
+    <path d="M12 317c0 52 376 52 376 0" stroke="#dca061" stroke-width="2" fill="none"/>
+    <ellipse cx="200" cy="304" rx="188" ry="39" fill="url(#top)" stroke="#9c5930" stroke-width="3"/>
+    <g fill="none">${rings}</g>
+    <ellipse cx="207" cy="309" rx="134" ry="27" fill="url(#shadow)"/>`;
 }
 
 export function mountPot(shape) {

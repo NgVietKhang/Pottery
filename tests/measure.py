@@ -522,7 +522,7 @@ def measure_casting(browser,url):
             response.push(performance.now()-start);
           };
           for(const b of ingredients.children) {click(b);await tick()}
-          for(const [button,duration] of [[process,1250],[gravel,650],[process,1740],[process,2200]]) {
+          for(const [button,duration] of [[process,1550],[gravel,1130],[process,1740],[process,2200]]) {
             const base=await tick();
             let last=base;
             click(button);

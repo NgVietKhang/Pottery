@@ -55,7 +55,7 @@
 #cement[data-step=clinker] #granule stop:nth-child(2) { stop-color:#ed7028 }
 #cement[data-step=clinker] #granule stop:last-child { stop-color:#7b2917 }
 [data-step=powder] .millLoad { display:none }
-.unmold { opacity:0 }
+.unmold, .waterJet { opacity:0 }
 @media (prefers-reduced-motion:no-preference) {
   .crusher { animation:crush .46s ease-in-out 3 }
   .flame { animation:flicker .53s ease-in-out alternate infinite; transform-origin:260px 273px }
@@ -80,7 +80,12 @@
     from { translate:-141px 0; scale:.25 .6 }
     64% { translate:-141px 0; scale:.6 }
   }
-  .trowel { animation:stir .68s ease-in-out 2 }
+  .waterJet { animation:waterJet 1.1s ease-in-out }
+  @keyframes waterJet {
+    0%,100% { clip-path:inset(0 0 100% 0) fill-box; opacity:0 }
+    24%,80% { clip-path:inset(0) fill-box; opacity:1 }
+  }
+  .trowel { animation:stir 1.45s ease-in-out }
   [data-step=poured] .fluid { animation:fillMold .74s ease-out }
   [data-step=curing] .fluid { animation:setConcrete 2s ease-in forwards }
   [data-step=curing] .hand { animation:clockwise .7s linear infinite }
@@ -99,7 +104,12 @@
   }
   @keyframes blast { from { opacity:.6; translate:-16px 0 } to { translate:20px 0 } }
   @keyframes addGypsum { from { translate:0 -83px } }
-  @keyframes stir { 33% { translate:-23px 0 } 65% { translate:29px -14px } }
+  @keyframes stir {
+    from { translate:-84px 4px }
+    26% { translate:-17px -28px }
+    50% { translate:46px 4px }
+    78% { translate:-31px 20px }
+  }
   @keyframes fillMold { from { clip-path:inset(0 100% 0 0) fill-box } to { clip-path:inset(0) fill-box } }
   @keyframes setConcrete { to { opacity:0 } }
   @keyframes clockwise { to { rotate:360deg } }

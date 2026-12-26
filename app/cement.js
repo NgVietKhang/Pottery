@@ -57,7 +57,7 @@ function leaveScene() {
 }
 
 function drawSVG(from) {
-  scene.innerHTML = onSite ? casting(data) : factory(data.step,data.power,data.limestone,from);
+  scene.innerHTML = onSite ? casting(data,from) : factory(data.step,data.power,data.limestone,from);
 }
 
 function startCuring() {
@@ -117,7 +117,7 @@ function toggle(item) {
   data.mix = data.mix.includes(item) ? data.mix.filter(i => i !== item) : [...data.mix,item];
   mixHint();
   save();
-  displayScene();
+  displayScene(item==='water' && data.mix.includes(item) ? 'water' : 'mix');
 }
 
 function adjust() {

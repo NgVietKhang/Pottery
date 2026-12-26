@@ -8,6 +8,7 @@ const tools = `<defs>
     <path d="M0 7Q17 14 47 6T91 7M0 11Q16 16 49 10T91 11M0 24Q51 15 91 24" fill="none" stroke="#682e1e" opacity=".45" stroke-width="2"/>
     <path d="M3 19Q23 22 57 15M70 6H89" fill="none" stroke="#ffda8b" stroke-width="2"/>
   </pattern>
+  <clipPath id="inPaste"><path d="M-12-11H12V3Q0 9-12 3Z"/></clipPath>
   <g id="grit">
     <path fill="#928982" stroke="#45383e" stroke-width="2" d="M-10 4L-6-7 2-9 11-2 8 7-4 9Z"/>
     <path fill="#eee1c9" d="M-9 3L-5-6 2-8 7-4-1 1Z"/><path fill="#665754" d="M-5 4L1 2 10-2 7 6-4 8Z"/>
@@ -29,14 +30,15 @@ function bucket(stones=false) {
   </g>`;
 }
 
-function trough({step,mix=[],retry}) {
+function trough({step,mix=[],retry},from) {
   const use = step==='use', concrete = step==='concrete';
   return `<g transform="translate(${concrete?200:165} 164) rotate(-8) scale(${concrete?1.12:.94})">
     <ellipse cy="98" rx="126" ry="20" fill="#5b2d2a" opacity=".48"/>
     <path d="M-129-14L-113 73Q-102 112 0 109T113 73L129-14Z" fill="url(#zinc)" stroke="#4c3641" stroke-width="4"/>
     <path d="M-129-14L-113 73Q-102 112 0 109T113 73L129-14Z" fill="url(#fleck)"/>
     <ellipse cy="-10" rx="130" ry="61" fill="#48393b" stroke="#4c3035" stroke-width="8"/>
-    ${use ? `<ellipse cy="-7" rx="119" ry="50" fill="${mix.includes('water')?'#55cce4':'#635459'}"/>
+    ${use ? `<ellipse cy="6" rx="102" ry="38" fill="#876f63" stroke="#302b32" stroke-width="4"/>
+    ${mix.includes('water')?'<ellipse cy="-3" rx="117" ry="47" fill="#55cce4"/><path d="M-100-16Q-83-36-40-39" fill="none" stroke="#fffde5" stroke-width="4"/>':''}
     ${mix.includes('cement')?`<g transform="translate(-49 5) scale(.71)">${powder('#e3dacf','#968982')}</g>`:''}
     ${mix.includes('sand')?`<g transform="translate(49 5) scale(.71)">${powder('#ffdf9f','#da9948')}</g>`:''}` :
     `<ellipse cy="0" rx="122" ry="49" fill="url(#wetMortar)"/>
@@ -45,9 +47,9 @@ function trough({step,mix=[],retry}) {
       <path d="M-98 12Q-81-41 33-32T74 19Q22 47-58 21T-8-16Q56-22 42 2T-32 4" stroke="#cdbda3" stroke-width="9"/>
       <path d="M-91-3Q-63-34-8-31M47-30Q81-25 88-14M-29 26Q-5 33 28 28M-36-12L-21-14" stroke="#fff3d4" stroke-width="4"/>
     </g>
-    ${concrete ? repeat(27,i=>`<use href="#grit" transform="translate(${i%9*22-91+(i*11)%9} ${Math.floor(i/9)*22-24+(i*7)%11}) rotate(${i*31}) scale(.85)"/>`):''}
+    ${concrete ? repeat(27,i=>`<g transform="translate(${i%9*21-88+(i*11)%9} ${Math.floor(i/9)*22-24+(i*7)%11})" clip-path="url(#inPaste)"><use href="#grit" transform="rotate(${i*31}) scale(.94)"/></g>`):''}
     ${retry ? '<ellipse cx="-43" cy="-8" rx="58" ry="20" fill="#55cce4" opacity=".75"/>' : ''}
-    <g class="trowel" transform="rotate(-32 0 0)">
+    <g class="${from==='use' ? 'trowel' : ''}" transform="rotate(-10) scale(.85)" ${concrete?'display="none"':''}>
       <path d="M-9 12Q-21 5 1-5L63-32Q84-33 86-8V10Z" fill="url(#steel)" stroke="#54393a" stroke-width="3"/>
       <path d="M-6 6L59-25 44-7Z" fill="#fff3db"/>
       <path d="M58-8L76-37H105" stroke="#493745" stroke-width="10" fill="none"/>
@@ -107,13 +109,20 @@ function mold(step) {
    </g>`;
 }
 
-export function casting(data) {
+export function casting(data,from) {
   const {step} = data;
   if (step==='base' || step==='saved') return `${materials}${tools}
     <g transform="translate(0 202)">${pedestal()}</g>
     ${step==='base' ? `<g class="unmold">${mold(step)}</g>` : ''}
     <g class="shine"><use href="#slabGlint" x="62" y="198"/><use href="#slabGlint" x="326" y="176"/><use href="#slabGlint" x="292" y="202"/></g>`;
   const filled = ['poured','curing','hard'].includes(step);
+  const pour = from==='water' || from==='mortar' && step==='mortar';
+  const stream = pour ? `<g class="waterJet" transform="translate(${step==='use'?230:146} 69)">
+    <path d="M0 0Q-12 14-14 45L-23 165" stroke="#24758c" stroke-width="17" fill="none"/>
+    <path d="M0 0Q-12 14-14 45L-23 165" stroke="#58d9ec" stroke-width="13" fill="none"/>
+    <path d="M-6 14Q-13 40-17 124" stroke="#edfffe" stroke-width="4" fill="none"/>
+    <ellipse cx="-23" cy="166" rx="20" ry="6" fill="none" stroke="#ecffff" stroke-width="3"/>
+  </g>` : '';
   return materials + tools + (filled ? mold(step) + `
     <g transform="translate(200 98)">
       <circle r="57" fill="url(#tag)" stroke="#513441" stroke-width="5"/>
@@ -127,5 +136,6 @@ export function casting(data) {
         <path d="M-86 0H86L72 51H-72Z" fill="#b56729"/><text y="37" font-size="31" fill="white" text-anchor="middle">Cát</text>
       </g>` : step==='mortar'?`<g transform="translate(-160 -48) scale(.79)">${bucket()}</g>
       <g transform="translate(60 -48) scale(.79)">${bucket(true)}</g>`:'') +
-    `<g transform="translate(49 76) scale(.84)">${trough(data)}</g>` + mold(step));
+    (step==='concrete' ? `<g transform="translate(32 33) scale(.84)">${trough(data,from)}</g>`+mold(step) :
+      `<g transform="translate(13 69) scale(1.13)">${trough(data,from)}</g>`+stream));
 }

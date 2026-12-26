@@ -66,6 +66,108 @@ def sizes(p):
     print('8 kích thước, chữ 100–200%, vùng chạm và tràn ngang ở từng bước đạt')
 
 
+def orders(p):
+    result = p.evaluate("""()=>{
+      const buttons = [...ingredients.children];
+      let tested = 0;
+      for (const a of buttons) for (const b of buttons) {
+        if (a===b) continue;
+        const c = buttons.find(item=>item!==a && item!==b);
+        a.click(); b.click();
+        if (!process.disabled) return 'Trộn khi thiếu '+c.textContent;
+        c.click();
+        if (process.disabled) return 'Đủ vật liệu nhưng chưa trộn được';
+        process.click();
+        if (cement.dataset.step!=='mortar' || !explanation.textContent.includes('nước và cát'))
+          return 'Thiếu vữa';
+        moreWater.click();
+        if (cement.dataset.step!=='mortar' || gravel.hidden || !process.hidden) return 'Mất đường sửa';
+        gravel.click();
+        if (cement.dataset.step!=='concrete' || process.hidden) return 'Chưa có bê tông';
+        cementBack.click(); cementBack.click();
+        for (const button of buttons) button.click();
+        tested++;
+      }
+      return tested;
+    }""")
+    assert result==6,result
+    assert draft(p)['mix']==[]
+    print('Cả sáu thứ tự phối liệu, khóa trộn, thử nước rồi thêm sỏi và quay lại đạt')
+
+
+def mixture(p):
+    # Lấy mẫu lưới thật theo giờ mô phỏng, không phụ thuộc số khung GPU dựng kịp.
+    p.emulate_media(reduced_motion='no-preference')
+    result = p.evaluate("""async ()=>{
+      const {getRenderer}=await import('./scene.js');
+      const {Matrix4,Vector3,Raycaster}=await import('./vendor/three/three.module.min.js');
+      const r=getRenderer('castingCanvas'), render=r.render, raf=requestAnimationFrame;
+      let now=0, frame, scene;
+      const advance=ms=>{now+=ms; frame()};
+      try {
+        performance.now=()=>now;
+        window.requestAnimationFrame=fn=>{frame=fn; return 1};
+        r.render=s=>{scene=s; s.updateMatrixWorld()};
+        const [cementButton,water,sand]=ingredients.children;
+        water.click();
+        advance(420);
+        const jet=scene.getObjectByName('waterJet'), level=scene.getObjectByName('waterInTray');
+        const surface=scene.getObjectByName('mortarSurface'), chips=scene.getObjectByName('embeddedGravel');
+        const tool=scene.getObjectByName('trowel');
+        const height=()=>level.localToWorld(new Vector3(0,.5,0)).y;
+        const hits=()=>jet.visible && Math.abs(jet.localToWorld(new Vector3(0,-1,1.06)).y-height())<.001;
+        const start=height();
+        if (!hits()) return 'Tia nước không tới khay';
+        advance(430);
+        if (!hits() || height()<=start) return 'Nước không dâng';
+        advance(500);
+        if (jet.visible) return 'Nước chưa ngừng';
+        sand.click(); cementButton.click(); process.click();
+        advance(850);
+        const p=surface.geometry.attributes.position;
+        const before=p.array.slice();
+        const tip=surface.worldToLocal(tool.localToWorld(new Vector3(-.75,0,0)));
+        let closest=Infinity, index;
+        for(let i=0;i<p.count;i++){
+          const d=Math.hypot(p.getX(i)-tip.x,p.getZ(i)-tip.z);
+          if (d<closest) {closest=d; index=i}
+        }
+        advance(800);
+        if (chips.visible || !tool.visible || p.getY(index)>-.045) return 'Mũi bay chưa để lại rãnh';
+        let changed=0;
+        for(let i=0;i<p.count;i++) if (p.getY(i)<before[i*3+1]-.06) changed++;
+        if(changed<50) return 'Rãnh chưa dài thêm';
+        moreWater.click(); advance(620);
+        if(!jet.visible || chips.visible) return 'Sai vật liệu khi thử lại';
+        gravel.click(); advance(1200);
+        if(jet.visible || !chips.visible) return 'Thiếu sỏi';
+        const ray=new Raycaster(), matrix=new Matrix4(), v=new Vector3();
+        let embedded=0;
+        for(const batch of chips.children) for(let i=0;i<batch.count;i++){
+          batch.getMatrixAt(i,matrix);
+          matrix.premultiply(batch.matrixWorld);
+          ray.ray.origin.setFromMatrixPosition(matrix).y+=1;
+          ray.ray.direction.set(0,-1,0);
+          const h=ray.intersectObject(surface)[0]?.point.y;
+          const vertices=batch.geometry.attributes.position;
+          let above=false,below=false;
+          for(let k=0;k<vertices.count;k++){
+            const y=v.fromBufferAttribute(vertices,k).applyMatrix4(matrix).y;
+            above ||= y>h; below ||= y<h;
+          }
+          if (above && below) embedded++;
+        }
+        return {changed,embedded};
+      } finally {
+        delete performance.now;
+        window.requestAnimationFrame=raf;
+        r.render=render;
+      }
+    }""")
+    assert isinstance(result,dict) and result['embedded']==39,result
+    print('Tia nước, rãnh theo bay và sỏi chìm một phần đạt',result)
+
+
 def touch(p):
     # Chạm vật thể trên cảnh chính diện ở 390 × 844, DPR 3.
     for x,y,kind in [(93,260,'cement'),(326,288,'sand'),(206,263,'water')]:
@@ -226,6 +328,7 @@ def present(p):
         else:
             p.click('[data-minutes="3"]')
             p.select_option('#jump','mortar')
+            assert p.inner_text('#windowTime')=='1:45–2:20'
         canvas(p)
         layout(p)
         p.click('#moreWater')
@@ -282,6 +385,7 @@ def fallback(p,mode):
     if mode in ('loss','frame'):
         assert p.get_attribute('[data-mix=water]','aria-pressed')=='true'
         p.click('[data-mix=water]')
+    orders(p)
     ingredients(p)
     click(p,'mortar')
     p.click('#moreWater')
@@ -295,7 +399,7 @@ def fallback(p,mode):
 
 
 def run(browser,url):
-    for mode in ('touch','3d','sizes','loss','frame','no-module','no-gl'):
+    for mode in ('mix','touch','3d','sizes','loss','frame','no-module','no-gl'):
         mobile = mode=='touch'
         p = browser.new_page(viewport=dict(width=390,height=844),reduced_motion='reduce',
                              device_scale_factor=3 if mobile else 1,has_touch=mobile,is_mobile=mobile)
@@ -318,7 +422,13 @@ def run(browser,url):
         p.add_init_script(f"if (!localStorage.length) Object.assign(localStorage,{seed})")
         p.goto(url+'#xi-mang')
         step(p,'use')
-        if mode=='3d':
+        if mode=='mix':
+            canvas(p)
+            orders(p)
+            canvas(p)
+            mixture(p)
+            check_old(p)
+        elif mode=='3d':
             canvas(p)
             student(p)
             recover(p)

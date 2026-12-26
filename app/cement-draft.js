@@ -10,7 +10,7 @@ export const steps = {
   silo: ['Silo xi măng', 'Silo chứa bột xi măng. Quan sát mức bột khi đóng bao.', 'Đóng bao'],
   bag: ['Đóng bao', 'Mức bột trong silo hạ xuống. Bao chứa bột xi măng.', 'Sử dụng xi măng'],
   use: ['Bàn trộn vữa', 'Chọn xi măng, nước và cát cho vào khay.', 'Trộn vữa'],
-  mortar: ['Vữa hay bê tông?', 'Đã có vữa sệt. Cần thêm gì để làm bê tông?'],
+  mortar: ['Vữa hay bê tông?', 'Xi măng, nước và cát tạo thành vữa. Cần thêm gì để đúc bệ?'],
   concrete: ['Bê tông', 'Sỏi hoặc đá nhỏ là cốt liệu thô. Kéo khay về phía khuôn.', 'Đổ khuôn'],
   poured: ['Bê tông trong khuôn', 'Tua nhanh quá trình đông kết và cứng dần.', 'Tua nhanh đóng rắn'],
   curing: ['Đang đóng rắn', 'Tua nhanh quá trình đông kết và cứng dần.', 'Xem kết quả'],

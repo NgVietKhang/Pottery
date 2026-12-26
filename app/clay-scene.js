@@ -1,6 +1,6 @@
 import * as T from './vendor/three/three.module.min.js';
-import { block, mesh, texture, daylight, shadows, motionBudget, getRenderer, release } from './scene.js';
-import { windowFrame, stem, point, matte, leaf } from './studio.js';
+import { block, mesh, texture, shadows, motionBudget, getRenderer, release } from './scene.js';
+import { stem, point, matte } from './studio.js';
 import { roomLight, sillRoom } from './sill-room.js';
 import { wheelVessel } from './vessel.js';
 
@@ -17,54 +17,6 @@ function lathe(parent, material, path) {
 }
 function ring(parent, material, r, y, size) {
   mesh(parent,new T.TorusGeometry(r,size,8,64).rotateX(PI/2),material,0,y,0);
-}
-
-export function room(scene) {
-  daylight(scene);
-  const rim = new T.DirectionalLight(0xffdda2,1.25);
-  rim.position.set(-3,3,-4);
-  scene.add(rim);
-  const studio = group(scene);
-  windowFrame(studio);
-  studio.position.x = -2;
-  const wood = matte(0xa95d35), cream = matte(0xffe4af);
-  const plaster = texture(512,(ctx,n) => {
-    ctx.fillStyle = '#edb185';
-    ctx.fillRect(0,0,n,n);
-    ctx.transform(1,0,.66,1,-150,0);
-    ctx.filter = 'blur(2px)';
-    ctx.fillStyle = '#ffda9c';
-    for (let i=0;i<4;i++) for (let j=0;j<3;j++) ctx.fillRect(i*104,j*158,91,142);
-  });
-  mesh(scene,new T.PlaneGeometry(7,5),new T.MeshLambertMaterial({map:plaster}),4.49,2,-2.35);
-  // Nhánh dây rủ cạnh cửa sổ, để hở khoảng sáng ngay sau đất và ca.
-  const vine = [];
-  for (let i=0; i<=10; i++) {
-    const tip = point(-1.86+.23*sin(i*.81),3.78-.29*i,-1.88);
-    vine.push(tip);
-    leaf(scene,tip,point(i%2 ? -.34 : .49,-.39,.18),.11,.172,i%2 ? 0x598446 : 0x91ae45);
-  }
-  stem(scene,vine,.018,matte(0x5f7840));
-  mesh(scene,block(.14,10,.42),cream,1.01,4,-2.43);
-  mesh(scene,block(5,.12,.68),wood,3.74,1.36,-1.96);
-  const sample = group(scene);
-  sample.position.set(1.78,1.42,-1.99);
-  sample.scale.setScalar(.88);
-  shadows(scene)(1.79,1.43,-1.99,1.04,.59,.7);
-  lathe(sample,glaze(0x488681),[[0,0],[.26,0],[.36,.14],[.39,.32],[.36,.49],
-    [.22,.64],[.19,.74],[.2,.82],[.16,.82],[.16,.74],[0,.65]]);
-  ring(sample,cream,.39,.32,.018);
-  ring(sample,cream,.2,.82,.016);
-  // Que gọt và dao nặn trên mặt gỗ, bên ngoài vùng thao tác.
-  const tools = group(scene);
-  tools.position.set(-2.32,.07,-.11);
-  tools.rotation.y = .22;
-  mesh(tools,block(.14,.12,1.4,.05),wood,0,0,.24);
-  mesh(tools,block(.14,.124,.16),glaze(0x806252),0,0,-.39);
-  stem(tools,[point(0,0,-.46),point(-.13,0,-.7),point(0,0,-.82),
-    point(.13,0,-.7),point(0,0,-.46)],.019,matte(0x423f40));
-  mesh(tools,block(.12,.1,1.57,.045),matte(0xcd8347),-.28,0,.11).rotation.y = -.08;
-  shadows(tools)(-.13,-.064,0,.77,2.83,.76);
 }
 
 function grain(color) {

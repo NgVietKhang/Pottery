@@ -101,6 +101,8 @@ def draw(p):
     p.click('#drawMode')
     assert draft(p)['actions']==actions and p.is_visible('#palette')
     assert screen_color(p,142,235)==ivory
+    # Cả phần bóng sát chân chậu phải khớp sau khi dựng lại góc chính diện.
+    assert before==p.evaluate('paintCanvas.toDataURL()')
     print('8 kích thước, chữ 100–200%, miệng, biên, dấu bằng phím, tẩy và xoay riêng đạt')
 
     p.click('#back')
@@ -143,6 +145,121 @@ def draw(p):
     ready(p)
     assert draft(p)['product']==dict(shape='round',actions=actions,glazed=True,fired=True)
     print('Đổi dáng, ngắt vuốt men, sửa, phủ tự động, lò 3D, soi, lưu và mở lại đạt')
+
+
+def pen(p):
+    cdp = p.context.new_cdp_session(p)
+
+    def resize(w,h,dpr):
+        cdp.send('Emulation.setDeviceMetricsOverride',
+                 dict(width=w,height=h,deviceScaleFactor=dpr,mobile=False))
+
+    def drag(a,b):
+        p.mouse.move(*point(p,*a))
+        p.mouse.down()
+        p.mouse.move(*point(p,*b))
+
+    # Đi từ phím tới UV, rồi chạm lại giữa con trỏ đã chiếu lên lưới.
+    for shape in ['round','tapered']:
+        load(p,shape=shape,tool='leaf')
+        ready(p)
+        p.press('#paint','ArrowUp')
+        for _ in range(8):
+            p.keyboard.press('ArrowRight')
+        p.keyboard.press('Shift+ArrowUp')
+        p.keyboard.press('Space')
+        cursor = p.locator('#cursor').bounding_box()
+        center = [cursor[k]+cursor[n]/2 for k,n in [('x','width'),('y','height')]]
+        p.mouse.click(*center)
+        actions = draft(p)['actions']
+        assert len(actions)==2 and actions[0]['paths']==[[2800,1710]],actions
+        tapped = actions[1]['paths'][0]
+        assert max(abs(a-b) for a,b in zip([2800,1710],tapped))<=1,tapped
+        print(shape,'· nhấn phím [2800, 1710], chạm giữa con trỏ',tapped)
+        p.click('#undo')
+        p.click('#undo')
+        tool(p,'broad')
+        drag((6,200),(145,200))
+        p.mouse.up()
+        # Nét đi vào từ nền chỉ bắt đầu tại mẫu hợp lệ đầu tiên.
+        assert len(draft(p)['actions'])==1 and not pixel(p,6,200)[3]
+        p.click('#undo')
+        for i,(r,g,b) in enumerate([(23,79,186),(0,140,128),(239,80,57),(255,180,0)]):
+            p.locator('.swatch').nth(i).click()
+            x = 125+50*i
+            p.mouse.click(*point(p,x,126))
+            u,v = draft(p)['actions'][-1]['paths'][0]
+            assert pixel(p,u/10,v/10)==[r,g,b,255]
+            red,green,blue,_ = screen_color(p,x,126)
+            assert [blue>red+50,green>red+50,red>green+60,green>blue+70][i]
+        tool(p,'erase')
+        p.mouse.click(*point(p,225,126))
+        assert not pixel(p,225,126)[3]
+        p.click('#undo')
+        assert pixel(p,225,126)[3]==255
+
+    # Chỉ đổi mật độ, sau đó đổi hướng khi vẫn đang giữ chuột.
+    tool(p,'fine')
+    for w,h,dpr in [(390,844,3),(844,390,2)]:
+        n = len(draft(p)['actions'])
+        drag((162,199),(181,199))
+        resize(w,h,dpr)
+        p.mouse.move(*point(p,264,215))
+        p.wait_for_function("n=>JSON.parse(localStorage['silicate.pottery']).actions.length===n+1",arg=n)
+        p.wait_for_function("()=>paintCanvas.width>stage.clientWidth")
+        saved = draft(p)
+        p.mouse.up()
+        assert draft(p)==saved and not pixel(p,264,215)[3]
+        assert p.evaluate('paint.width===800 && paint.height===800')
+        p.mouse.click(*point(p,200,245))
+        assert len(draft(p)['actions'])==n+2
+    resize(390,844,1)
+    p.wait_for_function("()=>paintCanvas.width===390")
+    drag((130,167),(160,167))
+    p.evaluate('turnMode.click()')
+    assert p.is_visible('#palette')
+    p.evaluate("document.querySelector('#pottery .book').click()")
+    p.wait_for_selector('#handbook[open]')
+    saved = draft(p)
+    p.mouse.up()
+    p.keyboard.press('Escape')
+    p.click('#turnMode')
+    before = p.evaluate('paintCanvas.toDataURL()')
+    drag((8,211),(263,211))
+    p.mouse.up()
+    assert before==p.evaluate('paintCanvas.toDataURL()')
+    drag((130,167),(238,167))
+    p.evaluate('drawMode.click()')
+    assert p.is_hidden('#palette')
+    p.mouse.up()
+    assert before!=p.evaluate('paintCanvas.toDataURL()')
+    p.click('#drawMode')
+    assert draft(p)==saved
+    print('Bốn màu, tẩy, hoàn tác, kéo từ nền, đổi DPR, xoay máy, mở sổ và đổi chế độ đạt')
+
+
+def failure(p,lost):
+    load(p,tool='broad')
+    ready(p)
+    if not lost:
+        p.evaluate("""async ()=>{
+          const {getRenderer}=await import('./scene.js');
+          getRenderer('paintCanvas').render=()=>{throw Error('Lỗi vẽ thử')};
+        }""")
+    p.mouse.move(*point(p,156,203))
+    p.mouse.down()
+    if lost:
+        p.evaluate("paintCanvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
+    p.wait_for_selector('#paintMode')
+    p.mouse.up()
+    assert len(draft(p)['actions'])==1 and pixel(p,156,203)[3]
+    assert p.is_hidden('#turnMode') and p.is_visible('#palette')
+    p.mouse.click(*point(p,240,203))
+    assert len(draft(p)['actions'])==2 and pixel(p,240,203)[3]
+    p.click('#undo')
+    assert not pixel(p,240,203)[3] and pixel(p,156,203)[3]
+    step(p,'draw')
+    print('Mất WebGL2' if lost else 'Lỗi kết xuất','giữa nét, vẽ tiếp và hoàn tác ở 2D đạt')
 
 
 def layers(p):
@@ -259,7 +376,7 @@ def flat(p):
 
 
 def run(browser,url):
-    for mode in ['draw','inspect','no-gl','no-module']:
+    for mode in ['pen','draw','inspect','no-gl','no-module']:
         mobile = mode=='inspect'
         p=browser.new_page(viewport=dict(width=390,height=844),has_touch=mobile,is_mobile=mobile,
                            device_scale_factor=3 if mobile else 1,reduced_motion='reduce')
@@ -274,7 +391,11 @@ def run(browser,url):
         if mode=='no-module':
             p.route('**/paint-scene.js',lambda r:r.abort())
         p.goto(url+'#gom')
-        if mode=='draw':
+        if mode=='pen':
+            pen(p)
+            failure(p,True)
+            failure(p,False)
+        elif mode=='draw':
             draw(p)
             layers(p)
         elif mode=='inspect':

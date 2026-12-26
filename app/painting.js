@@ -14,17 +14,31 @@ export function painting(main, data, pad, glass, handling) {
   });
   observer.observe(stage);
 
-  function draw() {
+  // Đổi màn hình có thể đổi DPR mà không đổi chiều rộng CSS.
+  let density;
+  function watchDensity() {
+    density = matchMedia(`(resolution: ${devicePixelRatio}dppx)`);
+    density.addEventListener('change',densityChanged,{once:true});
+  }
+  function densityChanged() {
+    watchDensity();
+    pad.finish();
+    handling.cancel();
+    draw();
+  }
+  watchDensity();
+
+  function draw(patch) {
     if (!view || paused || disposed) return;
     cancelAnimationFrame(frame);
     if (start!=null) {
       const t = reduced.matches ? 1 : Math.min(1,(performance.now()-start)/460);
       coverage = from+(1-from)*t;
-      if (t<1) frame = requestAnimationFrame(draw);
+      if (t<1) frame = requestAnimationFrame(() => draw());
       else start = null;
     }
     try {
-      view.draw(rotation,coverage,dirty);
+      view.draw(rotation,coverage,dirty,patch);
       dirty = false;
     } catch {
       fallback();
@@ -33,7 +47,7 @@ export function painting(main, data, pad, glass, handling) {
   function request() {
     if (!view || paused || disposed) return;
     cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(draw);
+    frame = requestAnimationFrame(() => draw());
   }
   function controls() {
     const editing = step==='draw';
@@ -56,6 +70,7 @@ export function painting(main, data, pad, glass, handling) {
   modes.onclick = e => {
     const button = e.target.closest('button');
     if (!button || pad.busy() || handling()) return;
+    if ((button.id==='turnMode')===turning) return;
     turning = button.id==='turnMode';
     controls();
     rotate(turning ? .52 : 0);
@@ -106,7 +121,14 @@ export function painting(main, data, pad, glass, handling) {
       }
       controls();
     },
-    ink() { dirty = true; request(); },
+    ink(patch) {
+      // drawing.js đã gom các mẫu di chuyển trong cùng một khung.
+      const partial = patch && !dirty;
+      dirty = true;
+      if (patch) draw(partial && patch);
+      else request();
+    },
+    hitAt(x,y) { return view?.hitAt(x,y); },
     pick(x,y) { return view ? view.pick(x,y) : [x,y]; },
     project(x,y) { return view ? view.project(x,y) : [x,y]; },
     preview(point) {
@@ -131,6 +153,7 @@ export function painting(main, data, pad, glass, handling) {
       disposed = true;
       cancelAnimationFrame(frame);
       observer.disconnect();
+      density.removeEventListener('change',densityChanged);
       view?.dispose();
       modes.onclick = turn.onclick = null;
       modes.hidden = turn.hidden = get('#paintMode').hidden = true;

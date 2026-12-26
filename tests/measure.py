@@ -144,7 +144,7 @@ def measure_glass(browser,url):
     p.close()
 
 
-def measure(browser, url):
+def measure_pen(browser, url):
     p = browser.new_page(
         viewport=dict(width=390, height=844), device_scale_factor=3, has_touch=True, is_mobile=True
     )
@@ -156,12 +156,27 @@ def measure(browser, url):
     canvas = p.locator("#paint")
     r = canvas.bounding_box()
     print("Cạnh lớp màu", canvas.evaluate("c=>c.width"), "px")
-    p.evaluate("""()=>{
-      window.penTimes=[];
-      paint.addEventListener('pointermove',()=>{window.received=performance.now()},true);
-      paint.addEventListener('pointermove',()=>penTimes.push(performance.now()-received));
-    }""")
     p.mouse.move(r["x"] + 0.7 * r["width"], r["y"] + 0.5 * r["height"])
+    # Ghép lượt render với sự kiện đầu tiên đang chờ, kể cả khi gộp nhiều mẫu.
+    # Đo tới lúc JS gửi xong lệnh, chưa bao gồm thời gian hiển thị của GPU.
+    p.evaluate("""async ()=>{
+      const renderer=(await import('./scene.js')).getRenderer('paintCanvas');
+      const render=renderer.render;
+      let pending, received;
+      window.penTimes=[];
+      window.submitted=[];
+      paint.addEventListener('pointermove',()=>{
+        received=performance.now();
+        pending ??= received;
+      },true);
+      paint.addEventListener('pointermove',()=>penTimes.push(performance.now()-received));
+      renderer.render=function(...args){
+        render.apply(this,args);
+        if (pending!=null) submitted.push(performance.now()-pending);
+        pending=null;
+      };
+      window.restoreRender=()=>{renderer.render=render};
+    }""")
     p.mouse.down()
     p.evaluate("""()=>{
       window.framesAt=[];
@@ -176,13 +191,22 @@ def measure(browser, url):
             r["y"] + (0.5 + 0.18 * math.sin(i * 0.08)) * r["height"],
         )
     p.mouse.up()
-    ts = p.evaluate("()=>{window.stopFrames=true;return framesAt}")
+    ts, moves, rendered = p.evaluate("""()=>{
+      window.stopFrames=true;
+      restoreRender();
+      return [framesAt,penTimes,submitted];
+    }""")
     delta = [b - a for a, b in zip(ts, ts[1:])]
-    print(
-        f"Vẽ · {1000/stats.mean(delta):.1f} lượt rAF/s, {len(delta)} khoảng, "
-        f"p95 {stats.quantiles(delta,n=100)[94]:.1f} ms, tối đa {max(delta):.1f} ms"
-    )
-    print("Bút · xử lý đồng bộ tối đa", p.evaluate("Math.max(...penTimes)"), "ms")
+    print(f"Vẽ · {1000/stats.mean(delta):.1f} lượt rAF/s")
+    for label, values in [('Khoảng rAF',delta), ('JS đồng bộ',moves), ('Tới khi gửi lệnh vẽ',rendered)]:
+        p95 = stats.quantiles(values,n=100,method='inclusive')[94]
+        print(f"{label} · {len(values)} mẫu, trung vị {stats.median(values):.2f} ms, "
+              f"p95 {p95:.2f} ms, tối đa {max(values):.2f} ms")
+    return p
+
+
+def measure(browser, url):
+    p = measure_pen(browser,url)
     p.set_viewport_size(dict(width=1366, height=768))
     p.locator(".route:visible").click()
     p.click("#presentHere")

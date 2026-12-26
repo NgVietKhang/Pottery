@@ -46,7 +46,7 @@ const pot = get('#pot'), next = get('#next'), lens = get('#lens');
 const surface = {
   pick: (x,y) => studio ? studio.pick(x,y) : [x,y],
   project: (x,y) => studio ? studio.project(x,y) : [x,y],
-  ink: () => studio?.ink(),
+  ink: patch => studio?.ink(patch),
   inspect
 };
 const glass = magnifier(canvas,surface);
@@ -408,7 +408,10 @@ function commit(point, x, y) {
   }
 }
 const handling = gestures(pot, event => {
-  if (main.classList.contains('turning')) return true;
+  if (main.classList.contains('turning')) {
+    const r = pot.getBoundingClientRect();
+    return studio.hitAt((event.clientX-r.left)*400/r.width,(event.clientY-r.top)*400/r.height);
+  }
   if (!pot.classList.contains('interactive')) return false;
   if (work) return work.hit(event);
   if (!lens.hidden) {

@@ -88,16 +88,33 @@ export function drawing(canvas, data, commit, onStart, surface) {
     surface.ink();
   }
 
+  // Bao cả trung điểm nối đoạn trước và độ rộng cọ. Đường Bézier
+  // luôn nằm trong khung bao các điểm điều khiển.
+  function bounds() {
+    const radius = sizes[active.action.tool]/2;
+    let left=400, right=0, top=400, bottom=0;
+    for (let i=Math.max(0,rendered-4);i<line.length;i+=2) {
+      const px=line[i]/10, py=line[i+1]/10;
+      left=Math.min(left,px-radius);
+      right=Math.max(right,px+radius);
+      top=Math.min(top,py-radius);
+      bottom=Math.max(bottom,py+radius);
+    }
+    return {left,right,top,bottom};
+  }
+
   function flush(end = false) {
     cancelAnimationFrame(frame);
     frame = null;
     if (!line) return;
-    if (line.length > 2 || !rendered) {
+    const changed = line.length > 2 || !rendered;
+    const patch = !end && bounds();
+    if (changed) {
       paint(ctx, mask, data.shape, active.action, line, rendered, end);
-      surface.ink();
     }
     rendered = line.length;
     if (end) line = null;
+    if (changed) surface.ink(patch);
   }
 
   function finish(event) {
@@ -155,19 +172,22 @@ export function drawing(canvas, data, commit, onStart, surface) {
     if (active || !event.isPrimary || event.button !== 0 || data.step !== 'draw' || canvas.tabIndex<0) return;
     event.preventDefault();
     canvas.setPointerCapture(event.pointerId);
-    active = { id: event.pointerId, rect: canvas.getBoundingClientRect(), action: newAction() };
+    active = { id: event.pointerId, dpr: devicePixelRatio, rect: canvas.getBoundingClientRect(), action: newAction() };
     sample(event);
     if (line) onStart();
     if (active.action.tool in stamps) flush(true);
   });
   canvas.addEventListener('pointermove', event => {
     if (active?.id !== event.pointerId || active.action.tool in stamps) return;
+    // Có trình duyệt đổi mật độ trước khi báo resize hoặc media change.
+    if (active.dpr!==devicePixelRatio) return finish(event);
     const samples = event.getCoalescedEvents?.();
     if (samples?.length) samples.forEach(sample);
     else sample(event);
   });
   canvas.addEventListener('pointerup', event => {
-    if (active?.id === event.pointerId && !(active.action.tool in stamps)) sample(event);
+    if (active?.id === event.pointerId && active.dpr===devicePixelRatio &&
+        !(active.action.tool in stamps)) sample(event);
     finish(event);
   });
   canvas.addEventListener('lostpointercapture', finish);

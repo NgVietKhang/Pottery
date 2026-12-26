@@ -1,43 +1,60 @@
 import * as T from './vendor/three/three.module.min.js';
 import { getRenderer, release, mesh, shadows } from './scene.js';
-import { room, turntable, wheelTop, frameWheel } from './clay-scene.js';
+import { roomLight, sillRoom } from './sill-room.js';
+import { turntable, wheelTop, frameWheel } from './clay-scene.js';
 import { ceramic, geometryFor } from './vessel.js';
 import { colors } from './patterns.js';
 import { matte } from './studio.js';
 
-// Chén màu và cọ đặt bên bàn xoay, ngoài vùng đặt bút.
+// Vén dụng cụ sang hai bên, chừa cả bụng chậu tròn khi xoay.
 function brushes(scene) {
-  const set = new T.Group();
-  scene.add(set);
-  set.position.set(1.74,0,.08);
-  const china = new T.MeshPhongMaterial({color:0x387779,shininess:54});
-  function cup(x,z,size) {
-    const path = [[0,0],[.19,0],[.21,.03],[.25,size],[.23,size+.025],[.21,size],[.17,.03],[0,.03]];
-    mesh(set,new T.LatheGeometry(path.map(p=>new T.Vector2(...p)),36),china,x,0,z);
-    shadows(set)(x,.008,z,.83,.73,.64);
-  }
-  cup(0,-.58,.68);
+  const jar = new T.Group(), bowls = new T.Group();
+  scene.add(jar,bowls);
+  const turned = (path,n=32) => new T.LatheGeometry(path.map(p=>new T.Vector2(...p)),n);
+  const porcelain = color => new T.MeshPhongMaterial({color,shininess:48,specular:0x64543c});
+  const brass = porcelain(0xcf9557), ivory = porcelain(0xffeac3);
+  const shade = shadows(jar), contact = shadows(bowls);
+  mesh(jar,turned([[0,0],[.19,0],[.21,.04],[.25,.66],[.26,.69],[.25,.71],
+    [.22,.71],[.2,.68],[.16,.07],[0,.07]]),porcelain(0x234e48),0,0,0);
+  mesh(jar,new T.TorusGeometry(.252,.012,6,32).rotateX(Math.PI/2),brass,0,.665,0);
+  shade(.06,.006,0,1,.86,.9);
+
+  const bamboo = matte(0xc47e39), lacquer = matte(0x763821);
+  const handle = new T.CylinderGeometry(.025,.018,1.1,10);
+  const band = turned([[.026,0],[.033,.01],[.033,.045],[.029,.05],[.035,.15]],12);
+  const tip = turned([[0,0],[.034,0],[.05,.07],[.043,.125],[.018,.19],[0,.255]],12);
+  const bowl = turned([[0,0],[.125,0],[.13,.035],[.2,.075],[.239,.165],
+    [.236,.18],[.21,.18],[.18,.1],[.12,.05],[0,.05]]);
+  const pool = new T.CylinderGeometry(.206,.195,.016,32);
   for (const [i,color] of colors.entries()) {
     const brush = new T.Group();
-    set.add(brush);
-    brush.position.set(.056*(i-1.5),.45,-.58);
-    brush.rotation.z = .28-.19*i;
-    brush.rotation.x = .12*Math.sin(i*2);
-    const tip = .76+.095*(i%3);
-    mesh(brush,new T.CylinderGeometry(.028,.021,tip),matte(0xe69e51),0,tip/2,0);
-    mesh(brush,new T.CylinderGeometry(.044,.032,.16),matte(0x9d6e43),0,tip,0);
-    mesh(brush,new T.SphereGeometry(.045,12,12),matte(color),0,tip+.17,0).scale.y = 2.5;
-    const x = -.015+.47*(i%2), z = .15+.47*Math.floor(i/2);
-    cup(x,z,.13);
-    mesh(set,new T.CircleGeometry(.216,32).rotateX(-Math.PI/2),matte(color),x,.123,z);
+    jar.add(brush);
+    brush.position.set(.035*(i-1.5),.08,0);
+    brush.rotation.set(i%2 ? -.1 : .12,0,.15-.1*i);
+    brush.scale.y = [.89,1.06,.97,.82][i];
+    const ink = porcelain(color);
+    mesh(brush,handle,i%2 ? bamboo : lacquer,0,.55,0);
+    mesh(brush,band,brass,0,1.1,0);
+    mesh(brush,tip,ink,0,1.25,0);
+    const x = -.5*(i%2), z = .95*Math.floor(i/2);
+    mesh(bowls,bowl,ivory,x,0,z);
+    mesh(bowls,pool,ink,x,.161,z);
+    contact(x+.045,.006,z,.8,.68,.82);
   }
+  return halfWidth => {
+    // Màn hẹp cắt bớt chén ngoài cùng, giữ nguyên tỉ lệ chậu.
+    const extra = Math.max(0,Math.min(.4,halfWidth-1.49));
+    jar.position.set(1.65+.21*extra,0,-1.03);
+    bowls.position.set(-1.31-.28*extra,0,-1.95);
+  };
 }
 
 export function mount(stage, pot, paint, shape, lost) {
   const renderer = getRenderer('paintCanvas'), canvas = renderer.domElement;
   const scene = new T.Scene();
-  room(scene);
-  brushes(scene);
+  roomLight(scene);
+  sillRoom(scene,false);
+  const arrange = brushes(scene);
   const {disk} = turntable(scene);
   const geo = geometryFor(shape), coat = {value:0};
   const map = new T.CanvasTexture(paint);
@@ -48,48 +65,84 @@ export function mount(stage, pot, paint, shape, lost) {
   const camera = new T.OrthographicCamera(-2,2,2,-2,.1,60);
   const span = frameWheel(camera);
   const ray = new T.Raycaster();
-  let w, h, size, previousAngle;
+  let w, h, size, dpr, previousAngle;
   // Giữ nền trong bộ đệm. Khi vẽ chỉ cần kết xuất lại chính thân chậu.
   body.layers.enable(1);
   scene.traverse(obj => { if (obj.isLight) obj.layers.enable(1); });
-  function draw(angle, coverage, dirty) {
-    const full = w!==stage.clientWidth || h!==stage.clientHeight || size!==pot.clientWidth;
-    if (full) {
+  // Ở chính diện, sai lệch giữa UV và hình chiếu là tuyến tính trên
+  // từng tam giác. Lấy biên lớn nhất tại đỉnh để không cắt mất mép nét.
+  function inkMargin() {
+    const {position,uv} = geo.attributes, v = new T.Vector3();
+    let margin = 0;
+    for (let i=0;i<position.count;i++) {
+      if (!uv.getX(i)) continue;
+      v.fromBufferAttribute(position,i).applyMatrix4(body.matrixWorld).project(camera);
+      margin = Math.max(margin,Math.abs(200+200*v.x*w/size-400*uv.getX(i)),
+        Math.abs(200+200*v.y*h/size-400*uv.getY(i)));
+    }
+    return margin+2;
+  }
+  let margin;
+  function clipInk({left,top,right,bottom}) {
+    margin ??= inkMargin();
+    const sx = canvas.width*size/(400*w), sy = canvas.height*size/(400*h);
+    const x = Math.floor(canvas.width/2+(left-200-margin)*sx);
+    const y = Math.floor(canvas.height/2+(200-bottom-margin)*sy);
+    renderer.setScissor(x,y,Math.ceil((right-left+2*margin)*sx)+1,Math.ceil((bottom-top+2*margin)*sy)+1);
+    renderer.setScissorTest(true);
+  }
+  function draw(angle, coverage, dirty, patch) {
+    const resize = w!==stage.clientWidth || h!==stage.clientHeight || size!==pot.clientWidth ||
+      dpr!==devicePixelRatio;
+    // Chân chậu tiếp xúc với bóng trên đĩa. Khi kết thúc nét hoặc
+    // chạm vùng chân, vẽ lại cả đĩa để giữ đúng thứ tự che khuất.
+    const full = resize || angle!==previousAngle || (dirty && (!patch || patch.bottom>=300));
+    if (resize) {
       w = stage.clientWidth;
       h = stage.clientHeight;
       size = pot.clientWidth;
       if (!size) return;
-      const ratio = Math.min(devicePixelRatio,2,Math.sqrt(850000/(w*h)));
+      dpr = devicePixelRatio;
+      const ratio = Math.min(dpr,2,Math.sqrt(850000/(w*h)));
       renderer.setSize(Math.round(w*ratio),Math.round(h*ratio),false);
       const unit = span/size;
       camera.right = unit*w/2;
       camera.left = -camera.right;
+      arrange(camera.right);
       camera.top = unit*h/2;
       camera.bottom = -camera.top;
       camera.updateProjectionMatrix();
     }
-    if (!full && !dirty && angle===previousAngle && coverage===coat.value) return;
+    if (!full && !dirty && coverage===coat.value) return;
     previousAngle = angle;
     if (dirty) map.needsUpdate = true;
     disk.rotation.y = angle;
     coat.value = coverage;
+    const background = scene.background;
     try {
       if (!full) {
+        if (patch && !angle && !coverage) clipInk(patch);
+        scene.background = null;
         camera.layers.set(1);
         renderer.autoClear = false;
         renderer.clearDepth();
       }
       renderer.render(scene,camera);
     } finally {
+      renderer.setScissorTest(false);
+      scene.background = background;
       renderer.autoClear = true;
       camera.layers.set(0);
     }
   }
 
   // Lấy tam giác gần nhất, kể cả khi chạm phải phần che khuất tranh.
-  function pick(x,y) {
+  function hitAt(x,y) {
     ray.setFromCamera({x:(x-200)*size/(200*w), y:(200-y)*size/(200*h)},camera);
-    const hit = ray.intersectObject(body,false)[0];
+    return ray.intersectObject(body,false)[0];
+  }
+  function pick(x,y) {
+    const hit = hitAt(x,y);
     if (hit?.face.materialIndex!==0) return null;
     return [hit.uv.x*400,(1-hit.uv.y)*400];
   }
@@ -117,7 +170,7 @@ export function mount(stage, pot, paint, shape, lost) {
 
   canvas.addEventListener('webglcontextlost',lost);
   pot.prepend(canvas);
-  return {draw,pick,project,dispose() {
+  return {draw,pick,project,hitAt,dispose() {
     canvas.removeEventListener('webglcontextlost',lost);
     canvas.remove();
     release(scene);

@@ -2,7 +2,7 @@
 
 ## Thế hệ 2 · Đã duyệt phương án D
 
-**Đã hoàn thành [V13 · Phủ men trên mặt cong](MEGAPLAN-3D-V2.md#v13). Tiếp theo là [V14 · Lò gạch và cửa gió](PROMPTS-3D-V2.md#v14).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
+**Đã hoàn thành [V14 · Lò gạch và cửa gió](MEGAPLAN-3D-V2.md#v14). Tiếp theo là [V15 · Kính soi và lát cắt 3D](PROMPTS-3D-V2.md#v15).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
 
 **Quyết định của chủ web** · “phối cả 3 đi”. Dùng một hướng mỹ thuật thống nhất như phương án D đã trình bày.
 
@@ -13,6 +13,64 @@
 **Bàn giao** · Quyết định đã có hiệu lực cho toàn bộ 24 phiên. V01 chỉ chỉnh cách nhìn và ánh sáng trên bậu dùng chung. V02 mới sửa chất liệu lọ. Lò gốm từng là Phase 1 của lộ trình cũ, nay được nâng cấp ở V14. Giữ các quy định bài học, dữ liệu, kiểm thử và Git trong `agents.md`.
 
 **Kiểm tra sau khi chốt D** · Đã đối chiếu 24 prompt trong bản đọc HTML với Markdown, kiểm tra liên kết và thứ tự bàn giao V01–V24. Thử chọn phiên, sao chép V01 và xem bố cục ở 320 × 568, 390 × 844, 1366 × 768 trên Chromium headless qua HTTP cục bộ. Phiên chốt chỉ sửa tài liệu.
+
+### V14 · Lò gạch và cửa gió · Đạt
+
+**Phạm vi** · Cây làm việc sạch ở V12. Lấy `origin/main` mới nhất tại `a847834` (V13), giữ nguyên nhánh `work`. Chỉ thay bước `firing`. Giữ `app/kiln.js`, nhịp ổn định, giữ nhiệt, làm nguội, cấu trúc nháp, hai dáng và thành phẩm trước đó. Theo Bài 5, chậu đã khô, vẽ dưới men, tráng lớp men thủy tinh mỏng rồi nung, để nguội trước khi soi. Dùng mức tương đối cho mô phỏng. Không gán °C chung cho gốm.
+
+**Phương án D** · Giữ gạch đất nung ấm và ánh ngày từ trái của A. Thêm các hàng gạch so le trong lòng vòm, hai đà và 11 song đỡ thanh củi, vân mặt cắt, núm đồng, cửa trượt và nan nằm trong hốc gang. Chậu trên kệ, hai hàng lửa dạng khối và than ở buồng dưới. Thay bốn đèn tầm xa bằng hai nguồn ngắn dưới kệ. Ánh hắt theo mức nhiệt, rõ nhất trên gạch sát lửa và chân chậu. Bản 2D cũng có vỉ, củi, khe thay đổi theo núm và ánh hắt ở buồng dưới. Tăng tương phản thước và viền nút gió. Không thêm tài nguyên ngoài.
+
+**Cách thử** · Từ **02 Gốm → Tráng men → Phủ tự động → Nung chậu** hoặc **Trình chiếu → 6 phút → 2:50**. Đổi góc nhìn khi lò còn trống. Chạm đống củi hoặc bấm **Thêm củi**. Bấm **+** hai lần tới **Lớn**, kiểm tra **Giữ nhiệt** bị khóa. Bấm **−** về **Vừa**, chờ **Đủ nhiệt**, giữ rồi đợi nguội. Ra khỏi mức vừa thì phải ổn định lại. Tải lại bắt đầu từ đầu nhịp đã lưu. Đến màn soi vẫn giữ thành phẩm cũ.
+
+**Ảnh** · Giải nén `V14.zip` ngoài Git, mở `V14/index.html`. Đã kiểm tra đủ 90 ảnh, lọc theo cỡ, đường hiển thị và nhịp. 45 cặp trước/sau cùng góc ở 320 × 568, 390 × 844, 1366 × 768, DPR 1, tắt tiếng, giảm chuyển động. Dùng `tests/phase2.json` đặt về xem thử men, dáng Loe với sen, lá, sóng, vệt san hô và khe tẩy. Có góc nhìn thẳng, lò trống, yếu, quá mạnh, đủ nhiệt, nguội 70% thời gian, bước trước, sau và mẫu lớp riêng. Chặn mô-đun lò để chụp 2D. Khi xem ảnh phát hiện xoay vân làm lệch trục củi và cắt mất một đầu ở 390 px. Đã sửa để xoay quanh trục dọc cục bộ rồi chụp lại.
+
+**Lệnh** · Chromium 156.0.8078.79 headless qua Playwright, HTTP cục bộ dưới `/Pottery/`. `$flat` là tệp thực thi tạm chạy `exec /usr/bin/chromium --disable-webgl "$@"` qua `/bin/sh`.
+
+```sh
+python3 build.py
+python3 -u tests/kiln.py --chromium /usr/bin/chromium
+python3 -u tests/paint3d.py --chromium /usr/bin/chromium
+python3 -u tests/measure.py --chromium /usr/bin/chromium
+python3 -u tests/play.py --chromium "$flat"
+python3 -u tests/play.py --chromium /usr/bin/chromium
+```
+
+**Kết quả**
+
+- `kiln` thử hai cách thêm củi, chạm đúp, phím, gió trước củi, tăng quá rồi giảm, rời mức đủ, hai góc, chọn xưởng, ẩn tab, về xem men, mẫu lớp và trả lại bài riêng. Bổ sung tải lại ở lò trống, yếu, ổn định, quá mạnh, đủ nhiệt, giữ và nguội bằng đồng hồ thử có kiểm soát bên cạnh hành trình chạy theo thời gian thật. Đo kênh đỏ trên gạch trái theo tọa độ chiếu. Từ thấp đến cao là lò trống, nguội 70%, yếu, đủ, quá mạnh. So vùng miệng và thân trên giữa lò trống và gió lớn thấy khớp. Thử mất ngữ cảnh, lỗi vẽ sau khi đã thêm củi, chặn WebGL2 hoặc Three.js, phần nháp lò sai và tiếp tục bằng 2D.
+- `paint3d` qua hai dáng, bốn màu, tẩy, phím, cảm ứng DPR 3, phủ men, sửa, nung, soi, lưu, chậu trơn, chặn mô-đun và lỗi giữa thao tác. Mặt sau và tẩy hết đều có 0 điểm khác so với chậu trơn theo ngưỡng của bộ thử.
+- Kiểm tra riêng bằng Playwright với `phase1.json` từ xem men, cả 3D và 2D. Qua tám kích thước từ 320 × 568 tới 1920 × 1080, chữ 100/125/150/200%, nút tối thiểu 48 × 48 CSS px. Thử thả ngoài, chuyển focus khi giữ phím cách, bấm củi bằng chuột, im lặng, chuyển nháp v1 sang v2 và giữ nét đến khi soi. Tương phản tính từ màu CSS của chữ trạng thái thường và đủ nhiệt lần lượt 6,50 và 9,26 trên nền ngà. Vạch nhiệt cam, đỏ và lam so với rãnh lần lượt 4,05, 3,96 và 7,59.
+- `play` đạt trọn bộ trên WebGL2 và khi tắt WebGL. Thử 16 và 6 mốc, sổ tay giữa lần giữ nhiệt, thoát mẫu, bốn khóa lưu riêng, nháp v1, nháp hỏng và chặn lưu, cảm ứng, ba xưởng, làm lại một món, ôn tập và PNG. Lượt tắt WebGL chạy trước sửa xoay trục củi 3D. Đã chạy lại `kiln`, `paint3d` và kiểm tra riêng nháp v1 trên bản cuối. Trong lượt `measure`, phần lò chạy sau lần dựng cuối.
+
+**Đo** · ANGLE Vulkan SwiftShader, DPR 1 cho lò. Cộng gzip từng tệp, không tính bộ ảnh vào gói chạy. `measure` mở ba xưởng theo thứ tự 01 → 02 → 03. Mở bài V14 có 29 tệp, 923.646 byte, 255.815 byte gzip trong ngân sách 1.500.000. Ba xưởng lần lượt tải thêm 20.500 / 25.827 / 22.930 byte gzip. Kiểm tra cả 65 tệp trong từng ZIP khớp thư mục dựng.
+
+| Chỉ số | V13 | V14 |
+|---|---:|---:|
+| Mở thẳng nháp vẽ, byte gzip | 278.085 | 278.273 |
+| Tải thêm từ nháp vẽ tới lò, byte gzip | 5.634 | 6.937 |
+| ZIP web, byte | 382.575 | 384.066 |
+| Lệnh vẽ / tam giác, khung toàn cảnh khi có lửa | 46 / 32.458 | 32 / 39.502 |
+| Lệnh vẽ / tam giác, khung chỉ đổi dáng lửa | 46 / 32.458 | 30 / 11.082 |
+| Geometry / texture / bộ đệm khi có lửa | 13 / 6 / 55 | 14 / 6 / 60 |
+
+**Chi phí vẽ** · V14 gộp 16 ngọn lửa trong một lần vẽ. Khi chỉ lửa chuyển động, giữ phần hình ngoài buồng đốt và bỏ tam giác của chậu, mái vòm. Đối chiếu khung cắt và toàn cảnh cùng thời điểm ở 390 × 844, gió lớn, không thấy điểm ảnh RGB khác. Dùng lại cơ chế hạ độ phân giải sau ba khung chậm liên tiếp. Đứng yên khi chưa nhóm và giả lập ẩn tab khi lửa cháy đều có 0 lần vẽ thêm trong một giây.
+
+**Vòng đời** · Ngoài `measure` ở 0/5/10, chạy lại phần lò bằng trình thử tạm tới 30 vòng **Xem thử men → Nung chậu → Thêm củi → Quay lại**, bật giảm chuyển động cho vòng lặp. Đếm lần tạo trừ lần xóa bộ đệm WebGL. Khi về bàn men ở cả bốn mốc, hai bản còn 156 bộ đệm, 4 canvas trong DOM và 130 bộ lắng nghe. Các geometry và texture lò đã vẽ đều nhận lệnh giải phóng. Heap JS sau thu gom ở 0/5/10/30 lần lượt là 5.970.496 / 6.255.800 / 6.453.128 / 6.820.712 byte (V13) và 6.008.180 / 6.284.920 / 6.535.696 / 6.886.944 byte (V14). Heap vẫn tăng ở cả hai bản, cần theo dõi ở V23. Chưa đo toàn bộ bộ nhớ GPU.
+
+**Lỗi khi thử** · Hai lượt `kiln` quá hạn khi chờ sang soi sau tải lại nhịp nguội. Mốc đầu đã khôi phục đúng và nút vẫn khóa. Riêng chỗ này dùng thời hạn mặc định 10 giây của trang thử thay cho hàm chờ 4 giây để bao gồm cả thời gian dựng lại cảnh và 2,1 giây nguội. Thêm kiểm tra ở 649/650 ms ổn định và 499/500 ms giữ, nguội khi giảm chuyển động. Không chỉnh đồng hồ trong ứng dụng.
+
+**Giới hạn** · Đo riêng phần đổi gió của `measure_kiln` trên hai bản cùng máy, sau khi các bộ khác kết thúc. Cùng nháp, bật chuyển động, tám lần đổi gió mỗi cỡ. Khoảng giữa các lần gọi lại và thời gian xử lý sự kiện JS tính bằng ms.
+
+| Bản và cỡ | Lượt rAF/s | Khoảng rAF trung vị / p95 | JS đồng bộ trung vị / p95 |
+|---|---:|---:|---:|
+| V13 · 390 × 844 | 3,5 | 258,4 / 481,6 | 3,95 / 7,04 |
+| V14 · 390 × 844 | 20,9 | 33,3 / 150,0 | 3,00 / 10,38 |
+| V13 · 1366 × 768 | 12,7 | 49,9 / 183,3 | 2,85 / 4,28 |
+| V14 · 1366 × 768 | 16,2 | 33,3 / 183,3 | 4,60 / 7,89 |
+
+Khi chạy cùng bộ khác, `measure` ghi V14 chỉ 5,9 và 3,1 lượt/s. Tải máy ảo dao động mạnh. Chưa đạt mục tiêu 30 lượt/s trên SwiftShader. Chưa đo độ trễ tới khi ảnh hiện ra trên màn hình hay thử điện thoại và máy chiếu vật lý.
+
+**Git và phát hành** · Đã xác minh [7b352ca](https://github.com/NgVietKhang/Pottery/commit/7b352cac81728c00a9c14f709fd62deb624dde8a) trên `origin/main`. [Pages](https://github.com/NgVietKhang/Pottery/actions/runs/51917949087) thành công. Đối chiếu `kiln-scene.js`, `firing.js`, `kiln.css` và `index.html` trên [web](https://ngvietkhang.github.io/Pottery/#gom) khớp từng byte với bản dựng sau khi thay thuộc tính đường dẫn học sinh ở index theo `build.py`. Dùng nháp thử ở 390 × 844 trên Pages, phủ men, thêm củi, tăng quá, giảm, giữ và chờ tới màn soi trên WebGL2 rồi chặn riêng mô-đun lò để thử lại bằng 2D. Tiếp theo là [V15 · Kính soi và lát cắt 3D](PROMPTS-3D-V2.md#v15).
 
 ### V13 · Phủ men trên mặt cong · Đạt
 

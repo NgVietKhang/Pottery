@@ -46,13 +46,21 @@
             <g id="log"><path d="M0-10h42l8 10-8 10H0" fill="#764329"/><circle r="10" fill="#e6ab67" stroke="#80462b" stroke-width="3"/><circle r="5" fill="none" stroke="#af6e41"/></g>
             <g id="tongue"><path fill="#ff7925" d="M0 0Q-28-7-10-50Q-6-40-1-35Q9-48 4-72Q40-5 0 0"/><path fill="#ffed93" d="M0 0Q-12-4 1-38Q20-9 0 0"/></g>
           </defs>
-          <g id="fuel2d"><use href="#log" transform="translate(173 346) scale(1.3)"/></g>
+          <radialGradient id="ember2d">
+            <stop stop-color="#ffac37"/><stop offset="1" stop-color="#ff5c0d" stop-opacity="0"/>
+          </radialGradient>
+          <ellipse id="glow2d" cx="179" cy="320" rx="105" ry="51" fill="url(#ember2d)"/>
+          <path d="M110 357h138" stroke="#211d1c" stroke-width="8"/>
+          <path d="M114 349h133" stroke="#786559" stroke-dasharray="7 6" stroke-width="10"/>
           <g id="fire2d"><use href="#tongue" x="146"/><use href="#tongue" x="185" transform="scale(1 .78)"/><use href="#tongue" x="221"/></g>
-          <g transform="translate(263 310)">
+          <use id="fuel2d" href="#log" transform="translate(176 336) rotate(-11)"/>
+          <g transform="translate(263 304)">
             <rect width="58" height="41" rx="5" fill="#423832"/>
-            <path d="M11 10v4m18-4v4m18-4v4" stroke="#ffeac5" stroke-width="3"/>
-            <path d="M8 25h42" stroke="#251d15" stroke-width="7"/>
-            <circle id="lever2d" cx="11" cy="25" r="8" fill="#eda95d"/>
+            <rect x="6" y="4" width="46" height="12" fill="#211c19"/>
+            <path d="M10 10h42" stroke="#958271" stroke-dasharray="3 5" stroke-width="12"/>
+            <rect id="shutter2d" y="4" width="42" height="12" fill="#705e51"/>
+            <path d="M8 28h42" stroke="#251d15" stroke-width="7"/>
+            <circle id="lever2d" cx="11" cy="28" r="8" fill="#eda95d" stroke="#ffc77b" stroke-width="2"/>
           </g>
           <g id="wood2d" transform="translate(337 371) rotate(-22)">
             <use href="#log"/><use href="#log" y="-21"/>

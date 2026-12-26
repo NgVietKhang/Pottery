@@ -21,10 +21,6 @@
 #pottery[data-step=firing] #pot > :is(#clay,#paint,#finish) {
   transform:translate(-5.25%,-2%) scale(.55);
 }
-#pottery[data-step=firing] #pot::after {
-  content:""; position:absolute; inset:20% 22% 32% 12%; border-radius:50% 50% 0 0;
-  background:radial-gradient(ellipse at bottom,#ff7815aa,transparent 76%); opacity:var(--heat,0);
-}
 #pottery[data-step=firing] #hearth { display:block }
 #wood2d { pointer-events:all; cursor:pointer }
 #kilnCanvas { display:block; width:100%; height:100%; position:absolute; inset:0; touch-action:manipulation }
@@ -47,20 +43,20 @@
   content:""; position:absolute; left:55%; right:30%; top:-3px; bottom:-3px;
   border:solid var(--accent); border-width:0 2px; background:#468b712b;
 }
-#heatTrack div { width:var(--level); height:100%; border-radius:inherit; background:#dc7a2b }
+#heatTrack div { width:var(--level); height:100%; border-radius:inherit; background:#ad501b }
 [data-heat=ready] #heatTrack div, [data-heat=holding] #heatTrack div { background:var(--accent) }
 [data-heat=ready] #heatLabel { color:var(--accent) }
 [data-heat=strong] #heatTrack div { background:#bd442a }
 #kilnHint { margin:0; font-weight:400; min-height:1.4em; color:#424e49 }
 #vent { flex-wrap:wrap; gap:2px; font-weight:600 }
 #vent span { margin-right:auto }
-#vent button {
+#pottery #vent button {
   border:1px solid var(--edge); border-radius:5px; width:48px;
   background:#fff; color:var(--accent); font:500 1.6rem/1 system-ui;
 }
 #vent output { min-width:3.6em; text-align:center }
-#vent button:disabled { background:transparent }
-[data-heat=weak] #moreAir, [data-heat=strong] #lessAir {
+#pottery #vent button:disabled { background:transparent; opacity:.72 }
+[data-heat=weak] #vent #moreAir, [data-heat=strong] #vent #lessAir {
   background:var(--selected); border-color:var(--accent);
 }
 #kilnAction {

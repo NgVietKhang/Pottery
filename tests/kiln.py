@@ -139,10 +139,126 @@ def interaction(p):
     p.reload()
     p.wait_for_function('()=>window.firstHeat')
     assert p.evaluate('firstHeat') == ['cooling', True]
-    step(p,'fired')
+    # Chờ cả thời gian nạp lại cảnh trên SwiftShader và 2,1 s nguội.
+    # Kiểm tra riêng biên thời gian mô phỏng trong checkpoints.
+    p.wait_for_selector('#pottery[data-step=fired]')
     assert draft(p)['product'] == old['product'] and draft(p)['actions'] == old['actions']
     assert 'kiln' not in draft(p)
     print('WebGL2, góc nhìn, chạm củi, quá gió, nháp, mẫu, mất WebGL, ẩn tab và tải lại đạt')
+
+
+def checkpoints(p):
+    # Khóa đồng hồ của mô phỏng để quan sát cả các nhịp ngắn trên máy chậm.
+    # Bài interaction bên trên vẫn chạy đủ thời gian thật, kể cả khi ẩn tab.
+    p.add_init_script("window.ms=0; performance.now=()=>ms")
+    old = load(p, shape='round')
+    p.wait_for_selector('#kilnCanvas')
+
+    def restore(label):
+        heat(p,label)
+        before = draft(p)
+        p.reload()
+        p.wait_for_selector('#kilnCanvas')
+        heat(p,label)
+        assert draft(p)==before
+        assert before['actions']==old['actions'] and before['product']==old['product']
+        assert '°C' not in p.inner_text('#kilnControls')
+        assert p.evaluate("""()=>[lessAir,moreAir,kilnAction,viewAngle].every(b=>
+            b.offsetWidth>=48 && b.offsetHeight>=48)""")
+
+    def sample():
+        # Chiếu điểm trên mặt trong viên gạch trái theo đúng camera đang dùng.
+        return p.evaluate("""async ()=>{
+          const {Vector3}=await import('./vendor/three/three.module.min.js');
+          const {getRenderer}=await import('./scene.js');
+          const renderer=getRenderer('kilnCanvas'), render=renderer.render;
+          let pt, top, bottom;
+          renderer.render=function(scene,camera){
+            pt=new Vector3(-1.36,.91,1.21).project(camera);
+            top=new Vector3(-.64,3.88,.45).project(camera);
+            bottom=new Vector3(.81,2.89,1.48).project(camera);
+            render.call(this,scene,camera);
+          };
+          viewAngle.click(); viewAngle.click();
+          renderer.render=render;
+          const ctx=document.createElement('canvas').getContext('2d');
+          const {width:w,height:h}=kilnCanvas;
+          ctx.canvas.width=w; ctx.canvas.height=h;
+          ctx.drawImage(kilnCanvas,0,0);
+          const wall=ctx.getImageData((1+pt.x)*w/2-1,(1-pt.y)*h/2-1,3,3).data;
+          const red=wall.reduce((s,c,i)=>s+(i%4===0?c:0),0)/9;
+          // Phần miệng và thân trên của chậu phải giữ nguyên.
+          const rim=ctx.getImageData((1+top.x)*w/2,(1-top.y)*h/2,
+                                     (bottom.x-top.x)*w/2,(top.y-bottom.y)*h/2);
+          ctx.canvas.width=rim.width;
+          ctx.canvas.height=rim.height;
+          ctx.putImageData(rim,0,0);
+          return [red,ctx.canvas.toDataURL()];
+        }""")
+
+    p.click('#moreAir')
+    restore('empty')
+    p.click('#lessAir')
+    cold, rim = sample()
+    p.press('#kilnAction','Space')
+    restore('weak')
+    weak, _ = sample()
+    p.click('#moreAir')
+    restore('warming')
+    p.click('#moreAir')
+    restore('strong')
+    hot, strong_rim = sample()
+    p.click('#lessAir')
+    p.evaluate('ms+=649')
+    heat(p,'warming')
+    p.evaluate('ms+=1')
+    restore('ready')
+    ready, _ = sample()
+    p.click('#kilnAction')
+    restore('holding')
+    p.evaluate('ms+=499')
+    heat(p,'holding')
+    p.evaluate('ms+=1')
+    restore('cooling')
+    p.evaluate('ms+=350')
+    p.wait_for_function("()=>heatTrack.getAttribute('aria-valuenow')==='19'")
+    cool, _ = sample()
+    assert cold < cool < weak < ready < hot, (cold,cool,weak,ready,hot)
+    assert rim == strong_rim
+    p.evaluate('ms+=149')
+    heat(p,'cooling')
+    p.evaluate('ms+=1')
+    step(p,'fired')
+    assert draft(p)['product']==old['product']
+    print('Tải lại từng nhịp, khóa giữ nhiệt, ánh hắt trên gạch và màu miệng chậu đạt')
+
+
+def draw_failure(p):
+    old = load(p)
+    p.wait_for_selector('#kilnCanvas')
+    p.click('#kilnAction')
+    heat(p,'weak')
+    p.evaluate("""async ()=>{
+      const {getRenderer}=await import('./scene.js');
+      const renderer=getRenderer('kilnCanvas'), render=renderer.render;
+      renderer.render=()=>{
+        renderer.render=render;
+        throw Error('Lỗi thử khi mở gió');
+      };
+      moreAir.click(); moreAir.click();
+    }""")
+    p.wait_for_selector('#kilnMode:text("2D")')
+    heat(p,'strong')
+    assert not p.locator('#kilnCanvas').count() and p.is_visible('#fuel2d')
+    assert draft(p)['kiln']==dict(phase='lit',air=2)
+    assert p.get_attribute('#shutter2d','width')=='6'
+    p.click('#lessAir')
+    heat(p,'ready')
+    assert p.get_attribute('#shutter2d','width')=='24'
+    p.click('#kilnAction')
+    step(p,'fired')
+    assert draft(p)['product']==old['product'] and draft(p)['actions']==old['actions']
+    print('Lỗi vẽ sau khi thêm củi, tiếp tục chỉnh gió, nung và nguội bằng 2D đạt')
 
 
 def fallback(p):
@@ -173,7 +289,7 @@ def fallback(p):
 
 
 def run(browser, url):
-    for mode in ('3d','no-gl','no-module'):
+    for mode in ('3d','checkpoints','draw-error','no-gl','no-module'):
         p = browser.new_page(viewport=dict(width=390,height=844),has_touch=True,
                              reduced_motion='reduce' if mode != '3d' else 'no-preference')
         errors = []
@@ -189,6 +305,10 @@ def run(browser, url):
         p.set_default_timeout(10000)
         if mode == '3d':
             interaction(p)
+        elif mode == 'checkpoints':
+            checkpoints(p)
+        elif mode == 'draw-error':
+            draw_failure(p)
         else:
             fallback(p)
         p.close()

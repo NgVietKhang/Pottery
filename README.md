@@ -67,6 +67,8 @@ Mở [02 Gốm](https://ngvietkhang.github.io/Pottery/#gom) trong một phiên m
 
 Mở **Trình chiếu** → **2:50 · Tráng men và nung** → **Phủ tự động** → **Nung chậu** để thử trên chậu mẫu. Nhấn **Bản học sinh** để về nháp riêng. Bản 3 phút có đường tắt từ đóng dấu sang soi men.
 
+Chạm đống củi hoặc chọn **Thêm củi**. Bấm **+** hai lần để thấy khe gió mở lớn, lửa cao hơn và gạch sát buồng đốt sáng lên. Bấm **−** về **Vừa**, chờ **Đủ nhiệt** rồi chọn **Giữ nhiệt**. Quan sát ánh hắt dịu dần khi chậu nguội. Đây là mô phỏng định tính trong bài học.
+
 Khi thiếu WebGL2, mất ngữ cảnh hoặc tải mô-đun 3D lỗi, dòng **Chế độ 2D** xuất hiện trên lò. Các nút và điều kiện nung giữ nguyên. Mở sổ tay, mở chọn xưởng, tạm dừng trình chiếu hoặc ẩn tab sẽ dừng cả cảnh và thời gian. Bật giảm chuyển động để rút ngắn hoạt cảnh. Vẫn cần tự chốt khi đủ nhiệt.
 
 ## Chạy từ mã nguồn
@@ -227,7 +229,7 @@ Ba lệnh đầu so từng tệp ZIP với bản build, giải nén vào thư m�
 
 `tests/garden3d.py` cần Chromium có WebGL2 và Pillow (`python3 -m pip install pillow`). Dùng thêm `--photos ../anh-goc-xanh` để giữ tệp PNG đã tải, so nét, vùng tẩy, tên, dáng từng món và ảnh dự phòng.
 
-Bài thử riêng `tests/kiln.py` cần Chromium có WebGL2. Bài thử kiểm tra hai góc nhìn, chạm củi, đổi gió vượt mức, khóa nút, tải lại, đổi bài mẫu, mất ngữ cảnh và hai đường dự phòng khi thiếu WebGL2 hoặc mô-đun Three.js.
+Bài thử riêng `tests/kiln.py` cần Chromium có WebGL2. Bài thử kiểm tra hai góc nhìn, hai cách thêm củi, đổi gió vượt mức, khóa nút, tải lại từng nhịp, ánh hắt trên gạch, màu miệng chậu và đổi bài mẫu. Thử chuyển qua 2D khi mất ngữ cảnh, lỗi vẽ sau khi thêm củi, thiếu WebGL2 hoặc thiếu mô-đun Three.js.
 
 `tests/sill.py` cần Chromium có WebGL2. Thử chạm hoa, lá và mép bệ ở hai góc với nháp cũ và lọ mới. Kiểm tra chạm kệ, bát và ống cọ, thả ngoài bậu, mất tiêu điểm, đi bằng phím, tăng chữ, quay lại, giữ thành phẩm khi làm nháp mới và khôi phục khi mất WebGL2. Chặn riêng WebGL2 và mô-đun Three.js để thử lại đường 2D.
 

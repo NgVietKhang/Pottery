@@ -62,10 +62,13 @@ export function fire(main, data, save, finish) {
   on(motion, 'change', paint);
 
   function flat(heat) {
-    pot.style.setProperty('--heat', heat);
-    get('#fire2d').setAttribute('transform', 'translate(0 357) scale(1 ' + (heat*1.04) + ')');
-    get('#lever2d').setAttribute('cx', 11+18*data.kiln.air);
-    const empty = data.kiln.phase === 'empty';
+    get('#glow2d').setAttribute('opacity', heat);
+    const {air, phase} = data.kiln;
+    get('#fire2d').setAttribute('transform', 'translate(0 346) scale(1 ' + (heat*.82) + ')');
+    get('#lever2d').setAttribute('cx', 11+18*air);
+    get('#shutter2d').setAttribute('x', 10+18*air);
+    get('#shutter2d').setAttribute('width', 42-18*air);
+    const empty = phase === 'empty';
     get('#spare2d').style.display = empty ? '' : 'none';
     get('#fuel2d').style.display = empty ? 'none' : '';
   }

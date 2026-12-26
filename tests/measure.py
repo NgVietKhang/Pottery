@@ -315,6 +315,21 @@ def measure_clay(browser, url):
 
 def measure_kiln(browser, url):
     p = browser.new_page(viewport=dict(width=390, height=844))
+    p.add_init_script('''{
+      const proto=WebGL2RenderingContext.prototype, liveBuffers=new WeakSet();
+      let count=0;
+      const create=proto.createBuffer, remove=proto.deleteBuffer;
+      proto.createBuffer=function(){
+        const buffer=create.call(this);
+        if(buffer){liveBuffers.add(buffer);count++;}
+        return buffer;
+      };
+      proto.deleteBuffer=function(buffer){
+        if(liveBuffers.delete(buffer)) count--;
+        return remove.call(this,buffer);
+      };
+      window.buffers=()=>count;
+    }''')
     p.goto(url+'#gom')
     p.evaluate('d=>localStorage.setItem("silicate.pottery",d)', (ROOT / "tests/phase2.json").read_text())
     p.reload()
@@ -333,7 +348,35 @@ def measure_kiln(browser, url):
         const info=gl.getExtension('WEBGL_debug_renderer_info');
         return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
     }"""))
+    p.evaluate("""async ()=>{
+      const {getRenderer}=await import('./scene.js');
+      const renderer=getRenderer('kilnCanvas');
+      window.kilnFrames=()=>renderer.info.render.frame;
+      window.cost=()=>{
+        const {calls,triangles}=renderer.info.render;
+        return {calls,triangles,buffers:buffers()};
+      };
+    }""")
+    def idle():
+        start = p.evaluate('kilnFrames()')
+        p.wait_for_timeout(1000)
+        assert p.evaluate('kilnFrames()') == start
+
+    p.wait_for_timeout(250)
+    idle()
     p.click('#kilnAction')
+    p.wait_for_timeout(1000)
+    p.evaluate("""()=>{
+        Object.defineProperty(document,'hidden',{configurable:true,value:true});
+        document.dispatchEvent(new Event('visibilitychange'));
+    }""")
+    idle()
+    print('Lò đứng yên và giả lập ẩn tab · 0 khung thêm trong 1 s mỗi lần')
+    print('Lửa ổn định',p.evaluate('cost()'))
+    p.evaluate("""()=>{
+        delete document.hidden;
+        document.dispatchEvent(new Event('visibilitychange'));
+    }""")
     for w,h in [(390,844),(1366,768)]:
         p.set_viewport_size(dict(width=w,height=h))
         p.wait_for_timeout(1100)
@@ -354,17 +397,20 @@ def measure_kiln(browser, url):
           return [frames,response];
         }""")
         print(f'{w} × {h} · gió {1000/stats.mean(frames):.1f} lượt rAF/s, '
-              f"p95 {stats.quantiles(frames,n=100,method='inclusive')[94]:.1f} ms, dài nhất {max(frames):.1f} ms, "
-              f'xử lý đồng bộ tối đa {max(response):.1f} ms')
+              f"trung vị {stats.median(frames):.1f} ms, p95 {stats.quantiles(frames,n=100,method='inclusive')[94]:.1f} ms, dài nhất {max(frames):.1f} ms, "
+              f"xử lý đồng bộ trung vị {stats.median(response):.2f} ms, "
+              f"p95 {stats.quantiles(response,n=100,method='inclusive')[94]:.2f} ms, "
+              f'tối đa {max(response):.1f} ms')
     p.click('#back')
     p.set_viewport_size(dict(width=390,height=844))
     cdp = p.context.new_cdp_session(p)
+    p.emulate_media(reduced_motion='reduce')
     watch_resources(p)
     for i in range(11):
         p.click('#next')
         p.wait_for_selector('#kilnCanvas')
         p.click('#kilnAction')
-        count = p.evaluate('live')
+        count = p.evaluate('({...live,...cost()})')
         assert min(count.values()) > 0
         p.click('#back')
         p.wait_for_selector('#paintCanvas')
@@ -372,7 +418,7 @@ def measure_kiln(browser, url):
         if i in (0,5,10):
             cdp.send('HeapProfiler.collectGarbage')
             print('Lò · vòng',i, count, 'trở về men', p.evaluate('byCanvas'),
-                  'canvas',p.locator('canvas').count(), 'heap',cdp.send('Runtime.getHeapUsage')['usedSize'],
+                  'bộ đệm',p.evaluate('buffers()'),'canvas',p.locator('canvas').count(), 'heap',cdp.send('Runtime.getHeapUsage')['usedSize'],
                   cdp.send('Memory.getDOMCounters'))
     p.close()
 

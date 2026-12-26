@@ -1,7 +1,7 @@
 import * as T from './vendor/three/three.module.min.js';
 import { vessel } from './vessel.js';
 
-import { mesh, block, texture, getRenderer, daylight, shadows, release } from './scene.js';
+import { mesh, block, texture, getRenderer, daylight, shadows, motionBudget, release } from './scene.js';
 
 const { PI, cos, sin } = Math;
 
@@ -26,29 +26,64 @@ function masonry(scene) {
     }
     g.dispose();
   }
-  const brick = () => new T.Color(0xd4815d).multiplyScalar(.82+rand()*.29);
+  const brick = () => new T.Color(0xd78259).multiplyScalar(.72+rand()*.42);
   const iron = 0x403b38, stone = 0xcfaa86;
   add(block(5.04,.21,3.65,.05),stone,0,.105,0);
   add(block(4.99,.21,3.62,.04),0xdec09f,0,1.615,0);
-  add(block(2.7,.09,3.4),0x4b3127,0,.25,0);
+  // Lòng bếp thấp hơn vỉ. Hai đà ngang đỡ các song chạy vào trong.
+  add(block(2.7,.065,3.34),0x38241e,0,.243,0);
+  for (const z of [-.68,1.46]) {
+    add(block(2.7,.105,.13,.015),iron,0,.332,z);
+    for (const x of [-1.16,1.16]) add(block(.17,.13,.18),iron,x,.29,z);
+  }
+  for (let i=-5; i<=5; i++)
+    add(block(.119,.096,2.61,.016),0x605652,.246*i,.432,.32,true);
   for (const sign of [-1,1]) {
     for (let row=0; row<3; row++) {
       for (let k=0; k<3; k++) {
         const z = 1.12*(1-k);
-        add(block(1.04,.428,1.115),brick(),sign*1.88,.427+row*.433,z,true);
-        add(block(.49,.449,1.115),brick(),sign*2.155,1.947+row*.454,z,true);
+        add(block(1.04,.418,1.115),brick(),sign*1.88,.427+row*.433,z,true);
+        add(block(.49,.438,1.115),brick(),sign*2.155,1.947+row*.454,z,true);
       }
     }
   }
   // Vách sau nằm sâu hơn miệng lò.
   add(block(4.72,2.82,.22),0x603428,0,1.67,-1.54,true);
+  // Mặt gang khoét hai rãnh. Đáy tối nằm sau mép nổi, các nan ở
+  // giữa. Khe trên lộ dần khi kéo núm dọc rãnh dưới.
+  const cx = 1.88;
+  add(block(.96,.89,.064,.024),0x211b19,cx,.89,1.71);
+  for (const sign of [-1,1]) {
+    add(block(.104,.89,.15,.017),iron,cx+sign*.428,.89,1.817);
+    for (const y of [.54,1.24])
+      add(new T.CylinderGeometry(.035,.04,.034,8).rotateX(PI/2),0xc7a574,cx+sign*.428,y,1.9);
+  }
+  for (const [y,h] of [[.51,.13],[.846,.197],[1.27,.13]])
+    add(block(.76,h,.15,.014),iron,cx,y,1.817);
+  for (let i=-2; i<=2; i++) add(block(.039,.27,.07,.009),0x82776b,cx+i*.13,1.075,1.79);
+  for (const i of [-1,0,1]) add(block(.035,.074,.018,.008),0xffda95,cx+.25*i,.868,1.896);
+
+  const hearthCount = index.length;
   add(new T.CylinderGeometry(2.36,2.36,.22,56,1,false,-PI/2,PI).rotateX(-PI/2),
     0x603428,0,3.08,-1.54,true);
+  // Mạch so le lùi vào dưới vòm. Chôn đầu hàng vào thành, tránh ló
+  // góc vuông ra ngoài đường cong của viên cuốn.
+  for (let row=0; row<8; row++) {
+    const y = 1.947+row*.454;
+    const edge = Math.sqrt(2.27**2-Math.max(0,y+.22-3.08)**2);
+    for (let i=-3; i<=2; i++) {
+      const x = (i+.5*(row%2))*.96;
+      const left = Math.max(-edge,x-.47), right = Math.min(edge,x+.47);
+      if (right-left>.06)
+        add(block(right-left,.436,.16,.026),new T.Color(0xa85b42).multiplyScalar(.74+rand()*.36),
+            (left+right)/2,y,-1.36,true);
+    }
+  }
   const count = 17, step = PI/count;
   for (let j=0; j<count; j++) {
     const a = (j+.5)*step-PI/2;
     for (let k=0; k<3; k++) {
-      const wedge = block(step*2.155-.007,.49,1.115,.021,2.155);
+      const wedge = block(step*2.155-.016,.49,1.115,.021,2.155);
       add(wedge.rotateZ(a),brick(),0,3.08,1.12*(1-k),true);
     }
   }
@@ -60,12 +95,6 @@ function masonry(scene) {
     add(new T.CylinderGeometry(r,r,h,32),iron,-.87,y,-.56);
   }
   add(new T.CylinderGeometry(.317,.317,.012,32),0x191614,-.87,5.967,-.56);
-  add(block(.9,.72,.12,.04),iron,1.87,.83,1.74);
-  add(block(.7,.115,.03,.012),0x211b18,1.87,.785,1.813);
-  for (const i of [-1,0,1]) add(block(.032,.08,.02,.008),0xf2cb94,1.87+.263*i,1.025,1.81);
-  for (const i of [-1,1]) for (const j of [-1,1])
-    add(new T.SphereGeometry(.027,8,6),0x9c8a72,1.87+.37*i,.83+.28*j,1.8);
-
   const g = new T.BufferGeometry();
   for (const [name,values] of Object.entries({position:positions, normal:normals, color:colors, uv}))
     g.setAttribute(name,new T.Float32BufferAttribute(values,name === 'uv' ? 2 : 3));
@@ -80,6 +109,23 @@ function masonry(scene) {
   });
   grain.wrapS = grain.wrapT = T.RepeatWrapping;
   mesh(scene,g,new T.MeshLambertMaterial({vertexColors:true,map:grain}),0,0,0);
+  return partial => g.setDrawRange(0,partial ? hearthCount : index.length);
+}
+
+function vent(scene) {
+  const shutter = mesh(scene,block(.64,.24,.043,.009),
+    new T.MeshPhongMaterial({color:0x67584d}),0,1.075,1.86);
+  const brass = new T.MeshPhongMaterial({color:0xe6a454,specular:0x8a6235,shininess:24});
+  const profile = [[0,0],[.06,0],[.06,.15],[.119,.16],[.14,.19],[.14,.266],
+    [.112,.295],[.092,.295],[.086,.281],[.076,.294],[0,.294]];
+  const knob = mesh(scene,new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),24)
+    .rotateX(PI/2),brass,0,.661,1.744);
+  return air => {
+    knob.position.x = 1.88+.25*(air-1);
+    const opening = .64-.25*air;
+    shutter.scale.x = opening/.64;
+    shutter.position.x = 2.25-opening/2;
+  };
 }
 
 function workshop(scene) {
@@ -100,7 +146,7 @@ function workshop(scene) {
   const contact = shadows(scene);
   contact(.35,.006,-.12,9,6.6,.54);
   contact(0,.01,1.58,7.6,1.3,.61);
-  contact(2.9,.012,1.06,2.8,3.6,.79);
+  contact(3.1,.012,1.06,2.8,3.6,.79);
   contact(0,1.725,.25,2.8,2.52,.8);
   contact(0,1.73,.2,1.98,1.94,.91);
 }
@@ -109,6 +155,11 @@ function logs(scene) {
   const end = texture(128,(ctx,n) => {
     ctx.fillStyle = '#efb575';
     ctx.fillRect(0,0,n,n);
+    ctx.strokeStyle = '#693819';
+    ctx.lineWidth = 14;
+    ctx.beginPath();
+    ctx.arc(64,64,64,0,PI*2);
+    ctx.stroke();
     ctx.strokeStyle = '#ac6034';
     ctx.lineWidth = 3;
     for (let r=8; r<64; r+=14) {
@@ -128,72 +179,83 @@ function logs(scene) {
     }
   });
   const materials = [new T.MeshLambertMaterial({map:bark}),new T.MeshLambertMaterial({map:end})];
-  const geo = new T.CylinderGeometry(.215,.223,1.67,12);
+  const geo = new T.CylinderGeometry(.215,.223,1.67,14);
+  // Cạnh vỏ sẫm ở mép cắt, tâm gỗ sáng hơn. Xoay vân riêng từng thanh.
+  const p = geo.attributes.position;
+  for (let i=0; i<p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i);
+    const k = 1+.038*sin(5*Math.atan2(x,z));
+    p.setXYZ(i,x*k,p.getY(i),z*k);
+  }
   geo.groups[2].materialIndex = 1;
+  const stack = new T.Group();
+  scene.add(stack);
   function log(x,y,z,angle) {
-    const obj = mesh(scene,geo,materials,x,y,z);
-    obj.rotation.order = 'YXZ';
-    obj.rotation.set(PI/2,angle,0);
+    const obj = mesh(stack,geo,materials,x,y,z);
+    obj.rotation.set(PI/2,angle,0,'YXZ');
     return obj;
   }
 
   for (const [x,y,z] of [[2.65,.23,1.44],[3.08,.23,1.5],[3.51,.23,1.4],[2.87,.61,1.48],[3.30,.61,1.45]])
-    log(x,y,z,-.39);
-  const stick = log(3.08,.99,1.47,-.39);
-  const start = stick.position.clone(), target = new T.Vector3(.03,.55,.52);
+    log(x+.086,y,z,-.31).rotateY(stack.children.length*2.4);
+  const stick = log(3.166,.99,1.47,-.31);
+  const start = stick.position.clone(), target = new T.Vector3(.03,.698,.71);
   return {
+    stack,
     move(empty, t) {
       if (empty) t = 0;
       stick.position.lerpVectors(start,target,t);
       stick.position.z += 2.1*sin(PI*t);
       stick.position.y += .37*sin(PI*t);
-      stick.rotation.y = -.39+.31*t;
+      stick.rotation.y = -.31+.23*t;
     }
   };
 }
 
-// Mỗi ngọn lửa uốn cong, thon dần và chuyển màu từ gốc đến ngọn.
+// Hai lớp lửa cùng một lưới xoay. Giữ chân ngọn trên vỉ và chặn
+// đỉnh dưới đáy kệ (y = 1,51), kể cả khi mở hết cửa gió.
 function firelight(scene) {
-  const flames = new T.Group();
-  scene.add(flames);
-  const material = new T.MeshBasicMaterial({vertexColors:true});
-  const points = [[0,0],[.8,.04],[1,.21],[.83,.43],[.51,.6],[.36,.74],[.19,.89],[.005,1]];
-  const shape = new T.LatheGeometry(points.map(([r,y])=>new T.Vector2(r,y)),10);
+  const profile = [[0,0],[.81,.04],[1,.2],[.75,.41],[.48,.58],[.34,.75],[.16,.89],[0,1]];
+  const shape = new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),10);
   const p = shape.attributes.position, colors = [];
   for (let i=0; i<p.count; i++) {
-    const y = p.getY(i);
-    p.setX(i,p.getX(i)+.48*sin(y*6)+y*y*.61);
-    const c = new T.Color().setRGB(1, .058+.9*(1-y)**1.45, .01+.48*(1-y)**3);
-    colors.push(c.r,c.g,c.b);
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    p.setX(i,x+.36*sin(y*6)+y*y*.75);
+    const core = (1-y)*(.8+.2*z);
+    colors.push(1,.048+.94*core**1.6,.003+.48*core**4);
   }
   shape.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-  for (let i=0; i<16; i++) {
-    const x = (i%8-3.5)*.32;
-    mesh(flames,shape,material,x,.315,i<8 ? .54 : 1.19);
-  }
-  const coal = new T.MeshBasicMaterial({color:0xb94015});
-  mesh(flames,block(2.51,.073,1.3),coal,0,.31,.76);
-  function lamp(x,y,z) {
-    const light = new T.PointLight(0xff5b17,0,3.7,2);
-    light.position.set(x,y,z);
+  const flames = new T.InstancedMesh(shape,new T.MeshBasicMaterial({vertexColors:true}),16);
+  flames.frustumCulled = false;
+  scene.add(flames);
+  const tongue = new T.Object3D();
+  const lamps = [-1,1].map(sign => {
+    const light = new T.PointLight(0xff651c,0,1.52,1.4);
+    light.position.set(sign*.75,.92,1.42);
     scene.add(light);
     return light;
-  }
-  const rear = lamp(0,1.92,-.5);
-  const base = lamp(0,1.05,1.4), left = lamp(-1.36,2.02,.85), right = lamp(1.36,2.02,.85);
+  });
+  // Lớp than giữa các song, không che đầu thanh củi.
+  const ember = new T.MeshBasicMaterial();
+  const coals = mesh(scene,block(2.51,.067,1.14),ember,0,.414,.78);
   return (heat,time) => {
+    coals.visible = heat > 0;
+    ember.color.setRGB(.12+.85*heat,.016+.073*heat,.004);
+    for (const lamp of lamps) lamp.intensity = heat*3.25;
     flames.visible = heat > .015;
-    rear.intensity = heat*5;
-    base.intensity = heat*8;
-    left.intensity = right.intensity = heat*4;
-    for (let i=0; i<16; i++) {
-      const flame = flames.children[i], a = time*.008+i*13.7;
-      const h = Math.min(1.16,(.14+heat*1.06)*(.85+.19*sin(a)+.21*cos(i*7.5)));
-      const width = (.077+heat*.101)*(.96+.15*cos(a));
-      flame.scale.set(width,h,width);
-      flame.rotation.z = .1*sin(a);
-      flame.rotation.y = i*2+sin(a*.54);
+    if (!flames.visible) return;
+    for (let i=0; i<flames.count; i++) {
+      const a = time*.008+i*13.7, front = i>=8;
+      const x = (i%8-3.5)*.305;
+      const height = Math.min(.808,(.09+heat*.96)*(.82+.17*sin(a)+.25*cos(i*7.5)));
+      const width = (.091+heat*.122)*(1+.14*cos(a));
+      tongue.position.set(x+.045*sin(4*i),.48,front ? 1.27 : .81);
+      tongue.scale.set(width,front ? height*.73 : height,width*.86);
+      tongue.rotation.set(0,i*2+sin(a*.54),.085*sin(a));
+      tongue.updateMatrix();
+      flames.setMatrixAt(i,tongue.matrix);
     }
+    flames.instanceMatrix.needsUpdate = true;
   };
 }
 
@@ -204,16 +266,17 @@ export function mount(stage, data, addWood, lost) {
   const target = new T.Vector3(.39,2.84,.24);
   daylight(scene);
   workshop(scene);
-  masonry(scene);
+  const drawBricks = masonry(scene);
   const pot = vessel(data);
   pot.position.set(0,1.73,.47);
   scene.add(pot);
   const wood = logs(scene);
-  const lever = mesh(scene,new T.CylinderGeometry(.123,.105,.19,24).rotateX(PI/2),
-    new T.MeshPhongMaterial({color:0xe59b4b}),1.61,.785,1.92);
+  const setAir = vent(scene);
+  const ray = new T.Raycaster(), pointer = new T.Vector2();
   const fire = firelight(scene);
   let side = 1, width, height, bounds, lastHeat;
-  let previousTime = 0, slowFrames = 0, pixels = 650000;
+  const budget = motionBudget(650000,650000,280000);
+  let pixels;
   function resize(w,h) {
     width = w;
     height = h;
@@ -233,14 +296,18 @@ export function mount(stage, data, addWood, lost) {
     // bộ đệm màu, cập nhật cả độ sâu và màu trong vùng buồng đốt.
     const fireBox = new T.Vector3(0,.87,.95).project(camera);
     const r = canvas.height/(2*span);
-    renderer.setScissor(canvas.width*(1+fireBox.x)/2-1.73*r, canvas.height*(1+fireBox.y)/2-.89*r,
-      3.46*r,1.78*r);
-    const center = new T.Vector3(3.11,.54,1.56).project(camera);
+    renderer.setScissor(canvas.width*(1+fireBox.x)/2-1.73*r, canvas.height*(1+fireBox.y)/2-.68*r,
+      3.46*r,1.32*r);
+    const center = new T.Vector3(3.166,.54,1.56).project(camera);
     const size = h/(2*span);
     bounds = {x:w*(1+center.x)/2, y:h*(1-center.y)/2, dx:Math.max(24,size*.9), dy:Math.max(24,size*.71)};
   }
   function hit(e) {
     if (!bounds || data.kiln.phase !== 'empty') return false;
+    pointer.set(2*e.offsetX/width-1,1-2*e.offsetY/height);
+    ray.setFromCamera(pointer,camera);
+    if (ray.intersectObject(wood.stack).length) return true;
+    // Giữ khoảng chạm giữa các thanh và vùng 48 px trên máy nhỏ.
     return Math.abs(e.offsetX-bounds.x) <= bounds.dx && Math.abs(e.offsetY-bounds.y) <= bounds.dy;
   }
   canvas.onpointermove = e => { canvas.style.cursor = hit(e) ? 'pointer' : ''; };
@@ -254,19 +321,20 @@ export function mount(stage, data, addWood, lost) {
       if (!w || !h) return;
       // Hạ độ phân giải cảnh khi máy vẽ chậm kéo dài. Không đổi kích
       // thước vùng chạm, chữ, texture nét vẽ hay thời gian của mô phỏng.
-      if (pixels > 280000 && heat && previousTime && time-previousTime > 50) {
-        if (++slowFrames === 3) {
-          pixels = 280000;
-          width = null;
-        }
+      const limit = budget(heat && time);
+      if (width !== w || height !== h || pixels !== limit) {
+        pixels = limit;
+        resize(w,h);
       }
-      previousTime = heat ? time : 0;
-      if (width !== w || height !== h) resize(w,h);
-      lever.position.x = 1.87+.263*(air-1);
+      setAir(air);
       wood.move(phase === 'empty',slide);
       if (heat === lastHeat && slide === 1 && !time && heat > 0) return;
       fire(heat,time);
-      renderer.setScissorTest(heat === lastHeat && slide === 1 && heat > 0);
+      // Khi chỉ lửa đổi dáng, bỏ hẳn tam giác của chậu và mái vòm.
+      const partial = heat === lastHeat && slide === 1 && heat > 0;
+      pot.visible = !partial;
+      drawBricks(partial);
+      renderer.setScissorTest(partial);
       renderer.render(scene,camera);
       lastHeat = slide === 1 ? heat : null;
     },

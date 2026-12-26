@@ -81,17 +81,20 @@ function hopper(x, label, content, scale=1) {
   </g>`;
 }
 
-function yard(step) {
+function yard(step,limestone) {
   if (step === 'mixed') return hopper(200,'Phối liệu',`
     <g transform="translate(0 228) scale(1 1.5)">${powder('#ffe0ad','#b77a51')}</g>
     <g fill="none" stroke="#fef8cc" stroke-width="6" stroke-linecap="round">
       <path d="M-50 106Q-22 86 36 100L28 88M36 100L23 106"/>
       <path d="M50 115Q22 135-36 121L-28 133M-36 121L-23 115"/>
     </g>`,1.65);
-  return [false,true].map(clay => hopper(clay?299:101, clay?'Đất sét':'Đá vôi',step==='ratio' ? heap(clay) :
-    `<g transform="translate(0 228) scale(1 ${clay ? .72:1.45})">${clay?powder('#ff9c44','#bd4022'):powder('#fffad9','#deb179')}</g>
+  return [false,true].map(clay => {
+    const size = Math.sqrt((clay ? 100-limestone : limestone)/100);
+    return `<g data-hopper="${clay ? -1 : 1}">${hopper(clay?299:101, clay?'Đất sét':'Đá vôi',step==='ratio' ? heap(clay) :
+    `<g transform="translate(0 228) scale(${1.1*size} ${1.62*size})">${clay?powder('#ff9c44','#bd4022'):powder('#fffad9','#deb179')}</g>
       <g class="crusher"><path fill="url(#zinc)" stroke="#423547" stroke-width="3" d="M-17 9H17V75H59V107H-59V75H-17Z"/>
-      <rect x="-58" y="80" width="116" height="17" fill="url(#caution)"/></g>`)).join('');
+      <rect x="-58" y="80" width="116" height="17" fill="url(#caution)"/></g>`)}</g>`;
+  }).join('');
 }
 
 function pellet(i,x,y) {
@@ -194,9 +197,9 @@ function finishing(step) {
     ${plate(fine?'Xi măng':'Máy nghiền',200,292,199)}`;
 }
 
-export function factory(step,power) {
+export function factory(step,power,limestone) {
   if (step==='rotary') return materials + kiln(false,power);
-  if (['ratio','crushed','mixed'].includes(step)) return materials + yard(step);
+  if (['ratio','crushed','mixed'].includes(step)) return materials + yard(step,limestone);
   if (['clinker','cooled'].includes(step)) return materials + kiln(step==='clinker');
   return materials + finishing(step);
 }

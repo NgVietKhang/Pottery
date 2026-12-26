@@ -3,7 +3,7 @@ import { group, box, drum, steel, grains, sack } from './cement-models.js';
 import { daylight, motionBudget, getRenderer, mesh, release, shadows, texture } from './scene.js';
 import { matte, point, stem } from './studio.js';
 
-const { PI, sin, cos, sqrt } = Math;
+const { PI, sin, cos } = Math;
 const sides = [-1,1];
 const clamp = n => Math.max(0,Math.min(1,n));
 
@@ -13,8 +13,6 @@ function wheel(parent,mat,x,y,z,r,d) {
   return m;
 }
 function hall(scene,m) {
-  daylight(scene);
-  scene.background = new T.Color(0xc4dfdf);
   const sky = texture(128,(c,n) => {
     const g = c.createLinearGradient(0,0,0,n);
     g.addColorStop(0,'#77bcde');
@@ -107,66 +105,224 @@ function mound(parent,mat,x,y,z,r,h) {
   return pile;
 }
 
-function batching(parent,m) {
-  const chips = new T.DodecahedronGeometry(1);
-  const bins = sides.map((s,i) => {
-    const bin = group(parent,s*1.18,0,0);
-    const raw = matte(i ? 0xd36939 : 0xffe2aa);
-    const ground = matte(i ? 0xc36739 : 0xf3d8a4);
-    shadows(bin)(0,.006,0,3.5,3,.74);
-    for (const side of sides) {
-      for (const z of [-.65,.65]) {
-        box(bin,m.iron,side*.91,.98,z,.14,1.96,.15,.02);
-        box(bin,m.dark,side*.91,.085,z,.27,.17,.3,.025);
+// Các thanh thép tĩnh cùng vật liệu dùng chung một lưới hộp.
+function beams(parent) {
+  const parts = new Map();
+  return {
+    add(mat,x,y,z,w,h,d,rx=0,rz=0) {
+      if (!parts.has(mat)) parts.set(mat,[]);
+      const matrix = new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,0,rz));
+      parts.get(mat).push(matrix.scale(new T.Vector3(w,h,d)).setPosition(x,y,z));
+    },
+    build() {
+      const unit = new T.BoxGeometry();
+      for (const [mat,matrices] of parts) {
+        const batch = new T.InstancedMesh(unit,mat,matrices.length);
+        matrices.forEach((matrix,i)=>batch.setMatrixAt(i,matrix));
+        parent.add(batch);
       }
-      // Mở mặt trước để nhìn mực nguyên liệu trong phễu.
-      box(bin,m.blue,side*.9,2.44,0,.14,1.55,1.63,.028).rotation.z = -side*.24;
-      box(bin,m.trim,side*.9,2.44,.84,.1,1.55,.07).rotation.z = -side*.24;
-      box(bin,m.trim,0,3.2,side*.82,2.28,.12,.13,.02);
-      box(bin,m.gold,side*1.07,3.2,0,.14,.14,1.62,.02);
     }
-    box(bin,m.dark,0,2.46,-.8,1.92,1.5,.1);
-    box(bin,m.blue,0,1.78,0,1.58,.34,1.77,.045);
-    box(bin,m.gold,0,1.85,.895,1.5,.08,.034);
-    const rotate = mill(bin,m,0,1.34,0);
-    const pile = grains(bin,i ? new T.IcosahedronGeometry(1,1) : chips,raw,110);
-    const dust = grains(bin,chips,ground,48);
-    const out = tray(bin,m,0,.68,1.65);
-    const flour = mound(out,ground,0,.21,0,.78,1);
-    return {bin, out, rotate, fill(amount,t,mixed) {
-      const bulk = sqrt(amount)*(1-t);
-      pile(j => {
-        const layer = Math.floor(j/20);
-        const x = (j%5-2)*(.28+layer*.023)+.05*sin(j*14);
-        const z = (Math.floor(j/5)%4-1.5)*.36+.04*cos(j*32);
-        const r = (.195+.05*sin(j*26)**2)*Math.min(1,bulk*6);
-        return [x,1.97+r*.6+layer*.305+.09*cos(7*j)-.09*(x*x+z*z),z,r];
-      },Math.ceil(bulk*110));
+  };
+}
+
+function loadingBay(parent,m,bar) {
+  const wall = matte(0xd6cdba), paint = steel(0x426864);
+  const glass = texture(128,(c,n)=>{
+    const sky = c.createLinearGradient(0,0,0,n);
+    sky.addColorStop(0,'#acd4da');
+    sky.addColorStop(.77,'#e2ede5');
+    sky.addColorStop(1,'#fff5cf');
+    c.fillStyle = sky;
+    c.fillRect(0,0,n,n);
+  });
+  bar(new T.MeshBasicMaterial({map:glass}),0,5.8,-3.45,32,9,.1);
+  bar(wall,0,.66,-3.44,32,1.32,.22);
+  for (let i=-10; i<=10; i++) {
+    const x = i*1.5;
+    bar(paint,x,5.7,-3.32,.07,9,.12);
+    if (i%3) continue;
+    bar(paint,x,5,-3.12,.13,10,.46);
+    bar(paint,x,5,-2.91,.32,10,.07);
+    bar(m.concrete,x,.32,-3,.52,.64,.66);
+    for (const y of [.42,.78]) bar(m.iron,x,y,-2.74,.19,.2,.48);
+  }
+  for (let i=0;i<6;i++) bar(paint,0,1.32+i*1.6,-3.3,32,.085,.13);
+  bar(wall,0,1.22,-3.2,32,.14,.5);
+  for (const y of [.42,.78]) {
+    drum(parent,y>.5 ? m.gold : m.steel,0,y,-2.5,.085,32).rotation.z = PI/2;
+    for (let i=-4;i<=4;i++) {
+      drum(parent,m.iron,i*4.5,y,-2.5,.115,.1).rotation.z = PI/2;
+    }
+  }
+  const floor = texture(256,(c,n)=>{
+    c.fillStyle = '#c2b7a5';
+    c.fillRect(0,0,n,n);
+    c.fillStyle = '#a59886';
+    c.fillRect(0,0,2,n);
+    c.fillRect(0,0,n,2);
+    for (let i=0;i<4600;i++) {
+      c.fillStyle = i%2 ? '#fff6cb42' : '#705c501e';
+      c.fillRect(i*83%n,i*i*157%251,1+i%3,1);
+    }
+  });
+  floor.wrapS = floor.wrapT = T.RepeatWrapping;
+  floor.repeat.set(12,8);
+  mesh(parent,new T.PlaneGeometry(36,24).rotateX(-PI/2),new T.MeshLambertMaterial({map:floor}),0,0,4);
+  const light = texture(512,(c,n)=>{
+    c.transform(1,0,-.58,1,0,0);
+    c.filter = 'blur(3px)';
+    c.fillStyle = '#fff2b8';
+    for (let x=0;x<n*2;x+=66) for (let y=0;y<n;y+=99) c.fillRect(x,y,59,88);
+  });
+  mesh(parent,new T.PlaneGeometry(18,13).rotateX(-PI/2),
+    new T.MeshBasicMaterial({map:light,transparent:true,opacity:.42,depthWrite:false}),0,.002,3.1);
+  const shadow = shadows(parent);
+  for (const x of [-1.28,1.28]) {
+    for (const z of [-1.14,.86]) shadow(x+.11,.009,z,4.4,1.24,.94);
+    shadow(x+.17,.01,2.48,3.8,2.85,.87);
+  }
+  shadow(.38,.005,-.22,8.1,5.7,.69);
+  for (const s of sides) {
+    shadow(s*1.28,.008,.05,3.95,4.2,.8);
+    for (const z of [-1.14,.86]) {
+      bar(m.concrete,s*1.28,.12,z,2.42,.24,.56);
+      bar(m.iron,s*1.28,2.23,z,2.18,.16,.16);
+    }
+  }
+}
+
+// Đáy máng và hai gờ bên cùng dốc từ cửa xả xuống đầu nhận.
+function chute(bar,m,x,width,y,z,endY,endZ) {
+  const angle = Math.atan2(y-endY,endZ-z);
+  const length = Math.hypot(y-endY,endZ-z);
+  const cy = (y+endY)/2, cz = (z+endZ)/2;
+  bar(m.steel,x,cy,cz,width,.075,length,angle);
+  for (const s of sides) {
+    bar(m.blue,x+s*width/2,cy+.09*cos(angle),cz+.09*sin(angle),.07,.24,length,angle);
+  }
+}
+
+function hopper(parent,m,x) {
+  const bin = group(parent,x,0,-.64);
+  const walls = beams(bin);
+  const {add} = walls;
+  // Mặt cắt phía trước để nhìn xuyên tới đáy và hai vách nghiêng.
+  const back = new T.BoxGeometry(1,1.52,.1);
+  const pos = back.attributes.position;
+  for (let i=0;i<pos.count;i++) pos.setX(i,pos.getX(i)*(1.9+.4*pos.getY(i)));
+  mesh(bin,back,m.iron,0,3.21,-.79);
+  // Hai mép nghiêng dẫn vật liệu về khe cấp liệu.
+  for (const s of sides) add(m.steel,s*.51,2.52,0,.62,.085,1.54,0,s*.18);
+  add(m.dark,0,2.41,0,1.72,.1,1.74);
+  add(m.blue,0,2.36,.85,1.76,.17,.09);
+  for (const s of sides) {
+    const tilt = -s*.193;
+    add(m.blue,s*.96,3.22,0,.12,1.56,1.66,0,tilt);
+    add(m.trim,s*.96,3.22,.835,.13,1.56,.06,0,tilt);
+    add(m.trim,0,4,s*.84,2.34,.09,.12);
+    add(m.blue,s*1.11,4,0,.15,.13,1.8);
+    add(m.gold,s*1.11,4.074,0,.15,.027,1.8);
+    for (let i=0;i<=5;i++) {
+      add(m.iron,s*(.82+i*.055),2.54+i*.27,.88,i%5 ? .09 : .13,.032,.04);
+    }
+  }
+  add(m.gold,0,2.49,.85,1.65,.068,.06);
+  walls.build();
+  return bin;
+}
+
+// Một khối thô ứng với một phần trăm mẻ. Xếp xen kẽ từ giữa ra mép.
+function rawLoad(bin,clay) {
+  const rock = clay ? new T.IcosahedronGeometry(1) : new T.DodecahedronGeometry(1);
+  rock.scale(1,.88,clay ? .84 : 1);
+  const place = grains(bin,rock,matte(clay ? 0xd46738 : 0xffe7b7),100);
+  const cells = Array.from({length:20},(_,j)=>[j%5-2,Math.floor(j/5)-1.5])
+    .sort(([a,b],[c,d])=>a*a+b*b-c*c-d*d);
+  const batch = place(j=>{
+    const k = Math.floor(j/20);
+    const [a,b] = cells[j%20];
+    return [a*(.31+.021*k)+.04*sin(j*14),2.675+k*.295+.04*cos(j*7),
+      b*.36+.04*cos(j*32),.202+.036*sin(j*26)**2];
+  });
+  return count=>batch.count = count;
+}
+
+function batching(parent,m) {
+  const frame = beams(parent), bar = frame.add;
+  loadingBay(parent,m,bar);
+  const grit = new T.IcosahedronGeometry(1);
+  const bins = sides.map((s,i) => {
+    const x = s*1.28;
+    const bin = hopper(parent,m,x);
+    const fill = rawLoad(bin,i);
+    const ground = matte(i ? 0xcd7046 : 0xf5dcae);
+    for (const side of sides) {
+      const post = x+side*1.01;
+      for (const z of [-1.14,.86]) {
+        bar(m.blue,post,1.28,z,.15,2.11,.18);
+        bar(m.iron,post,.3,z,.32,.14,.33);
+        bar(m.gold,post,.57,z,.17,.13,.2);
+      }
+      bar(m.blue,post,2.35,-.11,.18,.15,2.19);
+      bar(m.blue,post,1.44,1.21,.17,.26,.82);
+      bar(m.iron,post,1.53,1.59,.26,.46,.17);
+      bar(m.trim,post,1.53,1.69,.105,.105,.05);
+      for (const y of [1.39,1.68,2.22]) bar(m.trim,post,y,.975,.069,.069,.065);
+      bar(m.steel,post,1.21,-.14,.095,.11,2.57,-.72);
+    }
+    chute(bar,m,x,1.22,2.27,-.23,2.01,.66);
+    const rotate = mill(parent,m,x,1.54,.93);
+    chute(bar,m,x,1.06,1.14,.78,.67,1.94);
+    const feed = grains(parent,grit,ground,12);
+    const dust = grains(parent,grit,ground,56);
+    const out = tray(parent,m,x,2.44,1.98);
+    const flour = mound(parent,ground,x,.22,2.44,.87,.7);
+    const crumbs = grains(parent,grit,ground,140);
+    const powder = crumbs(j=>{
+      const r = Math.sqrt((j+.5)/140);
+      return [.86*r*cos(j*2.4),.7*(1-r)+.02,.69*r*sin(j*2.4),.065];
+    });
+    powder.position.set(x,.22,2.44);
+    return {bin, draw(amount,t,mixed,stir) {
+      const progress = clamp(t/.8);
+      fill(Math.round(amount*(1-progress)));
+      rotate(t);
+      const chunks = Math.round(12*amount/100), fines = Math.round(56*amount/100);
+      feed(j=>{
+        const u = (j/chunks+t*3)%1;
+        return [x+.38*sin(j*17),2.35-u*.26,.19+u*.55,.113];
+      },t>0 && t<.8 ? chunks : 0);
+      dust(j=>{
+        const u = (j/fines+t*4)%1;
+        return [x+.44*sin(j*2.4)*cos(j*15.7),1.14-.4*u-.27*u**6,.92+1.23*u,.045];
+      },t>.08 && t<1 ? fines : 0);
+      // Khi trộn, hai phần bột dồn vào giữa khay chung rồi hòa màu.
+      const merge = mixed ? clamp(stir*1.5) : 0;
       out.visible = !mixed;
-      flour.scale.y = sqrt(amount)*.79*t;
-      flour.visible = t>0;
-      dust(j => [.53*sin(j*31),.54+((j/48+1-t*3)%1+1)%1*.63,.71+.15*cos(j),.055],
-        t>0 && t<1 ? 48 : 0);
+      const scale = Math.cbrt(amount/100*clamp((t-.14)/.86)*(1-merge));
+      flour.position.x = powder.position.x = x*(1-merge);
+      flour.visible = scale>0;
+      flour.scale.set(.87*scale,.7*scale,.7*scale);
+      powder.visible = scale>0;
+      powder.scale.setScalar(scale);
     }};
   });
-  const combined = tray(parent,m,0,1.1,4.14);
-  const blend = mound(combined,matte(0xd7ac76),0,.21,0,1.98,.97);
-  const stir = group(combined,0,.87,0);
-  drum(stir,m.steel,0,.24,0,.088,1.32);
-  drum(stir,m.gold,0,.92,0,.18,.16);
-  box(stir,m.steel,0,0,0,1.82,.11,.11,.02);
-  for (const s of sides) box(stir,m.trim,s*.83,-.15,0,.25,.38,.12,.022);
+  frame.build();
+  const combined = tray(parent,m,0,2.44,4.54);
+  const blend = mound(combined,matte(0xdab386),0,.22,0,2.12,.72);
+  const stir = group(combined,0,.88,0);
+  drum(stir,m.steel,0,.24,0,.088,1.15);
+  drum(stir,m.gold,0,.82,0,.18,.16);
+  box(stir,m.steel,0,0,0,1.21,.11,.11,.02);
+  for (const s of sides) box(stir,m.trim,s*.51,-.18,0,.22,.45,.12,.022);
   return {
     bins:bins.map(b=>b.bin),
     draw({step,limestone},t) {
       const mixed = step==='mixed';
-      const amount = limestone/100;
-      bins.forEach((b,i) => {
-        b.fill(i ? 1-amount : amount,step==='ratio' ? 0 : mixed ? 1 : t,mixed);
-        b.rotate(step==='crushed' ? t : 0);
-      });
+      const f = step==='ratio' ? 0 : mixed ? 1 : t;
+      bins.forEach((b,i)=>b.draw(i ? 100-limestone : limestone,f,mixed,t));
       combined.visible = mixed;
-      blend.scale.y = .54+.42*t;
+      blend.scale.y = .72*clamp(t*1.5);
       stir.rotation.y = 2*PI*t;
     }
   };
@@ -403,10 +559,12 @@ export function mount(plant,lost) {
     gold:steel(0xeda32b), trim:steel(0xd0c7b5), steel:steel(0x89969a),
     concrete:matte(0xab9882), dust:matte(0xbcb7ab)
   };
-  hall(scene,materials);
+  daylight(scene);
+  scene.background = new T.Color(0xc4dfdf);
+  let workshop;
   // Bề rộng, chiều cao cần thấy, độ cao điểm ngắm và độ dốc camera.
   const stages = new Map();
-  const prep = [batching,5.43,5.08,1.73,4.85];
+  const prep = [batching,5.94,7.16,2.04,7.65];
   const fire = [rotary,5.97,5.7,1.98,3.65];
   const finish = [grinding,4.32,4.85,1.72,5.65];
   const silo = [packing,5.8,6.27,2.4,3.25];
@@ -415,7 +573,7 @@ export function mount(plant,lost) {
   const duration = {crushed:1380,mixed:990,rotary:4200,clinker:2900,cooled:2120,
     gypsum:760,powder:1510,silo:1600,bag:980};
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let model, data, step, turned, frame, start, elapsed=0, paused=false, disposed=false;
+  let model, data, step, turned, dragging, frame, start, elapsed=0, paused=false, disposed=false;
   function request() {
     cancelAnimationFrame(frame);
     if (!paused && !disposed) frame = requestAnimationFrame(draw);
@@ -425,6 +583,12 @@ export function mount(plant,lost) {
     if (!w || !h || !step || paused || disposed) return;
     try {
       const [create,width,height,y,slope] = layout[step];
+      const yard = create===batching;
+      if (!yard && !workshop) {
+        workshop = group(scene);
+        hall(workshop,materials);
+      }
+      if (workshop) workshop.visible = !yard;
       if (!stages.has(create)) {
         const root = group(scene);
         stages.set(create,{root,...create(root,materials)});
@@ -433,15 +597,23 @@ export function mount(plant,lost) {
       for (const stage of stages.values()) stage.root.visible = stage===model;
       const t = reduced.matches || !duration[step] ? 1 :
         clamp((performance.now()-start+elapsed)/duration[step]);
-      const scale = Math.max(width/w,height/h)*(turned ? 1.09 : 1);
-      camera.right = w*scale/2;
-      camera.left = -camera.right;
+      let scale = Math.max(width/w,height/h)*(turned ? (yard ? 1.15 : 1.09) : 1);
+      let shift = 0;
+      // Góc cao chiếu mép sau phễu phải tới (2,83 · 2,66) so với tâm.
+      // Tránh nút 48 px và chừa 8 px ở mép đối diện trên màn hẹp.
+      if (yard && !turned && h/2-2.66/scale<60) {
+        scale = Math.max(scale,5.66/Math.max(1,w-68));
+        shift = Math.max(0,2.83+(60-w/2)*scale);
+      }
+      camera.left = shift-w*scale/2;
+      camera.right = shift+w*scale/2;
       camera.top = h*scale/2;
       camera.bottom = -camera.top;
-      camera.position.set(turned ? -4.7 : .75,y+slope+(turned ? 2.4 : 0),10);
-      camera.lookAt(0,y,0);
+      const z = yard ? .52 : 0;
+      camera.position.set(turned ? -4.7 : yard ? 1.88 : .75,y+slope+(turned ? 2.4 : 0),10+z);
+      camera.lookAt(0,y,z);
       camera.updateProjectionMatrix();
-      const pixels = pixelsFor(t<1);
+      const pixels = pixelsFor(t<1 || dragging);
       const ratio = Math.min(devicePixelRatio,2,Math.sqrt(pixels/(w*h)));
       const cw = Math.round(w*ratio), ch = Math.round(h*ratio);
       if (canvas.width!==cw || canvas.height!==ch) renderer.setSize(cw,ch,false);
@@ -458,7 +630,8 @@ export function mount(plant,lost) {
   canvas.addEventListener('webglcontextlost',lost);
   plant.append(canvas);
   return {
-    update(state,side) {
+    update(state,side,moving=false) {
+      dragging = moving;
       if (step!==state.step || data.power!==state.power) {
         step = state.step;
         start = performance.now();

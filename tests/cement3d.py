@@ -38,6 +38,133 @@ def fire(p):
     assert p.is_disabled('#process')
 
 
+def dosing(p,flat=False):
+    # Đọc hai lưới hạt đã vẽ, không suy lượng từ nhãn hoặc màu điểm ảnh.
+    def watch():
+        if flat:
+            p.wait_for_selector('#factoryMode')
+            return
+        canvas(p)
+        p.evaluate("""async ()=>{
+          const {getRenderer}=await import('./scene.js');
+          const renderer=getRenderer('factoryCanvas'), draw=renderer.render;
+          renderer.render=function(scene,camera){
+            draw.call(this,scene,camera);
+            const loads=[];
+            scene.traverseVisible(o=>{
+              if(o.isInstancedMesh && o.instanceColor && o.parent.position.x)
+                loads.push([o.parent.position.x,o.count]);
+            });
+            window.loads=loads.sort((a,b)=>a[0]-b[0]).map(pair=>pair[1]);
+          };
+        }""")
+
+    height = p.locator('#plant').bounding_box()['height']
+
+    def check(n):
+        assert p.locator('#plant').bounding_box()['height']==height
+        assert draft(p)['limestone']==n
+        assert p.is_enabled('#process')==(77<=n<=83)
+        assert p.locator('#ratio span').all_text_contents()==[f'{n}%',f'{100-n}%']
+        assert p.is_hidden('#ingredients') and p.is_hidden('#gravel')
+        if flat:
+            offsets = p.locator('.pile').evaluate_all('ps=>ps.map(o=>o.transform.baseVal[0].matrix.f)')
+            assert len(offsets)==2
+            for y,share in zip(offsets,[n,100-n]):
+                assert abs(y-138*(1-(share/100)**.5))<.01
+        else:
+            p.wait_for_function('n=>window.loads?.length===2 && loads[0]===n && loads[1]===100-n',arg=n)
+
+    def point(right):
+        rect = p.locator('#plant > svg' if flat else '#factoryCanvas').bounding_box()
+        return (round(rect['x']+rect['width']*(.71 if right else .29)),
+                round(rect['y']+rect['height']*(.68 if flat else .33)))
+
+    watch()
+    for i,n in enumerate([76,77,80,83,84]):
+        right = i%2
+        p.press(RANGE,'End' if right else 'Home')
+        check(100 if right else 0)
+        x,y = point(right)
+        dy = round((100-n if right else n)*p.locator('#plant').bounding_box()['width']/220)
+        p.mouse.move(x,y)
+        p.mouse.down()
+        p.mouse.move(x,y-dy)
+        p.mouse.up()
+        check(n)
+        p.click('#addClay' if right else '#addLime')
+        check(n-5 if right else n+5)
+        p.mouse.click(*point(not right))
+        check(n)
+    if not flat:
+        p.click('#turnFactory')
+        p.mouse.click(*point(False))
+        check(89)
+        p.click('#turnFactory')
+    p.click('#preset')
+    check(80)
+    x,y = point(False)
+    p.mouse.move(x,y)
+    p.mouse.down()
+    p.mouse.move(x,y+40)
+    assert int(p.input_value(RANGE))<80 and draft(p)['limestone']==80
+    p.evaluate("document.querySelector('#cement .book').click()")
+    p.wait_for_selector('#handbook')
+    p.mouse.up()
+    p.keyboard.press('Escape')
+    check(80)
+    for name in ('crushed','mixed'):
+        click(p,name)
+        if not flat:
+            p.wait_for_function('()=>window.loads?.length===2 && loads.every(n=>n===0)')
+        p.reload()
+        step(p,name)
+        watch()
+        assert draft(p)['limestone']==80
+    for name in ('crushed','ratio'):
+        p.click('#cementBack')
+        step(p,name)
+    assert p.input_value(RANGE)=='80'
+    print('2D' if flat else '3D','· kéo, bấm hai phễu 76/77/80/83/84%, mở sổ, tải lại và quay về đạt')
+
+
+def interrupted(p,mode):
+    canvas(p)
+    p.click('#preset')
+    if mode=='draw-error':
+        click(p,'crushed')
+        canvas(p)
+        p.evaluate("""async ()=>{
+          const {getRenderer}=await import('./scene.js');
+          const r=getRenderer('factoryCanvas');
+          const draw=r.render;
+          r.render=function(){r.render=draw;throw Error('Thử lỗi vẽ')};
+          turnFactory.click();
+        }""")
+    else:
+        rect = p.locator('#factoryCanvas').bounding_box()
+        p.mouse.move(110,rect['y']+rect['height']*.32)
+        p.mouse.down()
+        p.mouse.move(110,rect['y']+rect['height']*.4)
+        assert int(p.input_value(RANGE))<80
+        p.evaluate("factoryCanvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
+    p.wait_for_selector('#factoryMode')
+    assert draft(p)['limestone']==80
+    if mode=='drag-loss':
+        p.mouse.up()
+        step(p,'ratio')
+        assert p.input_value(RANGE)=='80'
+        p.click('#addClay')
+        assert p.is_disabled('#process')
+        p.click('#preset')
+        click(p,'crushed')
+    step(p,'crushed')
+    click(p,'mixed')
+    click(p,'rotary')
+    assert p.is_disabled('#process')
+    print(mode,'· giữ đúng công đoạn và lượng đã chốt khi về 2D')
+
+
 def boundaries(p):
     p.evaluate('old=>Object.assign(localStorage,old)',OLD)
     reload(p,'ratio')
@@ -238,6 +365,18 @@ def present(p):
     print('Thanh trượt, mốc trình chiếu, sổ, ẩn tab, dừng lò và thoát không ghi bài mẫu đạt')
 
 
+def touch_svg(p):
+    p.wait_for_selector('#factoryMode')
+    rect = p.locator('#plant > svg').bounding_box()
+    x,y = rect['x']+rect['width']*.29,rect['y']+rect['height']*.68
+    cdp = p.context.new_cdp_session(p)
+    for event,dy in [('Start',0),('Move',22),('Move',44),('End',None)]:
+        points = [] if dy is None else [dict(x=x,y=y-dy,id=1)]
+        cdp.send('Input.dispatchTouchEvent',dict(type='touch'+event,touchPoints=points))
+    assert draft(p)['limestone']==80
+    print('Cảm ứng trên phễu SVG từ 55% lên 80% đạt')
+
+
 def fallback(p,mode):
     if mode=='loss':
         canvas(p)
@@ -264,8 +403,8 @@ def fallback(p,mode):
 
 
 def run(browser,url):
-    for mode in ['3d','touch','loss','no-gl','no-module']:
-        mobile = mode=='touch'
+    for mode in ['3d','touch','loss','no-gl','no-module','drag-loss','draw-error']:
+        mobile = mode in ('touch','no-module')
         p = browser.new_page(viewport=dict(width=390,height=844),reduced_motion='reduce',
                              device_scale_factor=3 if mobile else 1,has_touch=mobile,is_mobile=mobile)
         p.set_default_timeout(15000)
@@ -284,13 +423,20 @@ def run(browser,url):
         p.goto(url+'#xi-mang')
         step(p,'ratio')
         if mode=='3d':
+            dosing(p)
             boundaries(p)
             present(p)
             recover(p)
-        elif mobile:
+        elif mode=='touch':
             touch(p)
             sizes(p)
+        elif mode in ('drag-loss','draw-error'):
+            interrupted(p,mode)
         else:
+            if mode=='no-gl':
+                dosing(p,True)
+            if mode=='no-module':
+                touch_svg(p)
             fallback(p,mode)
         assert not errors,errors
         p.close()

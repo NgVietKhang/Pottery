@@ -1,5 +1,5 @@
 export const steps = {
-  ratio: ['Định lượng nguyên liệu', 'Chỉnh về khoảng 80% đá vôi và 20% đất sét.', 'Nghiền nhỏ'],
+  ratio: ['Định lượng nguyên liệu', 'Nguyên liệu thô gồm khoảng 80% đá vôi và 20% đất sét.', 'Nghiền nhỏ'],
   crushed: ['Nghiền nhỏ', 'Đá vôi và đất sét đã nhỏ hơn. Trộn đều hai loại bột.', 'Phối trộn'],
   mixed: ['Phối liệu', 'Phối liệu đã trộn đều. Khởi động trống quay để nung.', 'Khởi động lò quay'],
   rotary: ['Lò quay công nghiệp', 'Tăng công suất để nung ở khoảng 1.450 °C.', 'Nung tạo clinker'],

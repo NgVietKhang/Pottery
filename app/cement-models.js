@@ -39,6 +39,7 @@ export function grains(parent,geometry,mat,count) {
       batch.setMatrixAt(i,grain.matrix);
     }
     batch.instanceMatrix.needsUpdate = true;
+    return batch;
   };
 }
 

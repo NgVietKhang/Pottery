@@ -57,7 +57,7 @@ function leaveScene() {
 }
 
 function drawSVG() {
-  scene.innerHTML = onSite ? casting(data) : factory(data.step,data.power);
+  scene.innerHTML = onSite ? casting(data) : factory(data.step,data.power,data.limestone);
 }
 
 function startCuring() {
@@ -79,7 +79,7 @@ function fallback() {
 
 function displayScene(from) {
   if (view) {
-    view.update(data,turned,from);
+    view.update(data,turned,onSite ? from : false);
     return;
   }
   drawSVG();
@@ -129,28 +129,29 @@ function adjust() {
   range.style.setProperty('--lime', n + '%');
   range.setAttribute('aria-valuetext', n + '% đá vôi, ' + (100-n) + '% đất sét');
   next.disabled = !inRange(n);
-  hint.textContent = next.disabled ? steps.ratio[1] : 'Tỉ lệ phù hợp. Hãy nghiền nhỏ nguyên liệu.';
+  hint.textContent = next.disabled ? steps.ratio[1] : 'Tỉ lệ nguyên liệu thô phù hợp. Hãy nghiền nhỏ.';
   for (const [i, pile] of scene.querySelectorAll('.pile').entries()) {
     const amount = i ? 100 - n : n;
     pile.setAttribute('transform', 'translate(0 ' + 138*(1-Math.sqrt(amount/100)) + ')');
   }
-  view?.update(data,turned);
+  view?.update(data,turned,gesture());
 }
 range.oninput = adjust;
 range.onchange = save;
 
 // Kéo lên làm đầy chính phễu đang chạm. Chỉ ghi nháp khi nhấc tay.
 const gesture = gestures(plant, event => {
-  if (paused || !view) return false;
+  if (paused) return false;
   if (onSite) {
-    if (event.target.id !== 'castingCanvas') return false;
+    if (!view || event.target.id !== 'castingCanvas') return false;
     const target = view.pick(event);
     if (!target || (target === 'stir' && !ready(data.mix))) return false;
     drag = {target,distance:0,dx:0,dy:0};
     return true;
   }
-  if (data.step !== 'ratio' || event.target.id !== 'factoryCanvas') return false;
-  const side = view.hopper(event);
+  if (data.step !== 'ratio') return false;
+  const side = view ? event.target.id === 'factoryCanvas' && view.hopper(event)
+    : !mode.hidden && Number(event.target.closest('[data-hopper]')?.dataset.hopper);
   if (!side) return false;
   drag = {side,initial:data.limestone};
   return true;

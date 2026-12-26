@@ -22,6 +22,8 @@
 #cement footer { gap:clamp(9px,1.4dvh,16px); min-height:0 }
 #cement .tray { margin:0; text-align:center; padding:.5em .9em; text-wrap:balance; font-size:clamp(1rem,2.24dvh,1.4rem) }
 #explanation { min-height:clamp(54px,8dvh,80px) }
+/* Không đổi chiều cao khung phễu khi lời nhắc chuyển sang tỉ lệ đạt. */
+#cement[data-step=ratio] #explanation { min-height:2lh }
 #cementActions { display:flex; gap:10px }
 #cement .action { flex:1 }
 #preset { width:auto; aspect-ratio:auto; padding:0 .75em; font-size:clamp(1rem,2.35dvh,1.4rem) }
@@ -84,7 +86,8 @@
 }
 
 :is(#factoryCanvas,#castingCanvas) { position:absolute; inset:0; width:100%; height:100% }
-#cement[data-step=ratio] #factoryCanvas { touch-action:none; cursor:ns-resize }
+#cement[data-step=ratio] #plant > :is(#factoryCanvas,svg) { touch-action:none; cursor:ns-resize }
+#cement[data-step=ratio] [data-hopper] { pointer-events:visiblePainted }
 #cement:is([data-step=use],[data-step=concrete]) #castingCanvas { touch-action:none; cursor:grab }
 #cement[data-step=mortar] #castingCanvas { touch-action:manipulation }
 #ingredients { display:flex; gap:6px; flex-wrap:wrap }

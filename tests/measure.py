@@ -452,6 +452,7 @@ def measure_factory(browser, url):
           return [frames,response];
         }""")
         print(f'{w} × {h} · lò quay {1000/stats.mean(frames):.1f} lượt rAF/s, '
+              f"trung vị {stats.median(frames):.1f} ms, "
               f"p95 {stats.quantiles(frames,n=100,method='inclusive')[94]:.1f} ms, "
               f'xử lý đồng bộ tối đa {max(response):.1f} ms')
     p.set_viewport_size(dict(width=390,height=844))

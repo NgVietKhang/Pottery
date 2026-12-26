@@ -165,6 +165,77 @@ def interrupted(p,mode):
     print(mode,'· giữ đúng công đoạn và lượng đã chốt khi về 2D')
 
 
+def path(p):
+    canvas(p)
+    fire(p)
+    p.emulate_media(reduced_motion='no-preference')
+    # Đọc ma trận trong cảnh mỗi 10 ms mô phỏng, độc lập với tốc độ GPU.
+    result = p.evaluate("""async ()=>{
+      const {getRenderer}=await import('./scene.js');
+      const {Matrix4,Vector3}=await import('./vendor/three/three.module.min.js');
+      const renderer=getRenderer('factoryCanvas'), render=renderer.render;
+      const raf=requestAnimationFrame;
+      let now=0, frame, scene;
+      try {
+        performance.now=()=>now;
+        window.requestAnimationFrame=callback=>{frame=callback;return 1};
+        renderer.render=s=>{scene=s; s.updateMatrixWorld()};
+        kilnUp.click();
+        frame();
+        const drum=scene.getObjectByName('rotary'), drive=drum.getObjectByName('drive');
+        const stones=scene.getObjectByName('clinker');
+        const relative=drum.matrixWorld.clone().invert().multiply(stones.parent.matrixWorld);
+        const matrix=new Matrix4(), v=new Vector3();
+        const start=drive.rotation.z;
+        now=1000;
+        frame();
+        const speed=drive.rotation.z-start;
+        const seen=new Set(), falling=new Set(), landed=new Set();
+        let minRim=1, minEdge=1;
+        function sample(){
+          frame();
+          for(let i=0;i<stones.count;i++){
+            stones.getMatrixAt(i,matrix);
+            const r=matrix.getMaxScaleOnAxis();
+            const {x,y,z}=v.setFromMatrixPosition(matrix);
+            v.applyMatrix4(relative);
+            // Khoảng cách từ tâm hạt tới mặt trong hoặc mép tròn ở cửa xả.
+            if(y>1.1){
+              const gap=Math.hypot(Math.max(0,.94-Math.hypot(v.x,v.y)),Math.max(0,v.z-2.1))-r;
+              minRim=Math.min(minRim,gap);
+              if(v.z<2.1) seen.add(i);
+              if(v.z>2.1+r) falling.add(i);
+            }
+            if(y<1.1) minEdge=Math.min(minEdge,.645-Math.abs(z)-r,2.64-Math.abs(x)-r);
+            if(y-r<.7399) throw Error('Xuyên mặt băng');
+            if(Math.abs(y-r-.74)<.0001) landed.add(i);
+          }
+        }
+        process.click();
+        for(now=1010;now<=3900;now+=10) sample();
+        const hot=stones.material.emissive.r;
+        process.click();
+        for(now=3920;now<=6030;now+=10) sample();
+        return [speed,seen.size,falling.size,landed.size,stones.count,minRim,minEdge,
+                hot,stones.material.emissive.r];
+      } finally {
+        delete performance.now;
+        window.requestAnimationFrame=raf;
+        renderer.render=render;
+      }
+    }""")
+    speed,inside,falling,landed,count,rim,edge,hot,cold = result
+    assert abs(speed-1.14)<.001 and inside==falling==landed==count==39, result
+    assert min(rim,edge)>0 and hot>cold==0, result
+    step(p,'cooled')
+    assert p.inner_text('#process')=='Thêm thạch cao'
+    p.evaluate('gravel.click(); toGarden.click(); kilnUp.click()')
+    step(p,'cooled')
+    click(p,'gypsum')
+    print(f'Trống {speed:.2f} rad/s, {count} hạt qua miệng và chạm băng, '
+          f'khoảng hở nhỏ nhất ở vành {rim:.3f}, gờ {edge:.3f}, hết phát sáng khi nguội')
+
+
 def boundaries(p):
     p.evaluate('old=>Object.assign(localStorage,old)',OLD)
     reload(p,'ratio')
@@ -378,6 +449,24 @@ def touch_svg(p):
 
 
 def fallback(p,mode):
+    if mode=='cool-error':
+        canvas(p)
+        fire(p)
+        p.click('#kilnUp')
+        click(p,'clinker')
+        p.evaluate("""async ()=>{
+          const {getRenderer}=await import('./scene.js');
+          const r=getRenderer('factoryCanvas'), draw=r.render;
+          r.render=function(){r.render=draw;throw Error('Thử lỗi bật khí')};
+          process.click();
+        }""")
+        p.wait_for_selector('#factoryMode')
+        step(p,'cooled')
+        assert draft(p)['step']=='cooled' and p.is_visible('.airJet')
+        assert p.inner_text('#process')=='Thêm thạch cao'
+        click(p,'gypsum')
+        print('Lỗi vẽ khi bật khí chuyển sang 2D, vẫn phải thêm thạch cao')
+        return
     if mode=='loss':
         canvas(p)
         fire(p)
@@ -392,8 +481,14 @@ def fallback(p,mode):
     assert p.is_hidden('#plant .fall')
     click(p,'clinker')
     assert p.is_visible('#plant .fall')
+    def color():
+        return p.locator('#granule stop').first.evaluate('o=>getComputedStyle(o).stopColor')
+    hot = color()
     for name in FINISH:
         click(p,name)
+        if name=='cooled':
+            assert color()!=hot and p.is_hidden('#plant .fall')
+            assert p.inner_text('#process')=='Thêm thạch cao'
         if name=='bag':
             assert 'XI MĂNG' in p.text_content('#plant')
     p.wait_for_selector('#castingCanvas, #factoryMode:visible')
@@ -403,7 +498,7 @@ def fallback(p,mode):
 
 
 def run(browser,url):
-    for mode in ['3d','touch','loss','no-gl','no-module','drag-loss','draw-error']:
+    for mode in ['path','3d','touch','loss','cool-error','no-gl','no-module','drag-loss','draw-error']:
         mobile = mode in ('touch','no-module')
         p = browser.new_page(viewport=dict(width=390,height=844),reduced_motion='reduce',
                              device_scale_factor=3 if mobile else 1,has_touch=mobile,is_mobile=mobile)
@@ -422,7 +517,9 @@ def run(browser,url):
             p.route('**/factory-scene.js',lambda route:route.abort())
         p.goto(url+'#xi-mang')
         step(p,'ratio')
-        if mode=='3d':
+        if mode=='path':
+            path(p)
+        elif mode=='3d':
             dosing(p)
             boundaries(p)
             present(p)

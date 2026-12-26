@@ -122,7 +122,7 @@ function kiln(hot, power) {
       ${repeat(7,j=>`<use href="#bolt" x="${11-66*Math.sin(.27+j*.43)}" y="${-98*Math.cos(.27+j*.43)}"/>`)}
      </g>`).join('')}
      <ellipse cx="257" cy="208" rx="88" ry="104" fill="url(#steel)"/>
-     <g opacity="${power===0 ? .36 : 1}">
+     <g opacity="${power===0 ? .36 : (turning || hot) ? 1 : .12}">
      <ellipse cx="261" cy="207" rx="72" ry="89" fill="url(#blaze)" stroke="#8a4837"/>
      <ellipse class="rotor" cx="258" cy="208" rx="80" ry="96" stroke-dasharray="8 22" stroke="#ffd497" stroke-width="5" fill="none"/>
      <path stroke="none" class="flame" fill="#ffdc33" d="M205 232Q225 241 223 189Q247 206 245 228Q258 207 270 161Q295 193 288 238L309 216Q307 279 258 287Q214 275 205 232"/>
@@ -132,7 +132,7 @@ function kiln(hot, power) {
        <path class="feed" stroke="#f4c28b" stroke-dasharray="14 16" stroke-width="19" d="M38 220H164"/>` : ''}
     </g>
    </g>
-   ${turning ? '' : repeat(8,i => pellet(i,213+(i%4)*19,274+Math.floor(i/4)*18))}
+   ${!hot ? '' : repeat(8,i => pellet(i,213+(i%4)*19,274+Math.floor(i/4)*18))}
    <g transform="translate(85 378) rotate(-7)">
     <rect width="302" height="44" rx="22" fill="#34313d" stroke="#332536" stroke-width="5"/>
     ${repeat(8,i=>`<g transform="translate(${22+37*i} 21)"><circle r="17" fill="url(#steel)"/><circle r="10" fill="#564450"/><use href="#bolt"/></g>`)}

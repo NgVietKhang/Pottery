@@ -1,3 +1,4 @@
+import { shops } from './workshops.js';
 import { reactions } from './glass-draft.js';
 
 // Mỗi trang có một hình nhỏ, một ý chính và phần đọc thêm tự mở.
@@ -12,12 +13,12 @@ const pages = {
   heat: ['Nấu thủy tinh',
     '<path fill="#e37948" d="M17 82V51a43 43 0 0 1 86 0v31Z"/><path fill="#713633" d="M31 82V52a29 29 0 0 1 58 0v30Z"/><path fill="#ffb135" d="M45 82Q28 66 57 46l3 14 12-23Q93 80 72 82"/><path d="M17 51h14m58 0h14M60 8v15M29 20l10 12m52-12L81 32"/>',
     'Khi nung phối liệu ở 1.500–1.800 °C, đá vôi và soda phản ứng với SiO₂, giải phóng CO₂.',
-    'Nếu mẻ có K₂CO₃', ['Chỉ khi dùng potassium carbonate (K₂CO₃) mới xét thêm phản ứng này.', 'K₂CO₃ + SiO₂ → K₂SiO₃ + CO₂↑'], reactions],
+    'Nếu mẻ có K₂CO₃', ['Chỉ khi dùng potassium carbonate (K₂CO₃) mới xét thêm phản ứng này.', '<span class="equations">K₂CO₃ + SiO₂ → K₂SiO₃ + CO₂↑</span>'], reactions],
   blow: ['Thổi lọ',
     '<path stroke-width="8" d="M9 15 67 56"/><path fill="#58c9b7" d="M52 51q10-5 9-14c13 12 23-4 39 8a23 23 0 0 1-31 34C58 70 65 63 52 51Z"/><path stroke="#fff" fill="none" stroke-width="5" d="M74 51q14-5 22 2"/>',
     'Thủy tinh là chất rắn vô định hình, mềm dần khi nóng và không có nhiệt độ nóng chảy xác định.',
     'Vì sao có thể thổi tạo hình?', [
-      'Khi đun nóng, thủy tinh mềm dần rồi thành chất lỏng nhớt. Trong xưởng, sau khi nấu, ta hạ nhiệt xuống khoảng 700–1.200 °C để có độ nhớt thích hợp.',
+      'Khi đun nóng, thủy tinh mềm dần rồi thành chất lỏng nhớt. Trong xưởng, sau khi nấu, ta hạ nhiệt xuống khoảng 700–1.200 °C để có độ nhớt thích hợp.',
       'Có thể thổi, kéo, cán hoặc ép rồi cắt và mài bóng để hoàn thiện.'
     ]],
   safe: ['Kính an toàn',
@@ -47,7 +48,7 @@ const pages = {
     ]],
   kiln: ['Sản xuất xi măng',
     '<path fill="#a2b4bb" d="M12 50V14h64v56H12Z"/><ellipse fill="#647881" cx="76" cy="42" rx="25" ry="28"/><ellipse fill="#ff9b25" cx="76" cy="42" rx="17" ry="20"/><path d="M30 14v56m9-56v56"/><g fill="#6f6159"><circle cx="78" cy="58" r="9"/><circle cx="95" cy="68" r="9"/><circle cx="79" cy="76" r="8"/></g>',
-    'Nung phối liệu trong lò quay ở khoảng 1.450 °C tạo clinker. Cần làm nguội clinker bằng khí nén rồi nghiền mịn với thạch cao mới có xi măng.',
+    'Nung phối liệu trong lò quay ở khoảng 1.450 °C tạo clinker. Cần làm nguội clinker bằng khí nén rồi nghiền mịn với thạch cao mới có xi măng.',
     'Từ nguyên liệu đến đóng bao', [
       'Nguyên liệu thô gồm khoảng 80% đá vôi (chủ yếu CaCO₃) và 20% đất sét. Nghiền nhỏ và phối trộn trước khi nung.',
       'Thành phần xi măng được biểu diễn theo các oxide chính CaO, SiO₂, Al₂O₃ và Fe₂O₃. Bột xi măng được giữ trong silo rồi đóng bao.'
@@ -60,7 +61,7 @@ const pages = {
     '<path fill="#fff0cf" d="M44 12h32q-8 20 7 28c21 14 13 33-2 43H39C24 73 16 54 37 40q15-8 7-28Z"/><path fill="none" stroke="#1856aa" stroke-width="5" d="M46 23h28M36 75h48M27 54q16-16 33 0t33 0M30 62q13-16 30 0t30 0"/>',
     'Thợ thổi thủy tinh thủ công ở miền Bắc nung chảy thủy tinh vụn, dùng hơi thổi tạo hình rồi ủ nguội.',
     'Ba làng gốm và một nhà máy', [
-      'Bát Tràng nổi tiếng với men lam, men rạn và men ngọc. Ví dụ sứ Bát Tràng được nung ở khoảng 1.200 °C.',
+      'Bát Tràng nổi tiếng với men lam, men rạn và men ngọc. Ví dụ sứ Bát Tràng được nung ở khoảng 1.200 °C.',
       'Chu Đậu nổi bật với những hoa văn dân gian tinh xảo vẽ dưới men.',
       'Ở Bàu Trúc, nghệ nhân Chăm trộn đất sét với cát, nặn tay không dùng bàn xoay và nung lộ thiên bằng rơm, củi.',
       'Nhà máy Xi măng Hải Phòng, khởi công cuối thế kỉ XIX, là ví dụ sản xuất công nghiệp quy mô lớn với lò quay.'
@@ -99,7 +100,8 @@ const observations = {
   preview:'Chậu đã phủ men còn cần nung ở nhiệt độ cao.',
   firing:'Củi và gió làm thay đổi ngọn lửa trong mô phỏng.',
   fired:'Soi mặt chậu để tìm lớp phủ bên ngoài hoa văn.',
-  inspect:'Từ ngoài vào trong: men → hoa văn → thân gốm.',
+  inspect:'Từ ngoài vào trong là lớp men, hoa văn rồi đến thân gốm.',
+  done:'Trên chậu đã nung, lớp men phủ bên ngoài hoa văn.',
   ratio:'Khoảng 80% đá vôi và 20% đất sét là tỉ lệ nguyên liệu thô.',
   crushed:'Đá vôi và đất sét được nghiền nhỏ trước khi trộn.',
   mixed:'Phối liệu đã sẵn sàng vào lò quay.',
@@ -128,27 +130,47 @@ const get = s => document.querySelector(s);
 const book = get('#handbook'), menu = get('#pageList'), page = get('#page');
 for (const [id,[title]] of Object.entries(pages)) menu.add(new Option(title,id));
 const previous = get('#prevPage'), next = get('#nextPage');
-let origin, step, inGlass;
+let origin, step, shop;
+function returnToStep() {
+  menu.value = origin;
+  read(menu.selectedIndex);
+  page.focus({preventScroll:true});
+}
 function read(i) {
   menu.selectedIndex = i;
-  const [, sketch, idea, heading, notes, equations] = pages[menu.value];
+  const [topic, sketch, idea, heading, notes, equations] = pages[menu.value];
   // Trong xưởng 01, kể cả khi lật trang, chỉ đưa phản ứng của mẻ đã chọn.
-  const batch = inGlass && menu.value==='heat';
+  const batch = shop?.path === 'thuy-tinh' && menu.value==='heat';
   const here = menu.value === origin;
-  const observation = here && observations[step];
+  // Hai xưởng cùng dùng tên bước saved. Không lấy tiêu đề cảnh cũ khi đang tải.
+  const observation = shop && step === 'saved'
+    ? (shop.path === 'thuy-tinh' ? 'Lượng hơi khi thổi quyết định dáng lọ.' : observations.base)
+    : observations[step];
+  const title = shop && get(shop.root).dataset.step === step
+    ? get(shop.root+' h1').textContent : shop?.title;
   const diagram = diagrams[menu.value];
+  const lead = !shop ? '' : here
+    ? '<h3></h3><p class="observation">'+observation+'</p>'
+    : '<button class="round" id="returnStep">← Về bước đang làm</button>';
   page.innerHTML = `
-    ${observation ? '<p class="observation">'+observation+'</p>' : ''}
-    <svg viewBox="0 0 120 94" aria-hidden="true" stroke="#17274a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-      <ellipse fill="#b1744244" stroke="none" cx="61" cy="83" rx="54" ry="8"/>${sketch}
-    </svg>
-    <p>${idea}</p>
+    <div class="bookLead">
+      <svg viewBox="0 0 120 94" aria-hidden="true" stroke="#222e34" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <ellipse fill="#b1744244" stroke="none" cx="61" cy="83" rx="54" ry="8"/>${sketch}
+      </svg>
+      ${lead}
+      <p>${idea}</p>
+    </div>
     ${diagram ? '<p class="diagram">'+diagram+'</p>' : ''}
     ${equations ? `<details ${here && step === 'gas' ? 'open' : ''}>
       <summary>Phản ứng trong mẻ đang xét</summary>
       <p class="equations">${equations}</p></details>` : ''}
     ${batch ? '<details><summary>Vì sao có bọt khí?</summary><p>Cả hai phản ứng đều sinh ra CO₂. Khí thoát ra tạo thành bọt trong mẻ.</p></details>'
       : `<details><summary>${heading}</summary>${notes.map(text => '<p>'+text+'</p>').join('')}</details>`}`;
+  if (shop && here) {
+    const heading = page.querySelector('h3');
+    heading.textContent = title;
+    heading.hidden = title === topic;
+  } else if (shop) get('#returnStep').onclick = returnToStep;
   page.scrollTop = 0;
   get('#folio').textContent = (i+1)+' / '+menu.length;
   previous.disabled = i === 0;
@@ -165,7 +187,7 @@ export function addBooks(open, close) {
     button.onclick = () => {
       const current = open();
       step = current.step;
-      inGlass = current.path === 'thuy-tinh';
+      shop = shops.find(s => s.path === current.path);
       origin = context(current.path,step);
       menu.value = origin;
       read(menu.selectedIndex);

@@ -40,6 +40,42 @@ def close(p, selector):
     p.wait_for_function('s => document.activeElement.matches(s)', arg=selector)
 
 
+def projected_book(p, step):
+    # Đợi đúng công đoạn sau khi nhảy qua một xưởng chưa tải.
+    topics = {
+        'select': 'soda', 'heat': 'heat', 'cool': 'blow', 'blow': 'blow',
+        'water': 'clay', 'shape': 'clay', 'draw': 'clay', 'glaze': 'glaze', 'fired': 'glaze',
+        'ratio': 'kiln', 'clinker': 'kiln', 'powder': 'kiln', 'mortar': 'mortar', 'poured': 'mortar',
+    }
+    root = f'main[data-step="{step}"]:not([hidden]):not([inert])'
+    p.wait_for_selector(root)
+    layout(p)
+    title = p.text_content(root + ' h1')
+    button = '#showTop .book'
+    book(p, button, topics[step])
+    assert p.text_content('#page h3') == title
+    assert p.inner_text('#page .observation') not in ('', 'undefined')
+    assert p.eval_on_selector('#page', """e => {
+      const size = el => parseFloat(getComputedStyle(el).fontSize);
+      return e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight + 1
+        && size(e) >= 20 && size(e.querySelector('summary')) >= size(e);
+    }"""), (step, p.viewport_size)
+    if step in ('draw', 'mortar'):
+        elapsed = p.inner_text('#elapsed')
+        p.press('#nextPage', 'Enter')
+        assert p.is_hidden('.observation')
+        p.press('#returnStep', 'Enter')
+        assert p.input_value('#pageList') == topics[step] and p.inner_text('#page h3') == title
+        p.keyboard.press('ArrowRight')
+        p.keyboard.press('p')
+        p.keyboard.press('c')
+        assert p.input_value('#jump') == step and p.is_visible('#keyPoint')
+        assert p.inner_text('#elapsed') == elapsed
+    close(p, button)
+    p.wait_for_selector(root)  # Sự kiện close trả quyền điều khiển sau khi ẩn hộp thoại.
+    assert p.is_enabled('#jump')
+
+
 def routes(p):
     full = 'intro select heat cool blow water shape draw glaze fired ratio clinker powder mortar poured goc-xanh'
     short = 'intro blow draw fired mortar goc-xanh'
@@ -51,6 +87,7 @@ def routes(p):
         for minutes, steps in [(6,full), (3,short)]:
             if minutes == 3:
                 p.press('[data-minutes="3"]','Enter')
+            assert p.locator('#jump option').count() == len(steps.split())
             times = ([0,30,50,70,85,110,130,150,170,195,220,235,255,275,290,310,360]
                      if minutes == 6 else [0,15,50,75,105,140,180])
             for i, step in enumerate(steps.split()):
@@ -65,7 +102,10 @@ def routes(p):
                 assert p.is_hidden('#keyPoint')
                 p.press('#reveal','Enter')
                 assert p.is_visible('#keyPoint') and p.inner_text('#keyPoint')
-                layout(p)
+                if step in ('intro', 'goc-xanh'):
+                    layout(p)
+                else:
+                    projected_book(p, step)
                 if step == 'ratio':
                     # Nhãn mốc có thể đổi trước khi tải xong mô-đun xưởng 03.
                     p.wait_for_selector('#cement:not([inert]) #ratio input')
@@ -108,6 +148,23 @@ def notebook(p):
     assert formulas[2] not in p.inner_text('#page')
     p.locator('#page summary').last.press('Enter')
     assert formulas[2] not in p.text_content('#page') and 'CO₂' in p.inner_text('#page')
+    for selector in ('#lesson', '#page .equations'):
+        assert p.eval_on_selector(selector, """e => {
+          const s = getComputedStyle(e);
+          return s.color === 'rgb(33, 67, 112)' && s.fontWeight === '600'
+            && Math.abs(e.clientHeight - 2 * parseFloat(s.lineHeight)) < 1;
+        }"""), selector
+    for width, height in [(320,568), (390,844), (568,320), (844,390)]:
+        p.set_viewport_size(dict(width=width, height=height))
+        for zoom in (100,125,150,200):
+            assert p.evaluate("""zoom => {
+              document.documentElement.style.fontSize = zoom + '%';
+              return [...document.querySelectorAll('#handbook, #page, .bookTop, .bookBottom, #handbook button, #page summary')]
+                .every(el => el.scrollWidth <= el.clientWidth + 1 &&
+                  (!el.matches('button,summary') || el.offsetWidth >= 48 && el.offsetHeight >= 48));
+            }""", zoom), (width, height, zoom)
+    p.evaluate("document.documentElement.style.fontSize = ''")
+    p.set_viewport_size(dict(width=320,height=568))
     texts = []
     for i in range(10):
         p.select_option('#pageList',index=i)
@@ -197,7 +254,18 @@ def pause(p):
     layout(p)
     journey.operate(p, wait=False)
     book(p,'#showTop .book','glaze')
+    frozen = p.inner_text('#elapsed')
+    p.press('#prevPage', 'Enter')
+    p.evaluate("""() => {
+      for (const value of [true, false]) {
+        Object.defineProperty(document, 'hidden', {value, configurable:true});
+        document.dispatchEvent(new Event('visibilitychange'));
+      }
+      delete document.hidden;
+    }""")
     p.wait_for_timeout(4650)
+    p.press('#returnStep', 'Enter')
+    assert p.inner_text('#elapsed') == frozen and p.input_value('#jump') == 'glaze'
     assert p.inner_text('#heatLabel') == 'Đang nung'
     assert p.is_visible('#pottery[data-step=firing]')
     close(p,'#showTop .book')

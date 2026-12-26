@@ -155,7 +155,9 @@ Bản nháp tự lưu trong `localStorage` theo địa chỉ, cổng và trình 
 
 ## Sổ tay và trình chiếu
 
-Bấm hình cuốn sách để mở một trong 10 mục. Dòng xanh đầu trang nhắc lại thao tác đang làm. Khi vừa chạm bọt CO₂, sổ mở sẵn hai phương trình của mẻ có đá vôi và soda. Trong xưởng 01, **Vì sao có bọt khí?** giải thích nguồn CO₂. Để xét một mẻ khác, mở sổ từ trang đầu, chọn **Nấu thủy tinh** rồi mở **Nếu mẻ có K₂CO₃**. Chọn mục khác trong danh sách hoặc lật trang bằng **Trước** và **Sau**. Bấm dòng có tam giác để xem thêm. **Đóng** hoặc Escape trở về đúng bước và tiếp tục hoạt cảnh đang dở.
+Bấm hình cuốn sách để mở sổ tay. Trong xưởng, sổ mở đúng mục của bước hiện tại. Dòng lam nhắc lại điều cần quan sát. Chọn một trong 10 mục hoặc lật trang bằng **Trước** và **Sau**. Nếu đã lật sang mục khác, chọn **Về bước đang làm** để đọc lại phần gắn với cảnh. Trong lúc đọc, cảnh và đồng hồ trình chiếu đều dừng. **Đóng** hoặc Escape đưa tiêu điểm về nút sổ tay. Nếu đã tạm dừng bằng phím P, bấm P lần nữa khi muốn tiếp tục.
+
+Khi vừa chạm bọt CO₂, sổ mở sẵn hai phương trình của mẻ có đá vôi và soda. Trong xưởng 01, mở **Vì sao có bọt khí?** để xem nguồn CO₂. Để xét một mẻ khác, mở sổ từ trang đầu, chọn **Nấu thủy tinh** rồi mở **Nếu mẻ có K₂CO₃**.
 
 - Trên máy chiếu 16:9, bấm **Trình chiếu** ở trang đầu. Khi đang chơi, mở **Chọn xưởng** rồi bấm **Trình chiếu từ đây** để vào đúng công đoạn với vật mẫu. Chẳng hạn, nếu đang nung, lò mẫu bắt đầu khi chưa nhóm lửa.
 - Chọn **6 phút** cho 16 mốc hoặc **3 phút** cho 6 mốc. Bản ngắn đi từ mở bài đến thổi lọ, in sen, soi men, thêm sỏi và góc xanh. Đổi lộ trình đưa người nói về mở bài và đặt lại đồng hồ.

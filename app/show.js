@@ -23,7 +23,7 @@ const clock = seconds => Math.floor(seconds/60) + ':' + String(seconds%60).padSt
 const full = [
   [0, '', '', 'Mở bài', 'Trên chậu gốm, thủy tinh nằm ở đâu?', 'Hãy giữ dự đoán đến khi soi chậu sau nung.'],
   [30, 'thuy-tinh', 'select grind mix', 'Chuẩn bị mẻ', 'Cần lấy những gì để nấu lọ hoa?', 'Nghiền riêng cát trắng, soda và đá vôi rồi trộn đều.'],
-  [50, 'thuy-tinh', 'heat gas', 'Nung phối liệu', 'Vì sao trong lò có bọt khí?', 'Nung phối liệu ở 1.500–1.800 °C tạo khí CO₂ trong mẻ này.'],
+  [50, 'thuy-tinh', 'heat gas', 'Nung phối liệu', 'Vì sao trong lò có bọt khí?', 'Ở 1.500–1.800 °C, đá vôi và soda phản ứng với SiO₂, giải phóng CO₂.'],
   [70, 'thuy-tinh', 'cool soft', 'Hạ nhiệt', 'Vì sao cần hạ nhiệt trước khi thổi?', 'Hạ xuống khoảng 700–1.200 °C để thủy tinh có độ nhớt thích hợp.'],
   [85, 'thuy-tinh', 'blow review saved', 'Thổi lọ', 'Vì sao có thể thổi thủy tinh thành lọ?', 'Thủy tinh vô định hình, mềm dần khi đun nóng và không có nhiệt độ nóng chảy xác định.'],
   [110, 'gom', 'water knead clean smooth', 'Chuẩn bị đất', 'Làm thế nào để đất dẻo và sạch sạn?', 'Trộn đất sét với nước, nhào kĩ rồi loại tạp chất.'],
@@ -32,8 +32,8 @@ const full = [
   [170, 'gom', 'glaze preview firing', 'Tráng men và nung', 'Sau khi phủ men, chậu còn cần qua bước nào?', 'Nung chậu ở nhiệt độ cao. Hoa văn nằm dưới lớp men.'],
   [195, 'gom', 'fired inspect done', 'Soi lớp men', 'Kéo kính qua hoa văn. Lớp nào là thủy tinh?', 'Men gốm là lớp thủy tinh mỏng phủ trên thân gốm.'],
   [220, 'xi-mang', 'ratio crushed mixed', 'Phối nguyên liệu', 'Đá vôi hay đất sét chiếm phần lớn?', 'Nguyên liệu thô gồm khoảng 80% đá vôi và 20% đất sét.'],
-  [235, 'xi-mang', 'clinker rotary cooled gypsum', 'Tạo clinker', 'Hạt vừa ra khỏi lò quay đã đóng bao được chưa?', 'Nung ở khoảng 1.450 °C tạo clinker, sau đó làm nguội và nghiền với thạch cao.'],
-  [255, 'xi-mang', 'powder silo bag use', 'Bột xi măng', 'Nghiền clinker nguội với thạch cao thu được gì?', 'Bột xi măng được đưa vào silo để bảo quản rồi đóng bao.'],
+  [235, 'xi-mang', 'clinker rotary cooled gypsum', 'Tạo clinker', 'Hạt vừa ra khỏi lò quay đã đóng bao được chưa?', 'Nung ở khoảng 1.450 °C tạo clinker. Cần làm nguội bằng khí nén rồi nghiền với thạch cao.'],
+  [255, 'xi-mang', 'powder silo bag use', 'Bột xi măng', 'Nghiền clinker nguội với thạch cao thu được gì?', 'Ta thu được bột xi măng, đưa vào silo để bảo quản rồi đóng bao.'],
   [275, 'xi-mang', 'mortar concrete', 'Vữa hay bê tông?', 'Muốn đúc bệ bê tông, vữa còn thiếu gì?', 'Thêm sỏi hoặc đá nhỏ để bổ sung cốt liệu thô.'],
   [290, 'xi-mang', 'poured curing hard base saved', 'Đúc bệ', 'Khi nào có thể nhấc khuôn?', 'Bê tông đông kết rồi cứng dần. Xưởng tua nhanh quá trình này.'],
   [310, 'goc-xanh', '', 'Góc xanh', 'Giơ tác phẩm lên nào! Ai tìm được đủ ba vật liệu?', 'Lọ bằng thủy tinh, chậu gốm phủ men và bệ bê tông có xi măng làm chất kết dính.']
@@ -159,6 +159,7 @@ export function presentation(shops, display, exit) {
     get('#questionLine').textContent = cue.question;
     line.textContent = cue.answer;
     showLine(false);
+    get('#cue').scrollTop = 0;
     bounds();
   }
   function visit(i, step) {

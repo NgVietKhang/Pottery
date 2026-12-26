@@ -50,45 +50,59 @@ header .route { margin-inline:auto }
   align-items:center;
   gap:.35em;
 }
-.bookTop h2 { font-size:clamp(1.15rem,4dvh,1.8rem); margin-left:.3em }
-#handbook select,#jump {
+.bookTop { flex-wrap:wrap }
+.bookTop h2 { font-size:clamp(1.25rem,4dvh,1.75rem); text-align:left }
+#handbook::backdrop { background:rgb(34 46 52 / .32) }
+#handbook select, #jump {
   width:100%;
   min-width:0;
   min-height:48px;
   font:inherit;
-  color:#fff;
-  border:2px solid var(--ink);
-  border-radius:15px;
+  font-weight:650;
+  color:white;
+  border:0;
+  border-radius:5px;
   appearance:none;
   cursor:pointer;
-  padding:.38em 1.7em .38em .6em;
-  background:#006c65 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='16'%3E%3Cpath d='m3 4 7 7 7-7' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E") right .5em center no-repeat;
+  padding:.42em 1.7em .42em .65em;
+  background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='16'%3E%3Cpath d='m3 4 7 7 7-7' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E") right .5em center no-repeat;
 }
 #page {
   overflow:auto;
   text-align:left;
-  font:600 clamp(1rem,2.45dvh,1.3rem)/1.45 system-ui,sans-serif;
-  padding:0 .45em;
-  scrollbar-color:#b4663e transparent;
+  font:400 clamp(1rem,min(4.5vw,2.45dvh),1.3rem)/1.45 system-ui,sans-serif;
+  padding:.25em min(.25em,1vw);
+  scrollbar-color:var(--edge) transparent;
 }
-#page svg { display:block; width:min(36%,13dvh); margin:.3em auto }
-#page p { margin:.55em auto 1em }
-#page .equations { white-space:pre-line; font-weight:600; color:var(--accent); line-height:1.65 }
+#page .equations { letter-spacing:-.016em }
+#page:focus-visible, #page summary:focus-visible { outline-offset:-3px }
+.bookLead { display:flow-root }
+#page svg { float:right; width:min(23%,4.8em); margin:0 0 .35em .65em }
+#page h3 { margin:0; font-size:1.2em; line-height:1.3 }
+#page p { margin:.45em 0 .75em }
+#page p:first-of-type { margin-top:.25em }
+#page .observation { color:var(--accent); font-weight:600 }
+#page .diagram {
+  white-space:pre-line; padding:.55em; background:var(--selected);
+  border-radius:5px; font-weight:600; text-wrap:balance;
+}
 #page summary {
-  cursor:pointer; min-height:48px;
-  padding:.7em 0;
-  color:#8b311b;
-  border-top:1px solid var(--line);
+  cursor:pointer; min-height:48px; padding:.58em 0;
+  color:var(--accent); border-top:1px solid var(--line);
   font-weight:650;
 }
-#page details p { font-size:.94em }
 #handbook .round { font-size:1rem }
-@media(max-height:450px) {
+#handbook #returnStep { padding:.25em; border:0; background:none; text-align:left }
+#handbook #returnStep:hover { text-decoration:underline }
+.bookBottom { flex-wrap:wrap; border-top:1px solid var(--line); padding-top:.55em }
+#folio, #position { font-weight:600; font-variant-numeric:tabular-nums }
+@media(max-height:450px) and (min-width:32rem) {
   #handbook[open] { grid-template-columns:minmax(0,1fr) minmax(0,1.45fr); grid-template-rows:auto 1fr auto; align-items:start; width:96% }
-  #page { grid-area:1/2/4/3; height:100% }
+  #page { grid-area:1/2/4/3; height:100%; min-height:9rem }
   .bookBottom { grid-column:1 }
+  .bookBottom button { min-width:48px }
   #handbook .round { padding:.2em .5em }
-  #page svg { float:left; margin:.25em .5em .25em 0 }
+  #page svg { width:20% }
 }
 body.background main *, body.background main *::after,
 body:has(#handbook[open], #routes[open]) main *, main[inert] *,
@@ -117,9 +131,10 @@ body:has(#handbook[open], #routes[open]) main *::after, main[inert] *::after {
   position:absolute;
   top:1em;
   left:1em;
-  background:var(--ink);
-  color:white;
-  border-radius:2em;
+  background:var(--sheet);
+  color:var(--accent);
+  border:1px solid var(--edge);
+  border-radius:5px;
   padding:.55em 1em;
 }
 #presenter {
@@ -142,52 +157,71 @@ body:has(#handbook[open], #routes[open]) main *::after, main[inert] *::after {
   border-radius:5px; background:white; box-shadow:none; padding:.4em .65em;
 }
 #timing [data-minutes] { border:0; background:transparent; padding:.32em .48em }
-#timing [aria-pressed=true], #presenter #forward, #presenter #jump {
+#timing [aria-pressed=true], #presenter #forward, #handbook #nextPage {
   background-color:var(--accent); color:white; border:0; border-radius:5px;
 }
-#presenter button:enabled:hover { filter:brightness(.93) }
+#presenter .book svg { width:1.28em; stroke-width:1.65 }
+#presenter button:enabled:hover, #handbook button:enabled:hover { filter:brightness(.93) }
+#presenter button:disabled, #handbook button:disabled {
+  background:#e3e6df; color:#525d58; opacity:1; border-color:transparent;
+}
+#timing [aria-pressed=true]:disabled { box-shadow:inset 0 0 0 2px var(--muted) }
+#presenter :is(#pauseShow,#reveal)::after {
+  font:600 .8em/1 system-ui,sans-serif; padding:.2em .32em;
+  border-radius:4px; background:var(--selected);
+}
+@media(min-width:1200px) and (min-height:600px) {
+  #pauseShow::after { content:"P" / "" }
+  #reveal::after { content:"C" / "" }
+}
 #cueHeading { display:flex; align-items:center; justify-content:space-between; gap:.3em; margin-bottom:.6em }
 #windowTime { font-variant-numeric:tabular-nums; color:var(--muted) }
 #elapsed { font-variant-numeric:tabular-nums; font-size:1.3em }
 #cue { margin-block:0 auto; overflow:auto; padding:.35em; margin-inline:-.35em }
-#chapter { margin:0; color:#933f23; font-size:1.05em; line-height:1.36 }
-#jump { font-size:1.1em }
-#questionLine { font-size:1.58em; line-height:1.3; margin:.45em 0; text-wrap:balance }
-#keyPoint { margin:.55em 0 0; font-size:1.22em; color:var(--accent); line-height:1.35 }
+#chapter { margin:0; color:var(--accent); font-size:1.08em; line-height:1.36 }
+#presenter #jump { font-size:1.1em }
+#questionLine { font-size:1.58em; line-height:1.3; margin:.6em 0 .45em; text-wrap:balance }
+#keyPoint { margin:.6em 0 0; font-size:1.22em; color:var(--ink); line-height:1.38;
+  padding-left:.65em; border-left:4px solid var(--accent); text-wrap:pretty }
 #showNav { border-top:1px solid var(--line); padding-top:.75em }
-#presenter #showNav button { font-size:1.1em; padding:.4em 1em }
+#presenter #showNav button { font-size:1.1em; padding:.4em .7em }
+#showNav button { min-width:5.65em }
+@media(min-height:451px) { .bookBottom button { min-width:5.65em } }
 #invite { display:flex; align-items:center; margin:.75em 0 0; gap:1em }
 #invite[hidden] { display:none }
 #invite img { width:min(22dvh,48%); background:white }
 @media(min-width:960px) and (min-height:531px) {
   .presenting { display:grid; grid-template-columns:minmax(0,1.63fr) minmax(390px,1fr) }
   #presenter { height:100dvh; overflow:auto }
-  .presenting main footer { width:min(90%,72dvh,640px) }
-  .presenting #pottery[data-step=draw] footer { width:min(96%,55dvh,488px) }
+  .presenting .workshop:not([data-step=firing]) :is(h1,footer) { width:min(94%,73dvh,680px) }
+  .presenting .workshop:not([data-step=firing]) h1 { font-size:clamp(1.5rem,3.55dvh,2.1rem) }
+  .presenting .workshop footer :is(.action,#auto button,#materials button,#shapes button,#preset) {
+    font-size:clamp(1.125rem,2.6dvh,1.5rem);
+  }
+  .presenting #pottery[data-step=draw] :is(h1,footer) { width:min(96%,55dvh,488px) }
   .presenting .workshop footer :is(#hint,#explanation), .presenting #glassworks[data-step] footer #lesson {
     font-size:clamp(1.15rem,2.65dvh,1.65rem);
   }
-  .presenting #glassworks[data-step=gas] footer #lesson { font-weight:600; color:var(--accent) }
-  .presenting #handbook[open] { width:min(92%,48rem); font-size:clamp(1.2rem,2.5dvh,1.65rem) }
-  .presenting #handbook #page { font-size:1.08em }
+  .presenting #handbook[open] { width:min(92%,40em); height:min(92dvh,36em);
+    padding:1em; font-size:clamp(1.25rem,2.8dvh,1.75rem) }
+  .presenting #handbook #page { font-size:1em }
+  .presenting #bookTitle { font-size:1.35em }
   .presenting #handbook button.round { font-size:1em }
 }
 @media(max-width:959px), (max-height:530px) {
   .presenting main { height:80dvh }
-  #presenter { border:0; border-top:6px solid #9d462c }
+  #presenter { border:0; border-top:2px solid var(--accent) }
   #timing { justify-content:space-around }
   #questionLine { font-size:1.35em }
   #showNav { order:-1; padding:0; border:0 }
 }
 
 #elapsed,#position { line-height:1.4 }
-#keyPoint { padding-left:.6em; border-left:5px solid #efa53c }
-
-#sequence { margin-top:.65em; line-height:1.5; color:#614734; text-wrap:balance }
+#sequence { margin-top:.7em; line-height:1.55; color:var(--muted); text-wrap:balance }
+#sequence span { display:inline-block }
 #sequence [aria-current] {
-  color:#102252;
-  text-decoration:underline .18em #e27423;
-  text-underline-offset:.17em;
+  color:var(--accent); font-weight:750;
+  text-decoration:underline .14em; text-underline-offset:.2em;
 }
 
 /* Khi chữ lớn, nhường chỗ cho nhãn và cho phép cuộn dọc qua sân khấu. */
@@ -217,6 +251,3 @@ body { container-type:inline-size }
   #folio { order:-1; width:100% }
   #handbook[open] { grid-template-columns:minmax(0,1fr) }
 }
-
-#page .observation { color:var(--accent); font-weight:650; margin-top:0 }
-#page .diagram { white-space:pre-line; padding:.6em; background:var(--selected); border-radius:10px; font-weight:600 }

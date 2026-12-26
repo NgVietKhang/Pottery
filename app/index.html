@@ -358,7 +358,7 @@
       <form method="dialog"><button class="round" autofocus>Đóng</button></form>
     </div>
     <select id="pageList" aria-label="Mục lục sổ tay"></select>
-    <article id="page" tabindex="0" aria-live="polite"></article>
+    <article id="page" aria-labelledby="pageList" tabindex="0" aria-live="polite"></article>
     <div class="bookBottom">
       <button class="round" id="prevPage">← Trước</button>
       <span id="folio"></span>
@@ -377,10 +377,10 @@
       <button class="round" id="pauseShow" aria-keyshortcuts="P" title="Phím P"></button>
     </div>
     <div id="cue" aria-live="polite">
-      <div id="cueHeading"><p id="chapter"></p><span id="windowTime" aria-label="Khoảng nói gợi ý"></span></div>
+      <div id="cueHeading"><h2 id="chapter"></h2><span id="windowTime" aria-label="Khoảng nói gợi ý"></span></div>
       <select id="jump" aria-label="Chọn xưởng và bước trình chiếu"></select>
       <div id="sequence" aria-label="Quy trình"></div>
-      <p id="questionLine"></p>
+      <h3 id="questionLine"></h3>
       <button class="round" id="reveal" aria-keyshortcuts="C" title="Phím C" aria-controls="keyPoint"></button>
       <p id="keyPoint" hidden></p>
       <figure id="invite" hidden>
@@ -388,7 +388,7 @@
         <figcaption>Quét để vào xưởng</figcaption>
       </figure>
     </div>
-    <div id="showNav">
+    <div id="showNav" role="group" aria-label="Chuyển mốc">
       <button class="round" id="previous">← Lùi</button>
       <span id="position"></span>
       <button class="round" id="forward">Tiến →</button>

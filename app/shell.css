@@ -187,10 +187,10 @@ button:active:enabled { transform:none; filter:brightness(.94) }
 #confirm button, #newPot button { margin-top:8px }
 #confirm [value=reset] { color:#913821 }
 #garden[data-page] #options button:hover, #routes #destinations button:hover { background:var(--selected) }
-#handbook #pageList { background-color:var(--accent); border:0; border-radius:5px }
-#handbook #page { font-weight:400 }
-#page summary { font:600 1rem/1.35 system-ui,sans-serif; color:var(--accent); border-top:1px solid var(--line) }
-
+/* Cùng nét chữ và khoảng dòng cho các phản ứng trong mẻ và trong sổ. */
+#page .equations, #glassworks[data-step=gas] footer #lesson {
+  white-space:pre-line; color:var(--accent); font-weight:600; line-height:1.55;
+}
 @media (min-width:800px), (orientation:landscape) and (max-height:530px) {
   body:not(.presenting) .workshop:not([data-step=firing]), body:not(.presenting) #garden[data-page] {
     grid-template:auto minmax(max-content,1fr) max-content minmax(0,1fr) / minmax(0,1fr) clamp(320px,35%,380px);

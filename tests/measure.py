@@ -13,6 +13,60 @@ from playwright.sync_api import sync_playwright
 from play import Handler, ROOT, BUILD
 
 
+def watch_gl(p):
+    # Đếm từ trước khi Three tạo renderer, kể cả tài nguyên nội bộ và render target.
+    p.add_init_script("""{
+      const proto=WebGL2RenderingContext.prototype;
+      window.gpu={};
+      for (const key of ['Buffer','Texture','Framebuffer','Renderbuffer','VertexArray']) {
+        const seen=new WeakSet(), create=proto['create'+key], remove=proto['delete'+key];
+        gpu[key]=0;
+        proto['create'+key]=function(...args){
+          const obj=create.apply(this,args);
+          if(obj){seen.add(obj);gpu[key]++;}
+          return obj;
+        };
+        proto['delete'+key]=function(obj){
+          if(seen.delete(obj)) gpu[key]--;
+          return remove.call(this,obj);
+        };
+      }
+    }""")
+
+
+def checkpoint(p, cdp, label, i, history):
+    # Không giữ cảnh hoặc các đối tượng GPU trong kết quả thăm dò.
+    stats = p.evaluate("""async ()=>{
+      const canvas=document.querySelector('canvas[id$=Canvas]');
+      const {getRenderer}=await import('./scene.js');
+      const {memory,render}=getRenderer(canvas.id).info;
+      return {calls:render.calls,triangles:render.triangles,...memory,...gpu,
+        canvas:document.querySelectorAll('canvas').length};
+    }""")
+    cdp.send('HeapProfiler.collectGarbage')
+    stats.update(cdp.send('Memory.getDOMCounters'),heap=cdp.send('Runtime.getHeapUsage')['usedSize'])
+    print(label,'· vòng',i,stats)
+    history.append(stats)
+
+
+def cycles(history):
+    for i in range(31):
+        yield i
+        if i == 10:
+            a,b,c = history
+            rising = [k for k in c if a[k] < b[k] < c[k]]
+            if not rising:
+                return
+            print('Tăng liên tục', rising, '· theo dõi đến vòng 30')
+
+
+def latency(label, frames, response):
+    def summary(ms):
+        return f"{stats.median(ms):.2f}/{stats.quantiles(ms,n=100,method='inclusive')[94]:.2f}"
+    print(f'{label} · {1000/stats.mean(frames):.1f} lượt rAF/s, trung vị/p95 (ms) '
+          f'rAF {summary(frames)}, JS đồng bộ {summary(response)}, tối đa JS {max(response):.2f}')
+
+
 def watch_resources(p):
     # Chỉ đếm tài nguyên Three thực sự đã vẽ, không giữ tham chiếu tới cảnh.
     p.evaluate("""async ()=>{
@@ -32,7 +86,10 @@ def watch_resources(p):
       Mesh.prototype.onBeforeRender=function(...args){
         const id=args[0].domElement.id;
         count(id,'geometry',this.geometry);
-        count(id,'texture',args[4].map);
+        const mat=args[4];
+        for(const value of Object.values(mat)) if(value?.isTexture) count(id,'texture',value);
+        for(const {value} of Object.values(mat.uniforms ?? {}))
+          if(value?.isTexture) count(id,'texture',value);
         render.apply(this,args);
       };
     }""")
@@ -53,6 +110,7 @@ def size(label, names):
 def measure_sill(browser, url):
     p = browser.new_page(viewport=dict(width=390,height=844), device_scale_factor=3,
                          has_touch=True, is_mobile=True)
+    watch_gl(p)
     p.goto(url)
     p.wait_for_function('()=>window.sillCanvas?.width>1')
     p.evaluate("document.fonts.ready")
@@ -68,7 +126,8 @@ def measure_sill(browser, url):
     p.emulate_media(reduced_motion='reduce')
     watch_resources(p)
     cdp = p.context.new_cdp_session(p)
-    for i in range(11):
+    history = []
+    for i in cycles(history):
         p.click('#glassBack')
         p.wait_for_selector('#sillCanvas')
         p.click('#turnSill')
@@ -94,11 +153,9 @@ def measure_sill(browser, url):
         if i == 0:
             size('Vào xưởng 03 sau xưởng 02', resources(p,url)-clay_files)
         assert not p.locator('#clayCanvas').count() and not any(p.evaluate('byCanvas.clayCanvas').values())
-        if i in (0,5,10):
-            cdp.send('HeapProfiler.collectGarbage')
-            print('Bậu · vòng',i,count,'khay',glass,'đất',earth,'còn lại',p.evaluate('live'),
-                  'canvas',p.locator('canvas').count(), 'heap',cdp.send('Runtime.getHeapUsage')['usedSize'],
-                  cdp.send('Memory.getDOMCounters'))
+        if i in (0,5,10,20,30):
+            print('Bậu',count,'khay',glass,'đất',earth)
+            checkpoint(p, cdp, 'Bậu → 01 → 02 → 03', i, history)
         p.evaluate("location.hash='thuy-tinh'")
         p.wait_for_selector('#glassCanvas')
         assert not p.locator('#factoryCanvas').count() and not any(p.evaluate('byCanvas.factoryCanvas').values())
@@ -138,9 +195,7 @@ def measure_glass(browser,url):
           }
           return [frames,response];
         }""")
-        print(f'{w} × {h} · thổi {1000/stats.mean(delta):.1f} lượt rAF/s, '
-              f"p95 {stats.quantiles(delta,n=100,method='inclusive')[94]:.1f} ms, "
-              f'xử lý đồng bộ tối đa {max(response):.1f} ms')
+        latency(f'{w} × {h} · thổi', delta, response)
     p.close()
 
 
@@ -148,6 +203,7 @@ def measure_pen(browser, url):
     p = browser.new_page(
         viewport=dict(width=390, height=844), device_scale_factor=3, has_touch=True, is_mobile=True
     )
+    watch_gl(p)
     p.goto(url+'#gom')
     p.evaluate('d=>localStorage.setItem("silicate.pottery",d)', (ROOT / "tests/phase2.json").read_text())
     p.reload()
@@ -215,7 +271,8 @@ def measure(browser, url):
     by_step = {}
     # Một vòng làm nóng. Đợi đúng canvas của mốc mới đã thay bộ đệm 1 × 1.
     # Đây là thời gian tới rAF kế tiếp, chưa đo thời điểm màn hình vật lý hiện ảnh.
-    for i in range(11):
+    history = []
+    for i in cycles(history):
         for step in ["blow", "draw", "ratio", "goc-xanh"]:
             ms = p.evaluate(
                 """async step=>{
@@ -234,35 +291,31 @@ def measure(browser, url):
             }""",
                 step,
             )
-            if i:
+            if 0 < i <= 10:
                 timings.append(ms)
                 by_step.setdefault(step, []).append(ms)
-        if i in [0, 5, 10]:
-            cdp.send("HeapProfiler.collectGarbage")
-            print(
-                "Vòng",
-                i,
-                "· JS heap (byte)",
-                cdp.send("Runtime.getHeapUsage")["usedSize"],
-                cdp.send("Memory.getDOMCounters"),
-            )
+        if i in (0,5,10,20,30):
+            checkpoint(p, cdp, 'Trình chiếu', i, history)
     for step, times in by_step.items():
-        print(f'{step} · trung vị {stats.median(times):.1f} ms, tối đa {max(times):.1f} ms')
+        print(f'{step} · trung vị {stats.median(times):.1f} ms, '
+              f"p95 {stats.quantiles(times,n=100,method='inclusive')[94]:.1f} ms, tối đa {max(times):.1f} ms")
     print(
-        f"Đổi cảnh · trung vị {stats.median(timings):.1f} ms, p95 {stats.quantiles(timings,n=100)[94]:.1f} ms"
+        f"Đổi cảnh · trung vị {stats.median(timings):.1f} ms, p95 {stats.quantiles(timings,n=100,method='inclusive')[94]:.1f} ms"
     )
     p.close()
 
 
 def measure_clay(browser, url):
     p = browser.new_page(viewport=dict(width=390,height=844), reduced_motion='reduce')
+    watch_gl(p)
     p.goto(url+'#gom')
     p.evaluate('d=>localStorage.setItem("silicate.pottery",d)', (ROOT / "tests/phase2.json").read_text())
     p.reload()
     p.wait_for_selector('#pottery[data-step=draw]')
     watch_resources(p)
     cdp = p.context.new_cdp_session(p)
-    for i in range(11):
+    history = []
+    for i in cycles(history):
         p.click('#back')
         p.wait_for_selector('#clayCanvas')
         p.click('[data-shape=round]' if i%2 else '[data-shape=tapered]')
@@ -274,11 +327,9 @@ def measure_clay(browser, url):
         p.wait_for_selector('#paintCanvas')
         assert not p.locator('#clayCanvas').count() and not any(p.evaluate('byCanvas.clayCanvas').values())
         assert min(p.evaluate('byCanvas.paintCanvas').values())>0
-        if i in (0,5,10):
-            cdp.send('HeapProfiler.collectGarbage')
-            print('Bàn xoay · vòng',i,count,'trở về vẽ',p.evaluate('byCanvas'),
-                  'canvas',p.locator('canvas').count(), 'heap',cdp.send('Runtime.getHeapUsage')['usedSize'],
-                  cdp.send('Memory.getDOMCounters'))
+        if i in (0,5,10,20,30):
+            print('Bàn xoay', count)
+            checkpoint(p, cdp, 'Bàn xoay → vẽ', i, history)
     p.click('#back')
     p.wait_for_selector('#clayCanvas')
     p.emulate_media(reduced_motion='no-preference')
@@ -307,29 +358,13 @@ def measure_clay(browser, url):
           return [frames,response];
         }""")
         p.mouse.up()
-        print(f'{w} × {h} · kéo dáng {1000/stats.mean(delta):.1f} lượt rAF/s, '
-              f"p95 {stats.quantiles(delta,n=100,method='inclusive')[94]:.1f} ms, "
-              f'xử lý đồng bộ tối đa {max(response):.1f} ms')
+        latency(f'{w} × {h} · kéo dáng', delta, response)
     p.close()
 
 
 def measure_kiln(browser, url):
     p = browser.new_page(viewport=dict(width=390, height=844))
-    p.add_init_script('''{
-      const proto=WebGL2RenderingContext.prototype, liveBuffers=new WeakSet();
-      let count=0;
-      const create=proto.createBuffer, remove=proto.deleteBuffer;
-      proto.createBuffer=function(){
-        const buffer=create.call(this);
-        if(buffer){liveBuffers.add(buffer);count++;}
-        return buffer;
-      };
-      proto.deleteBuffer=function(buffer){
-        if(liveBuffers.delete(buffer)) count--;
-        return remove.call(this,buffer);
-      };
-      window.buffers=()=>count;
-    }''')
+    watch_gl(p)
     p.goto(url+'#gom')
     p.evaluate('d=>localStorage.setItem("silicate.pottery",d)', (ROOT / "tests/phase2.json").read_text())
     p.reload()
@@ -354,7 +389,7 @@ def measure_kiln(browser, url):
       window.kilnFrames=()=>renderer.info.render.frame;
       window.cost=()=>{
         const {calls,triangles}=renderer.info.render;
-        return {calls,triangles,buffers:buffers()};
+        return {calls,triangles,buffers:gpu.Buffer};
       };
     }""")
     def idle():
@@ -396,17 +431,14 @@ def measure_kiln(browser, url):
           }
           return [frames,response];
         }""")
-        print(f'{w} × {h} · gió {1000/stats.mean(frames):.1f} lượt rAF/s, '
-              f"trung vị {stats.median(frames):.1f} ms, p95 {stats.quantiles(frames,n=100,method='inclusive')[94]:.1f} ms, dài nhất {max(frames):.1f} ms, "
-              f"xử lý đồng bộ trung vị {stats.median(response):.2f} ms, "
-              f"p95 {stats.quantiles(response,n=100,method='inclusive')[94]:.2f} ms, "
-              f'tối đa {max(response):.1f} ms')
+        latency(f'{w} × {h} · gió', frames, response)
     p.click('#back')
     p.set_viewport_size(dict(width=390,height=844))
     cdp = p.context.new_cdp_session(p)
     p.emulate_media(reduced_motion='reduce')
     watch_resources(p)
-    for i in range(11):
+    history = []
+    for i in cycles(history):
         p.click('#next')
         p.wait_for_selector('#kilnCanvas')
         p.click('#kilnAction')
@@ -415,16 +447,74 @@ def measure_kiln(browser, url):
         p.click('#back')
         p.wait_for_selector('#paintCanvas')
         assert not p.locator('#kilnCanvas').count() and not any(p.evaluate('byCanvas.kilnCanvas').values())
-        if i in (0,5,10):
-            cdp.send('HeapProfiler.collectGarbage')
-            print('Lò · vòng',i, count, 'trở về men', p.evaluate('byCanvas'),
-                  'bộ đệm',p.evaluate('buffers()'),'canvas',p.locator('canvas').count(), 'heap',cdp.send('Runtime.getHeapUsage')['usedSize'],
-                  cdp.send('Memory.getDOMCounters'))
+        if i in (0,5,10,20,30):
+            print('Lò', count)
+            checkpoint(p, cdp, 'Lò → men', i, history)
+    p.close()
+
+
+def measure_belt(browser, url):
+    p = browser.new_page(viewport=dict(width=390,height=844), device_scale_factor=3)
+    watch_gl(p)
+    p.goto(url+'#xi-mang')
+    p.wait_for_function('()=>window.factoryCanvas?.width>1')
+    p.evaluate("""async ()=>{
+      const r=(await import('./scene.js')).getRenderer('factoryCanvas');
+      window.cost=()=>{
+        const {frame,calls,triangles}=r.info.render;
+        const {width,height}=r.domElement;
+        return {frame,calls,triangles,width,height,...r.info.memory,...gpu};
+      };
+    }""")
+    p.wait_for_timeout(250)
+    still = p.evaluate('cost()')
+    p.wait_for_timeout(1000)
+    assert p.evaluate('cost()') == still
+    print('Phễu đứng yên · 0 khung thêm trong 1 s', still)
+    rect = p.locator('#factoryCanvas').bounding_box()
+    x,y = rect['x']+.29*rect['width'],rect['y']+.33*rect['height']
+    p.mouse.move(x,y)
+    p.mouse.down()
+    p.mouse.move(x,y-38,steps=6)
+    p.wait_for_function('w=>cost().width<w',arg=still['width'])
+    drag = p.evaluate('cost()')
+    p.mouse.up()
+    p.wait_for_function('s=>cost().width===s.width && cost().height===s.height',arg=still)
+    print('Kéo và thả phễu · kích thước bộ đệm', drag['width'],drag['height'],'→',still['width'],still['height'])
+    p.emulate_media(reduced_motion='reduce')
+    p.evaluate("""()=>{preset.click(); for(let i=0;i<3;i++) process.click(); kilnUp.click()}""")
+    p.wait_for_selector('#cement[data-step=rotary] #process:enabled')
+    p.wait_for_timeout(250)
+    p.emulate_media(reduced_motion='no-preference')
+    p.click('#process')
+    p.wait_for_function('()=>cement.dataset.step==="clinker" && cost().width*cost().height<250000')
+    p.wait_for_timeout(650)
+    p.evaluate("""()=>{
+      Object.defineProperty(document,'hidden',{configurable:true,value:true});
+      document.dispatchEvent(new Event('visibilitychange'));
+    }""")
+    paused = p.evaluate('cost()')
+    p.wait_for_timeout(1000)
+    assert p.evaluate('cost()') == paused
+    print('Clinker đang rơi · giả lập ẩn tab 1 s, 0 khung thêm', paused)
+    p.evaluate("""()=>{
+      delete document.hidden;
+      document.dispatchEvent(new Event('visibilitychange'));
+    }""")
+    p.wait_for_function('()=>cost().width*cost().height>800000')
+    for step in ['clinker','cooled','gypsum','powder']:
+        if step!='clinker':
+            p.emulate_media(reduced_motion='reduce')
+            p.click('#process')
+            p.wait_for_selector(f'#cement[data-step={step}]')
+        p.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
+        print(step,p.evaluate('cost()'))
     p.close()
 
 
 def measure_factory(browser, url):
     p = browser.new_page(viewport=dict(width=390,height=844))
+    watch_gl(p)
     p.goto(url+'#xi-mang')
     p.wait_for_selector('#factoryCanvas')
     watch_resources(p)
@@ -435,30 +525,49 @@ def measure_factory(browser, url):
     for w,h in [(390,844),(1366,768)]:
         p.set_viewport_size(dict(width=w,height=h))
         p.wait_for_timeout(650)
-        frames, response = p.evaluate("""async ()=>{
+        frames, response, submitted, cost = p.evaluate("""async ()=>{
+          const renderer=(await import('./scene.js')).getRenderer('factoryCanvas');
+          const render=renderer.render, stats=renderer.info.render;
           const tick=()=>new Promise(requestAnimationFrame);
-          const base=await tick(), frames=[], response=[];
-          let last=base;
-          for(let i=0; i<8; i++){
-            const t=performance.now();
-            document.querySelector(i%2 ? '#kilnDown' : '#kilnUp').click();
-            response.push(performance.now()-t);
-            do {
-              const now=await tick();
-              frames.push(now-last);
-              last=now;
-            } while(last-base<(i+1)*400);
+          const frames=[], response=[], submitted=[];
+          const cost={frames:0,calls:0,triangles:0};
+          let pending;
+          renderer.render=function(...args){
+            render.apply(this,args);
+            if (pending!=null) submitted.push(performance.now()-pending);
+            pending=null;
+            cost.frames++;
+            cost.calls+=stats.calls;
+            cost.triangles+=stats.triangles;
+          };
+          try {
+            const base=await tick();
+            let last=base;
+            for(let i=0; i<8; i++){
+              const t=performance.now();
+              pending=t;
+              document.querySelector(i%2 ? '#kilnDown' : '#kilnUp').click();
+              response.push(performance.now()-t);
+              do {
+                const now=await tick();
+                frames.push(now-last);
+                last=now;
+              } while(last-base<(i+1)*400);
+            }
+            return [frames,response,submitted,cost];
+          } finally {
+            renderer.render=render;
           }
-          return [frames,response];
         }""")
-        print(f'{w} × {h} · lò quay {1000/stats.mean(frames):.1f} lượt rAF/s, '
-              f"trung vị {stats.median(frames):.1f} ms, "
-              f"p95 {stats.quantiles(frames,n=100,method='inclusive')[94]:.1f} ms, "
-              f'xử lý đồng bộ tối đa {max(response):.1f} ms')
+        latency(f'{w} × {h} · lò quay', frames, response)
+        assert len(submitted) == 8, submitted
+        print('Lò quay',cost, f"từ bấm tới gửi xong lệnh vẽ · trung vị {stats.median(submitted):.2f} ms, "
+              f"p95 {stats.quantiles(submitted,n=100,method='inclusive')[94]:.2f} ms")
     p.set_viewport_size(dict(width=390,height=844))
     p.emulate_media(reduced_motion='reduce')
     cdp = p.context.new_cdp_session(p)
-    for i in range(11):
+    history = []
+    for i in cycles(history):
         if i:
             p.evaluate("""()=>{for (let i=0;i<10;i++) document.querySelector('#cementBack').click()}""")
             p.wait_for_selector('#factoryCanvas')
@@ -491,11 +600,10 @@ def measure_factory(browser, url):
         p.wait_for_selector('#cement[data-step=base]')
         p.evaluate("""()=>{for (let n=0;n<5;n++) cementBack.click()}""")
         p.wait_for_selector('#cement[data-step=use]')
-        if i in (0,5,10):
-            cdp.send('HeapProfiler.collectGarbage')
-            print('Nhà máy · vòng',i, count, 'sang bàn trộn', p.evaluate('live'),
-                  'canvas',p.locator('canvas').count(), 'heap',cdp.send('Runtime.getHeapUsage')['usedSize'],
-                  cdp.send('Memory.getDOMCounters'))
+        p.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
+        if i in (0,5,10,20,30):
+            print('Nhà máy', count)
+            checkpoint(p, cdp, 'Nhà máy → trộn', i, history)
     p.close()
 
 
@@ -541,12 +649,7 @@ def measure_casting(browser,url):
           if (cement.dataset.step!=='base') throw Error(cement.dataset.step);
           return [frames,response];
         }""")
-        print(f'{w} × {h} · trộn, thêm sỏi, đổ, đóng rắn và tháo khuôn {1000/stats.mean(frames):.1f} lượt rAF/s, '
-              f"trung vị {stats.median(frames):.1f} ms, "
-              f"p95 {stats.quantiles(frames,n=100,method='inclusive')[94]:.1f} ms, "
-              f"xử lý đồng bộ trung vị {stats.median(response):.1f} ms, "
-              f"p95 {stats.quantiles(response,n=100,method='inclusive')[94]:.1f} ms, "
-              f'tối đa {max(response):.1f} ms')
+        latency(f'{w} × {h} · trộn, thêm sỏi, đổ, đóng rắn và tháo khuôn', frames, response)
         p.reload()
         p.wait_for_function('()=>window.castingCanvas?.width>1')
     p.close()
@@ -568,6 +671,7 @@ if __name__ == "__main__":
                 measure(browser, url)
                 measure_clay(browser, url)
                 measure_kiln(browser, url)
+            measure_belt(browser,url)
             measure_factory(browser, url)
             measure_casting(browser, url)
             browser.close()

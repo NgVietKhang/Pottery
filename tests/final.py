@@ -1,4 +1,4 @@
-"""Đối chiếu các cảnh ở mục 10A từ ZIP, kể cả khi tắt WebGL."""
+"""Đối chiếu các cảnh ở từng bước từ ZIP, kể cả khi tắt WebGL."""
 import argparse
 import json
 from functools import partial
@@ -20,7 +20,12 @@ SCENES = [
     ('', '', 'sill'), ('thuy-tinh', 'select', 'glass'), ('thuy-tinh', 'saved', 'glass'),
     ('gom', 'shape', 'clay'), ('gom', 'draw', 'paint'), ('gom', 'firing', 'kiln'),
     ('gom', 'inspect', 'paint'), ('xi-mang', 'clinker', 'factory'),
-    ('xi-mang', 'use', 'casting'), ('xi-mang', 'mortar', 'casting'), ('goc-xanh', '', 'sill')
+    ('xi-mang', 'use', 'casting'), ('xi-mang', 'mortar', 'casting'), ('goc-xanh', '', 'sill'),
+    *(('thuy-tinh', step, 'glass') for step in 'grind mix heat gas cool soft blow review'.split()),
+    *(('gom', step, 'clay') for step in 'water knead clean smooth dry'.split()),
+    *(('gom', step, 'paint') for step in 'glaze preview fired done'.split()),
+    *(('xi-mang', step, 'factory') for step in 'ratio crushed mixed rotary cooled gypsum powder silo bag'.split()),
+    *(('xi-mang', step, 'casting') for step in 'concrete poured curing hard base saved'.split())
 ]
 
 
@@ -30,42 +35,80 @@ def seed(path, step):
     data = json.loads((ROOT/'tests/phase3.json').read_text())
     if step == 'select':
         return {}
+    if path == 'thuy-tinh' and step != 'saved':
+        glass = json.loads(data['silicate.glass'])
+        glass.update(step=step, air=92 if step == 'review' else 0)
+        data['silicate.glass'] = json.dumps(glass)
     if path == 'gom':
         pot = json.loads(data['silicate.pottery'])
         pot.update(step=step, kiln=dict(phase='ready', air=1))
+        if step in ('water', 'knead', 'clean'):
+            pot.update(kneads=3 if step == 'clean' else 0, stones=[0,1,2])
         data['silicate.pottery'] = json.dumps(pot)
     if path in ('xi-mang', 'goc-xanh'):
         base = dict(version=1, step=step or 'saved', limestone=80, retry=False, sound=False,
-                    product=None if step else dict(cast=True, pattern=1))
+                    product=None if step and step != 'saved' else dict(cast=True, pattern=1))
+        if step == 'rotary':
+            base['power'] = 0
         if step == 'use':
             base['mix'] = ['cement', 'sand']
         data['silicate.cement'] = json.dumps(base)
     return data
 
 
-def fail_frame(p, scene):
-    # Mô-đun và khung đầu đã sẵn sàng. Lỗi ở lần vẽ sau không phát webglcontextlost.
-    p.evaluate("""async scene=>{
-        const {getRenderer} = await import('./scene.js');
-        const renderer = getRenderer(scene+'Canvas');
-        const render = renderer.render;
-        renderer.render = function() {
-            renderer.render = render;
-            throw new Error('Thử lỗi khi vẽ');
-        };
-        document.querySelector(scene==='kiln' ? '#viewAngle' :
-            scene==='glass' ? '#turnGlass' : '#turnSill').click();
-    }""", scene)
-    p.wait_for_selector(f'#{scene}Mode:visible:text("2D")')
+# Cùng phép thử phục hồi cho cả bảy cảnh, kể cả hai cảnh dùng chung nút nhà máy.
+RECOVERY = {
+    'glass': ('saved', 'turnGlass', '#again', 'blow'),
+    'clay': ('shape', 'viewAngle', '[data-shape=round]', 'shape'),
+    'paint': ('draw', 'turnMode', '#glaze', 'glaze'),
+    'kiln': ('firing', 'viewAngle', '#kilnAction', 'firing'),
+    'factory': ('clinker', 'turnFactory', '#process', 'cooled'),
+    'casting': ('mortar', 'turnFactory', '#gravel', 'concrete'),
+    'sill': ('goc-xanh', 'turnSill', None, None),
+}
+
+
+def recover(p, scene, label, mode):
+    _, trigger, button, after = RECOVERY[scene]
+    before = p.evaluate('({...localStorage})')
+    if mode == 'render':
+        # Mô-đun và khung đầu đã sẵn sàng. Lỗi vẽ không phát webglcontextlost.
+        p.evaluate("""async trigger=>{
+            const {getRenderer} = await import('./scene.js');
+            const renderer = getRenderer(document.querySelector('canvas[id$=Canvas]').id);
+            const render = renderer.render;
+            renderer.render = function() {
+                renderer.render = render;
+                throw new Error('Thử lỗi khi vẽ');
+            };
+            document.getElementById(trigger).click();
+        }""", trigger)
+    elif mode == 'lost':
+        p.evaluate("""()=>document.querySelector('canvas[id$=Canvas]').getContext('webgl2')
+            .getExtension('WEBGL_lose_context').loseContext()""")
+    status = 'factory' if scene == 'casting' else scene
+    p.wait_for_selector(f'#{status}Mode:visible:text("2D")')
     assert not p.locator('canvas[id$=Canvas]').count()
-    if scene == 'kiln':
-        assert p.is_enabled('#kilnAction') and p.inner_text('#heatLabel') == 'Đủ nhiệt'
+    assert p.evaluate('({...localStorage})') == before
     if scene == 'sill':
         journey.ready(p)
         p.click('#postcard')
         journey.png(p, 'Bệ đá ở Huế')
         p.keyboard.press('Escape')
-    print('Phục hồi sau lỗi vẽ', scene)
+    else:
+        assert p.is_visible(f'main[data-step="{label}"]')
+        if scene == 'kiln':
+            assert p.is_enabled('#kilnAction') and p.inner_text('#heatLabel') == 'Đủ nhiệt'
+        p.click(button)
+        p.wait_for_selector(f'main[data-step="{after}"]')
+        if scene in ('clay', 'paint', 'kiln'):
+            pot = json.loads(p.evaluate('localStorage.getItem("silicate.pottery")'))
+            assert pot['actions'] == json.loads(before['silicate.pottery'])['actions']
+            if scene == 'clay':
+                assert pot['shape'] == 'round'
+            if scene == 'kiln':
+                assert pot['kiln']['phase'] == 'holding'
+    print('Phục hồi', mode, scene)
 
 
 def check_shell(p, photos):
@@ -94,7 +137,7 @@ def check_shell(p, photos):
                 assert p.locator('#confirm .action:focus').count()
         for w,h in SCREENS:
             p.set_viewport_size(dict(width=w,height=h))
-            if photos and (w,h) in SCREENS[:2]:
+            if photos and (w,h) in SCREENS[:3]:
                 p.screenshot(path=photos/f'{w}-{dialog[1:] if dialog else "resume"}.png')
             issues = p.evaluate("""selector=>{
                 const root=document.documentElement, panel=document.querySelector(selector), issues=[];
@@ -127,6 +170,14 @@ def check_shell(p, photos):
 
 def check(browser, url, photos, flat):
     p = browser.new_page(reduced_motion='reduce', service_workers='block')
+    # Giữ hai mốc tua nhanh trên màn khi giảm chuyển động (hẹn giờ 0 ms).
+    p.add_init_script('''{
+        const later = window.setTimeout;
+        window.setTimeout = (fn, ms, ...args) => {
+            const step = document.querySelector('main:not([hidden])')?.dataset.step;
+            return later(fn, ms===0 && ['dry','curing'].includes(step) ? 60000 : ms, ...args);
+        };
+    }''')
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)))
     p.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
@@ -170,7 +221,8 @@ def check(browser, url, photos, flat):
         p.evaluate('document.fonts.ready')
         for w,h in SCREENS:
             p.set_viewport_size(dict(width=w,height=h))
-            if photos and (w,h) in SCREENS[:2]:
+            if photos and (w,h) in SCREENS[:3]:
+                p.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
                 p.screenshot(path=photos/f'{w}-{i:02}-{label}.png')
             issues = p.evaluate("""()=>{
                 const doc=document.documentElement, issues=[];
@@ -192,8 +244,12 @@ def check(browser, url, photos, flat):
             if issues:
                 errors.append((label,w,h,issues))
                 print(errors[-1])
-        if not flat and label in ('saved', 'firing', 'goc-xanh'):
-            fail_frame(p, scene)
+        if not flat and label == RECOVERY[scene][0]:
+            recover(p, scene, label, 'render')
+            p.evaluate('d=>{localStorage.clear(); Object.assign(localStorage,d)}', seed(path,step))
+            p.reload()
+            p.wait_for_function('id=>document.getElementById(id)?.width>1', arg=scene+'Canvas')
+            recover(p, scene, label, 'lost')
         print(label, '·', '2D' if flat else '3D', len(SCREENS), 'cỡ')
     check_shell(p, photos)
     p.close()

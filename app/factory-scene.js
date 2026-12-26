@@ -21,10 +21,12 @@ function mill(parent,m,x,y,z) {
     box(frame,m.iron,0,-.11,s*.67,1.78,.48,.14,.04);
     const roll = group(frame,s*.4,0,0);
     wheel(roll,m.trim,0,0,0,.33,1.3);
+    const teeth = beams(roll);
     for (let i=0; i<10; i++) {
       const a = i*PI/5;
-      box(roll,m.dark,.34*sin(a),.34*cos(a),0,.11,.09,1.22).rotation.z = -a;
+      teeth.add(m.dark,.34*sin(a),.34*cos(a),0,.11,.09,1.22,0,-a);
     }
+    teeth.build();
     wheel(roll,m.gold,0,0,.76,.24,.08);
     wheel(roll,m.iron,0,0,.82,.15,.07);
     box(roll,m.trim,0,0,.864,.17,.045,.02);
@@ -408,22 +410,27 @@ function conveyor(belt,m,raised=false) {
     bar(m.blue,0,.68,s*.69,5.28,.31,.08);
     bar(m.gold,0,.84,s*.69,5.28,.05,.09);
   }
-  const axles = [];
-  for (let i=-5;i<=5;i++) {
-    const x = i*.49;
-    const end = i===-5;
-    const cap = wheel(belt,end ? m.gold : m.steel,x,.51,.71,end ? .19 : .148,.09);
-    if (end) cap.name = 'beltEnd';
-    wheel(belt,m.iron,x,.51,.766,.098,.045);
-    axles.push(box(belt,m.trim,x,.51,.8,.12,.035,.028));
+  // Giữ riêng đầu xả vàng để đối chiếu giữa lò và máy nghiền.
+  wheel(belt,m.gold,-2.45,.51,.71,.19,.09).name = 'beltEnd';
+  const matrix = new T.Matrix4();
+  function caps(mat,r,d,z,first) {
+    const row = new T.InstancedMesh(new T.CylinderGeometry(r,r,d,40),mat,6-first);
+    matrix.makeRotationX(PI/2);
+    for (let i=first;i<=5;i++) row.setMatrixAt(i-first,matrix.setPosition(i*.49,.51,z));
+    belt.add(row);
   }
+  caps(m.steel,.148,.09,.71,-4);
+  caps(m.iron,.098,.045,.766,-5);
+  const axles = new T.InstancedMesh(new T.BoxGeometry(.12,.035,.028),m.trim,11);
+  belt.add(axles);
   bar(m.gold,0,.34,.71,5.35,.064,.11);
   frame.build();
   const tread = new T.InstancedMesh(new T.BoxGeometry(.032,.008,1.27),m.iron,11);
   belt.add(tread);
-  const matrix = new T.Matrix4();
   return distance=>{
-    axles.forEach(r=>r.rotation.z = distance/.2);
+    matrix.makeRotationZ(distance/.2);
+    for (let i=-5;i<=5;i++) axles.setMatrixAt(i+5,matrix.setPosition(i*.49,.51,.8));
+    axles.instanceMatrix.needsUpdate = true;
     for (let i=0;i<11;i++)
       tread.setMatrixAt(i,matrix.makeTranslation(2.52-(i*.46+distance)%5.06,deck,0));
     tread.instanceMatrix.needsUpdate = true;
@@ -745,6 +752,7 @@ export function mount(plant,lost) {
     gypsum:1750,powder:1950,silo:1700,bag:1600};
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let model, data, step, turned, dragging, frame, start, elapsed=0, paused=false, disposed=false;
+  let lastWidth, lastHeight;
   function request() {
     cancelAnimationFrame(frame);
     if (!paused && !disposed) frame = requestAnimationFrame(draw);
@@ -788,12 +796,17 @@ export function mount(plant,lost) {
       if (canvas.width!==cw || canvas.height!==ch) renderer.setSize(cw,ch,false);
       model.draw(data,t);
       renderer.render(scene,camera);
+      lastWidth = w;
+      lastHeight = h;
       if (t<1) request();
     } catch {
       lost();
     }
   }
-  const observer = new ResizeObserver(request);
+  // ResizeObserver cũng báo lần đầu sau khi update đã vẽ đúng cỡ.
+  const observer = new ResizeObserver(() => {
+    if (lastWidth!==plant.clientWidth || lastHeight!==plant.clientHeight) request();
+  });
   observer.observe(plant);
   reduced.addEventListener('change',request);
   canvas.addEventListener('webglcontextlost',lost);

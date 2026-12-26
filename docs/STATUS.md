@@ -2,7 +2,7 @@
 
 ## Thế hệ 2 · Đã duyệt phương án D
 
-**Đã hoàn thành [V10 · Nước, đất sét và sạn](MEGAPLAN-3D-V2.md#v10). Tiếp theo là [V11 · Bàn xoay và hai dáng chậu](PROMPTS-3D-V2.md#v11).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
+**Đã hoàn thành [V11 · Bàn xoay và hai dáng chậu](MEGAPLAN-3D-V2.md#v11). Tiếp theo là [V12 · Vẽ và xoay xem](PROMPTS-3D-V2.md#v12).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
 
 **Quyết định của chủ web** · “phối cả 3 đi”. Dùng một hướng mỹ thuật thống nhất như phương án D đã trình bày.
 
@@ -13,6 +13,57 @@
 **Bàn giao** · Quyết định đã có hiệu lực cho toàn bộ 24 phiên. V01 chỉ chỉnh cách nhìn và ánh sáng trên bậu dùng chung. V02 mới sửa chất liệu lọ. Lò gốm từng là Phase 1 của lộ trình cũ, nay được nâng cấp ở V14. Giữ các quy định bài học, dữ liệu, kiểm thử và Git trong `agents.md`.
 
 **Kiểm tra sau khi chốt D** · Đã đối chiếu 24 prompt trong bản đọc HTML với Markdown, kiểm tra liên kết và thứ tự bàn giao V01–V24. Thử chọn phiên, sao chép V01 và xem bố cục ở 320 × 568, 390 × 844, 1366 × 768 trên Chromium headless qua HTTP cục bộ. Phiên chốt chỉ sửa tài liệu.
+
+### V11 · Bàn xoay và hai dáng chậu · Đạt
+
+**Phạm vi** · Bắt đầu từ `ea93ae8` trên `origin/main`, giữ nhánh `work` ở V08. Chỉ làm `shape → dry` và điểm nối với màn vẽ hiện có. Theo Bài 5, tạo hình trên bàn xoay, làm khô thân mộc rồi mới vẽ dưới men. Nhịp 1,3 giây và thay đổi bề mặt minh họa quá trình làm khô. Giữ nháp v2, cách đọc v1, tọa độ 0–4000 và thành phẩm trước khi xác nhận.
+
+**Phương án D** · Dùng chung cửa chớp, nắng trái và gỗ A với bàn nhào. Góc ngang thấy miệng, thành, vòng chân và trục. Bệ đứng yên, trục đỡ đĩa gỗ có rãnh tiện. Dấu trên vành quay cùng chậu. Tia chạm vào lưới chậu, bỏ qua phông. Giữ nội suy hai biên dạng V03 và chiếu lại mực bằng UV của dáng đã chọn. Khi khô, vệt sáng dịu đi và thân chuyển sang ngà. Góc nhìn tiến về đúng khung chính diện của bàn vẽ trong khoảng 432 ms cuối của hoạt cảnh đất. Màn vẽ dùng chung cao độ và thông số chiếu, giữ phông, công cụ và cách vẽ cũ.
+
+**Cách thử** · Vào [02 Gốm](https://ngvietkhang.github.io/Pottery/#gom) hoặc **Trình chiếu → 6 phút → 2:10 · Tạo dáng**. Kéo trên chậu sang trái hoặc phải, thả để chọn. Dùng Tab rồi Enter hoặc phím cách trên **Tròn** và **Loe**. Thử nút đổi góc, bấm **Làm khô**, mở sổ khi thấy **Làm khô · Tua nhanh** rồi đóng lại. **Đến bước vẽ** bỏ qua thời gian còn lại. Đặt dấu, vẽ, tẩy một phần, quay lại đổi dáng và làm khô lần nữa. Giảm chuyển động đi thẳng đến màn vẽ. Khi tải lại giữa bước khô, nhịp chạy lại từ đầu.
+
+**Ảnh trước và sau** · Đã xem 41 cặp trong `V11.zip` ngoài Git. Giải nén và mở `V11/index.html`. Đã kiểm tra tải đủ 82 ảnh qua HTTP. Cùng nháp `phase3.json` đặt về `smooth`, có dấu sen, nét và sản phẩm cũ. Ảnh ở 320 × 568, 390 × 844 và 1366 × 768, DPR 1, tắt tiếng. Gồm bước trước, hai dáng, góc nghiêng WebGL2, đang khô, thân mộc, màn vẽ và mẫu trình chiếu riêng. Giảm chuyển động trừ hai ảnh khô ở 560 và 1.255 ms theo đồng hồ JS. CSS bản 2D cũ chạy theo đồng hồ riêng. Ba ảnh đất mịn WebGL2 trùng từng byte. Bản 2D dùng hình bàn xoay chung nên thấy cả trục mới ở bước đất mịn. Bản này vẫn chọn giữa hai dáng cố định và không xoay góc.
+
+**Kiểm thử** · Chromium 156.0.8078.79 headless, Playwright qua HTTP dưới `/Pottery/`. Chạy từ gốc repo. `$flat` trỏ tới tệp thực thi tạm hai dòng `#!/bin/sh` và `exec /usr/bin/chromium --disable-webgl "$@"`.
+
+```sh
+python3 build.py
+python3 -u tests/clay3d.py --chromium /usr/bin/chromium
+python3 -u tests/paint3d.py --chromium /usr/bin/chromium
+python3 -u tests/play.py --chromium /usr/bin/chromium
+python3 -u tests/play.py --chromium "$flat"
+```
+
+- `clay3d` thêm ca kéo từ nền, thả ngoài, hủy khi mất tiêu điểm, đổi Loe → Tròn → Loe bằng kéo và phím, kiểm tra nháp gồm dấu, nét, tẩy và sản phẩm. Cả hai đường giữ nguyên dãy `actions` và ảnh Canvas mực sau vòng đổi dáng. Bản 2D đã sửa lỗi nét biến mất lúc khô. Mở sổ 2.500 ms sau 400 ms làm khô, độ khô đứng yên. Sau khi đóng sổ 850 ms vẫn đang khô, thêm 100 ms đã vào bước vẽ. Khung bao lưới WebGL2 và ô vẽ 2D lệch dưới 1 CSS px giữa cuối bước khô và màn vẽ. Kiểm tra nhãn tua nhanh, tạm dừng trình chiếu và thoát về nháp học sinh.
+- Thử mất ngữ cảnh và lỗi kết xuất sau khung đầu trong lúc kéo, chặn WebGL2 hoặc mô-đun. Đường dự phòng tiếp tục từ dáng đã chốt. Kiểm tra bổ sung trên hai tab Chromium khi tắt giả lập tiêu điểm của Playwright. Chuyển tab giữa lần kéo hủy dáng dở. Khi ngắt WebGL2 trong lúc khô, SVG giữ mức khô, nét và thời gian còn lại qua 2.800 ms giả lập ẩn tab.
+- Đo 33 mức nội suy, mỗi mức 194 đỉnh ở đáy gồm đường nối lưới. Không có đỉnh dưới mặt kê. Sai lệch giữa các cặp đỉnh đối xứng qua trục dưới 10⁻¹⁵ đơn vị cảnh. Trong 6.402 tia xuống mặt đĩa, 16 tia trùng cạnh không trả giao điểm. Kiểm tra lại hai phía cách 10⁻⁷ đơn vị đều trúng mặt đĩa. Sai lệch cao độ lớn nhất dưới 1,1 × 10⁻⁸.
+- `paint3d` qua hai dáng, màu, dấu, tẩy, miệng, biên, xoay xem, phủ, nung, soi và lưu. Số điểm khác chậu trơn ở mặt trước Tròn và Loe là 10.654 và 10.767. Mặt sau và chậu tẩy hết đều bằng 0. Đã thử DPR 3, 8 kích thước, chữ 100–200%, nút từ 48 × 48 CSS px. Tương phản tiêu đề, hướng dẫn, nút được chọn và nút chưa chọn lần lượt 12,91 / 6,15 / 9,99 / 13,92 trên 1.
+- Trong các ảnh đối chiếu ở 320 / 390 / 1366 px, cạnh ô chậu trước và sau khi vào màn vẽ giữ ở 291,81 / 390 / 704 px trên WebGL2 và 320 / 390 / 704 px trên 2D. Trước V11, ở 390 và 1366 px, chỉ riêng thay đổi tỉ lệ chiếu 3D từ 3,64 xuống 2,98 đã làm thân chậu rộng thêm khoảng 22%. Bản 2D ở 1366 px nhảy từ 600 lên 704 px.
+- `play` qua cả WebGL2 và 2D, từ hai nháp v1, nháp hỏng, chặn lưu, chạm hai ngón và đổi hướng tới làm lại một món, đủ ba xưởng, câu ôn và PNG. Kiểm tra 16 và 6 mốc bằng phím ở hai cỡ máy chiếu, tạm dừng và thoát mẫu giữ bốn khóa học sinh.
+
+**Đo trên cùng máy** · Chromium headless, ANGLE Vulkan SwiftShader, DPR 1, giảm chuyển động. Mở bài trống, vào 01, 02 và 03, cộng gzip từng tệp tải thêm. So từng tệp của ZIP với bản dựng. Nạp `phase2.json` ở 390 × 844. Từ màn vẽ quay lại bàn xoay, chọn Loe rồi làm khô để về màn vẽ. Sau hai vòng làm nóng, lấy số đo ở bước tạo dáng. Khi kéo, bắt đầu bằng chuột, gửi một sự kiện di chuyển mỗi lượt rAF, bỏ 5 lượt đầu rồi lấy 100 mẫu. Thời gian ghi theo trung vị / p95.
+
+| Phép đo | V10 | V11 |
+|---|---:|---:|
+| Mở bài, số tệp / byte | 29 / 920.085 | 29 / 920.934 |
+| Gzip mở bài trên ngân sách 1.500.000 byte | 254.634 | 254.876 |
+| Gzip tăng thêm ở 01 / 02 / 03, byte | 20.500 / 24.957 / 22.930 | 20.500 / 25.793 / 22.930 |
+| ZIP, số tệp / byte | 65 / 379.395 | 65 / 380.457 |
+| Lệnh vẽ / tam giác | 72 / 40.672 | 32 / 30.918 |
+| Geometry / texture / bộ đệm WebGL | 68 / 10 / 282 | 26 / 7 / 108 |
+| Canvas trong DOM / bộ lắng nghe | 4 / 129 | 4 / 129 |
+| Lượt vẽ thêm khi đứng yên / giả lập ẩn, mỗi lần 1 giây | 0 / 0 | 0 / 0 |
+| JS đồng bộ khi di chuyển ở 390 × 844 (ms) | 0,10 / 0,41 | 0,10 / 0,20 |
+| Gửi sự kiện tới lượt rAF kế ở 390 × 844 (ms) | 48,20 / 64,92 | 31,15 / 65,81 |
+| Khoảng giữa hai rAF ở 390 × 844 (ms) | 50,00 / 83,20 | 33,30 / 66,71 |
+| JS đồng bộ khi di chuyển ở 1366 × 768 (ms) | 0,10 / 0,30 | 0,10 / 0,30 |
+| Gửi sự kiện tới lượt rAF kế ở 1366 × 768 (ms) | 49,60 / 71,02 | 34,45 / 63,77 |
+| Khoảng giữa hai rAF ở 1366 × 768 (ms) | 50,00 / 66,71 | 33,30 / 66,70 |
+| Trung bình lượt rAF/s khi kéo, màn dọc / ngang | 20,13 / 20,27 | 25,75 / 24,39 |
+
+**Giới hạn** · Số geometry, texture, bộ đệm, canvas và bộ lắng nghe giữ nguyên ở lượt 0/5/10/30. Heap JS sau thu gom V10 lần lượt 6.471.812 / 6.784.756 / 6.943.960 / 7.355.592 byte, V11 là 5.933.784 / 6.176.224 / 6.332.404 / 6.732.636 byte. Theo dõi mức tăng 798.852 byte ở V23. Đã gộp các dấu trên vành, bỏ vẽ lại SVG khi kéo 3D và giữ giới hạn điểm ảnh khi chuyển động. Đo nhịp kéo sau khi các bộ thử đã dừng. SwiftShader còn dưới mục tiêu 30 lượt/s. Nhịp gọi lại không đo thời điểm hiển thị thực tế. Chưa thử trên điện thoại và máy chiếu vật lý.
+
+**Git và phát hành** · Đã xác minh [f2c3f91](https://github.com/NgVietKhang/Pottery/commit/f2c3f91908054231a8148601981283c0e55fc16a) trên `origin/main`. [GitHub Actions](https://github.com/NgVietKhang/Pottery/actions/runs/51903326236) thành công. Tám tệp JS và CSS đã đổi trên [Pages](https://ngvietkhang.github.io/Pottery/#gom) trùng từng byte với bản dựng. HTML khớp khi thêm URL học sinh như workflow. Thử trực tiếp trên Pages tại 390 × 844, giảm chuyển động, WebGL2 và 2D. Chọn Tròn rồi Loe, mỗi lần đều tải lại, vào vẽ và quay về tạo dáng. Nháp giữ nét và chậu đã lưu. Tiếp theo là [V12 · Vẽ và xoay xem](PROMPTS-3D-V2.md#v12).
 
 ### V10 · Nước, đất sét và sạn · Đạt
 

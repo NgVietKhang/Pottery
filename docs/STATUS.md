@@ -2,7 +2,7 @@
 
 ## Thế hệ 2 · Đã duyệt phương án D
 
-**Đã hoàn thành [V14 · Lò gạch và cửa gió](MEGAPLAN-3D-V2.md#v14). Tiếp theo là [V15 · Kính soi và lát cắt 3D](PROMPTS-3D-V2.md#v15).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
+**Đã hoàn thành [V15 · Kính soi và lát cắt 3D](MEGAPLAN-3D-V2.md#v15). Tiếp theo là [V16 · Nhà máy và phễu định lượng](PROMPTS-3D-V2.md#v16).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
 
 **Quyết định của chủ web** · “phối cả 3 đi”. Dùng một hướng mỹ thuật thống nhất như phương án D đã trình bày.
 
@@ -13,6 +13,62 @@
 **Bàn giao** · Quyết định đã có hiệu lực cho toàn bộ 24 phiên. V01 chỉ chỉnh cách nhìn và ánh sáng trên bậu dùng chung. V02 mới sửa chất liệu lọ. Lò gốm từng là Phase 1 của lộ trình cũ, nay được nâng cấp ở V14. Giữ các quy định bài học, dữ liệu, kiểm thử và Git trong `agents.md`.
 
 **Kiểm tra sau khi chốt D** · Đã đối chiếu 24 prompt trong bản đọc HTML với Markdown, kiểm tra liên kết và thứ tự bàn giao V01–V24. Thử chọn phiên, sao chép V01 và xem bố cục ở 320 × 568, 390 × 844, 1366 × 768 trên Chromium headless qua HTTP cục bộ. Phiên chốt chỉ sửa tài liệu.
+
+### V15 · Kính soi và lát cắt 3D · Đạt
+
+**Phạm vi** · Nhánh `work` sạch ở V12, cập nhật bằng fast-forward tới `31e435f` trên `origin/main` (V14). Chỉ đổi `fired → inspect → done`. Giữ trình tự Bài 5 trên chậu này. Vẽ trên thân đã khô, phủ men thủy tinh mỏng, nung, chờ nguội rồi soi. Không suy công thức men từ màu vẽ.
+
+**Phương án D** · Giữ men ngà, cửa chớp và ánh sáng trái của A trên chậu. Kính phóng to nét tại tâm vòng tròn. Đọc trực tiếp lớp mực 800 × 800 sau tẩy, ưu tiên nét gần tâm đủ rõ khi soi tự động. Lát cắt nằm cạnh chú giải HTML, ghi “Hình phóng đại, không theo tỉ lệ.” Hai góc máy dưới đèn trắng cho thấy thân gốm, lớp màu nếu có và men trong. Khi soi chỗ tẩy hoặc nền trơn, bỏ khối màu, hạ men sát thân và ghi “Không có nét”. Nếu toàn bộ chậu trơn, chỉ soi tự động mới hiện sóng lam có nhãn “Mẫu” và “Hình vẽ mẫu”. Chạm vào thân luôn đọc bài thật. Không thêm nét minh họa vào chậu hay ảnh.
+
+**Cách thử** · Vào **Trình chiếu → 3 phút → 1:15 · Soi lớp men → Soi tự động**. Chạm lát cắt để đổi góc, chạm hoặc kéo qua hoa văn để so với chỗ trống. Có thể Tab đến chậu, di chuyển bằng mũi tên, giữ Shift để đi bước nhỏ, chọn bằng Enter hoặc phím cách. **Bản học sinh** trả về bài riêng. Trong bài riêng, nháp giữ điểm soi tay `spot` theo hệ 0–4000. Chỉ **Lưu cho góc xanh** ở cuối bước soi mới thay thành phẩm. Tải lại sau khi lưu vẫn giữ nguyên nét và tẩy.
+
+**Kết xuất** · `paint-scene.js` dùng renderer của bàn vẽ với một render target 360 × 216, chỉ vẽ lại mẫu khi màu hoặc góc thay đổi. Đọc ảnh sang Canvas 2D cạnh chú giải. Khôi phục đích vẽ trong `finally` để trả viewport và scissor về chậu. Dọn geometry, vật liệu, texture và bộ đệm khi rời. Nếu không thể vẽ 3D thì hiển thị sơ đồ hai hoặc ba lớp cùng dữ liệu và chữ. Khi đang kéo mà mất phép chiếu, giữ điểm đã chốt trước đó và cho chọn tiếp bằng 2D.
+
+**Ảnh** · Giải nén `V15.zip` ngoài Git và mở `V15/index.html`. Có 54 cặp cùng góc trước/sau, thêm ba ảnh góc thứ hai của lát cắt. Dùng `tests/phase2.json` với sen lam, lá ngọc, sóng vàng, nét san hô có khe tẩy. Ca chậu trơn bỏ các nét, mốc lớp dùng bài mẫu riêng. 320 × 568, 390 × 844 và 1366 × 768, DPR 1, tắt âm, giảm chuyển động. WebGL2 và Chromium tắt WebGL. Đối chiếu từ lò trống, sau nguội, tự soi, nét, khe tẩy, nền, chậu trơn đến lưu và mốc 1:15.
+
+**Lệnh** · Chromium 156.0.8078.79 headless bằng Playwright, HTTP cục bộ dưới `/Pottery/`. `$flat` là đường dẫn đến tệp thực thi tạm gọi `exec /usr/bin/chromium --disable-webgl "$@"` bằng `/bin/sh`.
+
+```sh
+python3 build.py
+python3 -u tests/paint3d.py --chromium /usr/bin/chromium
+python3 -u tests/kiln.py --chromium /usr/bin/chromium
+python3 -u tests/garden3d.py --chromium /usr/bin/chromium --photos ../scratch/garden
+python3 -u tests/play.py --chromium /usr/bin/chromium
+python3 -u tests/play.py --chromium "$flat"
+python3 -u tests/release.py --minutes 3 --chromium /usr/bin/chromium
+```
+
+**Kết quả**
+
+- `paint3d` bổ sung đọc màu mặt trước lát cắt và kiểm tra không còn san hô ở khe tẩy, hai góc khác nhau và ảnh WebGL của chậu không đổi, viewport toàn khung, scissor tắt. Thử thả ngoài, mất focus, mở sổ, tải lại, lỗi khi vẽ lát cắt, mất ngữ cảnh, chặn mô-đun, tắt WebGL2 và chậu tẩy hết. Giữ hai dáng, bốn màu, chuột, phím, cảm ứng DPR 3, phủ men, lò và lưu.
+- `kiln` qua chỉnh gió, giữ nhiệt, làm nguội, tải lại ở các nhịp và kiểm tra thành phẩm cũ tại `fired`. `garden3d` qua `phase3.json`, hai góc, đổi từng món, vùng tẩy, tên và PNG 1080 × 1350 kể cả khi mất WebGL hay thiếu mô-đun.
+- `play` thử ba xưởng, 16 và 6 mốc, nháp v1, nháp lỗi, chặn lưu, bốn khóa dữ liệu, trở lại bài riêng, làm lại một món, ôn bài và xuất ảnh. `release` từ ZIP mặc định qua 6 mốc, đến soi sau 75,37 giây, tới Góc xanh sau 140,30 giây, hết bài sau 180,26 giây. Không lỗi console hay tải tài nguyên ngoài.
+- Lúc thử ở 320 × 568, nhãn dài làm khuất 13 px cuối nút. Đã chỉnh tỉ lệ hai cột. Kiểm tra tám kích thước, nút từ 48 × 48 CSS px, chữ 100/125/150/200%. Trên nền ngà, tương phản tính từ CSS của chú giải 12,91, chú thích 6,15, biểu tượng đổi góc 9,26 và nét focus 6,27. Bộ `play` 2D phát hiện ID viền kính trùng với `clipPath` của phễu. Đã đổi riêng thành `lensRim` và dựng lại.
+
+**Chạy lại** · Đã kiểm tra thêm bằng Playwright từ `phase1.json` ở xem men qua lò, soi, tải lại, lưu rồi nạp lại với `spot` sai kiểu trên cả hai đường. Dữ liệu v1 chuyển sang v2, giữ nguyên dãy nét. Phép thử lỗi vẽ lúc nhấn xuống được chỉnh để xác minh cử chỉ dở bị hủy và lần chạm kế tiếp thực hiện được. Một lượt `paint3d` quá hạn chờ tải bước vẽ trong lúc dựng lại. Lượt `play` WebGL2 chạy cùng nhiều bộ dừng ở kiểm tra tạm dừng đóng rắn. Chạy lại trọn `paint3d` và cả hai lượt `play` sau khi đổi ID đều đạt. Không đổi thời hạn hoặc logic xi măng. `kiln`, `garden3d` và diễn tập 3 phút đã đạt trước khi đổi ID. Ảnh sau lấy từ bản cuối. Đã giải mã đủ 111 ảnh trong trang đối chiếu qua HTTP cục bộ và kiểm tra ZIP.
+
+**Dung lượng** · Trình thử Playwright riêng ở 390 × 844, DPR 1, đi từ mở bài qua 01 → 02 → 03. Đếm tệp đã gọi, cộng gzip từng tệp của hai bản trên cùng danh sách URL nội bộ. Chưa tính tiêu đề HTTP.
+
+| Chỉ số (byte) | V14 | V15 |
+|---|---:|---:|
+| Mở bài, 29 tệp chưa nén | 923.646 | 925.427 |
+| Mở bài gzip, ngân sách 1.500.000 | 255.815 | 256.214 |
+| Tải thêm 01 / 02 / 03, gzip | 20.500 / 25.827 / 22.930 | 20.500 / 26.073 / 22.930 |
+| Mở thẳng nháp soi, 39 tệp gzip | 278.273 | 280.076 |
+| ZIP mặc định, 65 tệp | 384.066 | 385.866 |
+
+**Vòng đời** · ANGLE Vulkan SwiftShader. Mở nháp ở nét san hô, gọi `leave()` rồi `resume()` của xưởng gốm và đổi góc lát cắt. Khung riêng của mẫu có màu dùng 4 lệnh, 432 tam giác. Ở 0/5/10/30 vòng sau làm nóng, 41 geometry, 12 texture theo Three.js, 168 buffer, 16 texture và 4 framebuffer theo lượt tạo trừ lượt xóa của WebGL, 5 canvas trong DOM và 131 listener. Khi rời, geometry và texture do Three.js đếm về 0. Heap JS sau thu gom lần lượt 5.510.888 / 5.890.076 / 6.170.948 / 6.510.360 byte. Heap còn tăng, cần theo dõi ở V23. Đứng yên và mô phỏng ẩn tab đều có 0 lần kết xuất thêm trong một giây.
+
+**Nhịp kéo kính** · Dùng Playwright đi qua lại 60 lần di chuyển chuột trên nét san hô và khe tẩy ở từng cỡ, song song với `play`. Đo khoảng giữa các lần gọi `requestAnimationFrame` và thời gian xử lý đồng bộ sự kiện `pointermove` trên chậu. Các cột thời gian dùng mili giây.
+
+| Cỡ | Lượt rAF/s | Khoảng rAF trung vị / p95 | Xử lý đồng bộ trung vị / p95 |
+|---|---:|---:|---:|
+| 390 × 844 | 57,3 | 16,7 / 16,8 | 2,20 / 14,99 |
+| 1366 × 768 | 58,7 | 16,7 / 16,8 | 2,40 / 19,32 |
+
+**Giới hạn** · Đây là nhịp gọi lại trên máy ảo. Chưa đo thời gian đến khi màn hình hiển thị điểm ảnh, toàn bộ bộ nhớ GPU, điện thoại hay máy chiếu thật. Chưa đối chiếu SGK ngoài tệp Bài 5 của kho.
+
+**Git và phát hành** · Xác minh [4deca62](https://github.com/NgVietKhang/Pottery/commit/4deca6297fae608985d104c1b5616b69d48f0f09) trên `origin/main`. [Pages](https://github.com/NgVietKhang/Pottery/actions/runs/51921443790) thành công. Bảy tệp web đã đổi khớp từng byte với bản dựng khi tính cả thuộc tính đường dẫn học sinh trong `index.html`. Trên [trang đang chạy](https://ngvietkhang.github.io/Pottery/#gom) ở 390 × 844, thử nháp sau nung có nét san hô và khe tẩy, soi tự động, đổi góc 3D, soi khe bằng Enter, tải lại, kiểm tra chậu cũ rồi lưu. Chặn `paint-scene.js` và thử lại bằng 2D. Tiếp theo là [V16 · Nhà máy và phễu định lượng](PROMPTS-3D-V2.md#v16).
 
 ### V14 · Lò gạch và cửa gió · Đạt
 

@@ -4,6 +4,7 @@ export function painting(main, data, pad, glass, handling) {
   const stage = get('#stage'), pot = get('#pot'), canvas = get('#paint');
   const modes = get('#paintModes'), turn = get('#turnControls');
   const finish = get('#finish'), edge = get('#wetEdge');
+  const turnSlice = get('#turnSlice');
   const automatic = {x:155,y:115};
   let source = automatic;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -102,6 +103,14 @@ export function painting(main, data, pad, glass, handling) {
     if (!button || handling()) return;
     rotate(button.value ? angle+Number(button.value) : 0);
   };
+  turnSlice.onclick = () => {
+    if (!view || handling() || paused) return;
+    try {
+      view.turnSlice();
+    } catch {
+      fallback();
+    }
+  };
   function fallback() {
     if (disposed) return;
     view?.dispose();
@@ -153,6 +162,14 @@ export function painting(main, data, pad, glass, handling) {
       if (patch) draw(partial && patch);
       else request();
     },
+    section(color) {
+      if (!view || step!=='inspect' || paused) return;
+      try {
+        view.section(color);
+      } catch {
+        fallback();
+      }
+    },
     hitAt(x,y) { return view?.hitAt(x,y); },
     pick(x,y) { return view ? view.pick(x,y) : [x,y]; },
     project(x,y) { return view ? view.project(x,y) : [x,y]; },
@@ -182,6 +199,7 @@ export function painting(main, data, pad, glass, handling) {
       if (start!=null && paused) start += performance.now()-paused;
       paused = null;
       draw();
+      glass.refresh();
     },
     dispose() {
       disposed = true;
@@ -190,7 +208,7 @@ export function painting(main, data, pad, glass, handling) {
       observer.disconnect();
       density.removeEventListener('change',densityChanged);
       view?.dispose();
-      modes.onclick = turn.onclick = null;
+      modes.onclick = turn.onclick = turnSlice.onclick = null;
       modes.hidden = turn.hidden = get('#paintMode').hidden = true;
       main.classList.remove('painting','paint3d','turning');
     }

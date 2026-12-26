@@ -61,7 +61,8 @@ Mở [02 Gốm](https://ngvietkhang.github.io/Pottery/#gom) trong một phiên m
 1. Mở **Trình chiếu → 2:30 · Đóng dấu hoa sen**. Bấm nút cọ cạnh màu vàng, chọn **Sen**, đặt dấu lên thân chậu khô. Thử cọ lớn màu san hô rồi tẩy giữa nét.
 2. Chọn **Xoay xem**. Kéo ngang hoặc bấm mũi tên để xem hình ôm quanh thân. Chọn **Vẽ** để trở về chính diện. Thử đổi dáng trên bàn xoay rồi làm khô lại.
 3. Chọn **Tráng men** và vuốt. Quan sát ranh giới giữa phần mờ và phần có ánh phản chiếu. Chọn **Vẽ tiếp** nếu muốn sửa. Khi ưng ý, bấm **Nung chậu → Thêm củi → +**. Chờ **Đủ nhiệt** rồi chọn **Giữ nhiệt**.
-4. Sau khi nguội, chạm vào nét san hô rồi chạm chỗ vừa tẩy. So sánh dải màu nằm giữa men trong và thân gốm. **Soi tự động** tìm một điểm có màu. Chọn **Bản học sinh** để thoát mẫu.
+4. Sau khi nguội, chọn **Soi tự động** để tìm nét gần tâm. Chạm vào nét san hô rồi chạm chỗ vừa tẩy. Trên lát cắt phóng đại, dải màu giữa men trong và thân gốm biến mất ở khe tẩy. Bấm vào khối 3D để nhìn từ phía bên kia. Khi dùng 2D, đọc cùng chú giải trên sơ đồ.
+5. Để thử nhanh, chọn **Trình chiếu → 3 phút → 1:15 · Soi lớp men**. Chọn **Bản học sinh** để thoát mẫu. Trong bài riêng, chỉ **Lưu cho góc xanh** mới thay chậu đã lưu.
 
 ### Thử nhanh lò gốm
 
@@ -120,7 +121,7 @@ Nháp lọ v1 cũ vẫn mở được. Tải lại khi đang nung hoặc hạ nh
 - Mũi tên cong hoàn tác từng cử chỉ, kể cả dấu và tẩy. Nhấc ngón tay ngoài chậu hoặc xoay máy giữa nét sẽ giữ phần đã vẽ trên thân. Đặt bút lại để bắt đầu nét mới.
 - Chọn **Tráng men**, vuốt trên chậu hoặc bấm **Phủ tự động**. Chọn **Vẽ tiếp** để sửa. Khi đang vẽ, mũi tên trên cùng đưa bạn về bàn xoay. Đổi dáng vẫn giữ nét.
 - Bấm **Nung chậu**, chạm đống củi hoặc chọn **Thêm củi**. Khi lửa yếu, bấm **+** ở cửa gió. Nếu lửa quá mạnh, bấm **−**. Để gió ở mức **Vừa** đến khi thấy **Đủ nhiệt**, rồi bấm **Giữ nhiệt**. Nút hình khối ở góc cảnh 3D đổi giữa góc nghiêng và chính diện.
-- Sau hai nhịp tua nhanh nung và nguội, chạm lên thân chậu, kéo kính lúp hoặc chọn **Soi tự động**. Vòng nhỏ đánh dấu điểm đang soi. Sơ đồ trong kính minh họa ba lớp, chỗ trống ghi **Không có nét**. Nếu cả chậu trơn, kính ghi **Hình vẽ mẫu** và chỉ hiện mẫu ở trong kính. Lò củi và ba mức gió minh họa cách cấp nhiệt trong trò chơi. Không dùng các mức này để vận hành lò thật.
+- Sau hai nhịp tua nhanh nung và nguội, chạm lên thân chậu, kéo kính lúp hoặc chọn **Soi tự động**. Vòng nhỏ đánh dấu điểm đang soi. Lát cắt phóng đại không theo tỉ lệ. Tại chỗ trống, chú giải ghi **Không có nét**. Nếu cả chậu trơn, **Soi tự động** minh họa bằng sóng lam có nhãn **Mẫu**. Chạm vào thân chậu để xem lớp men và thân thật. Hình minh họa không được thêm vào chậu. Lò củi và ba mức gió minh họa cách cấp nhiệt trong trò chơi. Không dùng các mức này để vận hành lò thật.
 - Bấm **Lưu cho góc xanh** để chốt chậu. Bạn có thể làm chậu mới sau khi xác nhận xóa nháp. Chậu đã lưu chỉ được thay khi bạn lưu sản phẩm tiếp theo.
 - Bấm loa để bật hoặc tắt âm phản hồi. Trang mới mặc định im lặng.
 - Dùng Tab hoặc Shift+Tab để chuyển nút, Enter hoặc phím cách để chọn. Khi chậu có tiêu điểm, vị trí ban đầu ở giữa. Dùng các phím mũi tên để di chuyển, giữ thêm Shift để đi từng bước nhỏ. Bấm Enter hoặc phím cách để chấm, tẩy, đặt dấu hoặc soi điểm đang chọn. Escape đóng khay phụ hoặc hộp thoại.
@@ -237,7 +238,7 @@ Bài thử riêng `tests/kiln.py` cần Chromium có WebGL2. Bài thử kiểm t
 
 `tests/clay3d.py` cần WebGL2 trên Chromium. Kiểm tra dòng chảy từ miệng ca đến đất, đáy khi ấn, ngắt nhào, chạm và dùng nút nhặt sạn, lỗi vẽ giữa bước, biên dạng giữa lần kéo, hai dáng sau khi thả, đổi góc, khô, bài mẫu, lỗi nháp và mất ngữ cảnh. So nháp có dấu, nét và vết tẩy sau khi hủy kéo, thả ngoài chậu và đổi lại bằng phím. Dùng đồng hồ Playwright kiểm tra thời gian mở sổ, độ bóng và khung chậu khi sang màn vẽ. Chặn lần lượt WebGL2 và mô-đun cảnh đất, đi tiếp tới lưu chậu và xưởng 03.
 
-`tests/paint3d.py` đối chiếu tâm dấu bằng phím và chuột, kiểm tra bốn màu trên lớp mực và WebGL, tẩy, hoàn tác, nét qua miệng, đổi DPR và xoay màn hình giữa nét, lỗi kết xuất, hai chế độ, đổi dáng, ngắt vuốt men, lò, kiểm tra màu ngay chỗ chạm bằng kính, tải lại và chậu trơn. Cần Chromium có WebGL2 để thử cả đường chính và dự phòng.
+`tests/paint3d.py` đối chiếu tâm dấu bằng phím và chuột, kiểm tra bốn màu trên lớp mực và WebGL, tẩy, hoàn tác, nét qua miệng, đổi DPR và xoay màn hình giữa nét, lỗi kết xuất, hai chế độ, đổi dáng, ngắt vuốt men, lò, kiểm tra màu ngay chỗ chạm bằng kính, tải lại và chậu trơn. Bộ thử còn đọc màu mặt cắt, kiểm tra hai góc, khôi phục viewport của chậu, ngắt kéo và lỗi khi vẽ lát cắt. Cần Chromium có WebGL2 để thử cả đường chính và dự phòng.
 
 `tests/cement3d.py` cần Chromium có WebGL2. Thử hai phễu, biên tỉ lệ, công suất thấp, đủ và quá cao, từng bước từ clinker đến bàn trộn, tải lại, nháp cũ, trình chiếu và các đường dự phòng.
 

@@ -439,6 +439,105 @@ def layers(p):
         print(shape, '· số điểm khác chậu trơn ở mặt trước, sau, tẩy hết và mẫu', result)
 
 
+def section(p, flat=False):
+    # Nhát tẩy cắt đôi nét san hô ngay giữa thân. Tự soi phải bỏ qua khe này.
+    line = dict(tool='broad',color=2,paths=[[1300,1830,2700,1830]])
+    erase = dict(tool='erase',color=0,paths=[[2000,1830]])
+    saved = load(p,'fired',actions=[line,erase])
+    check = (lambda p:p.wait_for_selector('#paintMode')) if flat else ready
+    check(p)
+    assert p.is_hidden('#section')
+    p.press('#next','Enter')
+    step(p,'inspect')
+    assert p.inner_text('#section figcaption')=='Hình phóng đại, không theo tỉ lệ.'
+    assert p.inner_text('.pigment')=='Hình vẽ dưới men' and p.is_hidden('#example')
+    assert draft(p)['product']==saved['product']
+    assert p.is_visible('#turnSlice')!=flat
+    layout(p,check)
+    check(p)
+    if not flat:
+        p.evaluate("""async()=>{
+          const r=(await import('./scene.js')).getRenderer('paintCanvas'), gl=r.getContext();
+          window.restored=()=>r.getRenderTarget()===null &&
+            String(gl.getParameter(gl.VIEWPORT))===String([0,0,paintCanvas.width,paintCanvas.height]) &&
+            !gl.isEnabled(gl.SCISSOR_TEST);
+          window.sectionPixels=()=>slice.querySelector('canvas').toDataURL();
+          window.coral=()=>{
+            const bytes=slice.querySelector('canvas').getContext('2d').getImageData(0,0,360,216).data;
+            let count=0;
+            for(let i=0;i<bytes.length;i+=4)
+              if(Math.abs(bytes[i]-239)<4 && Math.abs(bytes[i+1]-80)<4 && Math.abs(bytes[i+2]-57)<4) count++;
+            return count;
+          };
+        }""")
+        p.wait_for_function('()=>paintCanvas.width===stage.clientWidth && restored()')
+        assert p.evaluate('coral()')>2000
+        first = p.evaluate('sectionPixels()')
+        pot = p.evaluate('paintCanvas.toDataURL()')
+        p.press('#turnSlice','Enter')
+        assert p.evaluate('sectionPixels()')!=first and p.evaluate('restored()')
+        assert p.evaluate('paintCanvas.toDataURL()')==pot
+    p.press('#paint','Space')
+    assert draft(p)['spot']==[2000,1830]
+    assert p.inner_text('.pigment')=='Không có nét'
+    if not flat:
+        assert p.evaluate('coral()===0 && restored()')
+    p.reload()
+    check(p)
+    assert p.inner_text('.pigment')=='Không có nét'
+    # Đang soi thử mà nhả ngoài, mất focus hay mở sổ thì trở lại chỗ tẩy.
+    for cancel in ('outside','blur','book'):
+        p.mouse.move(*point(p,150,183))
+        p.mouse.down()
+        assert p.inner_text('.pigment')=='Hình vẽ dưới men'
+        if cancel=='outside':
+            p.mouse.move(1,1)
+        if cancel=='blur':
+            p.evaluate("window.dispatchEvent(new Event('blur'))")
+        if cancel=='book':
+            p.evaluate("pottery.querySelector('.book').click()")
+            p.wait_for_selector('#handbook[open]')
+            p.keyboard.press('Escape')
+        p.mouse.up()
+        assert draft(p)['spot']==[2000,1830] and p.inner_text('.pigment')=='Không có nét'
+    p.mouse.click(*point(p,150,183))
+    assert p.inner_text('.pigment')=='Hình vẽ dưới men'
+    if not flat:
+        p.evaluate("""async()=>{
+          const r=(await import('./scene.js')).getRenderer('paintCanvas');
+          const render=r.render;
+          r.render=function(...args){
+            if(this.getRenderTarget()) throw Error('Lỗi vẽ lát cắt');
+            return render.apply(this,args);
+          };
+        }""")
+        # Lỗi ở lần xem thử khi vừa nhấn. Đổi phép chiếu phải hủy cử chỉ dở.
+        before = draft(p)
+        p.mouse.click(*point(p,200,245))
+        p.wait_for_selector('#paintMode')
+        assert draft(p)==before and p.inner_text('.pigment')=='Hình vẽ dưới men'
+    p.mouse.click(*point(p,200,245))
+    assert p.inner_text('.pigment')=='Không có nét' and p.is_hidden('#turnSlice')
+    assert draft(p)['product']==saved['product'] and draft(p)['step']=='inspect'
+    p.mouse.click(*point(p,150,183))
+    assert p.inner_text('.pigment')=='Hình vẽ dưới men'
+    p.press('#next','Enter')
+    step(p,'done')
+    assert draft(p)['product']['actions']==[line,erase] and p.is_hidden('#section')
+
+    # Tẩy hết cũng là chậu trơn. Mẫu tự động không lọt vào bài làm.
+    dot = dict(tool='fine',color=1,paths=[[2000,1830]])
+    load(p,'fired',actions=[dot,erase])
+    check(p)
+    p.click('#next')
+    assert p.inner_text('#example')=='Mẫu' and p.is_visible('#example')
+    p.press('#paint','Enter')
+    assert p.is_hidden('#example') and p.inner_text('.pigment')=='Không có nét'
+    p.click('#next')
+    assert draft(p)['product']['actions']==[dot,erase]
+    print('Lát cắt, phím, ngắt kéo, khe tẩy và mẫu riêng đạt', '2D' if flat else '3D → 2D')
+
+
 def inspect(p):
     for shape in ('tapered','round'):
         load(p,shape=shape,tool='broad',color=2)
@@ -490,7 +589,7 @@ def flat(p):
 
 
 def run(browser,url):
-    for mode in ['glaze','pen','draw','inspect','no-gl','no-module']:
+    for mode in ['section','glaze','pen','draw','inspect','no-gl','no-module']:
         mobile = mode=='inspect'
         p=browser.new_page(viewport=dict(width=390,height=844),has_touch=mobile,is_mobile=mobile,
                            device_scale_factor=3 if mobile else 1,reduced_motion='reduce')
@@ -505,7 +604,9 @@ def run(browser,url):
         if mode=='no-module':
             p.route('**/paint-scene.js',lambda r:r.abort())
         p.goto(url+'#gom')
-        if mode=='glaze':
+        if mode=='section':
+            section(p)
+        elif mode=='glaze':
             glaze(p,'round')
             glaze(p,'tapered')
             glaze_failure(p,True)
@@ -522,6 +623,7 @@ def run(browser,url):
         else:
             glaze(p,'tapered',True)
             flat(p)
+            section(p,True)
             print(mode,'· chậu trơn và mẫu riêng trong kính đạt')
         p.close()
         assert not errors,errors

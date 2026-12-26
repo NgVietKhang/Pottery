@@ -68,12 +68,10 @@
           </g>
         </svg>
         <span id="spot" hidden></span>
-        <div id="lens" role="group" aria-label="Mặt cắt minh họa" hidden>
-          <div id="section">
-            <canvas id="detail" width="480" height="480" aria-hidden="true"></canvas>
-            <div class="clear">Men trong</div>
-            <div class="pigment">Hình vẽ dưới men</div>
-            <div class="base">Thân gốm</div>
+        <div id="lens" aria-hidden="true" hidden>
+          <div id="lensRim">
+            <canvas id="detail" width="480" height="480"></canvas>
+            <span id="example" hidden>Mẫu</span>
           </div>
         </div>
       </div>
@@ -122,6 +120,20 @@
           <svg viewBox="0 0 32 32"><path d="M11 5 4 11l7 6M5 11h12c14 0 13 17 2 17q-4 0-6-2" stroke-width="4"/></svg>
         </button>
       </div>
+      <figure id="section" hidden>
+        <div id="slice">
+          <canvas width="360" height="216" aria-hidden="true"></canvas>
+          <button id="turnSlice" aria-label="Đổi góc nhìn lát cắt" title="Đổi góc nhìn lát cắt">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7C-2 10 1 17 12 17S26 10 18 7M9 13l4 4-4 4"/></svg>
+          </button>
+        </div>
+        <div class="layers">
+          <div class="clear">Men trong</div>
+          <div class="pigment" role="status"></div>
+          <div class="base">Thân gốm</div>
+        </div>
+        <figcaption>Hình phóng đại, không theo tỉ lệ.</figcaption>
+      </figure>
       <p id="hint" class="tray" aria-live="polite"></p>
       <div id="shapes" class="tray" role="group" aria-label="Dáng chậu" hidden>
         <button data-shape="round"><svg viewBox="0 0 40 40"><path d="M8 6H32V11Q44 24 30 34Q20 37 10 34Q-4 24 8 11Z M8 11Q20 13 32 11"/></svg>Tròn</button>

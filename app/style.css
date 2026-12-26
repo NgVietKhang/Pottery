@@ -343,51 +343,26 @@ dialog .action { font-size: 1.4rem; min-height: 54px }
   border: 3px solid var(--ink);
   border-radius: 4em;
 }
-[data-step=inspect] #lens.left::before, .looking #lens.left::before { left: 6%; transform: rotate(42deg) }
-#section {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: 50%;
-  border: 1.7cqw solid var(--ink);
-  background: #b6f9ff51;
+#lensRim {
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  border-radius:50%;
+  background:#b6f9ff51;
 }
-#section::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: radial-gradient(ellipse 15% 5% at 45% 10%,#fff,transparent);
-  box-shadow: inset 0 0 0 1cqw #fff49c,inset 0 0 0 4cqw #fcaa44,inset 0 0 0 5cqw #593930,inset 0 0 5cqw 6cqw #0b466f44;
+#lensRim::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  background:radial-gradient(ellipse 15% 5% at 45% 10%,#fff,transparent);
 }
-#detail { position: absolute; width: 100%; height: 100% }
-#section div {
-  position: absolute;
-  width: 100%;
-  height: 17%;
-  text-align: center;
-  display: grid;
-  place-items: center;
-  font-size: 7.2cqw;
-  text-shadow: 0 1px white;
+#detail { width:100%; height:100% }
+#example {
+  position:absolute; left:50%; bottom:12%; transform:translateX(-50%);
+  font:600 .875rem/1.4 system-ui,sans-serif; background:var(--sheet); padding-inline:.4em;
 }
-.clear {
-  top: 36%;
-  background: linear-gradient(#ffffffe6 10%,#acfcffe6 55%,#45c2d4);
-  border-block: 1cqw solid #238199;
-}
-.pigment {
-  top: 53%;
-  background: linear-gradient(var(--sample) 16%,#fff0da 16% 84%,var(--sample) 84%);
-}
-#section .base {
-  top: 70%;
-  height: 31%;
-  padding-bottom: 12%;
-  background: radial-gradient(circle,#b46c3b66 10%,transparent 13%) 0 0 / 5cqw 4cqw,linear-gradient(#ffd79b,#d87849);
-}
-[data-step=fired] #pot:not(.looking) #lens { width: 30%; left: 72% !important; top: 49% !important }
-[data-step=fired] #pot:not(.looking) #section > * { display:none }
+[data-step=fired] #pot:not(.looking) #lensRim > * { display:none }
 @media (prefers-reduced-motion: no-preference) {
   #drips { animation: drip 1.2s ease-in infinite }
   #dough, #chunks { transition: transform .16s, opacity .2s }

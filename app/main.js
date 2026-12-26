@@ -19,6 +19,7 @@ const canvas = get('#paint'), dialog = document.querySelector('#newPot');
 let timer, kiln, work, studio;
 export function leave() {
   transition.stop();
+  glass.clear();
   studio?.dispose();
   studio = null;
   work?.dispose();
@@ -46,6 +47,7 @@ const surface = {
   pick: (x,y) => studio ? studio.pick(x,y) : [x,y],
   project: (x,y) => studio ? studio.project(x,y) : [x,y],
   ink: patch => studio?.ink(patch),
+  section: color => studio?.section(color),
   inspect
 };
 const glass = magnifier(canvas,surface);
@@ -152,6 +154,7 @@ function render() {
     studio ??= painting(main,data,pad,glass,handling);
     studio.update();
   }
+  get('#section').hidden = step!=='inspect';
   get('#spot').hidden = step!=='inspect';
   if (firing) kiln ??= fire(main, data, persist, () => go('fired', true));
   if (step === 'preview') import('./kiln-scene.js').catch(() => {});
@@ -258,6 +261,7 @@ function go(step, automatic = false, spot) {
   render();
   persist();
   if (step === 'fired' || step === 'inspect') glass.prepare(data.spot);
+  else glass.clear();
   if (data.sound && !automatic) chime(step === 'draw' ? 530 : 870);
   const focus = {firing:'#kilnAction', draw:'#glaze', done:'#toCement'};
   get(focus[step] || '#next').focus({preventScroll:true});
@@ -385,6 +389,10 @@ function commit(point, x, y) {
     // Chốt cả mẫu cuối rồi trải nốt men từ chính mép đang thấy.
     studio.preview(point);
     return go('preview');
+  } else if (!lens.hidden) {
+    const spot = pad.pick(point.x,point.y);
+    pot.classList.remove('looking');
+    return spot ? inspect(spot) : glass.restore();
   } else release();
   switch (data.step) {
     case 'draw': studio.turn(point); break;
@@ -396,8 +404,6 @@ function commit(point, x, y) {
       break;
     }
     case 'shape': choose(dragShape(data.shape,point.dx)); break;
-    case 'fired':
-    case 'inspect': inspect(pad.pick(point.x,point.y)); break;
   }
 }
 const handling = gestures(pot, event => {

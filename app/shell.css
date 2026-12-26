@@ -339,10 +339,52 @@ body.loading::before {
 @media (orientation:landscape) and (max-height:530px) {
   #pottery #tools { bottom:calc(100% - 6px) }
 }
-#lens { width:47%; filter:drop-shadow(1px 4px 5px #301c1940) }
-#section { border:1.2cqw solid #213c36 }
-#section::after { box-shadow:inset 0 0 0 .8cqw #ffeca6,inset 0 0 0 2.4cqw #c08a47,inset 0 0 0 3cqw #73512c }
-#section div { font-size:8.2cqw; font-weight:600 }
+#lens { width:38%; filter:drop-shadow(1px 4px 5px #301c1940) }
+#lensRim { border:1.2cqw solid #213c36 }
+#lensRim::after { box-shadow:inset 0 0 0 .8cqw #ffeca6,inset 0 0 0 2.4cqw #c08a47,inset 0 0 0 3cqw #73512c }
+#lensRim:has(#example[hidden])::before {
+  content:""; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:10%; aspect-ratio:1; border-radius:50%; border:2px solid white; box-shadow:0 0 0 2px var(--ink);
+}
+[data-step=fired] #pot:not(.looking) #lensRim::before { display:none }
+#section {
+  margin:0; display:grid; grid-template-columns:44% 1fr; align-items:center;
+  gap:5px 3%; font-size:1rem; line-height:1.35;
+}
+#section figcaption { grid-column:1/-1; font-size:.9em; color:var(--muted) }
+#section .layers { display:grid; gap:.28em }
+#section .layers div { display:flex; gap:.5em; align-items:center }
+#section .layers div::before {
+  content:""; width:.85em; height:.55em; flex:none; border:1px solid #535d60; border-radius:2px;
+}
+#section .clear::before { background:linear-gradient(150deg,#9dd6db,white 45%,#9dd6db 60%) }
+#section .pigment::before { background:var(--sample) }
+#section.bare .pigment::before { border-style:dashed }
+#section .base::before { background:#e2b787 }
+#slice { position:relative; aspect-ratio:5/3 }
+#turnSlice { position:absolute; inset:0; width:100%; padding:0; color:var(--accent) }
+#turnSlice svg { position:absolute; left:0; bottom:0; width:22px; background:var(--sheet); border-radius:50% }
+#slice canvas { width:100%; display:block; transform:scaleY(-1) }
+#pottery:not(.paint3d) #slice > * { display:none }
+#pottery:not(.paint3d) #slice {
+  margin-inline:6%; border:1px solid #7d664b; border-radius:5px;
+  background:linear-gradient(155deg,#fff9,transparent 35%) top / 100% 31% no-repeat,
+    linear-gradient(#e2fafa,#9dd6db 30%,#44767d 31%,var(--sample) 31% 47%,#e2b787 47%,#c59163);
+  background-color:#e2b787;
+}
+@container (width < 21rem) {
+  #section { grid-template-columns:37% 1fr }
+}
+@container (width < 18rem) {
+  #section { grid-template-columns:1fr }
+  #slice { width:60%; justify-self:center }
+}
+@media (orientation:landscape) and (max-height:400px) {
+  body:not(.presenting) #pottery[data-step=inspect] footer { gap:4px; padding-block:4px }
+  #section .layers { gap:0 }
+  #section { row-gap:0 }
+  #pottery[data-step=inspect] #slice { min-height:48px }
+}
 #pottery[data-step=inspect] #lens::before, .looking #lens::before { display:none }
 #pottery[data-step=fired] #pot:not(.looking) #lens { width:23%; left:79% !important; top:69% !important }
 

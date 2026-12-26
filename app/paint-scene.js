@@ -1,5 +1,5 @@
 import * as T from './vendor/three/three.module.min.js';
-import { getRenderer, release, mesh, shadows, motionBudget } from './scene.js';
+import { getRenderer, release, mesh, block, texture, shadows, motionBudget } from './scene.js';
 import { roomLight, sillRoom } from './sill-room.js';
 import { turntable, wheelTop, frameWheel } from './clay-scene.js';
 import { ceramic, geometryFor } from './vessel.js';
@@ -46,6 +46,88 @@ function brushes(scene) {
     const extra = Math.max(0,Math.min(.4,halfWidth-1.49));
     jar.position.set(1.65+.21*extra,0,-1.03);
     bowls.position.set(-1.31-.28*extra,0,-1.95);
+  };
+}
+
+// Một mảnh thành chậu nhìn chếch. Đèn trắng riêng, không nhận ánh nắng của bàn.
+// Dùng bộ đệm nhỏ để đặt lát cắt sát chú giải mà không vẽ lại cả xưởng khi kéo kính.
+function cutaway(renderer, output) {
+  const scene = new T.Scene();
+  scene.background = new T.Color(0xfaf6ed);
+  const camera = new T.OrthographicCamera(-1.8,1.8,1.08,-1.08,.1,20);
+  camera.position.set(3,2.3,7);
+  camera.lookAt(0,0,0);
+  const light = new T.DirectionalLight(0xffffff,2.45);
+  light.position.set(-3,4,5);
+  scene.add(light,new T.AmbientLight(0xffffff,1.41));
+  const grain = texture(256,ctx => {
+    ctx.fillStyle = '#e2b787';
+    ctx.fillRect(0,0,256,256);
+    for (let i=0; i<650; i++) {
+      ctx.fillStyle = i%2 ? '#84462666' : '#fff4d780';
+      ctx.fillRect(i*73%256,i*i*37%251,1+i%3,3+i%5);
+    }
+  });
+  const clay = new T.MeshPhongMaterial({map:grain,shininess:5,specular:0x110f0d});
+  const ink = new T.MeshLambertMaterial();
+  const glint = texture(128,ctx => {
+    ctx.fillStyle = '#98d7dd';
+    ctx.fillRect(0,0,128,128);
+    ctx.fillStyle = '#ffffffba';
+    ctx.transform(1,0,-.35,1,0,0);
+    ctx.fillRect(46,0,5,128);
+    ctx.fillRect(53,0,2,128);
+  });
+  const glass = new T.MeshPhongMaterial({map:glint,specular:0xffffff,shininess:32,
+    transparent:true,opacity:.5,depthWrite:false,side:T.DoubleSide});
+  mesh(scene,block(2.96,.78,1.24,.055),clay,0,-.36,0);
+  const paint = mesh(scene,block(2.96,.21,1.24,.018),ink,0,.135,0);
+  const glaze = mesh(scene,block(2.96,.36,1.24,.045),glass,0,.42,0);
+
+  const {width,height} = output, ctx = output.getContext('2d');
+  const buffer = new T.WebGLRenderTarget(width,height,{colorSpace:T.SRGBColorSpace});
+  const image = ctx.createImageData(width,height);
+  const bytes = new Uint8Array(image.data.buffer);
+  let previous;
+  return {
+    draw(color) {
+      if (color===previous) return;
+      paint.visible = Boolean(color);
+      if (color) ink.color.set(color);
+      glaze.position.y = color ? .42 : .21;
+      const target = renderer.getRenderTarget();
+      try {
+        // Three áp dụng viewport và scissor riêng của từng render target.
+        renderer.setRenderTarget(buffer);
+        renderer.render(scene,camera);
+        bytes[3] = 0;
+        renderer.readRenderTargetPixels(buffer,0,0,width,height,bytes);
+        if (!bytes[3] || renderer.getContext().isContextLost()) throw new Error('Không đọc được lát cắt');
+      } finally {
+        renderer.setRenderTarget(target);
+      }
+      // CSS đảo trục dọc vì hàng đầu của WebGL nằm ở đáy.
+      ctx.putImageData(image,0,0);
+      previous = color;
+    },
+    turn() {
+      const right = camera.position.x>0;
+      camera.position.set(right ? -4 : 3,right ? 3.4 : 2.3,7);
+      camera.lookAt(0,0,0);
+      const color = previous;
+      previous = undefined;
+      this.draw(color);
+    },
+    dispose() {
+      buffer.dispose();
+      grain.dispose();
+      glint.dispose();
+      for (const part of scene.children) {
+        if (!part.isMesh) continue;
+        part.geometry.dispose();
+        part.material.dispose();
+      }
+    }
   };
 }
 
@@ -186,7 +268,13 @@ export function mount(stage, pot, paint, shape, lost) {
 
   canvas.addEventListener('webglcontextlost',lost);
   pot.prepend(canvas);
-  return {draw,pick,project,hitAt,dispose() {
+  let slice;
+  function section(color) {
+    slice ??= cutaway(renderer,document.querySelector('#slice canvas'));
+    slice.draw(color);
+  }
+  return {draw,pick,project,hitAt,section,turnSlice: () => slice?.turn(),dispose() {
+    slice?.dispose();
     canvas.removeEventListener('webglcontextlost',lost);
     canvas.remove();
     release(scene);

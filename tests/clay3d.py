@@ -172,6 +172,114 @@ def work(p):
     print('Khô, mở sổ, đổi dáng, ẩn tab, tải lại, tạm dừng và thoát mẫu giữ nét đạt')
 
 
+def preparation(p):
+    # Điều khiển đồng hồ hoạt cảnh, đọc lưới thật ngay sau mỗi lần vẽ.
+    p.evaluate("localStorage.clear()")
+    p.reload()
+    canvas(p)
+    p.emulate_media(reduced_motion='no-preference')
+    p.evaluate("""async ()=>{
+      const {getRenderer}=await import('./scene.js');
+      const T=await import('./vendor/three/three.module.min.js');
+      const renderer=getRenderer('clayCanvas'), render=renderer.render;
+      window.ms=0;
+      performance.now=()=>ms;
+      renderer.render=function(scene,camera){
+        render.call(this,scene,camera);
+        const objects=[];
+        scene.traverseVisible(obj=>{if(obj.isMesh) objects.push(obj)});
+        const earth=objects.find(obj=>obj.geometry.type==='BufferGeometry');
+        const {position}=earth.geometry.attributes;
+        const heights=Array.from({length:position.count},(_,i)=>position.getY(i));
+        const stones=objects.filter(obj=>obj.geometry.type==='DodecahedronGeometry');
+        const box=clayCanvas.getBoundingClientRect();
+        window.rocks=stones.map(obj=>{
+          const pos=obj.position.clone().project(camera);
+          return [box.x+(1+pos.x)*box.width/2,box.y+(1-pos.y)*box.height/2];
+        });
+        window.base=Math.min(...heights);
+        window.peak=Math.max(...heights);
+        const stream=objects.find(obj=>obj.geometry.type==='CylinderGeometry'
+          && obj.geometry.parameters.radiusTop<.1);
+        if (stream) {
+          const top=stream.localToWorld(new T.Vector3(0,.5,0));
+          const bottom=stream.localToWorld(new T.Vector3(0,-.5,0));
+          const ray=new T.Raycaster(top,new T.Vector3(0,-1,0));
+          const hit=ray.intersectObject(earth)[0];
+          const wall=objects.find(obj=>obj.geometry.type==='LatheGeometry');
+          const lip=wall.geometry.attributes.position;
+          const distance=Array.from({length:lip.count},(_,i)=>
+            wall.localToWorld(new T.Vector3().fromBufferAttribute(lip,i)).distanceTo(top));
+          window.connected=!!hit && hit.point.y>=bottom.y && Math.min(...distance)<.05;
+        }
+      };
+    }""")
+    def tick(ms):
+        p.evaluate("""t=>{window.ms=t;return new Promise(done=>
+          requestAnimationFrame(()=>requestAnimationFrame(done)))}""",ms)
+        assert p.evaluate('window.base')==0
+
+    press(p)
+    tick(425)
+    assert p.evaluate('window.connected') and p.is_disabled('#viewAngle')
+    tick(900)
+    p.emulate_media(reduced_motion='reduce')
+    press(p)
+    tick(1000)
+    before = draft(p)
+    assert before['kneads']==1
+    peak = p.evaluate('window.peak')
+    for stop in ('tab','book','capture'):
+        p.mouse.move(*point(p,150,189))
+        p.mouse.down()
+        p.mouse.move(*point(p,216,235))
+        tick(1050)
+        assert p.evaluate('window.peak')<peak and p.is_disabled('#viewAngle')
+        if stop=='tab':
+            visible(p,False)
+            visible(p,True)
+        elif stop=='book':
+            p.evaluate("document.querySelector('#pottery .book').click()")
+            p.keyboard.press('Escape')
+            p.wait_for_selector('#handbook',state='hidden')
+        else:
+            p.evaluate("pot.releasePointerCapture(window.pointer)")
+            p.mouse.move(1,1)
+        p.mouse.up()
+        assert draft(p)==before
+    p.press('#viewAngle','Space')
+    press(p)
+    press(p)
+    tick(1200)
+    assert len(p.evaluate('rocks'))==3
+    first = p.evaluate('rocks[0]')
+    p.touchscreen.tap(*first)
+    removed = draft(p)
+    assert removed['stones']==[1,2]
+    visible(p,False)
+    visible(p,True)
+    p.touchscreen.tap(*first)
+    assert draft(p)==removed
+    p.click('#back')
+    for _ in range(4):
+        press(p)
+    assert draft(p)==removed
+    tick(1300)
+    p.evaluate("""async ()=>{
+      const {getRenderer}=await import('./scene.js');
+      getRenderer('clayCanvas').render=()=>{throw Error('Lỗi vẽ thử')};
+    }""")
+    p.click('#viewAngle')
+    p.wait_for_selector('#clayMode')
+    assert draft(p)==removed and p.is_visible('#pit0')
+    p.touchscreen.tap(*point(p,275,189))
+    assert draft(p)['stones']==[1] and p.is_visible('#pit2')
+    press(p)
+    step(p,'smooth')
+    assert draft(p)['kneads']==3 and draft(p)['stones']==[]
+    print('Miệng ca, điểm rơi, đáy, ngắt nhào, nhặt ở góc nghiêng, nút và lỗi vẽ muộn đạt')
+
+
 def recover(p):
     saved = json.loads((ROOT/'tests/phase2.json').read_text())
     saved.update(step='clean',stones=[1,1,2],kneads=-3)
@@ -245,6 +353,7 @@ def run(browser,url):
         if mode=='3d':
             work(p)
             recover(p)
+            preparation(p)
         else:
             fallback(p)
             print(mode,'· dự phòng đến lưu chậu và xi măng đạt')

@@ -13,6 +13,10 @@ export function mountClay(element) {
         <stop offset=".72" stop-color="#c05e39"/><stop offset=".93" stop-color="#984329"/>
         <stop offset="1" stop-color="#73302a"/>
       </radialGradient>
+      <linearGradient id="imprint" x2="0" y2="1">
+        <stop stop-color="#753721"/><stop offset=".68" stop-color="#ba5f3c"/>
+        <stop offset="1" stop-color="#f3aa6b"/>
+      </linearGradient>
       <linearGradient id="enamel">
         <stop stop-color="#168892"/><stop offset=".22" stop-color="#a3ffec"/>
         <stop offset=".57" stop-color="#35bfbb"/><stop offset=".91" stop-color="#006464"/>
@@ -56,7 +60,8 @@ export function mountClay(element) {
       <path d="M-70-51Q-4-25 49-41M-38-20l1 13M-34 26l1 12" fill="none" stroke="#ffffdd" stroke-width="5" stroke-linecap="round"/>
     </g>
     <g id="drips"><use href="#drop" x="150" y="113"/><use href="#drop" x="172" y="157"/></g>
-    ${positions.map(([x,y], i) => `<g id="stone${i}" transform="translate(${x} ${y})">
+    ${positions.map(([x,y], i) => `<ellipse id="pit${i}" cx="${x}" cy="${y}" rx="20" ry="14" fill="url(#imprint)" opacity=".8"/>
+    <g id="stone${i}" transform="translate(${x} ${y})">
       <ellipse cy="12" rx="26" ry="11" fill="#67221f" opacity=".58"/>
       <circle r="34" fill="none" stroke="#fff5ae" stroke-dasharray="6 6" stroke-width="3"/>
       <path d="M-21 3L-10-18L9-22L22-6L16 14L-4 19L-19 13Z" fill="#444761" stroke="#17203c" stroke-width="3"/>
@@ -72,7 +77,10 @@ export function showClay(step, kneads, stones) {
   show('pitcher', step === 'water');
   show('drips', step === 'water');
   document.querySelector('#chunks').style.opacity = step === 'knead' && kneads === 1 ? .46 : 1;
-  positions.forEach((_,i) => show('stone'+i, step === 'clean' && stones.includes(i)));
+  positions.forEach((_,i) => {
+    show('stone'+i, step === 'clean' && stones.includes(i));
+    show('pit'+i, step === 'smooth' || step === 'clean' && !stones.includes(i));
+  });
 }
 
 export function nearestStone(x, y, stones) {
@@ -110,18 +118,19 @@ export function clayWork(main,data,cancel) {
     const pulse = t===1 ? 0 : Math.sin(Math.PI*t), action = animation?.action;
     const pour = action==='pour' && t<1;
     const moving = t<1 || !!touch;
+    angle.disabled = !shaping && moving;
     const value = endpoint(shape);
     lastAmount = touch && shaping ? dragAmount(shape,touch.dx)
       : action==='spin' ? from+(value-from)*(1-(1-t)**3) : value;
     const tilt = touch && step==='water' ? clamp(.21+touch.length/105)
-      : pour ? Math.min(1,from+4*t,4*(1-t)) : 0;
+      : pour ? Math.min(1,from+5*t,4*(1-t)) : 0;
     const flow = pour ? clamp(Math.min(t-.23,.75-t)*12) : 0;
     const wet = step==='knead' ? (pour ? clamp((t-.23)*3) : 1)*[1,.65,0][kneads] : 0;
     const force = touch && step==='knead' ? clamp(.54+touch.length/140) : action==='press' ? pulse : 0;
     const rotation = touch ? (lastAmount-value)*.52 : action==='spin' ? pulse*.56 : 0;
     try {
       view.draw({shaping,turned,moving,amount:lastAmount,angle:rotation,
-        dry:step==='dry' ? t : 0,tilt,flow,wet,force,at:touch ? (touch.x-200)/150 : 0});
+        dry:step==='dry' ? t : 0,tilt,flow,wet,force,at:touch ?? animation?.at});
     } catch {
       fallback();
       return;
@@ -135,7 +144,7 @@ export function clayWork(main,data,cancel) {
         from = touch ? clamp(.21+touch.length/105) : 0;
         animation = {action:'pour',duration:850};
       } else if (step==='knead' && data.kneads>kneads) {
-        animation = {action:'press',duration:310};
+        animation = {action:'press',duration:310,at:touch};
       } else if (data.step==='shape' && (shape!==data.shape || touch || step==='smooth')) {
         from = lastAmount ?? endpoint(data.shape);
         animation = {action:'spin',duration:460};
@@ -144,11 +153,11 @@ export function clayWork(main,data,cancel) {
       }
       start = performance.now();
       elapsed = 0;
+      if (data.step!==step && (data.step==='shape' || step==='shape')) turned = false;
       ({step,shape,kneads} = data);
     }
     touch = null;
-    if (step!=='shape') turned = false;
-    angle.hidden = !view || step!=='shape';
+    angle.hidden = !view || step==='dry';
     cancelAnimationFrame(frame);
     if (view) frame = requestAnimationFrame(paint);
   }
@@ -159,10 +168,15 @@ export function clayWork(main,data,cancel) {
     cancelAnimationFrame(frame);
     cancel();
     main.classList.remove('clay3d');
+    angle.disabled = false;
     angle.hidden = true;
     mode.hidden = false;
   }
-  angle.onclick = () => { turned = !turned; paint(); };
+  angle.onclick = () => {
+    if (touch || paused || angle.disabled) return;
+    turned = !turned;
+    paint();
+  };
   reduced.addEventListener('change',paint);
   import('./clay-scene.js').then(({mount}) => {
     if (disposed) return;
@@ -210,6 +224,7 @@ export function clayWork(main,data,cancel) {
       reduced.removeEventListener('change',paint);
       view?.dispose();
       angle.onclick = null;
+      angle.disabled = false;
       angle.hidden = mode.hidden = true;
       main.classList.remove('clay3d');
     }

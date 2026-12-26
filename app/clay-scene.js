@@ -1,6 +1,7 @@
 import * as T from './vendor/three/three.module.min.js';
 import { block, mesh, texture, daylight, shadows, motionBudget, getRenderer, release } from './scene.js';
 import { windowFrame, stem, point, matte, leaf } from './studio.js';
+import { roomLight, sillRoom } from './sill-room.js';
 import { wheelVessel } from './vessel.js';
 
 const { PI, sin, cos, exp } = Math;
@@ -83,55 +84,118 @@ function grain(color) {
   return new T.MeshLambertMaterial({map});
 }
 
+const clamp = n => Math.max(0,Math.min(1,n));
+const tiltMax = .74, lip = point(-.81,.76,0);
+const raised = point(.88,2.39,.52);
+const landing = raised.clone().add(lip.clone().applyAxisAngle(point(0,0,1),tiltMax));
+landing.y = 1.29;
+
 function pitcher(parent) {
-  const cup = group(parent), teal = glaze(0x158987), ivory = glaze(0xffe4aa);
-  // Gốc nằm ở tâm ca để có thể nghiêng ca quanh thân.
-  const body = lathe(cup,teal,[[0,-.67],[.41,-.67],[.46,-.62],[.54,.58],[.56,.64],
-    [.55,.68],[.5,.68],[.48,.63],[.39,-.56],[0,-.56]]);
-  body.geometry.rotateY(PI);
-  const p = body.geometry.attributes.position;
-  for (let i=0; i<p.count; i++) {
-    const lip = Math.max(0,p.getX(i)*-2)**3 * exp(-36*p.getZ(i)**2)*Math.max(0,p.getY(i));
-    p.setXYZ(i,p.getX(i)-.24*lip,p.getY(i)+.07*lip,p.getZ(i));
+  const cup = group(parent), teal = glaze(0x20766d), ivory = glaze(0xffe6bb);
+  // Cùng một mỏ rót cho hai mặt thành, chỉ men và mép nước.
+  const spout = (x,z) => x<0 ? exp(-24*z*z) : 0;
+  const profile = [[0,-.76],[.42,-.76],[.46,-.72],[.52,-.53],[.52,.41],
+    [.53,.64],[.55,.71],[.55,.75],[.535,.77],[.48,.77],[.46,.74],
+    [.46,.65],[.46,.41],[.46,-.53],[.38,-.66],[0,-.66]];
+  const wall = new T.MeshPhongMaterial({vertexColors:true,shininess:42,specular:0x66645a});
+  const body = lathe(cup,wall,profile);
+  const p = body.geometry.attributes.position, tint = [];
+  for (let i=0;i<p.count;i++) {
+    const j = i%profile.length, y = p.getY(i);
+    p.setX(i,p.getX(i)-.28*spout(p.getX(i),p.getZ(i))*clamp((y-.41)/.32));
+    tint.push(...new T.Color(j>=7 && j<=9 ? 0xffecc9 : j>9 ? 0x114743 : 0x20766d).toArray());
   }
+  body.geometry.setAttribute('color',new T.Float32BufferAttribute(tint,3));
   body.geometry.computeVertexNormals();
-  stem(cup,[point(.48,.43,0),point(.83,.43,0),point(.92,.16,0),
-    point(.78,-.16,0),point(.46,-.34,0)],.079,teal);
-  ring(cup,ivory,.502,-.025,.025);
-  ring(cup,ivory,.498,-.1,.012);
-  ring(cup,teal,.415,-.65,.025);
-  const water = glaze(0x64c2d0);
-  water.emissive.setHex(0x12333a);
-  const surface = mesh(cup,new T.CylinderGeometry(.5,.47,.05,48),water,0,.55,0);
-  const reflection = new T.MeshBasicMaterial({color:0xd9ffff});
-  const arc = new T.TorusGeometry(.37,.014,5,24,1.32).rotateX(-PI/2);
-  mesh(surface,arc,reflection,0,.028,0).rotation.y = 2.9;
+  stem(cup,[point(.48,.5,0),point(.86,.51,0),point(.96,.22,0),
+    point(.84,-.16,0),point(.48,-.41,0)],.083,teal);
+  ring(cup,ivory,.52,.07,.021);
+  ring(cup,ivory,.52,-.014,.011);
+  ring(cup,teal,.428,-.736,.024);
+
+  const water = glaze(0x70c8d1);
+  water.emissive.setHex(0x153b46);
+  const surface = mesh(cup,new T.CylinderGeometry(.465,.41,1,64),water,0,0,0);
+  const vertices = surface.geometry.attributes.position, rest = vertices.array.slice();
+  const glint = new T.MeshBasicMaterial({color:0xe3ffff});
+  const arc = new T.TorusGeometry(.34,.014,6,28,1.67).rotateX(-PI/2);
+  const shine = mesh(cup,arc,glint,0,0,0);
   const stream = group(parent);
-  mesh(stream,new T.CylinderGeometry(.069,.048,1,16),water,0,-.5,0);
-  mesh(stream,new T.CylinderGeometry(.012,.007,1,8),reflection,-.031,-.5,.047);
+  // Nước uốn qua chỉ men trước khi rơi thẳng xuống hõm đất.
+  const crest = mesh(cup,new T.SphereGeometry(1,16,10),water,-.77,.78,0);
+  crest.rotation.z = -tiltMax;
+  mesh(stream,new T.CylinderGeometry(.079,.052,1,16),water,0,-.5,0);
+  mesh(stream,new T.CylinderGeometry(.012,.008,1,8),glint,-.036,-.5,.054);
   const pool = group(parent);
-  pool.position.set(-.2,1.37,.61);
-  mesh(pool,new T.SphereGeometry(1,32,16),water,0,0,0).scale.set(.53,.071,.4);
-  mesh(pool,arc,reflection,0,.055,0).scale.set(.95,1,.75);
-  function pour(tilt, flow, wet, poured) {
-    cup.rotation.z = 1.04*tilt;
-    cup.position.set(.79+.04*tilt,.83+1.44*tilt,-1.04+1.65*tilt);
-    surface.rotation.z = -.34*tilt;
-    surface.position.y = .55-.26*tilt-(poured ? .29*(1-tilt) : 0);
-    stream.visible = flow>0;
-    stream.position.copy(point(-.77,.73,0).applyQuaternion(cup.quaternion)).add(cup.position);
-    stream.scale.set(flow,Math.max(0,stream.position.y-1.40),flow);
+  pool.position.copy(landing);
+  mesh(pool,new T.SphereGeometry(1,40,16),water,0,0,0).scale.set(.56,.082,.42);
+  mesh(pool,arc,glint,0,.062,0).scale.set(1.14,1,.84);
+  const shadow = group(parent);
+  shadow.position.set(.81,0,-1.23);
+  shadows(shadow)(0,.006,0,1.84,1.45,.9);
+  function pour(tilt,flow,wet,poured) {
+    const angle = tiltMax*tilt, slope = Math.tan(angle);
+    cup.rotation.z = angle;
+    cup.position.set(.68,.76,-1.22).lerp(raised,tilt**2);
+    cup.position.y = .76+(raised.y-.76)*Math.min(1,tilt*1.32);
+    shadow.visible = tilt<.1;
+    // Mặt nước nằm ngang trong hệ của bàn và hạ dần tới mép trong khi nghiêng ca.
+    const level = (poured ? .18 : .62)*(1-tilt)+tilt*(.77-.74*slope);
+    for (let i=0;i<vertices.count;i++) {
+      const x = rest[3*i], z = rest[3*i+2], top = rest[3*i+1]>0;
+      const extra = .28*spout(x,z);
+      const u = top ? x-extra*clamp((level-x*slope-.41)/(.32-extra*slope)) : x;
+      vertices.setXYZ(i,u,top ? level-u*slope : -.62,z);
+    }
+    vertices.needsUpdate = true;
+    surface.geometry.computeVertexNormals();
+    shine.position.y = level+.006;
+    shine.rotation.z = -angle;
+    crest.visible = stream.visible = flow>0;
+    crest.scale.set(.13,.056*flow,.081*flow);
+    stream.position.copy(lip).applyQuaternion(cup.quaternion).add(cup.position);
+    stream.scale.set(flow,stream.position.y-landing.y+.07,flow);
     pool.visible = wet>0;
     pool.scale.set(wet,1,wet);
+    pool.position.y = landing.y-.1*(1-wet);
   }
   return {cup,pour};
 }
 
-// Khối đất có nếp gấp mờ dần sau mỗi lần ấn. Đáy luôn nằm trên thớt.
+// Vòng đỉnh, thân, gót bo và đáy kín dùng chung đỉnh ở đường nối.
+function clayMesh() {
+  const sides = 80, rows = 32;
+  const coords = [0,1,0], uv = [.5,.5], indices = [];
+  for (let j=1;j<=rows;j++) {
+    const a = Math.min(j,rows-2)*PI/(2*(rows-2));
+    const radius = j===rows ? .91 : j===rows-1 ? .975 : sin(a);
+    const height = j===rows ? 0 : j===rows-1 ? .035 : .12+.88*cos(a);
+    const start = coords.length/3;
+    for (let i=0;i<sides;i++) {
+      const x = radius*sin(i*2*PI/sides), z = radius*cos(i*2*PI/sides);
+      coords.push(x,height,z);
+      uv.push(.5+x*a*.31,.5+z*a*.31);
+      const u = start+i, v = start+(i+1)%sides;
+      if (j===1) indices.push(0,u,v);
+      else indices.push(u-sides,u,v,v,v-sides,u-sides);
+    }
+  }
+  const bottom = coords.length/3;
+  coords.push(0,0,0);
+  uv.push(.5,.5);
+  for (let i=0;i<sides;i++)
+    indices.push(bottom,bottom-sides+(i+1)%sides,bottom-sides+i);
+  const g = new T.BufferGeometry();
+  g.setIndex(indices);
+  g.setAttribute('position',new T.Float32BufferAttribute(coords,3));
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  g.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(coords.length),3));
+  return g;
+}
+
 function dough(parent) {
-  const g = new T.SphereGeometry(1,64,32,0,2*PI,0,PI*.56);
-  const position = g.attributes.position, base = position.array.slice();
-  const grain = texture(512,(ctx,n) => {
+  const g = clayMesh(), {position,color} = g.attributes, rest = position.array.slice();
+  const specks = texture(512,(ctx,n) => {
     ctx.fillStyle = '#fff9f3';
     ctx.fillRect(0,0,n,n);
     let seed = 367;
@@ -141,61 +205,86 @@ function dough(parent) {
       ctx.fillRect(rand()*n,rand()*n,1.4,1.3);
     }
   });
-  const mat = new T.MeshPhongMaterial({map:grain,shininess:16,vertexColors:true});
-  const shades = [];
-  for (let i=0;i<position.count;i++) {
-    const light = .55+.45*Math.min(1,.26+position.getY(i)*2);
-    shades.push(light,light,light);
-  }
-  g.setAttribute('color',new T.Float32BufferAttribute(shades,3));
-  const lump = mesh(parent,g,mat,0,.164,.46);
-  const dry = new T.Color(0xde8855), wet = new T.Color(0xbe603e);
+  const mat = new T.MeshPhongMaterial({map:specks,vertexColors:true});
+  const lump = mesh(parent,g,mat,0,0,.46);
+  const gravel = new T.DodecahedronGeometry(.215);
+  const anchors = [[-.59,.43],[.064,.84],[.51,.17]].map(([x,z])=>
+    point(x,.12+.88*Math.sqrt(1-x*x-z*z),z));
+  const stones = anchors.map((a,i)=>{
+    const rock = mesh(parent,gravel,matte([0x465462,0x565351,0x445764][i]),0,0,0);
+    rock.scale.set(1,.82,.91);
+    rock.rotation.set(.3+i,.53*i,.42*i);
+    return rock;
+  });
+  const front = point(0,0,0), right = point(0,0,0), up = point(0,0,0);
+  const v = point(0,0,0);
   let previous;
-  function press(kneads, force, at, soaked) {
-    mat.color.copy(soaked ? wet : dry);
-    mat.specular.setHex(soaked ? 0x774536 : 0x19100d);
+  function press(data,force,at,camera,unit) {
+    const {kneads,step} = data, clean = kneads===3;
+    const dry = step==='water', rough = 1-kneads/3;
+    stones.forEach((obj,i)=>obj.visible = step==='clean' && data.stones.includes(i));
+    mat.color.setHex(dry ? 0xd88a59 : 0xba6041);
+    mat.specular.setHex(dry ? 0x160f09 : 0x63483b);
+    mat.shininess = dry ? 8 : 29;
     if (!force && previous===kneads) return;
     previous = force ? null : kneads;
-    const rough = 1-kneads/3;
-    for (let i=0; i<position.count; i++) {
-      const x = base[i*3], y = base[i*3+1], z = base[i*3+2];
-      const fold = sin(8*x+3*z+2*y)*cos(7*z-4*y)+.44*sin(13*x-6*y+9*z);
+    // Đo theo cả hai trục của camera để nếp gấp bám ngón tay ở cả hai góc.
+    camera.matrixWorld.extractBasis(right,up,front);
+    const px = at ? (at.x-200)*unit/400 : 0, py = at ? (200-at.y)*unit/400 : -.16;
+    function deform(x,y,z,index) {
+      const fold = sin(7*x+3*z+2*y)*cos(7*z-4*y)+.46*sin(13*x-6*y+9*z);
       const crack = Math.abs(sin(5*x-3*y+2*z));
-      const edge = 1+rough*(.12*fold-.115*exp(-crack*12))+.014*sin(6*z+5*x);
-      const dent = force*exp(-4*((x-at)**2+(.4-z)**2));
-      const h = Math.max(-.185,y)+.185;
-      const hollow = (x*1.46+.2)**2+(z*1.18-.15)**2;
-      const basin = Math.min(1,Math.max(0,1.45-hollow/.42))*Math.min(1,1.5*rough);
-      const height = h*1.09*edge*(1-basin)+(1.14+.49*hollow)*basin;
-      position.setXYZ(i,1.46*x*(edge+.13*force)+.14*force*at,
-        height-h*(.13*force+.24*dent),1.18*z*(edge+.11*force));
+      const edge = 1+rough*(.084*fold-.085*exp(-crack*11))+.012*sin(6*z+5*x);
+      let shade = .52+.48*clamp(y*4);
+      let inset = 0;
+      // Lõm theo pháp tuyến gần đúng, kể cả hạt nằm trên sườn dốc phía trước.
+      if (clean) for (const a of anchors) {
+        const d = (x-a.x)**2+(y-a.y)**2+(z-a.z)**2;
+        const pit = exp(-77*d);
+        inset += .088*pit-.013*exp(-25*d);
+        shade -= .42*pit;
+      }
+      const r = edge-inset;
+      v.set(1.5*x*r,1.44*y*r,1.23*z*r);
+      if (rough && y>.56) {
+        const d = (v.x-landing.x)**2+(v.z+.46-landing.z)**2;
+        const basin = clamp((.53-d)*5)*clamp(1.5*rough);
+        v.y += (1.23+.5*d-v.y)*basin;
+      }
+      if (force) {
+        const dx = v.dot(right)+.46*right.z-px;
+        const dy = v.dot(up)-up.y+.46*up.z-py;
+        const pressure = force*clamp((x*front.x+y*front.y+z*front.z)*2);
+        const dent = pressure*exp(-4*dx*dx-7*dy*dy);
+        const ridge = pressure*exp(-3*dx*dx-49*(dy+.39+.24*dx*dx)**2);
+        v.multiplyScalar(1+.074*force-.21*dent+.085*ridge);
+        v.y *= 1-.2*force-.09*dent;
+        shade -= .33*dent;
+      }
+      if (index!=null) color.setXYZ(index,shade,shade,shade);
+      return v;
     }
-    position.needsUpdate = true;
+    for (let i=0;i<position.count;i++) {
+      deform(rest[3*i],rest[3*i+1],rest[3*i+2],i);
+      position.setXYZ(i,v.x,v.y,v.z);
+    }
+    if (clean) anchors.forEach((a,i)=>{
+      stones[i].position.copy(deform(a.x,a.y,a.z)).add(lump.position).addScaledVector(a,.145);
+    });
+    position.needsUpdate = color.needsUpdate = true;
     g.computeVertexNormals();
+    g.computeBoundingSphere();
   }
-  return {lump, press};
+  return {lump,press,stones};
 }
 
 function bench(scene) {
-  const table = group(scene), contact = shadows(table);
-  mesh(table,block(3.84,.16,2.94,.065),grain('#b97549'),0,.08,.45);
-  contact(.07,.007,.53,5.6,4.35,.67);
-  contact(.08,.166,.52,3.94,3.15,.86);
-  contact(.12,.168,.52,3.54,2.81,.84);
-  const {lump,press} = dough(table);
-  const {cup,pour} = pitcher(table);
-  const stones = [[-.93,1.15,1.02],[.1,.98,1.6],[.79,1.31,.57]].map(([x,y,z],i) => {
-    const obj = group(table);
-    obj.position.set(x,y,z);
-    const rock = mesh(obj,new T.DodecahedronGeometry(.225,0),
-      new T.MeshPhongMaterial({color:0x354354,flatShading:true,shininess:10,specular:0x6e706e}),0,0,0);
-    rock.rotation.set(.3*i,.58*i,.61*i);
-    rock.scale.y = .83;
-    mesh(obj,new T.SphereGeometry(.248,24,12),matte(0x793725),0,-.085,-.06)
-      .scale.set(1,.47,1);
-    return obj;
-  });
-  return {table, stones, lump, press, cup, pour};
+  roomLight(scene);
+  sillRoom(scene,false);
+  const contact = shadows(scene);
+  contact(.24,.005,.34,4.48,3.42,.86);
+  contact(.04,.008,.48,3.66,3.04,.92);
+  return {...dough(scene),...pitcher(scene)};
 }
 
 export function turntable(scene) {
@@ -230,10 +319,12 @@ function clayWheel(scene,data) {
 }
 
 export function mount(stage,pot,data,lost) {
+  const span = 4.18;
   const pixelsFor = motionBudget(740000,130000,85000);
   const renderer = getRenderer('clayCanvas'), canvas = renderer.domElement;
   const scene = new T.Scene(), camera = new T.OrthographicCamera(-2,2,2,-2,.1,60);
-  room(scene);
+  const clayRoom = group(scene), wheelRoom = group(scene);
+  const ray = new T.Raycaster();
   let prep, wheel, w, h, budget, onWheel, side;
   function layout(shaping, turned, moving) {
     const pixels = pixelsFor(moving);
@@ -247,32 +338,36 @@ export function mount(stage,pot,data,lost) {
     onWheel = shaping;
     const ratio = Math.min(devicePixelRatio,2,Math.sqrt(pixels/(w*h)));
     renderer.setSize(Math.round(w*ratio),Math.round(h*ratio),false);
-    const unit = (shaping ? 3.64 : 4.18)/Math.min(w,h);
+    const unit = (shaping ? 3.64 : span)/Math.min(w,h);
     camera.right = unit*w/2;
     camera.left = -camera.right;
     camera.top = unit*h/2;
     camera.bottom = -camera.top;
     const y = shaping ? 1.43 : 1;
     camera.position.set(turned ? -6 : 0,y+(turned ? 5 : shaping ? 2.6 : 5.4),10);
+    if (!shaping && turned) camera.position.set(3.9,y+6.7,10);
     camera.lookAt(0,y,0);
     camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
   }
   canvas.addEventListener('webglcontextlost',lost);
   pot.append(canvas);
   return {
     draw({shaping,turned,moving,amount,angle,dry,tilt,flow,wet,force,at}) {
       layout(shaping,turned,moving);
-      if (prep) prep.table.visible = !shaping;
-      if (wheel) wheel.base.visible = shaping;
+      clayRoom.visible = !shaping;
+      wheelRoom.visible = shaping;
       if (shaping) {
-        wheel ??= clayWheel(scene,data);
+        if (!wheel) {
+          room(wheelRoom);
+          wheel = clayWheel(wheelRoom,data);
+        }
         wheel.form(amount,dry);
         wheel.disk.rotation.y = angle;
       } else {
-        prep ??= bench(scene);
-        prep.press(data.kneads,force,at,data.step!=='water');
+        prep ??= bench(clayRoom);
+        prep.press(data,force,at,camera,span);
         prep.pour(tilt,flow,force ? 0 : wet,data.step!=='water');
-        prep.stones.forEach((obj,i) => obj.visible = data.step==='clean' && data.stones.includes(i));
       }
       renderer.render(scene,camera);
     },
@@ -280,25 +375,27 @@ export function mount(stage,pot,data,lost) {
       if (onWheel || data.step==='clean') return true;
       const box = canvas.getBoundingClientRect();
       const x = (event.clientX-box.left)/box.width, y = (event.clientY-box.top)/box.height;
-      const ray = new T.Raycaster();
       ray.setFromCamera({x:2*x-1,y:1-2*y},camera);
-      if (data.step==='water') {
-        const bounds = new T.Box3().setFromObject(prep.cup).expandByScalar(.22);
-        return ray.ray.intersectsBox(bounds);
-      }
-      // Chừa khoảng bấm ở mép khối đất đang biến dạng, kể cả khi chạm liên tiếp.
-      return ray.ray.intersectsBox(new T.Box3().setFromObject(prep.lump).expandByScalar(.12));
+      const cup = data.step==='water';
+      const target = cup ? prep.cup : prep.lump;
+      if (ray.intersectObject(target).length) return true;
+      // Nới mép ca và đất khi ngón tay che vật nhỏ.
+      const bounds = new T.Box3().setFromObject(target).expandByScalar(cup ? .22 : .1);
+      return ray.ray.intersectsBox(bounds);
     },
     // Chiếu tâm từng viên sạn về cùng ô vuông 400 đơn vị như cử chỉ.
     stone(x,y) {
       const scale = Math.min(w,h);
-      let nearest = null, distance = Math.max(25,scale*.085);
-      for (const id of data.stones) {
+      ray.setFromCamera({x:(x-200)*scale/(200*w),y:(200-y)*scale/(200*h)},camera);
+      const hit = ray.intersectObjects(data.stones.map(id=>prep.stones[id]))[0];
+      if (hit) return prep.stones.indexOf(hit.object);
+      let nearest = null, distance = Math.max(25,scale*.078);
+      for (const id of prep.stones.keys()) {
         const p = prep.stones[id].position.clone().project(camera);
         const d = Math.hypot(p.x*w/2-(x-200)*scale/400,p.y*h/2+(y-200)*scale/400);
         if (d<distance) { nearest = id; distance = d; }
       }
-      return nearest;
+      return data.stones.includes(nearest) ? nearest : null;
     },
     dispose() {
       canvas.removeEventListener('webglcontextlost',lost);

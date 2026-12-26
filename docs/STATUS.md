@@ -2,7 +2,7 @@
 
 ## Thế hệ 2 · Đã duyệt phương án D
 
-**Đã hoàn thành [V06 · Màn mở bài và khung thao tác](MEGAPLAN-3D-V2.md#v06). Tiếp theo là [V07 · Ba khay và ba cối](PROMPTS-3D-V2.md#v07).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
+**Đã hoàn thành [V07 · Ba khay và ba cối](MEGAPLAN-3D-V2.md#v07). Tiếp theo là [V08 · Lò nấu, bọt khí và hạ nhiệt](PROMPTS-3D-V2.md#v08).** Mỗi phiên mới làm một mã V trong [megaplan V01–V24](MEGAPLAN-3D-V2.md) và dùng [prompt thế hệ 2](PROMPTS-3D-V2.md).
 
 **Quyết định của chủ web** · “phối cả 3 đi”. Dùng một hướng mỹ thuật thống nhất như phương án D đã trình bày.
 
@@ -13,6 +13,47 @@
 **Bàn giao** · Quyết định đã có hiệu lực cho toàn bộ 24 phiên. V01 chỉ chỉnh cách nhìn và ánh sáng trên bậu dùng chung. V02 mới sửa chất liệu lọ. Lò gốm từng là Phase 1 của lộ trình cũ, nay được nâng cấp ở V14. Giữ các quy định bài học, dữ liệu, kiểm thử và Git trong `agents.md`.
 
 **Kiểm tra sau khi chốt D** · Đã đối chiếu 24 prompt trong bản đọc HTML với Markdown, kiểm tra liên kết và thứ tự bàn giao V01–V24. Thử chọn phiên, sao chép V01 và xem bố cục ở 320 × 568, 390 × 844, 1366 × 768 trên Chromium headless qua HTTP cục bộ. Phiên chốt chỉ sửa tài liệu.
+
+### V07 · Ba khay và ba cối · Đạt
+
+**Phạm vi** · Từ `0a6e668` trên `origin/main`, giữ nhánh `work` ở cùng mốc. Chỉ đổi `select → grind → mix`. Dùng chung bàn gỗ, chớp xanh, nắng từ trái và ánh sáng bù của A. Bỏ kệ và cọ ở bàn nguyên liệu. Cối sứ có chân, lòng và đáy trong riêng, gờ men phản sáng dịu hơn kính. Cát gồm hạt rời, soda vón thành cụm nhỏ, đá vôi còn cạnh vỡ. Sau nghiền, ba cối chỉ còn bột mịn. Dòng hạt đi qua vành từng cối theo góc nghiêng rồi rơi xuống bát. Đây là mô phỏng minh họa, không dùng thể tích bột để suy ra công thức phối hay tỉ lệ SiO₂. Giữ Bài 5, các phản ứng, hai khoảng nhiệt, mốc trình chiếu và định dạng nháp.
+
+**Cách thử** · Vào 01, lấy đá vôi và cát trắng. Thiếu soda thì chưa nghiền được. Lấy soda, trả rồi lấy lại. Dùng nút đổi góc để nhìn lòng cối. Bấm **Nghiền riêng**, đợi chày nhấc lên rồi kéo một cối xuống hoặc bấm **Phối trộn**. Trước khi thả, mở sổ, đổi tab hoặc mất con trỏ sẽ hủy kéo. Khi đã thả đủ xa, mở sổ tạm dừng nhịp đổ. Quay lại lúc đang đổ sẽ trở về ba cối bột. Tải lại dùng bước đã chốt trong nháp v1. Chế độ giảm chuyển động đi thẳng đến kết quả từng lệnh.
+
+**Ảnh đối chiếu** · Gói `V07.zip` ngoài Git có `V07/index.html` cho 36 cặp trước/sau, chín góc chếch bổ sung và thư mục `trinh-chieu` có tám ảnh ở 1366 × 768. So sánh WebGL2 và 2D ở 320 × 568, 390 × 844 và 1366 × 768. Cùng nháp trống, góc chính và thứ tự lấy. Chụp khi chưa lấy, đã đủ, đang nghiền, nghiền xong, đang đổ và trộn xong. Lấy mốc 32% nhịp nghiền và 55% nhịp phối theo đồng hồ JS. Chày SVG cũ dùng đồng hồ CSS riêng. Khi xem ảnh đã sửa đoạn bột khuất ở gờ men và mặt bàn 2D tụt xuống lúc phối. Công thức chỉ còn trên ba nút HTML.
+
+**Kiểm thử** · Chromium 156.0.8078.79 headless, Playwright, HTTP dưới `/Pottery/`. Biến `$flat` trỏ tới tệp thực thi tạm gồm hai dòng `#!/bin/sh` và `exec /usr/bin/chromium --disable-webgl "$@"`.
+
+```sh
+python3 build.py
+python3 -u tests/glass3d.py --chromium /usr/bin/chromium
+python3 -u tests/play.py --chromium /usr/bin/chromium
+python3 -u tests/play.py --chromium "$flat"
+python3 -u tests/sill.py --chromium /usr/bin/chromium
+```
+
+- `glass3d` kiểm tra nhãn một lần, cảm ứng mô phỏng, thiếu soda, bàn phím, chặn phối sớm, kéo ngắn, thả ngoài, mất focus và mất quyền giữ con trỏ. Thử mở sổ và giả lập ẩn tab. So khung khi hủy với trước khi kéo. Kiểm tra ba dòng xuất phát ở đúng cối dù lấy đá vôi trước, kết thúc trong bát, hết dòng khi quay lại và khi phối xong. Thử tải lại, mất WebGL2 giữa lúc kéo, lỗi vẽ ở khung sau, chặn WebGL2, chặn mô-đun và hết dung lượng. Trong lúc bổ sung phép thử đã sửa cách đợi sự kiện đóng sổ và chạm đúng lớp hạt trên khay SVG.
+- `play` kiểm tra nháp cũ v1/v2, lỗi lưu, sổ tay, ba xưởng, làm lại một món, ôn tập và xuất PNG. Thử tám cỡ, vùng bấm tối thiểu 48 × 48 px, chuột, cảm ứng mô phỏng và bàn phím. Đi qua 16 và 6 mốc trình chiếu ở hai cỡ máy chiếu. Thử riêng từ nháp `phase3.json` làm lại lọ, bỏ soda, vào mốc 0:30, lấy ba loại trong bài mẫu rồi nghiền, phối và sang lò. Thoát mẫu giữ nguyên dữ liệu học sinh ở cả hai đường hiển thị.
+- `sill` kiểm tra phần dùng chung trên bậu ở hai góc, xoay lọ, chọn vật thật, không chọn nhầm đạo cụ, phục hồi nháp và dự phòng. Chữ 125/150/200% qua các cỡ của bộ thử. Tương phản tính từ màu CSS đạt 13,92:1 cho chữ trên nút nguyên liệu, 8,35:1 khi chọn, 3,61:1 cho viền trên nền ngà, 6,27:1 cho nét focus, 9,99:1 cho nút chính và 5,43:1 khi khóa.
+
+**Đo trên Chromium headless** · ANGLE Vulkan SwiftShader, 390 × 844, DPR 1, giảm chuyển động. Mở bài với dữ liệu trống, sau đó vào 01 → 02 → 03. Gzip tính từng tệp. Kích thước ZIP theo `build.py` mặc định, đã so từng tệp với thư mục dựng.
+
+| Phép đo | V06 | V07 |
+|---|---:|---:|
+| Mở bài, số tệp / byte | 29 / 917.954 | 29 / 918.209 |
+| Mở bài, byte gzip trên ngân sách 1.500.000 | 253.891 | 253.974 |
+| Gzip tăng thêm từng xưởng, byte | 15.176 / 23.337 / 22.930 | 17.682 / 23.337 / 22.930 |
+| ZIP, số tệp / byte | 65 / 371.684 | 65 / 374.277 |
+| Chọn khay, lượt vẽ / tam giác | 73 / 43.328 | 61 / 40.506 |
+| Geometry / texture / bộ đệm | 69 / 5 / 280 | 41 / 7 / 171 |
+| Canvas trong DOM / bộ lắng nghe | 4 / 163 | 4 / 163 |
+| Khung thêm khi đứng yên / giả lập ẩn, mỗi lần 1 giây | 0 / 0 | 0 / 0 |
+| Bấm nút cát, JS đồng bộ, trung vị / p95 (ms) | 4,45 / 12,90 | 3,60 / 6,00 |
+| Tới lần gọi rAF tiếp theo, trung vị / p95 (ms) | 87,55 / 105,50 | 86,85 / 93,40 |
+
+**Bộ nhớ và giới hạn** · Sau làm nóng, đi 01 → bậu → 01. Ở vòng 0/5/10/30, các số tài nguyên trong bảng giữ nguyên. Heap JS sau thu gom ở V06 là 6.831.528 / 7.122.764 / 7.237.708 / 7.655.932 byte, ở V07 là 6.574.348 / 6.796.616 / 6.902.960 / 7.252.648 byte. Chạy thêm từ xưởng 01 với `WeakRef`, còn truy cập được 1 trong 31 cảnh bàn sau vòng 30, số bộ đệm giữ ở 171. Chưa quy hết mức tăng 678.300 byte của V07. Tiếp tục theo dõi ở V23. Thời gian lấy và trả cát đo riêng sau các bộ thử, bỏ bốn lượt làm nóng rồi lấy 20 lượt. Nhịp gọi lại không cho biết thời điểm điểm ảnh xuất hiện trên màn hình. Chưa xác nhận mốc 100 ms, 30/60 khung hình mỗi giây, điện thoại, máy chiếu thật hoặc diễn tập theo đồng hồ.
+
+**Git và phát hành** · Đã xác minh [7478cb2](https://github.com/NgVietKhang/Pottery/commit/7478cb293dad6c9d9d679e561b9d0734d15b77be) trên `origin/main`. [GitHub Actions](https://github.com/NgVietKhang/Pottery/actions/runs/51872362410) thành công. [Pages](https://ngvietkhang.github.io/Pottery/#thuy-tinh) trả HTTP 200. Bảy tệp JS/CSS trùng từng byte với bản dựng. HTML trùng khi thêm thuộc tính đường dẫn học sinh theo workflow. Trên Pages đã thử thiếu nguyên liệu rồi lấy đủ, nghiền, phối và chuyển sang lò bằng nút ở cả WebGL2 và SVG, có bật giảm chuyển động. Tiếp theo là [V08 · Lò nấu, bọt khí và hạ nhiệt](PROMPTS-3D-V2.md#v08).
 
 ### V06 · Màn mở bài và khung thao tác · Đạt
 

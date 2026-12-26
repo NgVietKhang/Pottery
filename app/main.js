@@ -39,7 +39,6 @@ export function useSample(enabled) {
   data = workshop.data;
   pad.use(data);
   brush = enabled ? 'fine' : studentBrush;
-  pot.style.removeProperty('--remaining');
 }
 let studentBrush, brush = data.tool === 'broad' ? 'broad' : 'fine';
 const pot = get('#pot'), next = get('#next'), lens = get('#lens');
@@ -250,7 +249,6 @@ function go(step, automatic = false, spot) {
   if (step === 'done') {
     data.product = { shape: data.shape, actions: structuredClone(data.actions), glazed: true, fired: true };
   }
-  if (step !== 'preview') pot.style.removeProperty('--remaining');
   if (kiln) leave();
   if (step === 'firing') data.kiln = cold();
   else delete data.kiln;
@@ -321,7 +319,12 @@ function control(button, action) {
 }
 control(get('#toCement'), () => { main.dispatchEvent(new Event('complete')); });
 control(next, () => advance[data.step]?.());
-control(get('#glaze'), () => go('glaze'));
+control(get('#glaze'), () => {
+  // Chốt mép khử răng cưa như khi đọc nháp và đưa chậu vào lò.
+  // Từ đây lớp men chỉ đọc mực, không tô lại các đoạn cọ đã chồng lên nhau.
+  pad.redraw();
+  go('glaze');
+});
 control(get('#edit'), () => go('draw'));
 control(get('#back'), () => {
   const back = steps[data.step][3];
@@ -342,9 +345,6 @@ function preview(point) {
         pad.redraw(mounted);
       }
       break;
-    case 'glaze':
-      pot.style.setProperty('--uncovered', Math.max(0, 93-length) + '%');
-      break;
     case 'fired':
     case 'inspect': {
       const spot = pad.pick(x,y);
@@ -363,7 +363,6 @@ function release() {
   work?.cancel();
   studio?.cancel();
   if (!lens.hidden) glass.restore();
-  pot.style.removeProperty('--uncovered');
   pot.classList.remove('looking');
   get('#dough').style.transform = '';
   if (mounted !== data.shape) {
@@ -381,11 +380,12 @@ function inspect(spot) {
   }
 }
 function commit(point, x, y) {
-  if (!work && data.step==='glaze' && point.length>=38) {
+  if (work) get('#dough').style.transform = '';
+  else if (data.step==='glaze' && point.length>=38) {
+    // Chốt cả mẫu cuối rồi trải nốt men từ chính mép đang thấy.
     studio.preview(point);
-    pot.style.removeProperty('--uncovered');
-  } else if (!work) release();
-  else get('#dough').style.transform = '';
+    return go('preview');
+  } else release();
   switch (data.step) {
     case 'draw': studio.turn(point); break;
     case 'water': go('knead'); break;
@@ -396,13 +396,6 @@ function commit(point, x, y) {
       break;
     }
     case 'shape': choose(dragShape(data.shape,point.dx)); break;
-    case 'glaze':
-      if (point.length >= 38) {
-        // Tiếp tục từ mép men lúc nhấc tay, tránh phủ lại từ đầu.
-        pot.style.setProperty('--remaining', Math.max(0, 93-point.length) + '%');
-        go('preview');
-      }
-      break;
     case 'fired':
     case 'inspect': inspect(pad.pick(point.x,point.y)); break;
   }

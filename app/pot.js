@@ -123,6 +123,7 @@ export function potLayers(shape, workshop = false) {
         <path transform="${rim}" d="M43 49q32 9 87 10l5 25q-69-4-88-10ZM142 59l23 1 3 25h-22Z" opacity=".48"/>
       </g>
       <path d="${curved ? 'M85 105q-24 21-32 44m-5 16-1 7M88 57l3 12M293 69q22-1 23-10M340 244q-24 44-69 62' : 'M62 98l9 45m4 14 2 7M48 57l3 12M325 69q30-1 31-10M303 259l-8 32q-3 17-35 18'}" fill="none" stroke="white" stroke-width="6" stroke-linecap="round"/>
+      ${workshop ? '<circle id="wetEdge" r="0" fill="none" stroke="#fff9df" stroke-width="5"/>' : ''}
     </g>
     ${workshop ? `<g id="stars">
       <use href="#star" transform="translate(56 118) scale(1.28)"/>

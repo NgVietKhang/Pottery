@@ -65,8 +65,13 @@ def interaction(p):
     p.evaluate('moreAir.click(); moreAir.click(); kilnAction.click()')
     heat(p,'strong')
     assert 'Khép bớt' in p.inner_text('#kilnHint')
+    # Chụp ngay khi xử lý phím. Trên máy chậm, tới lần đọc qua
+    # Playwright tiếp theo có thể đã qua cả nhịp ổn định 1,5 giây.
+    p.evaluate("""()=>lessAir.addEventListener('click',()=>{
+        window.afterAir = [kilnControls.dataset.heat,kilnAction.disabled];
+    },{once:true})""")
     p.press('#lessAir','Enter')
-    heat(p,'warming')
+    assert p.evaluate('window.afterAir') == ['warming',True]
     heat(p,'ready')
     p.press('#moreAir','Space')
     heat(p,'strong')

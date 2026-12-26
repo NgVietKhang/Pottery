@@ -315,7 +315,7 @@ dialog .action { font-size: 1.4rem; min-height: 54px }
 #dough { transform-origin: 200px 320px }
 [data-step=glaze] #finish {
   visibility: visible;
-  clip-path: inset(0 0 var(--uncovered,100%));
+  clip-path: circle(0);
 }
 [data-step=glaze] #stars { display: none }
 #lens {
@@ -392,8 +392,6 @@ dialog .action { font-size: 1.4rem; min-height: 54px }
   #drips { animation: drip 1.2s ease-in infinite }
   #dough, #chunks { transition: transform .16s, opacity .2s }
   #water { animation: reveal .26s ease-out }
-  [data-step=preview] #finish { animation: coat .45s ease-out }
   [data-step=done] #stars { animation: polish .55s 2 alternate }
   @keyframes drip { from { transform: translateY(-22px); opacity: 0 } 40% { opacity: 1 } to { transform: translateY(42px); opacity: 0 } }
-  @keyframes coat { from { clip-path: inset(0 0 var(--remaining,100%)) } to { clip-path: inset(0) } }
 }

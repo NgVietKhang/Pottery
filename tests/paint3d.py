@@ -262,6 +262,120 @@ def failure(p,lost):
     print('Mất WebGL2' if lost else 'Lỗi kết xuất','giữa nét, vẽ tiếp và hoàn tác ở 2D đạt')
 
 
+def glaze(p, shape, flat=False):
+    # Một vệt san hô có khe tẩy ngay trên đường phản sáng.
+    original = load(p, shape=shape, tool='broad', color=2)
+    def wait():
+        if flat:
+            p.wait_for_selector('#paintMode')
+        else:
+            ready(p)
+        p.evaluate("async()=>{await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame)}")
+
+    def start(x,y,length):
+        p.mouse.move(*point(p,x,y))
+        p.mouse.down()
+        p.mouse.move(*point(p,x,y-length))
+        wait()
+
+    wait()
+    start(142,218,0)
+    p.mouse.move(*point(p,248,218))
+    p.mouse.up()
+    tool(p,'erase')
+    p.mouse.click(*point(p,178,218))
+    actions = draft(p)['actions']
+    p.press('#glaze','Enter')
+    wait()
+    ink = p.evaluate('paint.toDataURL()')
+    saved = draft(p)
+    assert saved['actions']==actions
+    assert saved['step']=='glaze' and len(saved['actions'])==2
+    if not flat:
+        layout(p,ready)
+        wait()
+        dry = [screen_color(p,x,155) for x in (128,272)]
+    # Cùng chiều dài nhưng chạm ở hai phía. Vùng đối diện phải còn mộc.
+    for i,x in enumerate((128,272)):
+        start(x,155,36)
+        if flat:
+            assert abs(p.evaluate('wetEdge.cx.baseVal.value')-x)<2
+            assert p.evaluate('wetEdge.r.baseVal.value')>30
+        else:
+            wet = [screen_color(p,u,155) for u in (128,272)]
+            assert wet[i]!=dry[i] and wet[1-i]==dry[1-i],(wet,dry)
+        if i==0:
+            p.mouse.up()  # Thiếu ngưỡng 38
+        else:
+            p.set_viewport_size(dict(width=844,height=390))
+            wait()
+            p.mouse.up()
+            p.set_viewport_size(dict(width=390,height=844))
+        wait()
+        assert draft(p)==saved
+        if not flat:
+            assert [screen_color(p,u,155) for u in (128,272)]==dry
+    start(150,205,97.5)
+    p.evaluate("document.querySelector('#pottery .book').click()")
+    p.wait_for_selector('#handbook[open]')
+    p.mouse.up()
+    p.keyboard.press('Escape')
+    wait()
+    assert draft(p)==saved
+    start(150,205,97.5)
+    for stage in ('glaze','preview'):
+        step(p,stage)
+        assert p.evaluate('paint.toDataURL()')==ink
+        if not flat:
+            red = screen_color(p,151,218)
+            gap = screen_color(p,178,218)
+            assert red[0]>red[1]+65 and gap[1]>red[1]+50,(red,gap)
+        if stage=='glaze':
+            p.mouse.up()
+            wait()
+    if not flat:
+        full = p.evaluate('paintCanvas.toDataURL()')
+        layout(p,ready)
+    p.reload()
+    wait()
+    assert p.evaluate('paint.toDataURL()')==ink
+    p.click('#edit')
+    p.click('#glaze')
+    p.press('#next','Space')
+    wait()
+    if not flat:
+        assert full==p.evaluate('paintCanvas.toDataURL()')
+    p.click('#next')
+    step(p,'firing')
+    kiln = draft(p)
+    assert kiln['actions']==saved['actions'] and kiln['shape']==shape
+    assert kiln['product']==original['product']
+    print(shape,'·','2D' if flat else 'WebGL2','· điểm phủ, xoay máy, sổ, khe tẩy, tải lại và nhận chậu ở lò đạt')
+
+
+def glaze_failure(p,lost):
+    saved = load(p,'glaze',actions=[dict(tool='wave',color=0,paths=[[2000,1800]])])
+    ready(p)
+    p.mouse.move(*point(p,145,176))
+    p.mouse.down()
+    if lost:
+        p.evaluate("paintCanvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
+    else:
+        p.evaluate("""async ()=>{
+          const {getRenderer}=await import('./scene.js');
+          getRenderer('paintCanvas').render=()=>{throw Error('Lỗi vuốt thử')};
+        }""")
+    p.mouse.move(*point(p,150,260))
+    p.wait_for_selector('#paintMode')
+    p.mouse.up()
+    assert draft(p)==saved
+    assert p.evaluate('wetEdge.r.baseVal.value===0')
+    p.click('#next')
+    step(p,'preview')
+    assert draft(p)['actions']==saved['actions']
+    print('Mất WebGL2' if lost else 'Lỗi kết xuất','giữa lần phủ, giữ nháp và tiếp tục bằng 2D đạt')
+
+
 def layers(p):
     # So với chính chậu trơn dưới cùng ánh sáng, kể cả phía sau ngoài góc xoay của bàn.
     for shape, edge in [('round', 310), ('tapered', 760)]:
@@ -376,7 +490,7 @@ def flat(p):
 
 
 def run(browser,url):
-    for mode in ['pen','draw','inspect','no-gl','no-module']:
+    for mode in ['glaze','pen','draw','inspect','no-gl','no-module']:
         mobile = mode=='inspect'
         p=browser.new_page(viewport=dict(width=390,height=844),has_touch=mobile,is_mobile=mobile,
                            device_scale_factor=3 if mobile else 1,reduced_motion='reduce')
@@ -391,7 +505,12 @@ def run(browser,url):
         if mode=='no-module':
             p.route('**/paint-scene.js',lambda r:r.abort())
         p.goto(url+'#gom')
-        if mode=='pen':
+        if mode=='glaze':
+            glaze(p,'round')
+            glaze(p,'tapered')
+            glaze_failure(p,True)
+            glaze_failure(p,False)
+        elif mode=='pen':
             pen(p)
             failure(p,True)
             failure(p,False)
@@ -401,6 +520,7 @@ def run(browser,url):
         elif mode=='inspect':
             inspect(p)
         else:
+            glaze(p,'tapered',True)
             flat(p)
             print(mode,'· chậu trơn và mẫu riêng trong kính đạt')
         p.close()

@@ -92,15 +92,20 @@ function inkMap(data) {
   return map;
 }
 
-function porcelain(map, coat) {
+function porcelain(map, coat, glaze) {
   const material = new T.MeshPhongMaterial({
     map, color:0xfff0dc, vertexColors:true, specular:0x16110d, shininess:9
   });
+  if (glaze) material.defines = {PAINT_TABLE:1};
   material.onBeforeCompile = shader => {
     shader.uniforms.coat = coat;
-    shader.vertexShader = 'varying float heightOnPot;\n' + shader.vertexShader.replace(
-      '#include <begin_vertex>', '#include <begin_vertex>\n heightOnPot = position.y;');
-    shader.fragmentShader = 'varying float heightOnPot; uniform float coat;\n' +
+    if (glaze) {
+      shader.uniforms.glaze = glaze;
+      shader.vertexShader = 'varying vec3 onPot;\n' + shader.vertexShader.replace(
+        '#include <begin_vertex>', '#include <begin_vertex>\n onPot = position;');
+      shader.fragmentShader = 'varying vec3 onPot; uniform vec4 glaze;\n' + shader.fragmentShader;
+    }
+    shader.fragmentShader = 'uniform float coat;\n' +
       shader.fragmentShader.replace('#include <map_fragment>', `
         #ifdef USE_MAP
           vec4 ink = texture2D(map, vMapUv);
@@ -108,8 +113,20 @@ function porcelain(map, coat) {
         #endif
       `).replace('#include <lights_phong_fragment>', `
         #include <lights_phong_fragment>
-        float level = 2.22 * (1.0 - coat) - 0.04;
-        float wet = smoothstep(level - .016, level + .016, heightOnPot);
+        float wet = coat;
+        #ifdef PAINT_TABLE
+          float edge = 0.;
+          if (glaze.w > 0. && coat < 1.) {
+            // Khoảng cách dọc biên dạng và cung tròn ở bán kính trung bình.
+            vec2 radii = vec2(length(onPot.xz), length(glaze.xz));
+            float cosine = dot(onPot.xz,glaze.xz) / max(.0001,radii.x*radii.y);
+            float arc = acos(clamp(cosine,-1.,1.)) * .5 * (radii.x+radii.y);
+            float d = length(vec3(arc, radii.x-radii.y, onPot.y-glaze.y));
+            float depth = glaze.w - d;
+            wet = smoothstep(-.012,.012,depth);
+            edge = wet * (1. - smoothstep(.002,.038,depth));
+          }
+        #endif
         material.specularColor = mix(specular, vec3(.075, .066, .056), wet);
         material.specularShininess = mix(shininess, 54., wet);
         #ifdef USE_MAP
@@ -117,20 +134,37 @@ function porcelain(map, coat) {
           material.specularColor *= 1. - .88 * ink.a * smoothstep(9., 36., shininess);
         #endif
       `).replace('#include <opaque_fragment>', `
-        float edge = 1.0 - smoothstep(.0, .032, abs(heightOnPot - level));
-        float band = abs(normal.x + .48 + normal.y * .16);
-        float pane = (1.0 - smoothstep(.036, .13, band)) * smoothstep(.006, .017, band);
         float shine = pow(1.0 - clamp(normal.z, 0., 1.), 3.0);
-        outgoingLight += wet * (.115 * pane + .13 * shine) + .42 * edge;
+        #ifdef PAINT_TABLE
+        if (glaze.w > 0.) {
+          // Cửa bên trái, hai ô sáng lướt trên lớp trong. Giữ độ tương
+          // phản của mực, kể cả khi gờ men đi ngang qua một nét mảnh.
+          float band = abs(normal.x + .78 - .38*coat + .14*normal.y);
+          float pane = (1. - smoothstep(.086,.115,band)) * smoothstep(.008,.022,band);
+          float rail = smoothstep(.018,.046,abs(onPot.y + .22*normal.y - 1.17));
+          float light = .23*pane*rail + .065*(1.-smoothstep(.03,.26,band)) + .16*shine;
+          float clear = 1.;
+          #ifdef USE_MAP
+            clear -= .83 * ink.a;
+          #endif
+          outgoingLight *= 1. - .115 * wet * clear;
+          outgoingLight += clear * (wet * light + .44 * edge);
+        } else
+        #endif
+        {
+          float band = abs(normal.x + .48 + normal.y * .16);
+          float pane = (1. - smoothstep(.036,.13,band)) * smoothstep(.006,.017,band);
+          outgoingLight += wet * (.115 * pane + .13 * shine);
+        }
         #include <opaque_fragment>
       `);
   };
   return material;
 }
 
-export function ceramic(map, coat) {
-  const front = porcelain(map,coat);
-  return map ? [front,porcelain(null,coat)] : front;
+export function ceramic(map, coat, glaze) {
+  const front = porcelain(map,coat,glaze);
+  return map ? [front,porcelain(null,coat,glaze)] : front;
 }
 
 export function vessel(data) {

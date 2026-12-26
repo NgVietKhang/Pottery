@@ -1,5 +1,5 @@
 import * as T from './vendor/three/three.module.min.js';
-import { getRenderer, release, mesh, shadows } from './scene.js';
+import { getRenderer, release, mesh, shadows, motionBudget } from './scene.js';
 import { roomLight, sillRoom } from './sill-room.js';
 import { turntable, wheelTop, frameWheel } from './clay-scene.js';
 import { ceramic, geometryFor } from './vessel.js';
@@ -57,14 +57,17 @@ export function mount(stage, pot, paint, shape, lost) {
   const arrange = brushes(scene);
   const {disk} = turntable(scene);
   const geo = geometryFor(shape), coat = {value:0};
+  const glaze = {value:new T.Vector4(0,0,0,0)};
+  let previousSource;
   const map = new T.CanvasTexture(paint);
   map.colorSpace = T.SRGBColorSpace;
   map.minFilter = T.LinearFilter;
   map.generateMipmaps = false;
-  const body = mesh(disk,geo,ceramic(map,coat),0,wheelTop,0);
+  const body = mesh(disk,geo,ceramic(map,coat,glaze),0,wheelTop,0);
   const camera = new T.OrthographicCamera(-2,2,2,-2,.1,60);
   const span = frameWheel(camera);
   const ray = new T.Raycaster();
+  const densityFor = motionBudget(2,2,1);
   let w, h, size, dpr, previousAngle;
   // Giữ nền trong bộ đệm. Khi vẽ chỉ cần kết xuất lại chính thân chậu.
   body.layers.enable(1);
@@ -91,19 +94,23 @@ export function mount(stage, pot, paint, shape, lost) {
     renderer.setScissor(x,y,Math.ceil((right-left+2*margin)*sx)+1,Math.ceil((bottom-top+2*margin)*sy)+1);
     renderer.setScissorTest(true);
   }
-  function draw(angle, coverage, dirty, patch) {
+  function draw(angle, coverage, dirty, patch, source, radius) {
+    // Nếu ba khung phủ liên tiếp đều chậm, hạ riêng độ phân giải
+    // kết xuất. Khi phủ xong hoặc ngắt vuốt, trả lại độ nét ban đầu.
+    const density = Math.min(devicePixelRatio,densityFor(coverage>0 && coverage<1));
     const resize = w!==stage.clientWidth || h!==stage.clientHeight || size!==pot.clientWidth ||
-      dpr!==devicePixelRatio;
+      dpr!==density;
     // Chân chậu tiếp xúc với bóng trên đĩa. Khi kết thúc nét hoặc
     // chạm vùng chân, vẽ lại cả đĩa để giữ đúng thứ tự che khuất.
-    const full = resize || angle!==previousAngle || (dirty && (!patch || patch.bottom>=300));
+    const full = resize || angle!==previousAngle || (dirty && (!patch || patch.bottom>=300)) ||
+      (coverage!==coat.value && (coverage===0 || coverage===1));
     if (resize) {
       w = stage.clientWidth;
       h = stage.clientHeight;
       size = pot.clientWidth;
       if (!size) return;
-      dpr = devicePixelRatio;
-      const ratio = Math.min(dpr,2,Math.sqrt(850000/(w*h)));
+      dpr = density;
+      const ratio = Math.min(dpr,Math.sqrt(850000/(w*h)));
       renderer.setSize(Math.round(w*ratio),Math.round(h*ratio),false);
       const unit = span/size;
       camera.right = unit*w/2;
@@ -113,10 +120,19 @@ export function mount(stage, pot, paint, shape, lost) {
       camera.bottom = -camera.top;
       camera.updateProjectionMatrix();
     }
-    if (!full && !dirty && coverage===coat.value) return;
+    if (!full && !dirty && coverage===coat.value && source===previousSource) return;
+    disk.rotation.y = angle;
+    // Chỉ dò một lần. Điểm phủ ở hệ tọa độ của chậu, độc lập với UV mực.
+    if (source && source!==previousSource) {
+      camera.updateMatrixWorld();
+      body.updateWorldMatrix(true,false);
+      const hit = hitAt(source.x,source.y);
+      if (hit) glaze.value.copy(body.worldToLocal(hit.point));
+    }
+    previousSource = source;
+    glaze.value.w = source ? radius : 0;
     previousAngle = angle;
     if (dirty) map.needsUpdate = true;
-    disk.rotation.y = angle;
     coat.value = coverage;
     const background = scene.background;
     try {

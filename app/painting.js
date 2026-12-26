@@ -3,6 +3,9 @@ export function painting(main, data, pad, glass, handling) {
   const get = selector => main.querySelector(selector);
   const stage = get('#stage'), pot = get('#pot'), canvas = get('#paint');
   const modes = get('#paintModes'), turn = get('#turnControls');
+  const finish = get('#finish'), edge = get('#wetEdge');
+  const automatic = {x:155,y:115};
+  let source = automatic;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   main.classList.add('painting');
   let view, disposed, paused, step, turning = false;
@@ -28,8 +31,24 @@ export function painting(main, data, pad, glass, handling) {
   }
   watchDensity();
 
+  // Dùng cùng bán kính cho lớp trong trên lưới và hình chiếu 2D.
+  // Nửa đầu lan trên bụng, phần cuối đi vòng qua hai bên tới lưng chậu.
+  function flatCoat(radius) {
+    if (!radius || coverage===1) {
+      if (!finish.style.clipPath) return;
+      finish.style.removeProperty('clip-path');
+      edge.setAttribute('r',0);
+      return;
+    }
+    const {x,y} = source, r = radius/.00745;
+    finish.style.clipPath = `circle(${r/4}% at ${x/4}% ${y/4}%)`;
+    edge.setAttribute('cx',x);
+    edge.setAttribute('cy',y);
+    edge.setAttribute('r',r);
+  }
+
   function draw(patch) {
-    if (!view || paused || disposed) return;
+    if (paused || disposed) return;
     cancelAnimationFrame(frame);
     if (start!=null) {
       const t = reduced.matches ? 1 : Math.min(1,(performance.now()-start)/460);
@@ -37,15 +56,18 @@ export function painting(main, data, pad, glass, handling) {
       if (t<1) frame = requestAnimationFrame(() => draw());
       else start = null;
     }
+    const radius = 2*coverage + 2.75*coverage**5;
+    if (!view) return flatCoat(radius);
+    const coating = step==='glaze' || step==='preview';
     try {
-      view.draw(rotation,coverage,dirty,patch);
+      view.draw(rotation,coverage,dirty,patch,coating ? source : null,radius);
       dirty = false;
     } catch {
       fallback();
     }
   }
   function request() {
-    if (!view || paused || disposed) return;
+    if (paused || disposed) return;
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => draw());
   }
@@ -90,6 +112,7 @@ export function painting(main, data, pad, glass, handling) {
     main.classList.remove('paint3d');
     get('#paintMode').hidden = false;
     turning = false;
+    draw();
     controls();
     pad.position();
     glass.refresh();
@@ -100,6 +123,7 @@ export function painting(main, data, pad, glass, handling) {
     pad.finish();
     handling.cancel();
     view = mount(stage,pot,canvas,data.shape,fallback);
+    flatCoat(0);
     main.classList.add('paint3d');
     controls();
     draw();
@@ -112,7 +136,8 @@ export function painting(main, data, pad, glass, handling) {
       if (step!==data.step) {
         const sweeping = step==='glaze' && data.step==='preview';
         from = coverage;
-        start = sweeping ? performance.now() : null;
+        start = sweeping && coverage<1 ? performance.now() : null;
+        if (!sweeping) source = automatic;
         step = data.step;
         if (!sweeping) coverage = ['draw','glaze'].includes(step) ? 0 : 1;
         angle = rotation = 0;
@@ -133,13 +158,22 @@ export function painting(main, data, pad, glass, handling) {
     project(x,y) { return view ? view.project(x,y) : [x,y]; },
     preview(point) {
       if (turning) rotation = Math.max(-1.35,Math.min(1.35,angle+point.dx/128));
-      else if (step==='glaze') coverage = Math.min(1,point.length/195);
-      else return;
+      else if (step==='glaze') {
+        if (!coverage) {
+          source = {x:point.x,y:point.y};
+          coverage = .04;
+          return draw();
+        }
+        coverage = Math.min(1,.04+.96*point.length/195);
+      } else return;
       request();
     },
     cancel() {
       rotation = angle;
-      if (step==='glaze') coverage = 0;
+      if (step==='glaze') {
+        source = automatic;
+        coverage = 0;
+      }
       request();
     },
     turn(point) { rotate(angle+point.dx/128); },
@@ -151,6 +185,7 @@ export function painting(main, data, pad, glass, handling) {
     },
     dispose() {
       disposed = true;
+      flatCoat(0);
       cancelAnimationFrame(frame);
       observer.disconnect();
       density.removeEventListener('change',densityChanged);
